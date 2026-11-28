@@ -40,7 +40,8 @@ const ERR_HUMAN = [
 ];
 const humanErr = (msg) => {
   const s = String(msg == null ? "" : msg);
-  for (const [re, txt] of ERR_HUMAN) if (re.test(s)) return txt;
+  // ERR_HUMAN 的文案在 t 解构之前定义——经 WebLang.t 运行时查表（延迟翻译）
+  for (const [re, txt] of ERR_HUMAN) if (re.test(s)) return WebLang.t(txt);
   return s;
 };
 let errBarTimer = 0;
@@ -66,9 +67,12 @@ function clearErrBar() {
   const bar = document.getElementById("err-bar");
   if (bar) bar.hidden = true;
 }
-window.addEventListener("error", (e) => showFatal(`JS 错误: ${e.message} @ ${e.filename?.split("/").pop()}:${e.lineno}`));
+window.addEventListener("error", (e) =>
+  showFatal(WebLang.tf("JS 错误: %1 @ %2", e.message,
+    `${e.filename?.split("/").pop()}:${e.lineno}`)));
 window.addEventListener("unhandledrejection", (e) =>
-  showFatal(`未处理 Promise 拒绝: ${e.reason && e.reason.message ? e.reason.message : e.reason}`));
+  showFatal(WebLang.tf("未处理 Promise 拒绝: %1",
+    e.reason && e.reason.message ? e.reason.message : e.reason)));
 
 // ---- 工具 ------------------------------------------------------------------
 const $ = (sel) => document.querySelector(sel);
@@ -104,7 +108,7 @@ const kindOf = (name) => {
 };
 const clipKindOf = (clip) => (clip.file ? kindOf(clip.file) : "text");
 const clipName = (clip) =>
-  clip.file ? clip.file.split("/").pop() : (clip.text || "(文本)");
+  clip.file ? clip.file.split("/").pop() : (clip.text || t("(文本)"));
 const clipLabel = (clip) => {
   const n = clipName(clip);
   return n.length > 24 ? n.slice(0, 23) + "…" : n;
@@ -137,6 +141,12 @@ const playEst = { us: 0, rate: 0, wall: 0, dur: 0 };  // 播放头插值基准�
 let bootstrapped = false;                   // 首次列表加载后自动打开一个时间轴
 
 const { createApp, reactive, ref, computed, watch, nextTick, onMounted } = Vue;
+
+// i18n：模板直接用 {{ t("中文") }}；语言切换入口在设置浮层「通用」组
+//（globalProperties 挂载在 createApp 之后——app 常量在此之前不可引用）
+const { t, tf, getLang, setLang } = WebLang;
+// <title> 在 #app 之外不归 Vue 管，这里按语言设置
+document.title = t("FlowDisplay 编排台");
 
 const app = createApp({
   setup() {
@@ -239,18 +249,18 @@ const app = createApp({
     const lic = reactive({ activationCode: "", licFile: "" });
     /** 激活状态文案（占位口径：接入 SDK 后替换为载荷摘要/无效原因） */
     const licStatusText = computed(() => {
-      if (lic.licFile) return `已选择 ${lic.licFile}（校验暂未接入）`;
-      if (lic.activationCode) return "已填写激活码（生成请求暂未接入）";
-      return "未授权（加密功能暂未接入）";
+      if (lic.licFile) return tf("已选择 %1（校验暂未接入）", lic.licFile);
+      if (lic.activationCode) return t("已填写激活码（生成请求暂未接入）");
+      return t("未授权（加密功能暂未接入）");
     });
     /** 生成加密激活请求(.ft)：占位——SDK 接入后走后端生成并下载 */
     function generateLicenseRequest() {
       if (!lic.activationCode) {
-        settingsHint.value = "请先填写激活码";
+        settingsHint.value = t("请先填写激活码");
         return;
       }
       settingsHint.value =
-        "激活请求生成暂未接入（加密链路待 SDK 集成）；激活码已暂存本页";
+        t("激活请求生成暂未接入（加密链路待 SDK 集成）；激活码已暂存本页");
     }
     /** 选择授权文件(.lic)：占位——仅记录文件名，SDK 接入后上传验签生效 */
     function onLicenseFilePick(e) {
@@ -258,13 +268,13 @@ const app = createApp({
       e.target.value = "";                       // 允许重复选同一文件再触发
       if (!f) return;
       lic.licFile = f.name;
-      settingsHint.value = `已选择授权文件 ${f.name}（校验暂未接入，不会生效）`;
+      settingsHint.value = tf("已选择授权文件 %1（校验暂未接入，不会生效）", f.name);
     }
     /** 清除激活（占位）：清空本页激活码与已选文件 */
     function clearLicense() {
       lic.activationCode = "";
       lic.licFile = "";
-      settingsHint.value = "已清除本页激活信息";
+      settingsHint.value = t("已清除本页激活信息");
     }
 
     async function loadSettings() {
@@ -275,7 +285,7 @@ const app = createApp({
         st.standalone = s.standalone || {};
         screens.value = Array.isArray(s.screens) ? s.screens : [];
         lanIfaces.value = Array.isArray(s.lan_ifaces) ? s.lan_ifaces : [];
-      } catch (e) { settingsHint.value = "读取失败：" + humanErr(e.message); }
+      } catch (e) { settingsHint.value = tf("读取失败：%1", humanErr(e.message)); }
     }
 
     /** 等待 display 自重启完成：轮询 /api/v1/status 直到服务恢复（上限 30s）。
@@ -300,7 +310,7 @@ const app = createApp({
     async function restartDisplay() {
       if (restarting.value) return;
       restarting.value = true;
-      settingsHint.value = "display 正在重启…（等待新实例就绪）";
+      settingsHint.value = t("display 正在重启…（等待新实例就绪）");
       try {
         await api("/api/v1/system/restart", { method: "POST" });
       } catch (e) { /* 进程退出掐断连接=预期，继续等服务回来 */ }
@@ -308,11 +318,11 @@ const app = createApp({
       restarting.value = false;
       if (ok) {
         ui.settings = false;
-        saveHint.value = "display 已重启，新配置已生效";
+        saveHint.value = t("display 已重启，新配置已生效");
         refreshTimelines(); refreshLibrary(); refreshMpcdiStatus();
       } else {
         settingsHint.value =
-          "重启超时——display 可能未在运行，请手动启动后刷新本页";
+          t("重启超时——display 可能未在运行，请手动启动后刷新本页");
       }
     }
 
@@ -320,7 +330,7 @@ const app = createApp({
      *  运行模式变化 → 保存成功后自动走 M5 接力重启（2026-11-12 用户定案，
      *  免手动重启）；其他改动仍需重启生效（可点「重启 display」按钮）。 */
     async function saveSettings() {
-      settingsHint.value = "保存中…";
+      settingsHint.value = t("保存中…");
       const modeBefore = status.value && status.value.mode;
       try {
         // [T1] 空值（=「当前未设置」占位）不提交对应字段——后端缺键即跳过，
@@ -339,12 +349,12 @@ const app = createApp({
           method: "PUT", headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
         });
-        if (r.errors) { settingsHint.value = `部分失败: ${r.errors}`; return; }
+        if (r.errors) { settingsHint.value = tf("部分失败: %1", r.errors); return; }
         const modeChanged = st.node.mode && modeBefore &&
                             st.node.mode !== modeBefore;
         if (modeChanged) await restartDisplay();   // 保存成功→自动重启生效
-        else settingsHint.value = "已保存——重启 display 进程后生效（可点「重启 display」）";
-      } catch (e) { settingsHint.value = "保存失败：" + humanErr(e.message); }
+        else settingsHint.value = t("已保存——重启 display 进程后生效（可点「重启 display」）");
+      } catch (e) { settingsHint.value = tf("保存失败：%1", humanErr(e.message)); }
     }
 
     // ---- 派生显示 -------------------------------------------------------------
@@ -354,13 +364,14 @@ const app = createApp({
       activeTl.value ? (activeTl.value.name || status.value.active_timeline) : "—");
     const durationText = computed(() => fmtTime(activeTl.value ? activeTl.value.duration_us : 0));
     // [W9/V4] 状态文案中文化（fallback 统一「待机」，消除 IDLE/Idle 大小写漂移）
-    const STATE_ZH = { Idle: "待机", Playing: "播放中", Paused: "已暂停" };
+    // key = 后端协议状态值（不翻）；value = 显示文案（t 查表，消除大小写漂移）
+    const STATE_ZH = { Idle: t("待机"), Playing: t("播放中"), Paused: t("已暂停") };
     const stateName = computed(() => {
       const s = status.value && status.value.state_name;
-      return (s && STATE_ZH[s]) || "待机";
+      return (s && STATE_ZH[s]) || t("待机");
     });
     const connText = computed(() =>
-      connOk.value === true ? "已连接" : connOk.value === false ? "连接失败" : "连接中…");
+      connOk.value === true ? t("已连接") : connOk.value === false ? t("连接失败") : t("连接中…"));
 
     /** 当前选中片段的上下文（属性面板数据源；未选 = null） */
     const selClipData = computed(() => {
@@ -455,7 +466,7 @@ const app = createApp({
       } catch (err) {
         // [W4] 不再完全静默：一次性提示（拖拽中 timechanged 连发不刷 err-bar）
         if (connOk.value !== false)
-          saveHint.value = "定位未生效: " + humanErr(err.message);
+          saveHint.value = tf("定位未生效: %1", humanErr(err.message));
       }
     }
 
@@ -636,8 +647,8 @@ const app = createApp({
       const name = document.createElement("span");
       name.className = "tname";
       name.dataset.ti = ti;                  // 游离节点时按 ti 重查用
-      name.textContent = track ? (track.name || `轨 ${ti + 1}`) : `轨 ${ti + 1}`;
-      name.title = "点击选中轨道（追加素材目标）· 双击重命名";
+      name.textContent = track ? (track.name || tf("轨 %1", ti + 1)) : tf("轨 %1", ti + 1);
+      name.title = t("点击选中轨道（追加素材目标）· 双击重命名");
       name.addEventListener("click", (e) => {
         e.stopPropagation();
         if (selectedTrack.value === ti) return;   // 已选中不再重建——双击的
@@ -672,9 +683,9 @@ const app = createApp({
       };
       const btns = document.createElement("span");
       btns.className = "rowbtns";
-      btns.appendChild(mk("up", "▲", "上移轨道"));
-      btns.appendChild(mk("down", "▼", "下移轨道"));
-      btns.appendChild(mk("del", "✕", "删除轨道"));
+      btns.appendChild(mk("up", "▲", t("上移轨道")));
+      btns.appendChild(mk("down", "▼", t("下移轨道")));
+      btns.appendChild(mk("del", "✕", t("删除轨道")));
       wrap.appendChild(name); wrap.appendChild(btns);
       return wrap;
     }
@@ -686,11 +697,11 @@ const app = createApp({
       const groups = [], items = [];
       if (d) {
         d.scene.tracks.forEach((track, ti) => {
-          const label = track.name || `轨 ${ti + 1}`;
+          const label = track.name || tf("轨 %1", ti + 1);
           groups.push({
             id: ti,
             order: ti,                          // vis 按 order 升序渲染——显示顺序恒=数组顺序
-            title: `轨道 ${ti + 1}：${label}`,
+            title: tf("轨道 %1：%2", ti + 1, label),
           });
           track.clips.forEach((clip, ci) => {
             const dur = Math.max(clip.duration_us, 100000);
@@ -748,9 +759,9 @@ const app = createApp({
     function deleteTrack(ti) {
       const track = doc.value.scene.tracks[ti];
       if (!track) return;
-      const label = track.name || `轨 ${ti + 1}`;
+      const label = track.name || tf("轨 %1", ti + 1);
       if (track.clips.length > 0 &&
-          !confirm(`删除轨道「${label}」及其 ${track.clips.length} 个片段？`)) return;
+          !confirm(tf("删除轨道「%1」及其 %2 个片段？", label, track.clips.length))) return;
       doc.value.scene.tracks.splice(ti, 1);
       if (selectedClip.value) {
         if (selectedClip.value[0] === ti) selectedClip.value = null;
@@ -771,11 +782,11 @@ const app = createApp({
           `#vis-timeline .tname[data-ti="${ti}"]`);   // 重查当前名牌节点
         if (!nameEl) return;
       }
-      const old = track.name || `轨 ${ti + 1}`;
+      const old = track.name || tf("轨 %1", ti + 1);
       const input = document.createElement("input");
       input.className = "inline-rename";
       input.value = old;
-      input.title = "Enter 确认 · Esc 或点击其他位置取消";
+      input.title = t("Enter 确认 · Esc 或点击其他位置取消");
       nameEl.replaceWith(input);
       input.focus(); input.select();
       let done = false;
@@ -786,7 +797,7 @@ const app = createApp({
         if (commit && v && v !== old) {
           track.name = v;
           markDirty();
-          saveHint.value = "已重命名「" + v + "」";
+          saveHint.value = tf("已重命名「%1」", v);
         }
         // 就地恢复名牌 span（替换 input），**不触发 vis DataSet 全量重建**——
         // 改名期间点击其他轨道时 blur(finish) 与 click(选中→rebuildVis) 会
@@ -843,8 +854,8 @@ const app = createApp({
           });
         }
         refreshTimelines();
-        saveHint.value = "已重命名「" + trimmed + "」";
-      } catch (err) { alert("重命名失败：" + humanErr(err.message)); }
+        saveHint.value = tf("已重命名「%1」", trimmed);
+      } catch (err) { alert(tf("重命名失败：%1", humanErr(err.message))); }
     }
 
     function docDurationUs() {
@@ -984,10 +995,10 @@ const app = createApp({
           openTimeline(currentId.value, true).then(() => {
             clearErrBar();
             saveHint.value = lost > 0
-              ? `连接已恢复——断连期间的修改未能保存，已恢复为服务器版本`
-              : "连接已恢复，已加载最新内容";
+              ? t("连接已恢复——断连期间的修改未能保存，已恢复为服务器版本")
+              : t("连接已恢复，已加载最新内容");
           }).catch((e) => {
-            saveHint.value = "重开时间轴失败: " + humanErr(e.message);
+            saveHint.value = tf("重开时间轴失败: %1", humanErr(e.message));
           });
       }
       // 进页面不再"空白等点击"：优先活跃 → 默认 → 第一个
@@ -998,7 +1009,7 @@ const app = createApp({
           timelines.value.find((t) => t.is_default) || timelines.value[0];
         openTimeline(pick.id, true).catch((e) => {
           connOk.value = false;
-          saveHint.value = "打开时间轴失败: " + e.message;
+          saveHint.value = tf("打开时间轴失败: %1", e.message);
         });
       }
     }
@@ -1007,9 +1018,9 @@ const app = createApp({
       try {
         await api(`/api/v1/timelines/${enc(id)}/play`, { method: "POST" });
       } catch (err) {
-        alert(`播放「${id}」失败：${err.message}` +
-              (String(err.message).includes("未装配场景")
-                ? "\n（时间轴没有有效片段——先添加素材并保存）" : ""));
+        alert(tf("播放「%1」失败：%2", id, err.message) +
+              (String(err.message).includes("未装配场景")   // 后端中文报错原文匹配（后端协议约束，不可翻）
+                ? "\n" + t("（时间轴没有有效片段——先添加素材并保存）") : ""));
       }
       refreshTimelines();
     }
@@ -1020,7 +1031,7 @@ const app = createApp({
         await api("/api/v1/playback/stop", { method: "POST" });
       } catch (err) {
         if (connOk.value !== false)             // [W4] 失败可见（250ms 轮询仍兜底纠偏）
-          saveHint.value = "停止未生效: " + humanErr(err.message);
+          saveHint.value = tf("停止未生效: %1", humanErr(err.message));
       }
       refreshTimelines();
     }
@@ -1035,7 +1046,7 @@ const app = createApp({
         }
       } catch (err) {
         if (connOk.value !== false)             // [W4] 失败可见
-          saveHint.value = "操作未生效: " + humanErr(err.message);
+          saveHint.value = tf("操作未生效: %1", humanErr(err.message));
       }
       pollStatus();
     }
@@ -1058,35 +1069,35 @@ const app = createApp({
     /** [W3] 操作失败 → 人话（404=已被别处删除/不存在） */
     function opFail(prefix, err) {
       const msg = err && err.status === 404
-        ? "该时间轴已被删除或不存在" : humanErr(err && err.message);
+        ? t("该时间轴已被删除或不存在") : humanErr(err && err.message);
       saveHint.value = `${prefix}: ${msg}`;
     }
 
     async function setDefault(id) {
       try {
         await api(`/api/v1/timelines/${enc(id)}/set-default`, { method: "POST" });
-      } catch (err) { opFail("设为默认失败", err); }   // [W3] 不再裸奔 err-bar
+      } catch (err) { opFail(t("设为默认失败"), err); }   // [W3] 不再裸奔 err-bar
       refreshTimelines();
     }
 
     async function deleteTimeline(t) {
-      if (!confirm(`删除时间轴「${t.name || t.id}」？`)) return;
+      if (!confirm(tf("删除时间轴「%1」？", t.name || t.id))) return;
       cancelAutoSave();   // 防止删除后防抖定时器再 PUT 已删文档（404 噪音）
       try {
         await api(`/api/v1/timelines/${enc(t.id)}`, { method: "DELETE" });
-      } catch (err) { opFail("删除失败", err); return; }   // [W3]
+      } catch (err) { opFail(t("删除失败"), err); return; }   // [W3]
       if (currentId.value === t.id) { currentId.value = null; doc.value = null; rebuildVis(); }
       refreshTimelines();
     }
 
     async function newTimeline() {
-      const name = prompt("时间轴名称：", "新时间轴");
+      const name = prompt(t("时间轴名称："), t("新时间轴"));
       if (name === null) return;
       const trimmed = name.trim();               // [R8-3] 纯空格名拒绝（与改名路径语义对齐）
-      if (!trimmed) { alert("时间轴名称不能为空（纯空格）"); return; }
+      if (!trimmed) { alert(t("时间轴名称不能为空（纯空格）")); return; }
       const d = {
         name: trimmed, loop: false, stop_position_us: 0,
-        scene: { canvas_w: 1920, canvas_h: 1080, tracks: [{ name: "轨 1", clips: [] }] },
+        scene: { canvas_w: 1920, canvas_h: 1080, tracks: [{ name: tf("轨 %1", 1), clips: [] }] },
       };
       try {
         const data = await api("/api/v1/timelines", {
@@ -1096,8 +1107,8 @@ const app = createApp({
         currentId.value = data.id;
         await reloadDoc();
         refreshTimelines();
-        saveHint.value = "已创建——点击素材添加片段，所有修改自动实时生效";
-      } catch (err) { alert("新建失败: " + humanErr(err.message)); }
+        saveHint.value = t("已创建——点击素材添加片段，所有修改自动实时生效");
+      } catch (err) { alert(tf("新建失败: %1", humanErr(err.message))); }
     }
 
     /** 导出 .show 工程（M5 工程互通；编辑器可直接打开继续编） */
@@ -1115,7 +1126,7 @@ const app = createApp({
         a.download = `${t.name || t.id}.show`;
         a.click();
         URL.revokeObjectURL(url);
-      } catch (err) { alert("导出失败：" + humanErr(err.message)); }
+      } catch (err) { alert(tf("导出失败：%1", humanErr(err.message))); }
     }
 
     /** 导入 .show 工程（multipart；导入后自动打开） */
@@ -1129,9 +1140,9 @@ const app = createApp({
         const data = await api("/api/v1/timelines/import", { method: "POST", body: fd });
         await refreshTimelines();
         await openTimeline(data.id);
-        saveHint.value = `已导入「${data.name}」（${data.id}）`
+        saveHint.value = tf("已导入「%1」（%2）", data.name, data.id)
             + (data.note ? `｜${data.note}` : "");
-      } catch (err) { alert("导入失败：" + humanErr(err.message)); }
+      } catch (err) { alert(tf("导入失败：%1", humanErr(err.message))); }
     }
 
     async function openTimeline(id, silent = false) {
@@ -1140,7 +1151,7 @@ const app = createApp({
         if (saveTimer) { cancelAutoSave(); await flushSave(); }
         const d = await api(`/api/v1/timelines/${enc(id)}`);
         if (d && d.scene === null) {
-          if (!silent) alert("该时间轴由工程文件直配（只读），请在编辑器端修改后另存");
+          if (!silent) alert(t("该时间轴由工程文件直配（只读），请在编辑器端修改后另存"));
           return;
         }
         currentId.value = id;
@@ -1156,18 +1167,18 @@ const app = createApp({
       } catch (err) {
         // [W3] 失败不再走全局 err-bar 裸文案（bootstrap 路径同样受益）
         saveHint.value = err && err.status === 404
-          ? "打开失败: 该时间轴已被删除或不存在"
-          : "打开时间轴失败: " + humanErr(err.message);
+          ? t("打开失败: 该时间轴已被删除或不存在")
+          : tf("打开时间轴失败: %1", humanErr(err.message));
       }
     }
 
     function addTrack() {
-      doc.value.scene.tracks.push({ name: `轨 ${doc.value.scene.tracks.length + 1}`, clips: [] });
+      doc.value.scene.tracks.push({ name: tf("轨 %1", doc.value.scene.tracks.length + 1), clips: [] });
     }
 
     /** ＋轨道按钮：新轨自动选中（追加素材目标） */
     function addTrackUi() {
-      if (!doc.value) { alert("先选择或新建一个时间轴"); return; }
+      if (!doc.value) { alert(t("先选择或新建一个时间轴")); return; }
       addTrack();
       selectedTrack.value = doc.value.scene.tracks.length - 1;
       rebuildVis(); markDirty();
@@ -1252,14 +1263,14 @@ const app = createApp({
       const st = dndState;
       dndCleanup();
       if (!st.active) return;                             // 原地点击（≤阈值）：无操作
-      if (!doc.value) { toast("请先选择或新建一个时间轴再放置素材"); return; }
+      if (!doc.value) { toast(t("请先选择或新建一个时间轴再放置素材")); return; }
       if (!visDropTargetAt(e.clientX, e.clientY)) {
-        toast("已取消（素材落在轨道区外）"); return;      // [W12] 瞬时提示不占保存状态流
+        toast(t("已取消（素材落在轨道区外）")); return;   // [W12] 瞬时提示不占保存状态流
       }
       const props = visTimeline ? visTimeline.getEventProperties(e) : null;
       const ti = props ? Number(props.group) : NaN;
       if (!Number.isInteger(ti) || !doc.value.scene.tracks[ti]) {
-        toast("请放到轨道行上（不是名牌列/标尺）"); return;
+        toast(t("请放到轨道行上（不是名牌列/标尺）")); return;
       }
       dropClipFromLibrary(st.item, ti, Math.max(0, Math.round(Number(props.time) || 0)));
     }
@@ -1272,13 +1283,13 @@ const app = createApp({
       selectedTrack.value = ti;
       rebuildVis(); markDirty();
       if (item.kind !== "image" && !(item.duration_us > 0)) {
-        saveHint.value = "已添加（时长保存后自动探测）";
+        saveHint.value = t("已添加（时长保存后自动探测）");
       }
     }
 
     /** 媒体库条目 → 选中轨道末尾追加（双击兜底；拖拽=任意落点主路径） */
     function appendClipFromLibrary(item) {
-      if (!doc.value) { alert("先在左侧选择或新建一个时间轴"); return; }
+      if (!doc.value) { alert(t("先在左侧选择或新建一个时间轴")); return; }
       let track = doc.value.scene.tracks[selectedTrack.value];
       if (!track) {                            // 选中轨越界 → 补一条并选中它
         addTrack();
@@ -1288,7 +1299,7 @@ const app = createApp({
       track.clips.push(makeClipFromLibrary(item, docDurationUsOf(track)));
       rebuildVis(); markDirty();
       if (item.kind !== "image" && !(item.duration_us > 0)) {
-        saveHint.value = "已添加（时长保存后自动探测）";
+        saveHint.value = t("已添加（时长保存后自动探测）");
       }
     }
 
@@ -1309,12 +1320,12 @@ const app = createApp({
      * 后端 Text 片段走 TextRasterizer 测量，默认样式雅黑 48px 白字；
      * 内容/位置/时长选中后属性面板可改（text 字段已有编辑入口）。 */
     function addTextClip(textOpt) {
-      if (!doc.value) { alert("先选择或新建一个时间轴"); return; }
+      if (!doc.value) { alert(t("先选择或新建一个时间轴")); return; }
       let text = textOpt;
-      if (typeof text !== "string") text = prompt("字幕内容：", "标题文字");
+      if (typeof text !== "string") text = prompt(t("字幕内容："), t("标题文字"));
       if (text === null) return;
       text = text.trim();
-      if (text === "") { alert("字幕内容不能为空"); return; }
+      if (text === "") { alert(t("字幕内容不能为空")); return; }
       let track = doc.value.scene.tracks[selectedTrack.value];
       if (!track) {                            // 选中轨越界 → 补一条并选中它
         addTrack();
@@ -1329,7 +1340,7 @@ const app = createApp({
         fade_in_us: 0, fade_out_us: 0,
       });
       rebuildVis(); markDirty();
-      saveHint.value = "已添加字幕（默认 5s·左上角，属性面板可改内容/位置/时长）";
+      saveHint.value = t("已添加字幕（默认 5s·左上角，属性面板可改内容/位置/时长）");
     }
 
     async function uploadFiles(e) {
@@ -1339,7 +1350,7 @@ const app = createApp({
         fd.append("file", f, f.name);
         try {
           await api("/api/v1/library/upload", { method: "POST", body: fd });
-        } catch (err) { alert(`上传失败 ${f.name}：` + humanErr(err.message)); }
+        } catch (err) { alert(tf("上传失败 %1：%2", f.name, humanErr(err.message))); }
       }
       e.target.value = "";
       refreshLibrary();
@@ -1349,13 +1360,13 @@ const app = createApp({
      *  后端校验路径在 assets_root 内后从磁盘删除文件（不可恢复），
      *  前端 confirm 二次确认；404 = 文件已被删除/移走，按已删除处理 */
     async function deleteLibraryItem(item) {
-      if (!confirm(`从素材库删除「${item.name}」？\n文件将从磁盘删除，不可恢复！`)) return;
+      if (!confirm(tf("从素材库删除「%1」？\n文件将从磁盘删除，不可恢复！", item.name))) return;
       try {
         await api(`/api/v1/library/${enc(item.id)}`, { method: "DELETE" });
-        toast(`已删除「${item.name}」`);
+        toast(tf("已删除「%1」", item.name));
       } catch (err) {
-        if (err && err.status === 404) toast("文件不存在（可能已被删除）");
-        else alert("删除失败：" + humanErr(err && err.message));
+        if (err && err.status === 404) toast(t("文件不存在（可能已被删除）"));
+        else alert(tf("删除失败：%1", humanErr(err && err.message)));
       }
       refreshLibrary();
     }
@@ -1377,12 +1388,12 @@ const app = createApp({
       if (!currentId.value || !doc.value) return;
       // [R8-1] 过期态：禁止继续裸 PUT（未重载前每次 PUT 必 409，修改必丢）
       if (docStale.value) {
-        saveHint.value = "本地修改未同步——云端已被他人修改，请先「刷新加载最新」";
+        saveHint.value = t("本地修改未同步——云端已被他人修改，请先「刷新加载最新」");
         return;
       }
       if (saving) { pendingSave = true; return; }
       saving = true;
-      saveHint.value = "实时生效中…";
+      saveHint.value = t("实时生效中…");
       try {
         const r = await api(`/api/v1/timelines/${enc(currentId.value)}`, {
           method: "PUT", headers: { "Content-Type": "application/json" },
@@ -1390,7 +1401,7 @@ const app = createApp({
         });
         // [W1] 乐观锁：保存成功后同步服务端版本号（下次 PUT 携带新 rev）
         if (r && typeof r.rev === "number") doc.value.rev = r.rev;
-        saveHint.value = "已实时生效 " + new Date().toLocaleTimeString();
+        saveHint.value = tf("已实时生效 %1", new Date().toLocaleTimeString());
         clearErrBar();                          // [R8-2] 成功操作清错误残留
       } catch (err) {
         if (err && err.status === 409) {
@@ -1398,9 +1409,9 @@ const app = createApp({
           // 进入"过期"态：横幅常驻 + 一键重载；期间本地编辑标记未同步、禁止 PUT
           cancelAutoSave();
           docStale.value = true;
-          saveHint.value = "已被其他窗口修改，保存冲突——本地编辑已暂停同步";
+          saveHint.value = t("已被其他窗口修改，保存冲突——本地编辑已暂停同步");
         } else {
-          saveHint.value = "自动保存失败: " + humanErr(err.message);
+          saveHint.value = tf("自动保存失败: %1", humanErr(err.message));
         }
       } finally {
         saving = false;
@@ -1416,17 +1427,17 @@ const app = createApp({
       // [R8-1] 过期态：不再调度 PUT（防止"修改中…"覆盖冲突提示的幻影编辑），
       // 本地修改仅存于页面——横幅按钮一键重载云端最新
       if (docStale.value) {
-        saveHint.value = "本地修改未同步（云端已被他人修改）——请刷新加载最新";
+        saveHint.value = t("本地修改未同步（云端已被他人修改）——请刷新加载最新");
         return;
       }
       // [R8-2] 断连期间编辑不发起注定失败的 PUT：计数并明示"未保存"，
       // 恢复后重载服务器版本（计数用于"断连期间的修改未能保存"提示）
       if (connOk.value === false) {
         offlineLost++;
-        saveHint.value = "离线，操作未保存——连接恢复后将恢复为服务器版本";
+        saveHint.value = t("离线，操作未保存——连接恢复后将恢复为服务器版本");
         return;
       }
-      saveHint.value = "修改中…";
+      saveHint.value = t("修改中…");
       scheduleAutoSave();
     }
 
@@ -1434,14 +1445,14 @@ const app = createApp({
      * GET 重载当前轴（拿到新 rev + 最新内容），退出过期态恢复可编辑。 */
     async function reloadStaleDoc() {
       if (!currentId.value) return;
-      if (!confirm("将丢弃本地未同步的修改，并加载云端最新内容。继续？")) return;
+      if (!confirm(t("将丢弃本地未同步的修改，并加载云端最新内容。继续？"))) return;
       try {
         docStale.value = false;
         await reloadDoc();
-        saveHint.value = "已加载云端最新内容，可继续编辑";
+        saveHint.value = t("已加载云端最新内容，可继续编辑");
       } catch (err) {
         docStale.value = true;                  // 重载失败维持过期态（禁 PUT）
-        saveHint.value = "重载失败: " + humanErr(err.message);
+        saveHint.value = tf("重载失败: %1", humanErr(err.message));
       }
     }
 
@@ -1504,7 +1515,7 @@ const app = createApp({
           if (selectedClip.value) { e.preventDefault(); delClip(); }
         } else if (e.key === "Escape" && dndState) {
           dndCleanup();                         // Esc 取消素材拖拽
-          toast("已取消拖拽");                  // [W12] 不占保存状态流
+          toast(t("已取消拖拽"));               // [W12] 不占保存状态流
         } else if (e.key === "Escape" && mobilePanel.value) {
           closeMobilePanel();                   // Esc 亦可收移动抽屉
         }
@@ -2273,7 +2284,7 @@ const app = createApp({
           mpcdi.sel = mpcdi.status.package_id;
           await onMpcdiPackageChange();
         }
-      } catch (e) { mpcdi.hint = "状态读取失败: " + e.message; }
+      } catch (e) { mpcdi.hint = tf("状态读取失败: %1", e.message); }
     }
 
     /** 选中包变化 → region 目录 + metadata 面板（HTTP 失败静默清空）。
@@ -2286,7 +2297,7 @@ const app = createApp({
         mpcdi.regions = (rg.data && rg.data.regions) || (rg.regions) || [];
         const md = await api(`/api/v1/mpcdi/packages/${enc(mpcdi.sel)}/metadata`);
         mpcdi.meta = md.data || md;
-      } catch (e) { mpcdi.hint = "包解析失败: " + e.message; }
+      } catch (e) { mpcdi.hint = tf("包解析失败: %1", e.message); }
     }
 
     /** 上传（multipart 单文件；后端三段式落位为 current）。 */
@@ -2294,22 +2305,22 @@ const app = createApp({
       const f = ev.target && ev.target.files && ev.target.files[0];
       ev.target.value = "";   // 允许重选同一文件
       if (!f) return;
-      mpcdi.uploading = true; mpcdi.hint = "上传中…";
+      mpcdi.uploading = true; mpcdi.hint = t("上传中…");
       try {
         const fd = new FormData();
         fd.append("file", f, f.name);
         const r = await api("/api/v1/mpcdi/upload", { method: "POST", body: fd });
-        mpcdi.hint = "上传成功";
+        mpcdi.hint = t("上传成功");
         mpcdi.sel = (r.data && r.data.package_id) || r.package_id || "current";
         await refreshMpcdi();
         await onMpcdiPackageChange();
-      } catch (e) { mpcdi.hint = "上传失败: " + e.message; }
+      } catch (e) { mpcdi.hint = tf("上传失败: %1", e.message); }
       mpcdi.uploading = false;
     }
 
     /** 启用变形融合（本地构建 + 投递渲染线程 + 会话落盘）。 */
     async function enableMpcdi() {
-      mpcdi.hint = "构建中…（解析包 + PFM 降采样，大包需数秒）";
+      mpcdi.hint = t("构建中…（解析包 + PFM 降采样，大包需数秒）");
       try {
         // 自定义摆放=mosaic：slots 行优先（空串=空格）+ cols/rows；
         // 自动排列=预设 mode（grid/row/column/cols2~4）。
@@ -2335,9 +2346,9 @@ const app = createApp({
         });
         mpcdi.status = r.data || r;
         mpcdi.hint = mpcdi.status && mpcdi.status.enabled
-          ? "已启用——重启 display 后自动恢复"
-          : "启用失败";
-      } catch (e) { mpcdi.hint = "启用失败: " + e.message; }
+          ? t("已启用——重启 display 后自动恢复")
+          : t("启用失败");
+      } catch (e) { mpcdi.hint = tf("启用失败: %1", e.message); }
     }
 
     /** 停用（撤几何 + 落盘关闭态；渲染端回落场景手动网格）。 */
@@ -2345,8 +2356,8 @@ const app = createApp({
       try {
         const r = await api("/api/v1/mpcdi/disable", { method: "POST" });
         mpcdi.status = r.data || r;
-        mpcdi.hint = "已停用";
-      } catch (e) { mpcdi.hint = "停用失败: " + e.message; }
+        mpcdi.hint = t("已停用");
+      } catch (e) { mpcdi.hint = tf("停用失败: %1", e.message); }
     }
 
     // 设置浮层打开时顺带刷新（首次进入即见状态；不阻塞设置页渲染）
@@ -2391,6 +2402,11 @@ const app = createApp({
 
 // 组件内错误兜底：Vue prod 吞掉 setup/render 异常（console.error 而已，
 // 不触发 window.onerror）——没有这条，整个 #app 只会静默渲染成空注释。
+app.config.globalProperties.t = t;
+app.config.globalProperties.tf = tf;
+app.config.globalProperties.webLang = getLang();
+app.config.globalProperties.setWebLang = setLang;
+
 app.config.errorHandler = (err, _inst, info) =>
   showFatal(`Vue: ${err && err.message ? err.message : err} @ ${info}`);
 app.mount("#app");
