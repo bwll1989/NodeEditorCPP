@@ -72,12 +72,12 @@
           <div class="panel-head" :title="t('点击折叠 / 展开时间轴面板')" @click="ui.secTl = !ui.secTl">
             <span class="chev" aria-hidden="true">▾</span>
             <h2>{{ t("时间轴") }}</h2>
-            <span class="ph-actions">
-              <button :title="t('新建空白时间轴')" @click.stop="newTimeline">＋{{ t("新建") }}</button>
-              <label class="upload-btn" :title="t('导入 .show 工程（编辑器工程文件，独立模式）')" @click.stop>{{ t("导入") }}<input type="file" accept=".show,application/json" hidden @change="importShow"></label>
-            </span>
           </div>
           <div class="panel-body" v-show="ui.secTl">
+            <span class="ph-actions">
+              <button :title="t('新建空白时间轴')" @click="newTimeline">＋{{ t("新建") }}</button>
+              <label class="upload-btn" :title="t('导入 .show 工程（编辑器工程文件，独立模式）')">{{ t("导入") }}<input type="file" accept=".show,application/json" hidden @change="importShow"></label>
+            </span>
             <ul id="tl-list">
               <li v-if="!timelines.length" class="empty-hint">{{ t("暂无时间轴——点击「＋新建」或导入 .show 工程") }}</li>
               <li v-for="tl in timelines" :key="tl.id" :class="{ sel: tl.id === currentId }"
@@ -109,13 +109,13 @@
           <div class="panel-head" :title="t('点击折叠 / 展开媒体库面板')" @click="ui.secLib = !ui.secLib">
             <span class="chev" aria-hidden="true">▾</span>
             <h2>{{ t("媒体库") }}</h2>
-            <span class="ph-actions">
-              <button :title="t('添加字幕片段到选中轨道（默认 5s，属性面板可改内容/位置）')" @click.stop="addTextClip()">＋{{ t("字幕") }}</button>
-              <button :title="t('重新扫描素材目录')" @click.stop="refreshLibrary">⟳</button>
-              <label class="upload-btn" :title="t('上传素材文件到素材根目录')" @click.stop>{{ t("上传") }}<input type="file" multiple hidden @change="uploadFiles"></label>
-            </span>
           </div>
           <div class="panel-body" v-show="ui.secLib">
+            <span class="ph-actions">
+              <button :title="t('添加字幕片段到选中轨道（默认 5s，属性面板可改内容/位置）')" @click="addTextClip()">＋{{ t("字幕") }}</button>
+              <button :title="t('重新扫描素材目录')" @click="refreshLibrary">⟳</button>
+              <label class="upload-btn" :title="t('上传素材文件到素材根目录')">{{ t("上传") }}<input type="file" multiple hidden @change="uploadFiles"></label>
+            </span>
             <input id="lib-search" type="search" :placeholder="t('搜索素材…')" v-model="libQuery">
             <ul id="lib-list">
               <li v-if="!library.length" class="empty-hint">{{ libQuery ? t('没有匹配的素材——换个关键词试试') : t('素材库为空——点击「上传」添加素材') }}</li>

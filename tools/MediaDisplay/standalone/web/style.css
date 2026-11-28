@@ -253,8 +253,6 @@ button.primary:hover { background: #3D5D1B; border-color: #3D5D1B; color: #fff; 
    paper-3 底（与轨道名牌列同语言）+ 墨色大字标题 + 深绿箭头；hover 整行加深 */
 .panel-head {
   display: flex; align-items: center; gap: 6px; padding: 8px 12px;
-  /* 窄侧栏（英文标题 + 3 按钮）装不下时，按钮组整组换行；不再挤压标题/按钮文字 */
-  flex-wrap: wrap; row-gap: 5px;
   cursor: pointer; user-select: none; flex: none;
   background: var(--paper-3);
   border-bottom: 1px solid var(--line);
@@ -273,9 +271,12 @@ button.primary:hover { background: #3D5D1B; border-color: #3D5D1B; color: #fff; 
   color: var(--ink); font-weight: 700;
   letter-spacing: .05em;
 }
-/* 面板头按钮整组包在 .ph-actions 里：宽不够时整组换到第二行（标题独占首行），
-   组内按钮各自不折行；避免逐个按钮换行把组拆散（Upload 单独掉一行） */
-.ph-actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; margin-left: auto; }
+/* 操作按钮组放在 panel-body 顶部（标题下一行）：折叠时随 body 一起隐藏，
+   展开时独占一行不挤压标题；窄侧栏装不下时整组换行，组内按钮各自不折行 */
+.ph-actions {
+  display: flex; align-items: center; gap: 6px; flex: 0 0 auto;
+  flex-wrap: wrap; padding: 8px 12px 6px;
+}
 .ph-actions button, .ph-actions .upload-btn { white-space: nowrap; }
 /* 片段属性标题行右侧：当前选中片段名（弱化小字，选中即有反馈） */
 .panel-head .ph-sub {
@@ -986,7 +987,7 @@ input.inline-rename {
 
   /* 触控目标放大（列表行/迷你按钮）+ 输入 16px 防 iOS 聚焦自动放大 */
   .panel-head { padding: 10px 10px 8px; }
-  .panel-head button, .panel-head .upload-btn { height: 30px; }
+  .ph-actions button, .ph-actions .upload-btn { height: 30px; }
   #tl-list li, #lib-list li { padding: 10px 8px; }
   #tl-list .mini { height: 26px; padding: 1px 8px; opacity: .6; }  /* 触屏无 hover：加亮保可点 */
   #lib-list li { padding: 10px 8px; }
