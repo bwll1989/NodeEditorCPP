@@ -159,13 +159,13 @@ export class FlowViewEditor extends LitElement {
             <input
               type="text"
               .value=${this._title}
-              placeholder=t("例如：客厅")
+              placeholder=${t("例如：客厅")}
               @input=${this._onTitleInput}
             />
           </label>
 
           <ha-icon-picker
-            label=t("图标")
+            label=${t("图标")}
             .value=${this._icon}
             @icon-changed=${(ev: CustomEvent<{ value: string }>) => {
               ev.stopPropagation();

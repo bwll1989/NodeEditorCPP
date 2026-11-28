@@ -70,7 +70,7 @@ export class FlowManualActionForm extends LitElement {
           <input
             type="text"
             .value=${this._name}
-            placeholder=t("留空则用地址")
+            placeholder=${t("留空则用地址")}
             ?disabled=${this._adding}
             @input=${(ev: Event) => {
               this._name = (ev.target as HTMLInputElement).value;

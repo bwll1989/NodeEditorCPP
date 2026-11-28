@@ -202,7 +202,7 @@ export class FlowCardPickerItem extends LitElement {
           ${this._previewState === "ready"
             ? html`<div class="preview-inner"></div>`
             : this._previewState === "loading"
-              ? html`<div class="loading" aria-label=t("加载预览")></div>`
+              ? html`<div class="loading" aria-label=${t("加载预览")}></div>`
               : html`
                   <div class="preview-icon">
                     <ha-icon .icon=${this.icon}></ha-icon>
@@ -498,7 +498,7 @@ export class FlowCardPicker extends LitElement {
             <ha-icon-button
               class="close"
               .path=${mdiClose}
-              label=t("关闭")
+              label=${t("关闭")}
               @click=${this._close}
             ></ha-icon-button>
             <h2>${t("添加到仪表板")}</h2>
@@ -509,7 +509,7 @@ export class FlowCardPicker extends LitElement {
               <ha-svg-icon class="search-icon" .path=${mdiMagnify}></ha-svg-icon>
               <input
                 type="search"
-                placeholder=t("搜索卡片")
+                placeholder=${t("搜索卡片")}
                 .value=${this._query}
                 @input=${this._onSearchInput}
               />

@@ -155,7 +155,7 @@ export class FlowCardEditor extends LitElement {
         <div class="dialog">
           <header class="header">
             <h3>${tf("%1 卡片配置", this._cardTypeName())}</h3>
-            <button type="button" class="close" @click=${this._close} aria-label=t("关闭")>×</button>
+            <button type="button" class="close" @click=${this._close} aria-label=${t("关闭")}>×</button>
           </header>
 
           <nav class="tabs">

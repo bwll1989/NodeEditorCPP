@@ -156,7 +156,7 @@ export class FlowActionLibrary extends LitElement {
           <button
             type="button"
             class="remove"
-            title=t("删除")
+            title=${t("删除")}
             aria-label=${tf("删除 %1", name)}
             ?disabled=${anyBusy}
             @click=${() => void this._remove(action)}

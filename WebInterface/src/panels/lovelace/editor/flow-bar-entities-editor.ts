@@ -48,7 +48,7 @@ export class FlowBarEntitiesEditor extends LitElement {
                   <ha-entity-picker
                     compact
                     label=""
-                    placeholder=t("动作")
+                    placeholder=${t("动作")}
                     .value=${item.entity ?? ""}
                     @value-changed=${(ev: CustomEvent<EntityPickerValueChangedDetail>) => {
                       ev.stopPropagation();
@@ -62,14 +62,14 @@ export class FlowBarEntitiesEditor extends LitElement {
                     class="name"
                     type="text"
                     .value=${item.name ?? ""}
-                    placeholder=t("名称")
+                    placeholder=${t("名称")}
                     @input=${(ev: Event) =>
                       this._patch(index, { name: (ev.target as HTMLInputElement).value })}
                   />
                   <ha-color-picker
                     compact
                     hideHelper
-                    label=t("颜色")
+                    label=${t("颜色")}
                     .value=${item.color ?? ""}
                     @color-changed=${(ev: CustomEvent<{ value: string }>) => {
                       ev.stopPropagation();
@@ -79,8 +79,8 @@ export class FlowBarEntitiesEditor extends LitElement {
                   <button
                     type="button"
                     class="remove"
-                    aria-label=t("删除")
-                    title=t("删除")
+                    aria-label=${t("删除")}
+                    title=${t("删除")}
                     @click=${() => this._remove(index)}
                   >
                     ×

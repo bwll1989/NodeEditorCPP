@@ -1,5 +1,6 @@
 import { css, html, LitElement } from "lit";
 import { customElement, property } from "lit/decorators.js";
+import { t } from "../../common/i18n/i18n";
 import type { Flow } from "../../types";
 import "../../components/ha-card";
 import "../lovelace/editor/flow-action-library";
@@ -15,15 +16,15 @@ export class FlowActionsPanel extends LitElement {
         <div class="wrapper">
           <ha-card>
             <div class="card-body">
-              <h2 class="card-title">动作库</h2>
-              <p class="help">管理已发布到网页的控制地址，可删除错误或不需要的动作；点击「测试」可向地址发送一次测试值。</p>
+              <h2 class="card-title">${t("动作库")}</h2>
+              <p class="help">${t("管理已发布到网页的控制地址，可删除错误或不需要的动作；点击「测试」可向地址发送一次测试值。")}</p>
               <flow-action-library .flow=${this.flow}></flow-action-library>
             </div>
           </ha-card>
 
           <ha-card>
             <div class="card-body">
-              <h2 class="card-title">手动添加</h2>
+              <h2 class="card-title">${t("手动添加")}</h2>
               <flow-manual-action-form></flow-manual-action-form>
             </div>
           </ha-card>

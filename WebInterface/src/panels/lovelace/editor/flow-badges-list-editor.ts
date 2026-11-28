@@ -364,7 +364,7 @@ export class FlowBadgesListEditor extends LitElement {
               <span>${t("名称")}</span>
               <input
                 .value=${String(badge.name ?? "")}
-                placeholder=t("留空则使用实体名")
+                placeholder=${t("留空则使用实体名")}
                 @input=${(ev: Event) =>
                   this._patch(index, { name: (ev.target as HTMLInputElement).value })}
               />
@@ -385,14 +385,14 @@ export class FlowBadgesListEditor extends LitElement {
         : nothing}
       <div class="appearance">
         <ha-icon-picker
-          label=t("图标")
+          label=${t("图标")}
           .value=${String(badge.icon ?? "")}
           placeholder=${this._entityIcon(type)}
           @icon-changed=${(ev: CustomEvent<{ value: string }>) =>
             this._patch(index, { icon: ev.detail.value })}
         ></ha-icon-picker>
         <ha-color-picker
-          label=t("颜色")
+          label=${t("颜色")}
           .value=${String(badge.color ?? "")}
           ?includeState=${type === "entity"}
           @color-changed=${(ev: CustomEvent<{ value: string }>) =>
@@ -471,7 +471,7 @@ export class FlowBadgesListEditor extends LitElement {
         <span>${t("文字")}</span>
         <input
           .value=${String(badge.text ?? badge.name ?? "")}
-          placeholder=t("触发")
+          placeholder=${t("触发")}
           @input=${(ev: Event) =>
             this._patch(index, { text: (ev.target as HTMLInputElement).value })}
         />
@@ -594,7 +594,7 @@ export class FlowBadgesListEditor extends LitElement {
                         <div class="actions">
                           <button
                             type="button"
-                            title=t("上移")
+                            title=${t("上移")}
                             ?disabled=${selected <= 0}
                             @click=${() => this._move(selected, -1)}
                           >
@@ -602,7 +602,7 @@ export class FlowBadgesListEditor extends LitElement {
                           </button>
                           <button
                             type="button"
-                            title=t("下移")
+                            title=${t("下移")}
                             ?disabled=${selected >= this.badges.length - 1}
                             @click=${() => this._move(selected, 1)}
                           >
@@ -610,7 +610,7 @@ export class FlowBadgesListEditor extends LitElement {
                           </button>
                           <button
                             type="button"
-                            title=t("复制")
+                            title=${t("复制")}
                             @click=${() => this._duplicate(selected)}
                           >
                             <ha-icon icon="mdi:content-copy"></ha-icon>
@@ -618,7 +618,7 @@ export class FlowBadgesListEditor extends LitElement {
                           <button
                             type="button"
                             class="danger"
-                            title=t("删除")
+                            title=${t("删除")}
                             @click=${() => this._remove(selected)}
                           >
                             <ha-icon icon="mdi:delete"></ha-icon>

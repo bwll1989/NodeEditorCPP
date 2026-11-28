@@ -48,7 +48,7 @@ export class FlowStatusEntitiesEditor extends LitElement {
                   <ha-entity-picker
                     compact
                     label=""
-                    placeholder=t("动作")
+                    placeholder=${t("动作")}
                     .value=${item.entity ?? ""}
                     @value-changed=${(ev: CustomEvent<EntityPickerValueChangedDetail>) => {
                       ev.stopPropagation();
@@ -62,13 +62,13 @@ export class FlowStatusEntitiesEditor extends LitElement {
                     class="name"
                     type="text"
                     .value=${item.name ?? ""}
-                    placeholder=t("名称")
+                    placeholder=${t("名称")}
                     @input=${(ev: Event) =>
                       this._patch(index, { name: (ev.target as HTMLInputElement).value })}
                   />
                   <ha-icon-picker
                     compact
-                    label=t("图标")
+                    label=${t("图标")}
                     .value=${item.icon ?? ""}
                     @icon-changed=${(ev: CustomEvent<{ value: string }>) => {
                       ev.stopPropagation();
@@ -78,8 +78,8 @@ export class FlowStatusEntitiesEditor extends LitElement {
                   <button
                     type="button"
                     class="remove"
-                    aria-label=t("删除")
-                    title=t("删除")
+                    aria-label=${t("删除")}
+                    title=${t("删除")}
                     @click=${() => this._remove(index)}
                   >
                     ×

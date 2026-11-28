@@ -115,11 +115,11 @@ export class FlowSectionEditor extends LitElement {
           ${this._backgroundEnabled
             ? html`
                 <ha-color-picker
-                  label=t("背景颜色")
+                  label=${t("背景颜色")}
                   .value=${this._pickerColor()}
                   ?includeState=${false}
                   ?includeDefault=${true}
-                  defaultLabel=t("默认")
+                  defaultLabel=${t("默认")}
                   ?hideHelper=${true}
                   @color-changed=${(ev: CustomEvent<{ value: string }>) => {
                     const value = ev.detail.value;

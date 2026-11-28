@@ -296,7 +296,7 @@ export class FlowCardConfigEditor extends LitElement {
             <input
               type="text"
               .value=${String(data[schema.name] ?? "")}
-              placeholder=t("https://… 或选择本地图片")
+              placeholder=${t("https://… 或选择本地图片")}
               @input=${(ev: Event) =>
                 this._setField(schema.name, (ev.target as HTMLInputElement).value)}
             />

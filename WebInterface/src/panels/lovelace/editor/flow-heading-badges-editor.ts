@@ -1,5 +1,6 @@
 import { css, html, LitElement } from "lit";
 import { customElement, property } from "lit/decorators.js";
+import { t } from "../../../common/i18n/i18n";
 import type { LovelaceHeadingBadgeConfig } from "../../../types";
 import "./flow-badges-list-editor";
 
@@ -22,8 +23,8 @@ export class FlowHeadingBadgesEditor extends LitElement {
     return html`
       <flow-badges-list-editor
         mode="heading"
-        label=t("徽章")
-        emptyText=t("可添加状态徽章（只读）或控制徽章（点击操作）")
+        label=${t("徽章")}
+        emptyText=${t("可添加状态徽章（只读）或控制徽章（点击操作）")}
         .badges=${this.badges}
         @badges-changed=${this._onChanged}
       ></flow-badges-list-editor>
