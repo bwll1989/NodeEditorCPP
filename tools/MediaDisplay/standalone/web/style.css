@@ -253,6 +253,8 @@ button.primary:hover { background: #3D5D1B; border-color: #3D5D1B; color: #fff; 
    paper-3 底（与轨道名牌列同语言）+ 墨色大字标题 + 深绿箭头；hover 整行加深 */
 .panel-head {
   display: flex; align-items: center; gap: 6px; padding: 8px 12px;
+  /* 窄侧栏（英文标题 + 3 按钮）装不下时，按钮组整组换行；不再挤压标题/按钮文字 */
+  flex-wrap: wrap; row-gap: 5px;
   cursor: pointer; user-select: none; flex: none;
   background: var(--paper-3);
   border-bottom: 1px solid var(--line);
@@ -266,10 +268,15 @@ button.primary:hover { background: #3D5D1B; border-color: #3D5D1B; color: #fff; 
 }
 .panel.closed .chev { transform: rotate(-90deg); }
 .panel-head h2 {
-  margin: 0; font-size: 13px; flex: 1;
+  margin: 0; font-size: 13px; flex: 1 1 auto; min-width: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   color: var(--ink); font-weight: 700;
   letter-spacing: .05em;
 }
+/* 面板头按钮整组包在 .ph-actions 里：宽不够时整组换到第二行（标题独占首行），
+   组内按钮各自不折行；避免逐个按钮换行把组拆散（Upload 单独掉一行） */
+.ph-actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; margin-left: auto; }
+.ph-actions button, .ph-actions .upload-btn { white-space: nowrap; }
 /* 片段属性标题行右侧：当前选中片段名（弱化小字，选中即有反馈） */
 .panel-head .ph-sub {
   flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
