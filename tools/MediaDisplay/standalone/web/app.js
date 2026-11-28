@@ -1080,13 +1080,13 @@ const app = createApp({
       refreshTimelines();
     }
 
-    async function deleteTimeline(t) {
-      if (!confirm(tf("删除时间轴「%1」？", t.name || t.id))) return;
+    async function deleteTimeline(tl) {
+      if (!confirm(tf("删除时间轴「%1」？", tl.name || tl.id))) return;
       cancelAutoSave();   // 防止删除后防抖定时器再 PUT 已删文档（404 噪音）
       try {
-        await api(`/api/v1/timelines/${enc(t.id)}`, { method: "DELETE" });
+        await api(`/api/v1/timelines/${enc(tl.id)}`, { method: "DELETE" });
       } catch (err) { opFail(t("删除失败"), err); return; }   // [W3]
-      if (currentId.value === t.id) { currentId.value = null; doc.value = null; rebuildVis(); }
+      if (currentId.value === tl.id) { currentId.value = null; doc.value = null; rebuildVis(); }
       refreshTimelines();
     }
 
@@ -1504,9 +1504,9 @@ const app = createApp({
       // Delete = 删除选中片段（与属性面板"删除片段"按钮同路径）。
       // 焦点在输入控件时完全让位：输入框中的空格/Delete 必须留给文本编辑。
       window.addEventListener("keydown", (e) => {
-        const t = e.target;
-        const typing = t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" ||
-          t.tagName === "SELECT" || t.isContentEditable);
+        const keyTarget = e.target;
+        const typing = keyTarget && (keyTarget.tagName === "INPUT" || keyTarget.tagName === "TEXTAREA" ||
+          keyTarget.tagName === "SELECT" || keyTarget.isContentEditable);
         if (typing) return;
         if (e.code === "Space") {
           e.preventDefault();                   // 防页面滚动 / 按钮默认点击

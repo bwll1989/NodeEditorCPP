@@ -78,24 +78,24 @@
           <div class="panel-body" v-show="ui.secTl">
             <ul id="tl-list">
               <li v-if="!timelines.length" class="empty-hint">{{ t("暂无时间轴——点击「＋新建」或导入 .show 工程") }}</li>
-              <li v-for="t in timelines" :key="t.id" :class="{ sel: t.id === currentId }"
-                  @click="openTimeline(t.id)">
-                <span class="tl-name" :title="t.id + t('（双击重命名）')"
-                      @dblclick.stop="startRenameTimeline(t)">
-                  <input v-if="renamingTl === t.id" class="inline-rename" v-model="renameDraft"
+              <li v-for="tl in timelines" :key="tl.id" :class="{ sel: tl.id === currentId }"
+                  @click="openTimeline(tl.id)">
+                <span class="tl-name" :title="tl.id + t('（双击重命名）')"
+                      @dblclick.stop="startRenameTimeline(tl)">
+                  <input v-if="renamingTl === tl.id" class="inline-rename" v-model="renameDraft"
                          :title="t('Enter 确认 · Esc 或点击其他位置取消')"
                          @keyup.enter="commitRenameTimeline" @keyup.esc="cancelRenameTimeline"
                          @blur="cancelRenameTimeline" @click.stop @dblclick.stop>
-                  <template v-else>{{ t.name || t.id }}</template>
+                  <template v-else>{{ tl.name || tl.id }}</template>
                 </span>
                 <span class="tl-badges">
-                  <button class="mini" :title="t('重命名')" @click.stop="startRenameTimeline(t)">✎</button>
-                  <button class="mini" :title="t('设为开机默认')" @click.stop="setDefault(t.id)">★</button>
-                  <button class="mini" :title="t('导出为 .show 工程（编辑器可打开）')" @click.stop="exportShow(t)">⤓</button>
-                  <button class="mini danger" :title="t('删除')" @click.stop="deleteTimeline(t)">✕</button>
-                  <span v-if="t.loop" class="badge" :title="t('循环播放')">{{ t("循") }}</span>
-                  <span v-if="t.is_default" class="badge" :title="t('开机默认')">{{ t("默认") }}</span>
-                  <span v-if="t.is_active" class="badge act" :title="t('播放中')">{{ t("播") }}</span>
+                  <button class="mini" :title="t('重命名')" @click.stop="startRenameTimeline(tl)">✎</button>
+                  <button class="mini" :title="t('设为开机默认')" @click.stop="setDefault(tl.id)">★</button>
+                  <button class="mini" :title="t('导出为 .show 工程（编辑器可打开）')" @click.stop="exportShow(tl)">⤓</button>
+                  <button class="mini danger" :title="t('删除')" @click.stop="deleteTimeline(tl)">✕</button>
+                  <span v-if="tl.loop" class="badge" :title="t('循环播放')">{{ t("循") }}</span>
+                  <span v-if="tl.is_default" class="badge" :title="t('开机默认')">{{ t("默认") }}</span>
+                  <span v-if="tl.is_active" class="badge act" :title="t('播放中')">{{ t("播") }}</span>
                 </span>
               </li>
             </ul>
