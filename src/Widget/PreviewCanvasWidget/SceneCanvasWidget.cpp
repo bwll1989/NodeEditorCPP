@@ -1096,11 +1096,12 @@ void SceneCanvasWidget::addScreen() {
     };
     scr.id = "scr-" + std::to_string(n);
     while (idClash(scr.id)) scr.id = "scr-" + std::to_string(++n);
-    // 默认几何：960×540，阶梯排布（避免完全重叠）
-    scr.x = 60.0 * ((n - 1) % 4) + 20.0;
-    scr.y = 60.0 * (((n - 1) / 4) % 4) + 20.0;
-    scr.w = 960;
-    scr.h = 540;
+    // 默认几何：1920×1200 @ (0,0)（2026-11-30 用户定案：与现场屏规格
+    // 一致，画布原点起铺；多屏重叠由用户拖拽自行错开）
+    scr.x = 0.0;
+    scr.y = 0.0;
+    scr.w = 1920;
+    scr.h = 1200;
     // 显示端绑定默认值：player-N（编号与屏幕对齐）@ 本机 17100——仅供
     // 对话框预填，用户可直接改成远端 IP/端口/配对码
     scr.player_id = "player-" + std::to_string(n);

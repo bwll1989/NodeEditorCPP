@@ -75,13 +75,13 @@ ScreenPropertyDialog::ScreenPropertyDialog(Screen& screen,
     w_->setRange(1.0, 8192.0);
     w_->setDecimals(1);
     w_->setSingleStep(10.0);
-    w_->setValue(screen.w > 0 ? screen.w : 960.0);
+    w_->setValue(screen.w > 0 ? screen.w : 1920.0); // 兜底对齐添加流默认（2026-11-30）
 
     h_ = new FloatDragValueWidget(form_box);
     h_->setRange(1.0, 8192.0);
     h_->setDecimals(1);
     h_->setSingleStep(10.0);
-    h_->setValue(screen.h > 0 ? screen.h : 540.0);
+    h_->setValue(screen.h > 0 ? screen.h : 1200.0); // 兜底对齐添加流默认（2026-11-30）
 
     form->addRow(tr("位置 X："), x_);
     form->addRow(tr("位置 Y："), y_);
