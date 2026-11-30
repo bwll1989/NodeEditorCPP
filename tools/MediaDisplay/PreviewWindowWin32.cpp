@@ -148,13 +148,13 @@ void drawAssetProgress(HDC dc, const RECT& client) {
     const int bar_h = 44;
     RECT bar{client.left, client.bottom - bar_h, client.right, client.bottom};
 
-    // ---- 1. 状态文本：同步媒体 2/5 · media/demo.mp4（45.2%）--------------
+    // ---- 1. 状态文本：Syncing assets 2/5 · media/demo.mp4 (45.2%) -------
     // 透明底可读性：黑影 (+1,+1) 勾边 + 纯白主字（对位输出 OSD 的白字语义）
     wchar_t head[64];
     if (total > 0)
-        std::swprintf(head, 64, L"同步媒体 %d/%d", done, total);
+        std::swprintf(head, 64, L"Syncing assets %d/%d", done, total);
     else
-        std::swprintf(head, 64, L"同步媒体…");
+        std::swprintf(head, 64, L"Syncing assets...");
     std::wstring line = head;
     if (!text.empty()) {
         line += L" · " + text;

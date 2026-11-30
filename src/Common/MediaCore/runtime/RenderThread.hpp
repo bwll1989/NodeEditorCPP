@@ -135,7 +135,7 @@ public:
         // ---- 素材同步 OSD（2026-11-16；输出画面叠进度）-------------------
         /// 素材同步状态采样（渲染线程每帧调用一次，读 PlayerRuntime 原子量
         /// ——零锁）。空 = 无 OSD（行为与旧版一致）。active 期间 GL 后端在
-        /// 每帧呈现前把"素材同步中 n/m · xx%"叠在最终输出上（不受输出变形
+        /// 每帧呈现前把"Syncing assets n/m · xx%"叠在最终输出上（不受输出变形
         /// 影响——绘制点在 warpBlit 之后）；就绪后 active=false 自动消失。
         std::function<AssetOsdState()> asset_osd_provider;
 

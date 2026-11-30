@@ -478,10 +478,10 @@ FrameStats RenderThread::renderOnce(std::int64_t now_us) {
             char txt[96];
             if (osd.file_percent >= 0)
                 std::snprintf(txt, sizeof(txt),
-                              "素材同步中 %d/%d · %d%%", osd.done,
+                              "Syncing assets %d/%d · %d%%", osd.done,
                               osd.total, osd.file_percent);
             else
-                std::snprintf(txt, sizeof(txt), "素材同步中 %d/%d",
+                std::snprintf(txt, sizeof(txt), "Syncing assets %d/%d",
                               osd.done, osd.total);
             backend_->setOsd(
                 txt, static_cast<float>(osd.done) /
