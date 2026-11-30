@@ -60,10 +60,27 @@ public:
     /// 会话时刻提供者（渲染线程每帧写入的栅格时刻——解码目标与之对齐）
     using TimeProvider = std::function<std::int64_t()>;
 
+    /// 生效 id 提供者（指派模型 2026-11-30）：与渲染线程同源——每拍取
+    /// effectiveId()（id_fn_ 非空取值/空回退 cfg_.player_id 的完整逻辑
+    /// 由调用方闭包），指派换 id 后下一拍立即跟随。
+    using IdProvider = std::function<std::string()>;
+
     /// \param scheduler  媒体源调度器（与渲染线程共享；表操作自带锁）
-    /// \param player_id  本机 Player 标识（绘制列表按本机屏过滤）
-    DecodeDriver(MediaScheduler& scheduler, std::string player_id)
-        : scheduler_(scheduler), player_id_(std::move(player_id)) {}
+    /// \param player_id  本机 Player 标识（id_fn 为空时的回退快照——仅
+    ///                   测试直构路径；真实运行必须注入 id_fn）
+    /// \param id_fn      生效 id 提供者（空 = 回退 player_id 快照）
+    ///
+    /// 【指派换 id 黑屏修复 2026-11-30】player_id 原为构造时快照且是
+    /// buildDrawList 的屏过滤键——Editor 指派 id ≠ 本地标签时（首次
+    /// 部署/config.ini 未写回指派 id），本线程 items 恒空 → 永不
+    /// ensureSource/produce → 渲染侧 items=1 drawn=0 no_frame=1 恒黑
+    /// （素材照常拉取就绪——素材过滤 2026-11-12 已改用 effectiveId，
+    /// 唯解码驱动链漏改）。修复 = 与渲染线程同源每拍取生效 id。
+    DecodeDriver(MediaScheduler& scheduler, std::string player_id,
+                 IdProvider id_fn = {})
+        : scheduler_(scheduler),
+          player_id_(std::move(player_id)),
+          id_fn_(std::move(id_fn)) {}
 
     DecodeDriver(const DecodeDriver&) = delete;
     DecodeDriver& operator=(const DecodeDriver&) = delete;
@@ -161,8 +178,16 @@ private:
 
         // 绘制列表：与渲染线程同一纯函数（画布 1:1，只消费 media_us/asset
         // ——输出矩形与解码无关；本机屏过滤/覆盖判断/可见性与渲染一致）
+        // 【指派换 id 2026-11-30】屏过滤 id 每拍取生效 id（与渲染线程
+        // effectiveId() 同源闭包）——指派换 id 后下一拍（≤100ms）立即
+        // 跟随，不再依赖构造时快照（快照仅 id_fn 为空/返回空时兜底）。
+        std::string pid = player_id_;
+        if (id_fn_) {
+            const std::string v = id_fn_();
+            if (!v.empty()) pid = std::move(v);
+        }
         const std::vector<DrawItem> items = buildDrawList(
-            *scene, player_id_,
+            *scene, pid,
             scene->canvas_w > 0 ? static_cast<int>(scene->canvas_w) : 1,
             scene->canvas_h > 0 ? static_cast<int>(scene->canvas_h) : 1,
             t, FitMode::Stretch);
@@ -213,7 +238,8 @@ private:
     }
 
     MediaScheduler& scheduler_;      ///< 与渲染线程共享（源表锁内并发）
-    std::string      player_id_;     ///< 本机 Player 标识（屏过滤键）
+    std::string      player_id_;     ///< 本机 Player 标识（id_fn_ 空时兜底）
+    IdProvider       id_fn_;         ///< 生效 id 提供者（每拍取；空=回退快照）
     SceneProvider    scene_fn_;      ///< 场景快照（start 注入）
     TimeProvider     time_fn_;       ///< 会话时刻（start 注入）
 

@@ -123,10 +123,17 @@ RenderThread::RenderThread(Config cfg, SceneProvider scene_fn,
       serial_fn_(std::move(serial_fn)),
       id_fn_(std::move(id_fn)),
       scheduler_(factory_), // scheduler_ 持 factory_ 引用（构造序已保证）
-      driver_(scheduler_, cfg_.player_id) { // 驱动线程共享同一调度器
-    // 【id 说明】driver_ 的 id 是构造时快照（仅诊断日志用）；选屏行为
-    // 的 id 在 renderOnce 每帧经 effectiveId() 取——指派换 id 后渲染
-    // 立即跟随（无需重建本线程/驱动线程）。
+      driver_(scheduler_, cfg_.player_id,
+              [this] { return effectiveId(); }) { // 驱动线程共享同一调度器
+    // 【id 说明 2026-11-30 修正】driver_ 的屏过滤 id 此前误注为"仅诊断
+    // 日志用"——实为 buildDrawList 的选屏键（DecodeDriver::driveOnce）。
+    // 构造时快照 cfg_.player_id（本地标签）在 Editor 指派 id ≠ 本地标签
+    // 时（首次部署/config.ini 未写回指派 id）导致驱动线程 items 恒空 →
+    // 永不 ensureSource/produce → 素材同步完成后仍恒黑（渲染侧
+    // items=1 drawn=0 no_frame=1；素材过滤 2026-11-12 已改 effectiveId，
+    // 唯解码驱动链漏改）。现传入与渲染线程同源的 effectiveId() 闭包
+    // （含"空回退 cfg_.player_id"逻辑），指派换 id 后下一拍立即跟随。
+    // 快照仅保留作 id_fn_ 的兜底（测试直构路径）。
 
     // ---- 运行期默认装配：素材根目录非空 → 注册 FFmpeg 视频源 ----
     // 捕获 assets_root 值拷贝：creator 生命周期与工厂一致，避免悬垂。

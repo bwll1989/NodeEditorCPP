@@ -563,6 +563,16 @@ bool GlRenderer::ensureNv12Textures(int w, int h) {
     if (w <= 0 || h <= 0) return false;
     if (w == tex_y_w_ && h == tex_y_h_) return true; // 已就绪（同尺寸复用）
 
+    // 【排空陈旧 GL 错误 2026-11-30】glGetError 是粘滞队列——上游调用
+    // （interop 探测/首帧前的各类 GL 调用）残留的错误会被下方"分配校验"
+    // 消费，把【成功的分配】误判为失败（实测 RTX 3050 Ti 首帧 0x502
+    // INVALID_OPERATION 误报 → GPU 交付冤枉降级 + 协商翻转）。协商翻转
+    // 后解码端槽帧若为翻转前发布的 GpuCudaNv12 且播放头静止（不产生新
+    // 解码），槽中 GPU 帧永驻 → 渲染端 gpu_dead_ 快速失败恒黑（症状即
+    // "同步完成后黑屏、重启才显示"）。先清错误栈，保证校验只反映本次
+    // 分配的真实结果。
+    while (gl::glGetError() != gl::GL_NO_ERROR) {}
+
     // ---- 存储（重）分配：immutable（glTexStorage2D）-----------------------
     // 【immutable 必要性】CUDA interop 注册对 mutable RG8 纹理返回
     // invalid value（实测驱动行为）——glTexStorage2D 分配的不可变存储
@@ -1594,14 +1604,18 @@ void GlRenderer::warpBlit() {
     // q，MPCDI alpha<1 时 uv 被错误放大——互串防御双向幂等。
     gl::glDisableVertexAttribArray(3);
     gl::glVertexAttrib1f(3, 1.0f);
-    // 【P2-1】上传只在 mesh 重建帧发生——内容未变时逐位相同，每帧重传
-    // 数千顶点纯浪费（VBO 内容由上一次上传保持）
-    if (mesh_refill) {
-        gl::glBufferData(
-            gl::GL_ARRAY_BUFFER,
-            static_cast<ptrdiff_t>(warp_mesh_.size() * sizeof(float)),
-            warp_mesh_.data(), gl::GL_DYNAMIC_DRAW);
-    }
+    // 【P2-1】上传原本只在 mesh 重建帧发生——【致命 bug 2026-11-30 复现
+    // 实证】drawQuad 与本函数共用 vbo_:drawQuad 每帧孤儿式 glBufferData
+    // 重分配为 4 顶点（80 字节），把 mesh 上一次上传的存储孤儿化；本函数
+    // 第二帧起 mesh_refill=false 不再上传 → glDrawArrays 读到的是内容
+    // quad 残留的 4 顶点：TRIANGLES 下 T1=(LT,RT,LB)=左上三角（对角线
+    // 左下→右上）+ uv 仍是素材域（FBO 纹理里图顶在 v=1）→ 上下镜像，
+    // T2 顶点越界 → 右下黑。症状="开手动变形即对角线切半+上下反"。
+    // 每帧重传 ~130KB（6.5K 顶点）孤儿式重分配，与 drawQuad 同款安全。
+    gl::glBufferData(
+        gl::GL_ARRAY_BUFFER,
+        static_cast<ptrdiff_t>(warp_mesh_.size() * sizeof(float)),
+        warp_mesh_.data(), gl::GL_DYNAMIC_DRAW);
     gl::glDrawArrays(gl::GL_TRIANGLES, 0,
                      static_cast<int>(warp_mesh_.size() / 5));
 
