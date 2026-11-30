@@ -11,6 +11,7 @@
 #include "mpcdi/mpcdi_parse.hpp"
 #include "mpcdi/mpcdi_to_warp.hpp"
 #include "runtime/RenderThread.hpp"
+#include "config/IniConfig.hpp" // localAppDataDirectory（UAC 自愈迁移 2026-11-30）
 
 #include <algorithm>
 #include <atomic>
@@ -133,7 +134,96 @@ void MpcdiService::set_paths(const std::string& config_dir) {
         base = parent.empty() ? fs::path(".") : parent;
     }
     config_dir_ = path_to_utf8(base);
-    cache_dir_ = path_to_utf8(base / "mpcdi_cache");
+    // 【默认缓存区迁移 2026-11-30】上传包缓存默认改挂
+    // <文档>\FlowDisplay\mpcdi_cache——与 MediaServer 的 Documents/Flow
+    // 惯例同构，且避开 Program Files 安装位的 UAC 写保护（与素材根迁
+    // 视频库、timelines 迁文档同批）。旧区（config 目录旁 mpcdi_cache，
+    // 含历史升级数据）在"新根 packages/active 均为空"时一次性 copy
+    // （copy 不 move——旧区只读也搬得走；搬过一次新根非空，后续启动
+    // 跳过）；<文档> 不可写时再退 %LOCALAPPDATA%（探针判定）。
+    const std::string legacy_cache = path_to_utf8(base / "mpcdi_cache");
+    const std::string docs = ms::config::documentsDirectory();
+    cache_dir_ = docs.empty()
+                     ? legacy_cache
+                     : path_to_utf8(utf8_to_path(docs) / "FlowDisplay" /
+                                    "mpcdi_cache");
+    if (docs.empty())
+        std::fprintf(stderr,
+                     "[mpcdi] 警告：文档目录解析失败，上传缓存回退配置"
+                     "目录旁（%s；Program Files 安装位可能不可写）\n",
+                     cache_dir_.c_str());
+    // 探针判定（create_directories 对"已存在目录"返回成功，不能证明
+    // 可写——真实写入才知道）。
+    const auto probe_writable = [](const fs::path& dir) {
+        std::error_code pec;
+        fs::create_directories(dir, pec);
+        if (pec) return false;
+        auto probe = dir / "._write_probe";
+        std::ofstream ofs(probe, std::ios::binary | std::ios::trunc);
+        if (!ofs) return false;
+        ofs.close();
+        fs::remove(probe, pec);
+        return true;
+    };
+    const auto dir_empty = [](const fs::path& dir) {
+        std::error_code dec;
+        if (!fs::exists(dir, dec) || dec) return true;
+        for (fs::directory_iterator it(dir, dec), end;
+             !dec && it != end; it.increment(dec))
+            return false;  // 有任何条目即非空
+        return true;
+    };
+    const bool cache_ok =
+        probe_writable(utf8_to_path(cache_dir_) / "packages") &&
+        probe_writable(utf8_to_path(cache_dir_) / "active");
+    if (!cache_ok) {
+        const std::string lad = ms::config::localAppDataDirectory();
+        if (!lad.empty()) {
+            const std::string new_cache =
+                path_to_utf8(utf8_to_path(lad) / "FlowDisplay" /
+                             "mpcdi_cache");
+            std::error_code mec;
+            fs::create_directories(utf8_to_path(new_cache) / "packages",
+                                   mec);
+            fs::create_directories(utf8_to_path(new_cache) / "active", mec);
+            if (!mec) {
+                std::fprintf(stderr,
+                             "[mpcdi] 缓存目录不可写（%s）→ 已迁移用户"
+                             "数据目录：%s\n",
+                             cache_dir_.c_str(), new_cache.c_str());
+                cache_dir_ = new_cache;
+            }
+        }
+        // localAppData 也失败：保持原 cache_dir_（后续上传报错可见，
+        // 不静默吞掉——与素材根"宁可显著警告"同语义）。
+    }
+    // 一次性迁移：旧区（exe/config 旁 mpcdi_cache）包与 active 状态
+    // copy 到新根（新根为空才搬；来源==新根时跳过防自拷）。
+    if (legacy_cache != cache_dir_) {
+        const auto dst = utf8_to_path(cache_dir_);
+        if (dir_empty(dst / "packages") && dir_empty(dst / "active")) {
+            for (const char* sub : {"packages", "active"}) {
+                const auto src_root = utf8_to_path(legacy_cache) / sub;
+                const auto dst_root = dst / sub;
+                std::error_code cec;
+                fs::create_directories(dst_root, cec);
+                if (!fs::exists(src_root)) continue;
+                for (auto& e : fs::directory_iterator(src_root)) {
+                    if (e.is_directory()) {
+                        fs::copy(e.path(), dst_root / e.path().filename(),
+                                 fs::copy_options::recursive |
+                                     fs::copy_options::overwrite_existing,
+                                 cec);
+                    } else if (e.is_regular_file()) {
+                        fs::copy_file(e.path(),
+                                      dst_root / e.path().filename(),
+                                      fs::copy_options::overwrite_existing,
+                                      cec);
+                    }
+                }
+            }
+        }
+    }
     std::error_code ec;
     fs::create_directories(utf8_to_path(cache_dir_) / "packages", ec);
     fs::create_directories(utf8_to_path(cache_dir_) / "active", ec);

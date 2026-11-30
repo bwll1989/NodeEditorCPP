@@ -287,7 +287,7 @@
           </label>
           <label>{{ t("节点 ID") }}<input v-model.trim="st.display.player_id" placeholder="player-1"></label>
           <label :title="t('素材库根目录（网页媒体库扫描/上传/片段寻址基准）')">
-            {{ t("素材根目录") }}<input v-model.trim="st.display.assets_root" :placeholder="t('空 = exe 目录')"></label>
+            {{ t("素材根目录") }}<input v-model.trim="st.display.assets_root" :placeholder="t('空 = 文档\\FlowDisplay\\assets')"></label>
           <label>{{ t("渲染帧率") }}<input v-model.number="st.display.render_fps" type="number" min="0" max="240" step="5"></label>
           <label :title="t('gl=GPU shader 合成（推荐）；soft=CPU 画布 + GDI 预览窗（GL 不可用时的回退）')">
             {{ t("合成后端") }}
@@ -342,7 +342,7 @@
             {{ t("控制面端口") }}<input v-model.number="st.standalone.http_port" type="number" min="0" max="65535" step="1"></label>
           <label :title="t('开机自动播放的时间轴 id（列表 ★ 设默认即写此键）')">
             {{ t("开机自动播放") }}<input v-model.trim="st.standalone.default_timeline" :placeholder="t('空 = 待机')"></label>
-          <label>{{ t("时间轴文档目录") }}<input v-model.trim="st.standalone.timelines_dir" :placeholder="t('空 = exe/timelines')"></label>
+          <label>{{ t("时间轴文档目录") }}<input v-model.trim="st.standalone.timelines_dir" :placeholder="t('空 = 文档\\FlowDisplay\\timelines')"></label>
           <label>{{ t("上传上限 (MB)") }}<input v-model.number="st.standalone.max_upload_mb" type="number" min="0" step="64"></label>
         </fieldset>
 

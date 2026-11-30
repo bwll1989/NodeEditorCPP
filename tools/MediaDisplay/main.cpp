@@ -258,7 +258,7 @@ struct Args {
     /// [standalone] max_upload_mb：网页上传素材单文件上限（0=不限）
     long max_upload_mb = 2048;              ///< --max-upload-mb= 覆盖
     /// [standalone] timelines_dir：网页编排时间轴文档目录（<id>.json）；
-    /// 空 = exe 目录/timelines
+    /// 空 = <文档>\FlowDisplay\timelines（2026-11-30 迁移，exe/timelines 兜底）
     std::string timelines_dir;              ///< --timelines-dir= 覆盖
     /// --restart-wait-pid=<pid>（M5 自重启接力内部参数，非用户配置）：
     /// 新实例启动先等该 pid 的旧实例退出（端口/文件句柄释放）再初始化，
@@ -266,7 +266,8 @@ struct Args {
     long restart_wait_pid = 0;
     /// --console（2026-11-24）：挂父控制台回显日志（终端/脚本调试形态）。
     /// 默认 false——FlowDisplay 已转 Windows 子系统（无终端黑窗），日志
-    /// 经 log_hub 重定向进网页「运行日志」窗口 + exe/logs/display.log；
+    /// 经 log_hub 重定向进网页「运行日志」窗口 + <文档>\FlowDisplay\logs\
+    /// display.log（exe\logs 回退）；
     /// 显式 --console 时 AttachConsole(ATTACH_PARENT_PROCESS) 同步回显。
     bool console = false;
     bool help = false;
@@ -406,7 +407,7 @@ std::optional<Args> parseArgs(int argc, char** argv, const Args& defaults) {
             }
         } else if (auto v = value_of("timelines-dir")) {
             args.timelines_dir = *v; // 网页编排时间轴文档目录（ini
-                                     // [standalone].timelines_dir；空=exe/timelines）
+                                     // [standalone].timelines_dir；空=文档\FlowDisplay/timelines）
         } else if (value_num("restart-wait-pid", args.restart_wait_pid)) {
             // M5 自重启接力内部参数（旧实例退出等待；非用户配置，用法不印）
         } else if (arg.rfind("--config=", 0) == 0) {
@@ -456,7 +457,8 @@ void printUsage() {
         "                               覆盖 config.ini 的 pairing_code）\n"
         "      [--no-preview]         （关闭输出预览窗口；Windows 默认开启）\n"
         "      [--console]            （挂父控制台回显运行日志——默认无终端\n"
-        "      黑窗，日志在网页「运行日志」窗口与 exe/logs/display.log；\n"
+        "      黑窗，日志在网页「运行日志」窗口与 文档\\FlowDisplay\\logs\\\n"
+        "      display.log；\n"
         "      终端/脚本排障时加此参数同步回显到控制台）\n"
         "      [--render-backend=gl|soft]（合成后端：gl=GPU shader 合成（默认，\n"
         "      GL 窗口即输出窗口）；soft=CPU 画布 + GDI 预览窗）\n"
@@ -478,7 +480,7 @@ void printUsage() {
         "      网页编排台 http://<本机IP>:<port>/，sync 模式下仅设置页）\n"
         "      [--max-upload-mb=2048]（网页上传素材单文件上限，0=不限）\n"
         "      [--timelines-dir=<dir>]（网页编排时间轴文档目录 <id>.json，\n"
-        "      ini [standalone].timelines_dir；默认 exe 目录/timelines）\n"
+        "      ini [standalone].timelines_dir；默认 文档\\FlowDisplay\\timelines）\n"
         "配置优先级：命令行显式项 > config.ini > 内置默认\n"
         "接入方式：在编辑器中\"添加显示端\"填 本机IP:<port>，或用\n"
         "\"扫描局域网显示端\"自动带出（同机多开端口被占时自动改配，\n"
@@ -810,27 +812,96 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
     cfg.asset_workers = args.asset_workers > 0
                             ? static_cast<int>(args.asset_workers)
                             : 1;
-    // 【素材路径兜底（裸启动无素材修复）】assets_root 未配置时回退 exe 目录，
-    // 与 editor 端（media_editor.exe main.cpp 同构兜底）对称。此前空根目录
-    // 双重禁用素材链路：①RenderThread 跳过全部媒体源注册 → 每帧刷
-    // "[sched] 素材类型未注册"且画面全占位；②fetchAssetsAsync 直接视为
-    // 就绪不拉取。裸启动（双击 exe / 只给 --id）是交付包的常态用法，
-    // 素材与 exe 同目录（editor 复制落盘也在 exe 旁 media/），exe 目录
-    // 即最合理的缺省根。
+    // 【素材路径兜底（裸启动无素材修复→统一数据区 2026-11-30）】
+    // assets_root 未配置时默认 <文档>\FlowDisplay\assets——display 用户
+    // 数据统一挂 <文档>\FlowDisplay\（timelines/mpcdi_cache 同批，与
+    // MediaServer 的 Documents/Flow 惯例同构）。空根目录双重禁用素材链
+    // 路：①RenderThread 跳过全部媒体源注册 → 每帧刷"[sched] 素材类型
+    // 未注册"且画面全占位；②fetchAssetsAsync 直接视为就绪不拉取。裸
+    // 启动（双击 exe / 只给 --id）是交付包的常态用法——默认安装位于
+    // C:\Program Files 时 exe 目录写入受 UAC 限制，文档区才是素材缺省根。
     if (cfg.assets_root.empty()) {
-        const std::string exe_dir = ms::config::exeDirectory();
-        if (!exe_dir.empty()) {
-            cfg.assets_root = exe_dir;
-            std::fprintf(stderr,
-                         "[display] 未配置 assets_root，回退 exe 目录：%s"
-                         "（--assets-root= 可显式指定）\n",
-                         exe_dir.c_str());
-        } else {
-            // exeDirectory 失败（罕见）：宁可显著警告也不静默半残运行
-            std::fprintf(stderr,
-                         "[display] 警告: assets_root 为空——媒体源不注册、"
-                         "素材不拉取，画面将全为占位色块！请用 "
-                         "--assets-root= 指定素材目录\n");
+        // 兜底链：<文档>\FlowDisplay\assets（统一数据区）→ <视频库>\assets
+        // （次选：用户级可写、容量随数据盘）→ exe 目录（旧行为）。旧素材
+        // 缓存不自动搬（GB 级会拖慢启动；素材为编辑器同步的再生缓存，缺
+        // 了随场景下发按清单重拉），仅提示残留。
+        auto to_fs_path = [](const std::string& s) {
+            return std::filesystem::path(
+                reinterpret_cast<const char8_t*>(s.c_str()));
+        };
+        const std::string docs = ms::config::documentsDirectory();
+        bool root_ok = false;
+        if (!docs.empty()) {
+            std::error_code fs_ec;
+            const std::string root_str = docs + "/FlowDisplay/assets";
+            // 中文/西文用户名：路径全程 UTF-8，进 filesystem 前走
+            // char8_t 重解释（与 config 落盘路径同款转换，勿传 char*）
+            std::filesystem::create_directories(to_fs_path(root_str), fs_ec);
+            if (!fs_ec) {
+                cfg.assets_root = root_str;
+                root_ok = true;
+                std::fprintf(stderr,
+                             "[display] 未配置 assets_root，默认素材根"
+                             "（文档\\FlowDisplay）：%s"
+                             "（--assets-root= 可显式指定）\n",
+                             cfg.assets_root.c_str());
+                // 旧素材缓存残留提示（视频库/exe 旁非空才提示，不自动搬）
+                const std::string videos = ms::config::videosDirectory();
+                if (!videos.empty()) {
+                    std::error_code oec;
+                    if (!std::filesystem::is_empty(
+                            to_fs_path(videos + "/assets"), oec) && !oec)
+                        std::fprintf(stderr,
+                                     "[display] 提示：旧素材缓存仍在 "
+                                     "%s/assets（未自动迁移，确认不用后"
+                                     "可手动清理）\n",
+                                     videos.c_str());
+                }
+            } else {
+                std::fprintf(stderr,
+                             "[display] 文档区 assets 目录创建失败（%s），"
+                             "尝试视频库\n",
+                             fs_ec.message().c_str());
+            }
+        }
+        if (!root_ok) {
+            const std::string videos = ms::config::videosDirectory();
+            if (!videos.empty()) {
+                std::error_code fs_ec;
+                const std::string root_str = videos + "/assets";
+                std::filesystem::create_directories(
+                    to_fs_path(root_str), fs_ec);
+                if (!fs_ec) {
+                    cfg.assets_root = root_str;
+                    root_ok = true;
+                    std::fprintf(stderr,
+                                 "[display] 未配置 assets_root，默认素材根"
+                                 "（视频库）：%s（--assets-root= 可显式指定）\n",
+                                 cfg.assets_root.c_str());
+                } else {
+                    std::fprintf(stderr,
+                                 "[display] 视频库 assets 目录创建失败"
+                                 "（%s），回退 exe 目录\n",
+                                 fs_ec.message().c_str());
+                }
+            }
+        }
+        if (!root_ok) {
+            const std::string exe_dir = ms::config::exeDirectory();
+            if (!exe_dir.empty()) {
+                cfg.assets_root = exe_dir;
+                std::fprintf(stderr,
+                             "[display] 未配置 assets_root 且文档区/视频库"
+                             "不可用，回退 exe 目录：%s"
+                             "（--assets-root= 可显式指定）\n",
+                             exe_dir.c_str());
+            } else {
+                // exeDirectory 也失败（罕见）：宁可显著警告也不静默半残运行
+                std::fprintf(stderr,
+                             "[display] 警告: assets_root 为空——媒体源不注册、"
+                             "素材不拉取，画面将全为占位色块！请用 "
+                             "--assets-root= 指定素材目录\n");
+            }
         }
         std::fflush(stderr);
     }
@@ -1066,11 +1137,76 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
     scene_assembler =
         std::make_unique<ms::standalone::SceneAssembler>(cfg.assets_root);
     std::string exe_dir = ms::config::exeDirectory();
-    std::string timelines_dir = !args.timelines_dir.empty()
-                                    ? args.timelines_dir
-                                    : (exe_dir.empty()
-                                           ? std::string("timelines")
-                                           : exe_dir + "/timelines");
+    namespace fs = std::filesystem; // 局部别名（与 loadTimelineDocs 同款）
+    // 【默认数据区迁移 2026-11-30】网页编排文档目录默认改挂
+    // <文档>\FlowDisplay\timelines——与 MediaServer 的 Documents/Flow
+    // 惯例同构，且避开 Program Files 安装位的 UAC 写保护（与 mpcdi
+    // 缓存同批迁移）。优先级：--timelines-dir= > ini
+    // [standalone].timelines_dir > <文档>\FlowDisplay\timelines >
+    // exe/timelines 兜底（Documents 解析失败才走，显著警告）。
+    // 旧 exe/timelines 有 *.json 而新目录还没有文档时一次性 copy
+    // （copy 不 move——旧区只读（UAC）也搬得走，升级不丢编排文档）。
+    auto to_fs_path = [](const std::string& s) {
+        return fs::path(reinterpret_cast<const char8_t*>(s.c_str()));
+    };
+    const std::string legacy_timelines =
+        exe_dir.empty() ? std::string() : exe_dir + "/timelines";
+    auto fallback_timelines = [&]() -> std::string {
+        if (!exe_dir.empty()) return legacy_timelines;
+        std::fprintf(stderr,
+                     "[standalone] 警告：文档目录解析失败，编排文档回退"
+                     "相对路径 timelines/（可能不可写）\n");
+        return std::string("timelines");
+    };
+    std::string timelines_dir;
+    if (!args.timelines_dir.empty()) {
+        timelines_dir = args.timelines_dir;
+    } else {
+        const std::string docs = ms::config::documentsDirectory();
+        if (docs.empty()) {
+            timelines_dir = fallback_timelines();
+        } else {
+            timelines_dir = docs + "/FlowDisplay/timelines";
+            std::error_code tec;
+            fs::create_directories(to_fs_path(timelines_dir), tec);
+            if (tec) {
+                std::fprintf(stderr,
+                             "[standalone] 警告：编排文档目录不可建"
+                             "（%s：%s）→ 回退 exe 目录\n",
+                             tec.message().c_str(), timelines_dir.c_str());
+                timelines_dir = fallback_timelines();
+            } else if (!legacy_timelines.empty()) {
+                const auto new_dir = to_fs_path(timelines_dir);
+                bool has_docs = false;
+                std::error_code lec;
+                for (fs::directory_iterator it(new_dir, lec), end;
+                     !lec && it != end; it.increment(lec)) {
+                    if (it->is_regular_file() &&
+                        it->path().extension() == ".json") {
+                        has_docs = true;
+                        break;
+                    }
+                }
+                const auto legacy_dir = to_fs_path(legacy_timelines);
+                if (!has_docs && fs::exists(legacy_dir)) {
+                    std::error_code cec;
+                    for (fs::directory_iterator it(legacy_dir, cec), end;
+                         !cec && it != end; it.increment(cec)) {
+                        if (!it->is_regular_file() ||
+                            it->path().extension() != ".json")
+                            continue;
+                        fs::copy_file(
+                            it->path(), new_dir / it->path().filename(),
+                            fs::copy_options::overwrite_existing, cec);
+                        if (cec) break;
+                    }
+                    if (!cec)
+                        std::printf("[standalone] 已迁移旧编排文档 → %s\n",
+                                    timelines_dir.c_str());
+                }
+            }
+        }
+    }
     const std::string player_id = player.effectiveId(); // 装配产物 Screen 绑定
     if (standalone_mode) {
         const int loaded = fillStandaloneRegistry(*timeline_registry, ini,
@@ -1420,8 +1556,9 @@ int main(int argc, char** argv) {
 
     // ---- 日志枢纽安装（2026-11-24；必须先于一切 printf/fprintf）----------
     // FlowDisplay 已转 Windows 子系统（无终端黑窗）——stdout/stderr 全量
-    // 重定向进 log_hub 环形缓冲（网页「运行日志」窗口 + exe/logs/display.log
-    // 兜底）。--console 显式挂父控制台回显（终端/脚本调试形态）。
+    // 重定向进 log_hub 环形缓冲（网页「运行日志」窗口 + <文档>\FlowDisplay\
+    // logs\display.log 兜底，exe\logs 回退）。--console 显式挂父控制台
+    // 回显（终端/脚本调试形态）。
     // argv 预扫：install 必须早于 parseArgs（其报错 fprintf 也须进枢纽），
     // 而 Args 结构此刻尚未解析——裸扫一遍开关（无值参数，稳定）。
     // --help 同样回显：帮助文本只打一次即退出，不回显则终端里不可见。

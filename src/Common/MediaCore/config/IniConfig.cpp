@@ -26,6 +26,7 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
+#include <shlobj.h> // SHGetKnownFolderPath / FOLDERID_Videos（视频库解析）
 #else
 #include <unistd.h> // readlink（Linux exe 路径）
 #endif
@@ -257,6 +258,83 @@ std::string exeDirectory() {
     const std::string full(buf, static_cast<std::size_t>(n));
     const auto pos = full.find_last_of('/');
     return pos == std::string::npos ? std::string{} : full.substr(0, pos);
+#endif
+}
+
+std::string videosDirectory() {
+#ifdef _WIN32
+    // SHGetKnownFolderPath 出 PWSTR（CoTaskMemAlloc），用完必须 CoTaskMemFree
+    PWSTR raw = nullptr;
+    if (::SHGetKnownFolderPath(FOLDERID_Videos, 0, nullptr, &raw) != S_OK ||
+        raw == nullptr)
+        return {};
+    const std::wstring w(raw);
+    ::CoTaskMemFree(raw);
+    if (w.empty()) return {};
+    // 宽 → UTF-8：素材根全程以 UTF-8 std::string 流转（与配置文件/
+    // 协议/AssetPath 归集语义一致），下游进 filesystem 前经 ms::u8Path()
+    // 转宽（MSVC path(char*) 按 ACP 解码——中/西文用户名必须过 u8Path）
+    const int n = ::WideCharToMultiByte(CP_UTF8, 0, w.c_str(), -1, nullptr,
+                                        0, nullptr, nullptr);
+    if (n <= 1) return {}; // 0=失败，1=仅终止符（空串）
+    std::string out(static_cast<std::size_t>(n) - 1, '\0');
+    ::WideCharToMultiByte(CP_UTF8, 0, w.c_str(), -1, out.data(), n,
+                          nullptr, nullptr);
+    return out;
+#else
+    const char* home = ::getenv("HOME");
+    if (home == nullptr || *home == '\0') return {};
+    return std::string(home) + "/Videos";
+#endif
+}
+
+std::string localAppDataDirectory() {
+#ifdef _WIN32
+    PWSTR raw = nullptr;
+    if (::SHGetKnownFolderPath(FOLDERID_LocalAppData, 0, nullptr,
+                               &raw) != S_OK ||
+        raw == nullptr)
+        return {};
+    const std::wstring w(raw);
+    ::CoTaskMemFree(raw);
+    if (w.empty()) return {};
+    const int n = ::WideCharToMultiByte(CP_UTF8, 0, w.c_str(), -1, nullptr,
+                                        0, nullptr, nullptr);
+    if (n <= 1) return {};
+    std::string out(static_cast<std::size_t>(n) - 1, '\0');
+    ::WideCharToMultiByte(CP_UTF8, 0, w.c_str(), -1, out.data(), n,
+                          nullptr, nullptr);
+    return out;
+#else
+    const char* home = ::getenv("HOME");
+    if (home == nullptr || *home == '\0') return {};
+    return std::string(home) + "/.cache";
+#endif
+}
+
+std::string documentsDirectory() {
+#ifdef _WIN32
+    PWSTR raw = nullptr;
+    if (::SHGetKnownFolderPath(FOLDERID_Documents, 0, nullptr, &raw) !=
+            S_OK ||
+        raw == nullptr)
+        return {};
+    const std::wstring w(raw);
+    ::CoTaskMemFree(raw);
+    if (w.empty()) return {};
+    // 宽 → UTF-8：与 videosDirectory 同款（下游进 filesystem 前必经
+    // ms::u8Path()，MSVC path(char*) 按 ACP 解码——中/西文用户名必须过）
+    const int n = ::WideCharToMultiByte(CP_UTF8, 0, w.c_str(), -1, nullptr,
+                                        0, nullptr, nullptr);
+    if (n <= 1) return {};
+    std::string out(static_cast<std::size_t>(n) - 1, '\0');
+    ::WideCharToMultiByte(CP_UTF8, 0, w.c_str(), -1, out.data(), n,
+                          nullptr, nullptr);
+    return out;
+#else
+    const char* home = ::getenv("HOME");
+    if (home == nullptr || *home == '\0') return {};
+    return std::string(home) + "/Documents";
 #endif
 }
 

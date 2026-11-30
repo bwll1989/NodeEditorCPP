@@ -89,4 +89,31 @@ bool saveKeyToFile(const std::string& path, const std::string& section,
 /// /proc/self/exe；实现只在 .cpp，避免平台头泄漏到使用方。
 std::string exeDirectory();
 
+/// 用户"视频库"目录（2026-11-30 display 素材默认根迁移）：默认安装于
+/// C:\Program Files 时 exe 目录写入受 UAC 限制且系统盘容量紧张，素材
+/// 同步易失败——视频库是用户级可写媒体目录。Windows 经
+/// SHGetKnownFolderPath(FOLDERID_Videos) 解析（跟随用户的库重定向；
+/// 含中/西文用户名时返回 UTF-8 编码——调用方进 filesystem 前必须走
+/// ms::u8Path()，勿直接传 char* 构造 path）。非 Windows 取 $HOME/Videos。
+/// \return 解析失败返回空串（调用方回退 exeDirectory() 旧行为）。
+std::string videosDirectory();
+
+/// 用户本地应用数据目录（%LOCALAPPDATA%；2026-11-30 MPCDI 缓存 UAC
+/// 自愈）：C:\Program Files 安装位下 exe 旁目录不可写，缓存/上传包
+/// 需迁用户级可写区。Windows 经 SHGetKnownFolderPath(FOLDERID_LocalAppData)
+/// 解析（UTF-8 返回，进 filesystem 前走 ms::u8Path()）；非 Windows 取
+/// $HOME/.cache。
+/// \return 解析失败返回空串（调用方保持原路径并在写入时报错可见）。
+std::string localAppDataDirectory();
+
+/// 用户文档目录（"文档"；2026-11-30 display 默认数据区迁移）：
+/// display 端默认落 exe 旁的用户数据目录（timelines/ 网页编排文档、
+/// mpcdi_cache/ 上传包缓存）统一改挂 <文档>\FlowDisplay\ 下——与
+/// MediaServer 的 Documents/Flow 惯例同构，且避开 Program Files
+/// 安装位的 UAC 写保护。Windows 经 SHGetKnownFolderPath(FOLDERID_
+/// Documents) 解析（UTF-8 返回，进 filesystem 前走 ms::u8Path()）；
+/// 非 Windows 取 $HOME/Documents。
+/// \return 解析失败返回空串（调用方回退 exe 目录并在日志显著警告）。
+std::string documentsDirectory();
+
 } // namespace ms::config
