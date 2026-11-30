@@ -40,7 +40,6 @@ target_link_libraries(${Module_Name}  PRIVATE
         MediaManger
         GUIElements
         DataTypes
-        PropertyTreeWidget
         StatusContainer
         BaseClass
 )
