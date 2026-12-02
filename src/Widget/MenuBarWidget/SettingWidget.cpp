@@ -134,6 +134,16 @@ SettingWidget::SettingWidget(QWidget* parent)
     m_languageCombo->setToolTip(tr("界面语言，切换后重启生效"));
     formGeneral->addRow(tr("语言:"), m_languageCombo);
 
+    // 【2026-12-02】导入视频默认处理（ask/hap5/original）——与导入弹窗
+    // 「记住为默认」共用同一配置键；ask 时每次导入含视频即弹窗选择
+    m_importTranscodeCombo = new QComboBox(this);
+    m_importTranscodeCombo->addItem(tr("每次询问"), QStringLiteral("ask"));
+    m_importTranscodeCombo->addItem(tr("转码为 HAP5（推荐，GPU 直传）"), QStringLiteral("hap5"));
+    m_importTranscodeCombo->addItem(tr("保持原格式"), QStringLiteral("original"));
+    m_importTranscodeCombo->setToolTip(
+        tr("导入视频文件的默认处理方式。HAP5 可被显示端 GPU 直接解码上屏，播放最流畅"));
+    formGeneral->addRow(tr("导入视频:"), m_importTranscodeCombo);
+
     auto* lblAutosave = new QLabel(tr("自动保存"));
     lblAutosave->setFont(titleFont);
     formGeneral->addRow(lblAutosave);
@@ -467,6 +477,10 @@ void SettingWidget::loadCurrentSettings() {
         const int langIdx = m_languageCombo->findData(config.getLanguage());
         m_languageCombo->setCurrentIndex(langIdx < 0 ? 0 : langIdx);
     }
+    {
+        const int itIdx = m_importTranscodeCombo->findData(config.getImportTranscodeMode());
+        m_importTranscodeCombo->setCurrentIndex(itIdx < 0 ? 0 : itIdx);
+    }
     m_autosaveEnabledCheck->setChecked(config.isAutosaveEnabled());
     m_autosaveIntervalSpin->setValue(config.getAutosaveIntervalSeconds());
     m_autosaveIntervalSpin->setEnabled(m_autosaveEnabledCheck->isChecked());
@@ -559,6 +573,8 @@ void SettingWidget::saveSettings() {
 
     // 【i18n】语言随确认一并持久化（setLanguage 内部落盘），重启后生效，不主动重启
     ConfigManager::instance().setLanguage(m_languageCombo->currentData().toString());
+    // 【2026-12-02】导入视频默认处理随确认一并持久化（updateConfig 按键合并）
+    obj["ImportTranscodeMode"] = m_importTranscodeCombo->currentData().toString();
 
     ConfigManager::instance().updateConfig(obj);
 

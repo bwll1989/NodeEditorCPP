@@ -33,6 +33,7 @@ private:
     IntDragValueWidget* m_maxRecentFilesSpin;
     QComboBox* m_themeCombo; ///< 主题（i18n，浅色/深色 → General/DefaultDarkTheme，随确认保存，重启生效）
     QComboBox* m_languageCombo; ///< 界面语言（i18n，General/Language，随确认保存，重启生效）
+    QComboBox* m_importTranscodeCombo; ///< 导入视频默认处理（General/ImportTranscodeMode：ask/hap5/original）
     QCheckBox* m_autosaveEnabledCheck;
     IntDragValueWidget* m_autosaveIntervalSpin;
     QLabel* m_timestampFrameRateLabel;
