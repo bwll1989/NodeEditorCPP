@@ -2183,24 +2183,41 @@ void GlRenderer::endFrame() {
         swap_ema_us_ = swap_ema_us_ == 0
                            ? sw_us
                            : swap_ema_us_ - swap_ema_us_ / 16 + sw_us / 16;
+        // 呈现间隔 EMA（见 hpp 间隔维度注释）：与 swap 耗时无关的病态判据
+        {
+            const std::int64_t sw_end_us =
+                std::chrono::duration_cast<std::chrono::microseconds>(
+                    std::chrono::steady_clock::now().time_since_epoch())
+                    .count();
+            if (last_swap_steady_us_ > 0) {
+                const std::int64_t gap = sw_end_us - last_swap_steady_us_;
+                swap_gap_ema_us_ = swap_gap_ema_us_ == 0
+                    ? gap
+                    : swap_gap_ema_us_ - swap_gap_ema_us_ / 16 + gap / 16;
+            }
+            last_swap_steady_us_ = sw_end_us;
+        }
         if (!vsync_downgraded_ && swap_samples_ >= 30 &&
-            swap_ema_us_ > 60'000 && ctx_.swapInterval() > 0) {
+            (swap_ema_us_ > 60'000 || swap_gap_ema_us_ > 120'000) &&
+            ctx_.swapInterval() > 0) {
             // 环境显式指定过间隔 → 尊重用户，不自作主张
             if (std::getenv("MS_GL_SWAP_INTERVAL") == nullptr) {
                 vsync_downgraded_ = ctx_.setSwapInterval(0);
                 if (vsync_downgraded_) {
                     std::fprintf(
                         stderr,
-                        "\n[gl] W-呈现层被 vsync 反压（swap 平均 %.1fms，"
-                        "约合 %.0f fps）→ 已自动关闭 vsync，改由 FramePacer "
-                        "控节拍\n"
+                        "\n[gl] W-呈现层被 vsync 反压（swap 平均 %.1fms /"
+                        " 间隔平均 %.1fms，约合 %.0f fps）→ 已自动关闭"
+                        " vsync，改由 FramePacer 控节拍\n"
                         "  常见成因：远程桌面 / 虚拟显示器 / Optimus 跨 GPU "
-                        "呈现 / 驱动合成异常。\n"
+                        "呈现 / 驱动合成异常 / 不可见输出窗的 DWM 4Hz 节流。\n"
                         "  若要强制保留 vsync：设 MS_GL_SWAP_INTERVAL=1 "
                         "重启（画面可能仍卡顿）。\n\n",
                         static_cast<double>(swap_ema_us_) / 1000.0,
-                        swap_ema_us_ > 0 ? 1e6 / static_cast<double>(swap_ema_us_)
-                                         : 0.0);
+                        static_cast<double>(swap_gap_ema_us_) / 1000.0,
+                        swap_gap_ema_us_ > 0
+                            ? 1e6 / static_cast<double>(swap_gap_ema_us_)
+                            : 0.0);
                     std::fflush(stderr);
                 }
             }

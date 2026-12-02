@@ -384,6 +384,9 @@ private:
     /// 会话时钟尚未启动，session_time_us 冻结于此值——防游标回跳）
     std::int64_t segment_anchored_us_ = 0;
     std::int64_t last_beat_us_ = 0;       ///< 上次心跳单播时刻（节流）
+    /// 端间差标尺上次打点时刻（us；1s 节流）——onUdpFrame（UDP recv 线程）
+    /// 采样打印，本成员仅该线程 touch（单 recv 线程，无并发）
+    std::int64_t sync_spread_last_log_us_ = 0;
     std::uint64_t next_session_seq_ = 0;  ///< 会话号序列（单调递增）
 
     /// 已注册 Player 注册表（player_id → 连接与 UDP 地址）

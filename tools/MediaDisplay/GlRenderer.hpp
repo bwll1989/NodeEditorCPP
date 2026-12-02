@@ -332,8 +332,18 @@ private:
     // 阈值取 60ms 而非 30ms：30Hz 输出的正常 vsync 单帧就有 33ms，阈值过低
     // 会把"低刷新率屏幕"误判为病态；实测病态值在 125~250ms，60ms 足够区分。
     // MS_GL_SWAP_INTERVAL 显式指定时尊重用户意图，不自动降级。
+    // MS_GL_SWAP_INTERVAL 显式指定时尊重用户意图，不自动降级。
+    // 【间隔维度补充 2026-12-01】swap 耗时 EMA 会被"卡/快交替"稀释——
+    // H264 解码路径实测 compose 与 SwapBuffers 轮流吃 4Hz 节流（各 ~250ms），
+    // swap EMA 混合后 ~50ms 过不了 60ms 阈值 → 反压漏判、永不自愈（六素材
+    // 节奏套件实锤，HAP 全程慢耗时可判、H264 交替形态漏判）。补第二判据：
+    // 呈现间隔 EMA（两次 SwapBuffers 的时间距）——呈现被节流时 swap 稀疏
+    // （5-6fps ≈ 170-200ms 间隔），与耗时分摊位置无关，直击病态本身。
     std::int64_t swap_ema_us_   = 0; ///< swap 耗时 EMA（α=1/16；0=无样本）
     long long    swap_samples_  = 0; ///< 累计样本数（<30 不判定，避开启动抖动）
+    std::int64_t swap_gap_ema_us_ = 0; ///< 呈现间隔 EMA（us；0=无前一样本）——
+                                       ///<   间隔稀疏 = 呈现链被节流的另一形态
+    std::int64_t last_swap_steady_us_ = 0; ///< 上次呈现完成时刻（steady us）
     bool         vsync_downgraded_ = false; ///< 已自动降级（一次性）
 
     // ---- 素材同步 OSD（渲染线程独占；懒创建）------------------------------

@@ -24,6 +24,8 @@
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <map>
+#include <numeric>
 #include <string>
 #include <string_view>
 #include <typeinfo>
@@ -50,6 +52,67 @@ long long tsMs() {
     return std::chrono::duration_cast<std::chrono::milliseconds>(
                std::chrono::steady_clock::now().time_since_epoch())
         .count();
+}
+
+// ---------------------------------------------------------------------------
+// pulldown 形态提示（2026-12-01 拍率锚定呈现链路套件）
+// 原则：拍率的锚 = 呈现链路刷新率（--render-fps= / ini [display].render_fps，
+// 用户按显示器/采集卡/LED 处理器手动设定）；素材帧率只进"选帧"不进拍率。
+// 两者比值 R/F 的最简分数 p/q 决定 pulldown 形态：q=1（整数倍）恒 p 拍/帧
+// 完美；q 小（2~4）pulldown 周期短肉眼无感；q 大接近随机抖动。新会话
+// （pacer 重建）时逐素材帧率打一行；同指纹不重打（seek 重锚/同配置换
+// session 不打扰，配置变化自然重打）。
+// ---------------------------------------------------------------------------
+void logPulldownShape(const Scene& scene, int beat_fps,
+                      const std::string& my_id) {
+    if (beat_fps <= 0) return; // 拍率未配置（渲染线程本就不该启动）
+    // 收集视频素材帧率（milli-fps 量化去重 + 计数；fps<=0 = 旧文档导入
+    // 时未探测/图片/Artnet——无帧率语义不打扰）
+    std::map<int, int> fps_milli;
+    for (const auto& a : scene.assets) {
+        if (a.kind != AssetKind::Video || a.fps <= 0.0) continue;
+        ++fps_milli[static_cast<int>(std::lround(a.fps * 1000.0))];
+    }
+    if (fps_milli.empty()) return;
+    // 指纹去重：拍率 + 帧率集合（进程级——同配置只提示一次）
+    std::string fingerprint = std::to_string(beat_fps) + "|";
+    for (const auto& [mfps, n] : fps_milli)
+        fingerprint += std::to_string(mfps) + "x" + std::to_string(n) + ";";
+    static std::string s_last_fingerprint;
+    if (fingerprint == s_last_fingerprint) return;
+    s_last_fingerprint = fingerprint;
+
+    const std::int64_t r_milli = static_cast<std::int64_t>(beat_fps) * 1000;
+    for (const auto& [mfps, n] : fps_milli) {
+        // NTSC 族检测（23.976/29.97/59.94/119.88 = N/1.001）：milli 域
+        // 直接 gcd 会得到巨大分母（29.97@60 → 2000:999）而误判"接近随机
+        // 抖动"——但实际显示节奏 = 归一帧率（24/30/60）的短周期 pulldown，
+        // 长周期内偶发 +1 拍。判据：mfps×1001/1e6 ≈ 整数（真 NTSC 残差
+        // ~3e-5；最近的干扰帧率 25fps 残差 0.025，阈值 0.002 安全分隔）。
+        // 命中则按归一帧率评估分级，显示保留原始帧率并标注。
+        const double ntsc_exact =
+            static_cast<double>(mfps) * 1001.0 / 1000000.0;
+        const long ntsc_n = std::lround(ntsc_exact);
+        const bool ntsc =
+            ntsc_n >= 2 && std::fabs(ntsc_exact - ntsc_n) < 0.002;
+        const std::int64_t eval_milli =
+            ntsc ? static_cast<std::int64_t>(ntsc_n) * 1000 : mfps;
+        const std::int64_t g = std::gcd(r_milli, eval_milli);
+        const std::int64_t p = r_milli / g;          // 每帧拍数
+        const std::int64_t q = eval_milli / g;       // 周期帧数
+        const char* grade =
+            q == 1  ? "完美（每帧恒定拍数，零抖动）"
+          : q <= 4  ? "良好（pulldown 周期短，肉眼基本无感）"
+          : q <= 16 ? "可接受（pulldown 周期较长，运动画面可能轻微察觉）"
+                    : "差（接近随机抖动——建议素材帧率取拍率整数倍或简单比）";
+        std::fprintf(stderr,
+                     "[render:%s] pulldown 形态: 拍率 %d fps × 素材 %g fps"
+                     "%s（%d 个素材）= %lld:%lld —— %s\n",
+                     my_id.c_str(), beat_fps, mfps / 1000.0,
+                     ntsc ? "（NTSC 23.976 族，按归一帧率评估）" : "",
+                     n, p, q, grade);
+    }
+    std::fflush(stderr);
 }
 
 // ---------------------------------------------------------------------------
@@ -242,9 +305,12 @@ void RenderThread::start() {
     // ---- 解码驱动线程先行启动（渲染线程的"帧供给方"）----
     // 场景快照：与渲染线程同源 provider（Runtime 锁内拷贝）；
     // 会话时刻：渲染线程每帧写入的原子值（解码目标 = 渲染取样时刻）。
+    // 栅格锚点：PlayerRuntime 注入（同 FramePacer 公式）——播放期两端
+    // 解码拍与渲染栅格同相位（2026-11-30 端间画面新鲜度差收敛）。
     driver_.start(
         [this] { return scene_fn_ ? scene_fn_() : nullptr; },
-        [this] { return session_time_shared_.load(std::memory_order_relaxed); });
+        [this] { return session_time_shared_.load(std::memory_order_relaxed); },
+        cfg_.decode_pace_provider);
 
     running_.store(true, std::memory_order_relaxed);
     thread_ = std::thread(&RenderThread::loop, this);
@@ -405,6 +471,63 @@ void RenderThread::loop() {
                     s_t0_ms = now_ms;
                     s_prev_frames = f_now; // 下一窗口重新计数
                     s_cost_us = s_n = 0;
+                }
+            }
+        }
+
+        // ---- 拍率健康监控（2026-12-01 拍率锚定呈现链路套件；不受
+        //      MS_CANVAS_DBG 门控——生产环境也要抓"环境悄悄变差"）------
+        // 实测拍率 vs 配置拍率（cfg_.fps）：偏低超 15% 持续 2 个 5s 窗
+        // → 告警（60s 重提醒）。拍率变差的典型来源：省电降频 / DWM 对
+        // 不可见窗口节流 / 合成超载（拍耗时>拍周期）——拍率下降会让
+        // pulldown 形态随之劣化（60→40Hz 时 30fps 素材从恒 2 拍变 3:2
+        // 交错），用户视角就是"原本流畅的视频变抖"。仅在有会话时判定
+        // （无会话走 60fps 预算休眠，拍率语义不同——窗口作废防误报）。
+        {
+            const std::int64_t probe_ms = now / 1000;
+            const bool in_session = pacer_ && pacer_->epoch() != 0;
+            static std::int64_t s_t0_ms = 0;
+            static long long s_beats = 0;
+            static int s_bad_streak = 0;
+            static std::int64_t s_last_warn_ms = 0;
+            if (!in_session) {
+                s_t0_ms = 0; s_beats = 0; s_bad_streak = 0; // 窗口作废
+            } else {
+                if (s_t0_ms == 0) s_t0_ms = probe_ms;
+                ++s_beats;
+                if (probe_ms - s_t0_ms >= 5000) {
+                    const double measured =
+                        s_beats * 1000.0 / double(probe_ms - s_t0_ms);
+                    const double target =
+                        cfg_.fps > 0 ? double(cfg_.fps) : 60.0;
+                    if (measured < target * 0.85) {
+                        ++s_bad_streak;
+                        if (s_bad_streak >= 2 &&
+                            probe_ms - s_last_warn_ms >= 60'000) {
+                            s_last_warn_ms = probe_ms;
+                            std::fprintf(stderr,
+                                "[render:%s] W-拍率健康: 实测 %.1f 拍/s"
+                                " < 配置 %d 的 85%%，pulldown 形态劣化风险"
+                                "（检查省电降频 / 窗口遮挡节流 / 合成超载 /"
+                                " 配置拍率高于屏率被 vsync 钳制；"
+                                "MS_CANVAS_DBG=1 可取吞吐分段）\n",
+                                cfg_.player_id.c_str(), measured,
+                                cfg_.fps > 0 ? cfg_.fps : 60);
+                            std::fflush(stderr);
+                        }
+                    } else {
+                        if (s_bad_streak >= 2) {
+                            std::fprintf(stderr,
+                                "[render:%s] 拍率健康: 已恢复 %.1f 拍/s"
+                                "（目标 %d）\n",
+                                cfg_.player_id.c_str(), measured,
+                                cfg_.fps > 0 ? cfg_.fps : 60);
+                            std::fflush(stderr);
+                        }
+                        s_bad_streak = 0;
+                    }
+                    s_t0_ms = probe_ms; // 下一窗口重新计数
+                    s_beats = 0;
                 }
             }
         }
@@ -578,7 +701,7 @@ FrameStats RenderThread::renderOnce(std::int64_t now_us) {
                 s_last_warn_ms = now_ms;
                 std::fprintf(stderr,
                              "render:%s: 早退: scene=null（无场景可画）\n",
-                             cfg_.player_id.c_str());
+                             my_id.c_str());
                 std::fflush(stderr);
             }
         }
@@ -624,7 +747,7 @@ FrameStats RenderThread::renderOnce(std::int64_t now_us) {
                      "[%lld][render:%s] 状态沿 %d→%d：本帧放行合成"
                      "（idle_static=%d scene_changed=%d）\n",
                      tsMs(),
-                     cfg_.player_id.c_str(),
+                     my_id.c_str(),
                      static_cast<int>(prev_render_state),
                      static_cast<int>(ph.state),
                      idle_static ? 1 : 0,
@@ -637,8 +760,12 @@ FrameStats RenderThread::renderOnce(std::int64_t now_us) {
 
     // ---- 帧栅格：epoch 跟随 session_start（重锚/seek 后自动换轴）----
     // FramePacer 不可变对象 → epoch 变化时整体重建（极低频，播放会话切换）
-    if (!pacer_ || pacer_->epoch() != ph.session_start_us)
+    if (!pacer_ || pacer_->epoch() != ph.session_start_us) {
         pacer_ = std::make_unique<FramePacer>(cfg_.fps, ph.session_start_us);
+        // 【拍率锚定呈现链路 2026-12-01】新会话打一次"拍率 × 素材帧率"
+        // pulldown 形态提示（同指纹去重——内部函数自管）
+        logPulldownShape(*scene, cfg_.fps, my_id);
+    }
 
     // ---- 输出尺寸（每帧解析：cfg 显式 > 后端实际表面 > screen 兜底——
     //      GL 窗口客户区 WM_SIZE 实时维护，resize 下一帧即跟随）----
@@ -698,7 +825,7 @@ FrameStats RenderThread::renderOnce(std::int64_t now_us) {
                              "render:%s: W-时钟域差: 本机时钟落后锚点轴原点"
                              " %.3fs → 渲染兜底跟随本机播放头（锚点轴修复后"
                              "自动回归共享域）\n",
-                             cfg_.player_id.c_str(),
+                             my_id.c_str(),
                              static_cast<double>(pacer_->epoch() - now_us) /
                                  1e6);
                 std::fflush(stderr);
@@ -760,7 +887,7 @@ FrameStats RenderThread::renderOnce(std::int64_t now_us) {
                          std::chrono::duration_cast<std::chrono::milliseconds>(
                              std::chrono::steady_clock::now().time_since_epoch())
                              .count(),
-                         cfg_.player_id.c_str(), scene->version.c_str(),
+                         my_id.c_str(), scene->version.c_str(),
                          idle_static ? "是" : "否",
                          static_cast<double>(session_t) / 1e6);
             std::fflush(stderr);
@@ -801,7 +928,23 @@ FrameStats RenderThread::renderOnce(std::int64_t now_us) {
         // swap 后再 glReadPixels 读到的是黑帧——16:48 联测 display 端
         // "合成日志正常（t=2~8s drawn==items>0）但 12 帧 BMP 全黑"即
         // 此因。移到 swap 前读 BACK = 本帧绘制完毕的确定内容。
-        maybeCapture(now_us);
+        {
+            const auto cap_t0_us =
+                std::chrono::duration_cast<std::chrono::microseconds>(
+                    std::chrono::steady_clock::now().time_since_epoch())
+                    .count();
+            maybeCapture(now_us);
+            const auto cap_us =
+                std::chrono::duration_cast<std::chrono::microseconds>(
+                    std::chrono::steady_clock::now().time_since_epoch())
+                    .count() - cap_t0_us;
+            static const bool s_cap_dbg =
+                std::getenv("MS_CANVAS_DBG") != nullptr;
+            if (s_cap_dbg && cap_us > 10'000)
+                std::fprintf(stderr,
+                             "render-probe: maybeCapture 耗时 %lldus\n",
+                             static_cast<long long>(cap_us));
+        }
         // ---- 【黑屏根因修复 2026-11-04】呈现调用缺失 -------------------
         // IComposeRenderer 契约是 beginFrame（清屏）→ draw…（写后备缓冲）
         // → endFrame（呈现 SwapBuffers + 泵消息）三段式；composeFrame 只
@@ -857,7 +1000,7 @@ FrameStats RenderThread::renderOnce(std::int64_t now_us) {
                      "[%lld][render:%s] 状态沿帧完成: compose=%lluus "
                      "swap=%lluus items=%zu drawn=%zu no_frame=%zu t=%.3fs\n",
                      tsMs(),
-                     cfg_.player_id.c_str(),
+                     my_id.c_str(),
                      static_cast<unsigned long long>(cost_us),
                      static_cast<unsigned long long>(
                          last_swap_cost_us_.load(std::memory_order_relaxed)),
@@ -883,11 +1026,13 @@ FrameStats RenderThread::renderOnce(std::int64_t now_us) {
             const long hwm_kb = procStatusKB("VmHWM:");
             std::fprintf(stderr,
                          "render:%s: 帧心跳: t=%.3fs items=%zu drawn=%zu"
-                         " no_frame=%zu state=%d rss=%ldMB hwm=%ldMB\n",
-                         cfg_.player_id.c_str(),
+                         " no_frame=%zu state=%d lag=%lldms rss=%ldMB"
+                         " hwm=%ldMB\n",
+                         my_id.c_str(),
                          static_cast<double>(session_t) / 1e6,
                          stats.items, stats.drawn, stats.no_frame,
                          static_cast<int>(ph.state),
+                         static_cast<long long>(stats.max_lag_us / 1000),
                          rss_kb > 0 ? rss_kb / 1024 : -1L,
                          hwm_kb > 0 ? hwm_kb / 1024 : -1L);
             std::fflush(stderr);
@@ -1019,6 +1164,15 @@ FrameStats RenderThread::renderOnce(std::int64_t now_us) {
 // ---------------------------------------------------------------------------
 void RenderThread::audioTick(const Scene& scene, std::int64_t session_t,
                              bool playing) {
+    // 【拍耗时探针 2026-12-01】voice 存在时渲染拍曾暴涨到 250ms（B/C 实验
+    // 复现，A 无 voice 恒 40ms）——分段计时定位。MS_CANVAS_DBG 门控。
+    const auto dbg_t0_us = [] {
+        static const bool s_dbg = std::getenv("MS_CANVAS_DBG") != nullptr;
+        return s_dbg ? std::chrono::duration_cast<std::chrono::microseconds>(
+                           std::chrono::steady_clock::now().time_since_epoch())
+                           .count()
+                     : std::numeric_limits<std::int64_t>::min();
+    }();
     // 活跃片段筛选/音源池化/voices 组装全部在选源出口（与编辑器同源，
     // A/V 同步锚点逻辑单源化）；非 Playing 清空 voices = 静音窗。
     if (playing)
@@ -1051,6 +1205,21 @@ void RenderThread::audioTick(const Scene& scene, std::int64_t session_t,
     }
     if (frames > 0) audio_engine_->mixFrames(audio_voices_, session_t, frames);
     last_audio_t_us_ = session_t;
+
+    // 【探针】音频拍分段耗时（>3ms 即打印；voices 空=静音窗正常微秒级）
+    if (dbg_t0_us != std::numeric_limits<std::int64_t>::min()) {
+        const auto seg_us =
+            std::chrono::duration_cast<std::chrono::microseconds>(
+                std::chrono::steady_clock::now().time_since_epoch())
+                .count() - dbg_t0_us;
+        if (dbg_t0_us != std::numeric_limits<std::int64_t>::min() &&
+            seg_us > 3'000)
+            std::fprintf(stderr,
+                         "render-probe: audioTick 耗时 %lldus "
+                         "(voices=%zu frames=%u)\n",
+                         static_cast<long long>(seg_us),
+                         audio_voices_.size(), frames);
+    }
 
     // ---- 观测（2026-11-12）：voice 变化即打 + 电平 1s 一行 ----
     // session_t 为会话时间（us）——素材内秒 = (session_t - start)/1e6，
@@ -1145,12 +1314,21 @@ bool RenderThread::ensureOutputSize(const Scene& scene,
 // 诊断帧导出（节流：间隔 + 上限双保护）
 // ---------------------------------------------------------------------------
 void RenderThread::maybeCapture(std::int64_t now_us) {
+    // 【节流钟修正 2026-12-01】now_us 是会话对齐钟（跟随播放头，seek 时
+    // 跳变）：正向跳变 >1s 打穿节流闸（连写烧尽配额）、负向跳变令
+    // now-last 为负 <1s 恒拒闸（锁死不再导帧）——实测 sim 联测两症齐发。
+    // 诊断导帧节流本就该按物理时间，改用稳态钟（参数仅保持签名兼容）。
+    (void)now_us;
     if (cfg_.capture_dir.empty()) return;
     if (captured_.load(std::memory_order_relaxed) >= cfg_.capture_max) return;
+    const auto steady_now =
+        std::chrono::duration_cast<std::chrono::microseconds>(
+            std::chrono::steady_clock::now().time_since_epoch())
+            .count();
     if (last_capture_us_ != 0 &&
-        now_us - last_capture_us_ < cfg_.capture_interval_us)
+        steady_now - last_capture_us_ < cfg_.capture_interval_us)
         return;
-    last_capture_us_ = now_us;
+    last_capture_us_ = steady_now;
 
     // 目录保障：renderOnce 确定性测试不经过 start()，此处幂等兜底
     std::error_code ec;

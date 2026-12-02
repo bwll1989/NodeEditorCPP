@@ -65,6 +65,11 @@ public:
     /// 由调用方闭包），指派换 id 后下一拍立即跟随。
     using IdProvider = std::function<std::string()>;
 
+    /// 解码拍栅格锚点（2026-11-30）：返回【距下一渲染栅格锚点的微秒数】
+    ///（<=0 = 到点/不锚定）。空 = 自由拍回退（旧行为）。语义见
+    /// RenderThread::Config::decode_pace_provider。
+    using PaceProvider = std::function<std::int64_t()>;
+
     /// \param scheduler  媒体源调度器（与渲染线程共享；表操作自带锁）
     /// \param player_id  本机 Player 标识（id_fn 为空时的回退快照——仅
     ///                   测试直构路径；真实运行必须注入 id_fn）
@@ -90,10 +95,14 @@ public:
     /// 启动驱动线程（幂等）
     /// \param scene_fn 场景快照提供者（须线程安全）
     /// \param time_fn  会话时刻提供者（须线程安全）
-    void start(SceneProvider scene_fn, TimeProvider time_fn) {
+    /// \param pace_fn  栅格锚点提供者（空/恒 <=0 = 自由拍回退；播放期
+    ///                 由 PlayerRuntime 注入——两端解码拍同相位）
+    void start(SceneProvider scene_fn, TimeProvider time_fn,
+               PaceProvider pace_fn = {}) {
         if (running_.load(std::memory_order_relaxed)) return; // 幂等
         scene_fn_ = std::move(scene_fn);
         time_fn_  = std::move(time_fn);
+        pace_fn_  = std::move(pace_fn);
         running_.store(true, std::memory_order_relaxed);
         thread_ = std::thread([this] { loop(); });
     }
@@ -150,18 +159,44 @@ private:
                 }
             }
 
-            // ---- 节拍等待：有活跃素材 8ms 快拍（追赶 30/60fps 素材），
-            //      无素材 100ms 慢拍（待机近零负载）；stop/poke 立即醒 ----
-            // 【poke 生效修复 2026-11-05】wait_for(lock, wait, pred) 的语义
-            // 是"谓词为真才返回"——poke() 的 notify_all 只把人叫醒，谓词
-            // （!running_）仍为假就继续睡到超时，等价 poke 完全无效：场景
-            // 更新/seek 后新素材要等满一整拍（无素材时 100ms）才开始
-            // prepare/decode，编辑期表现为"display 画面迟一拍"。改为无谓词
-            // 等待：任何 notify 立即返回，循环首行自行复查 running_。
-            const auto wait = busy ? std::chrono::milliseconds(8)
-                                   : std::chrono::milliseconds(100);
-            std::unique_lock<std::mutex> lock(cv_mutex_);
-            cv_.wait_for(lock, wait);
+            // ---- 节拍等待 ----
+            // 【栅格锚定 2026-11-30】busy 且注入 pace_fn：睡到下一渲染栅格
+            // 锚点（栅格点+半帧——此时渲染线程必已把本帧 session_t 写入
+            // session_time_shared_，本拍目标确定无歧义）。两端解码拍由
+            // 共享钟栅格驱动 → 触发相位差 = SNTP ±2ms + 轮询粒度（替代
+            // 旧行为两端各自 8ms 自由拍的 0~8ms 随机相位差）→ 发布槽画面
+            // 新鲜度端间差从 ±1 帧随机收敛到毫秒级。等待策略同
+            // FramePacer::waitUntil：剩余 >2ms sleep 让 CPU，最后 2ms
+            // 自旋（规避 Windows sleep 1~15ms 粒度系统性迟到）；>100ms
+            // 视为时钟域跳变立即放行（下一拍按新域现算）。stop 响应上界
+            // = 一个锚点间隔（≤1 帧），与旧 8ms 拍同级。
+            // poke：seek 后本就在等待中——锚点 ≤8ms 后自然到点（poke 的
+            // "立即"语义弱化为"下一锚点"，≤1 帧，可接受）。
+            if (busy && pace_fn_) {
+                for (;;) {
+                    if (!running_.load(std::memory_order_relaxed)) break;
+                    const std::int64_t remain = pace_fn_();
+                    if (remain <= 0 || remain > 100'000) break;
+                    if (remain > 2'000)
+                        std::this_thread::sleep_for(
+                            std::chrono::microseconds(remain - 2'000));
+                    else
+                        std::this_thread::yield();
+                }
+            } else {
+                // 无锚定回退（旧行为）：有活跃素材 8ms 快拍（追赶 30/60fps
+                // 素材），无素材 100ms 慢拍（待机近零负载）；stop/poke 立即醒。
+                // 【poke 生效修复 2026-11-05】wait_for(lock, wait, pred) 的语义
+                // 是"谓词为真才返回"——poke() 的 notify_all 只把人叫醒，谓词
+                // （!running_）仍为假就继续睡到超时，等价 poke 完全无效：场景
+                // 更新/seek 后新素材要等满一整拍（无素材时 100ms）才开始
+                // prepare/decode，编辑期表现为"display 画面迟一拍"。改为无谓词
+                // 等待：任何 notify 立即返回，循环首行自行复查 running_。
+                const auto wait = busy ? std::chrono::milliseconds(8)
+                                       : std::chrono::milliseconds(100);
+                std::unique_lock<std::mutex> lock(cv_mutex_);
+                cv_.wait_for(lock, wait);
+            }
         }
     }
 
@@ -242,6 +277,7 @@ private:
     IdProvider       id_fn_;         ///< 生效 id 提供者（每拍取；空=回退快照）
     SceneProvider    scene_fn_;      ///< 场景快照（start 注入）
     TimeProvider     time_fn_;       ///< 会话时刻（start 注入）
+    PaceProvider     pace_fn_;       ///< 栅格锚点（start 注入；空 = 自由拍回退）
 
     // ---- 瞬卡探针（2026-11-05）：media_us 跳变检测的 per-asset 记录 ----
     // 仅 s_probe_on（MS_CANVAS_DBG=1）时读写；driveOnce 独占线程串行

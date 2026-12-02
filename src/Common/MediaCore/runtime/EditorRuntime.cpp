@@ -750,6 +750,20 @@ void EditorRuntime::onUdpFrame(const SyncFrame& f,
     PlayState    st    = PlayState::Idle;
     std::int64_t start = 0;
     bool         known = false;
+    // ---- 端间差标尺（锁内采样 / 锁外打印；2026-11-30）---------------------
+    // 【动机】"同一内容端间轻微不同步、忽快忽慢"投诉需要数字标尺：每收一
+    // 条上报，把所有 Playing 端的播放头【内插到同一时刻】比极差。上报到
+    // 达相位不同（250ms 周期、端间偏斜 ±125ms），直接比 session_time_us
+    // 量到的是采样噪声——内插（rate≈1，纠偏环内成立）后才收敛到：
+    //   spread ≈ 各端对齐时钟差 + 纠偏环状态差（画面差的"时钟域分量"）。
+    // 解码/呈现管线延迟差不在上报里——画面乱而 spread≈0 时，转查各端
+    // display 的 MS_CANVAS_DBG=1 探针（render-probe/解码拍耗时）。
+    bool         spread_due        = false;  // 本拍到打印点（1s 节流）
+    std::size_t  spread_n          = 0;
+    double       spread_ms         = 0.0;
+    std::string  spread_max_pid, spread_min_pid;
+    double       spread_max_delta_ms = 0.0;
+    std::string  spread_delta_pid;
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
         const auto it_id = udp_addr_to_player_.find(key);
@@ -779,6 +793,43 @@ void EditorRuntime::onUdpFrame(const SyncFrame& f,
         // 钟偏斜观测由 display 端「时钟差观测」行自行打印，此处无需重复。
         e.last_beat_us = probe_recv_us;
         e.offline      = false;
+
+        // ---- 端间差采样（同锁内遍历；players_ 是 std::map，节点稳定，
+        //      但打印在锁外——pid 拷贝成值避免悬垂）------------------------
+        {
+            std::size_t n = 0;
+            std::int64_t max_ph = 0, min_ph = 0;
+            std::string mx_pid, mn_pid;
+            std::int64_t max_ad = -1;
+            std::string  ad_pid;
+            for (const auto& [p2, e2] : players_) {
+                if (e2.conn_id == 0 || e2.offline) continue;
+                if (e2.state != PlayState::Playing || e2.last_beat_us < 0)
+                    continue;
+                const std::int64_t age = probe_recv_us - e2.last_beat_us;
+                // 样本太旧（>2 个上报周期）/未来：不内插不参与
+                if (age < 0 || age > 500'000) continue;
+                const std::int64_t ph = e2.session_time_us + age;
+                if (n == 0 || ph > max_ph) { max_ph = ph; mx_pid = p2; }
+                if (n == 0 || ph < min_ph) { min_ph = ph; mn_pid = p2; }
+                const std::int64_t ad =
+                    e2.delta_us < 0 ? -e2.delta_us : e2.delta_us;
+                if (ad > max_ad) { max_ad = ad; ad_pid = p2; }
+                ++n;
+            }
+            if (n >= 2) {
+                if (probe_recv_us - sync_spread_last_log_us_ >= 1'000'000) {
+                    sync_spread_last_log_us_ = probe_recv_us;
+                    spread_due  = true;
+                    spread_n    = n;
+                    spread_ms   = static_cast<double>(max_ph - min_ph) / 1e3;
+                    spread_max_pid = std::move(mx_pid);
+                    spread_min_pid = std::move(mn_pid);
+                    spread_max_delta_ms = static_cast<double>(max_ad) / 1e3;
+                    spread_delta_pid = std::move(ad_pid);
+                }
+            }
+        }
 
         // 逐帧回应心跳：携带共享 session_start（迟到加入/软重锚的数据源）。
         // 【注意】这里按"收到上报即回应"（每 Player ~4Hz），高于 Editor 主动
@@ -823,6 +874,28 @@ void EditorRuntime::onUdpFrame(const SyncFrame& f,
     // 失败 → 备份校准通道同步失效。低频（每 Player ~4Hz）微秒级直发。
     beat.wall_us          = probeNowUs();
     udp_.send_to(beat, from);
+
+    // ---- 端间差标尺打印（锁外；1s 节流已在锁内判定）------------------------
+    // 判读：>16.7ms（一帧@60fps）= 可见错帧，端间时钟/纠偏环嫌疑（对照各
+    // display「时钟差观测」行）；数 ms = 亚帧抖动；<5ms = 时钟域干净，
+    // 可见画面差在解码/呈现管线（转查各端 MS_CANVAS_DBG=1 探针）。
+    if (spread_due) {
+        const char* hint =
+            spread_ms > 16.7
+                ? "（>一帧@60fps：可见错帧——端间时钟/纠偏环嫌疑，对照各端"
+                  "「时钟差观测」行）"
+                : spread_ms > 5.0
+                      ? "（数 ms：亚帧抖动——若画面仍乱，转查各端解码/呈现"
+                        "管线 MS_CANVAS_DBG=1）"
+                      : "（<5ms：时钟域干净——画面差在解码/呈现管线）";
+        std::printf(
+            "[%lld][editor] 端间差: 播放中 %zu 端 spread=%.1fms"
+            "（max %s / min %s）max|纠偏delta|=%.1fms(%s)%s\n",
+            tsMs(), spread_n, spread_ms, spread_max_pid.c_str(),
+            spread_min_pid.c_str(), spread_max_delta_ms,
+            spread_delta_pid.c_str(), hint);
+        std::fflush(stdout);
+    }
 }
 
 // ---------------------------------------------------------------------------

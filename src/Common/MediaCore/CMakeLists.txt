@@ -259,3 +259,19 @@ function(mc_copy_runtime_dlls TARGET_NAME PB_ROOT)
             "${PB_ROOT}/bin/libutf8_validity.dll"
             $<TARGET_FILE_DIR:${TARGET_NAME}>)
 endfunction()
+
+# ---------------------------------------------------------------------------
+#  MediaCore.dll → bin/display/ 同步拷贝（2026-12-01）
+#  display/ 自含部署（tools/MediaDisplay/CMakeLists.txt POST_BUILD）挂在
+#  FlowDisplay target 上——只重链 MediaCore（改 RenderThread 等源）时该
+#  拷贝不触发，display/ 滞留旧 DLL（加载器优先 exe 同目录 = 实测跑旧引擎，
+#  sim 联测行为错乱）。此处自拷贝：MediaCore 任何重链都同步 display 布局。
+# ---------------------------------------------------------------------------
+if(WIN32)
+    add_custom_command(TARGET MediaCore POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E make_directory
+                "${CMAKE_BINARY_DIR}/bin/display"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            $<TARGET_FILE:MediaCore>
+            "${CMAKE_BINARY_DIR}/bin/display")
+endif()

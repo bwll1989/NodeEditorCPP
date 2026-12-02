@@ -39,6 +39,7 @@
 #include <memory>
 #include <mutex>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "engine/MediaFactory.hpp"   // IMediaSource 基类 + Asset 模型
@@ -115,6 +116,10 @@ public:
     bool prepare(const Asset& asset) override;
     bool produce(std::int64_t media_us) override;
     bool frameView(FrameView& out) const override;
+    /// 帧号寻址选帧（2026-11-30）：pts ≤ target_us 的最大 pts 已发布帧。
+    /// 覆写基类回退实现——环形发布槽按时刻选帧，消除"画面内容时刻随
+    /// 解码能力漂移"的端间差（帧同步核心改动）。
+    bool frameViewAt(std::int64_t target_us, FrameView& out) const override;
     void release() override;
 
     // ---- 当前帧视图（produce 返回 true 后有效；Renderer 消费）--------------
@@ -147,6 +152,12 @@ public:
 
     /// 素材总时长（us；容器未报告时为 0，调用方以 Asset.duration_us 兜底）
     std::int64_t duration_us() const noexcept { return duration_us_; }
+
+    /// 素材帧率（fps；avg_frame_rate 优先退化 r_frame_rate，无效 = 0——
+    /// 图片等单帧媒体无节拍语义）。【拍率锚定呈现链路 2026-12-01】导入
+    /// 探测链（SceneAssembler::probeFile）据此填充 Asset.fps，display 端
+    /// 以"拍率 R / 素材帧率 F"最简分数打 pulldown 形态提示。
+    double fps() const noexcept { return fps_; }
 
     /// 容器级时长探测（us；静态工具，不建解码上下文）。纯音频文件无视频
     /// 流，prepare 的 av_find_best_stream(VIDEO) 必失败——音频导入探测
@@ -188,6 +199,31 @@ private:
     /// \return false = 发布失败（HAP 恒成功；RGBA 路径=转换失败）
     bool publishCurrentFrame();
 
+    /// 【帧号寻址 2026-11-30】解码拍空余容量预取：produce 缓存命中时
+    /// 顺手顺序解 1 帧进环形发布槽（抑制置位时不预取）——逐步建立
+    /// "解码领先渲染目标 1 帧"的库存，渲染端 frameViewAt 才能选到
+    /// 精确目标帧。EOF/解码失败静默停（播尾停留语义不受影响）。
+    void maybePrefetchOne();
+
+    /// 统一发布快照：写环形槽（轮转覆盖最旧）+ 镜像到 published_（最新
+    /// 指针，frameView/rgba_data 等既有访问器继续读它——零行为变化）。
+    /// 仅解码线程（写端）调用。
+    void publishSnapshot(std::shared_ptr<const PublishedFrame> pf);
+
+    /// 清空发布槽（release：全部底层资源作废，环形与镜像一并清）
+    void clearPublished();
+
+    /// 【预取边界判据（写端线程调用）】环形里 pts ≤ target 的帧数。
+    /// 预取边界依据：<2 即停（≥2 才允许预取）——环形 3 槽按发布序轮转
+    /// 覆盖【最旧】槽，覆盖帧（pts ≤ target 的最大 pts 帧）被挤掉 ⟺
+    /// 覆盖帧落在最旧槽 ⟺ 恰好只有 1 帧 ≤ target（此时预取必把覆盖帧
+    /// 挤出 → 渲染选帧落空 → 伪回退 seek 回跳，VFR 实测 t=260 无帧、
+    /// t=280 回跳 97ms 的根因）。≥2 时覆盖帧在中间/最新槽，本次发布
+    /// 只挤最旧槽，安全且解码领先恒 ≤2 帧。按帧数判定比按平均帧跨度
+    /// 判定稳健（VFR 实际帧差可远小于平均 span，按 span 判定会预取
+    /// 过量，2026-11-30 实测）。
+    int ringCountAtOrBefore(std::int64_t target_us) const;
+
     /// 第①阶段硬解：按 hw_cfg_.type 探测并挂接硬解设备（在 avcodec_open2
     /// 之前调用）。任一步失败静默清理并保持软解路径（不改变既有行为）。
     /// \param dec 已找到的解码器（枚举其 hw_configs 判定后端支持）
@@ -220,6 +256,72 @@ private:
     /// 零配置默认开启；出问题设 0 回退既有 avcodec 全解压路径）。
     /// 【静态】环境读取一次缓存——所有实例同策略，避免逐实例 getenv。
     static bool dxtPassthroughEnabled();
+
+    // ---- HAP 帧级并行解码（2026-12-01；弱机 90fps HAP 抖动根因修复）---------
+    // HAP 全 I 帧帧间零依赖 → 多 worker 并行解【不同的帧】（帧内仍单线程，
+    // Vidvox chunk 级并行阶段 0 实测收益有限）。稳态流水线：读包线程每拍
+    // "提交 1 包 + 收集 1 帧"，单帧解码耗时被流水线藏掉——2 worker 等效
+    // 吞吐 ×2，库存不再耗尽（lag 台阶消失的治本项，弱机实测依据
+    // 2026-12-01 取证：解码吞吐恰卡 90fps 实时线，库存零冗余）。
+    // 同步模型：任务按提交序轮转分给 worker（seq % N），收集严格按提交序
+    //（= pts 序，av_read_frame 顺序保证）；在途约束 submitted−collected < N
+    // 保证提交时目标槽必然空闲（上一任务已收集），无锁竞争路径。
+    // seek 作废：同步 drain 全部在途（≤N 帧 ≤26ms，HAP 全 I 帧 seek 本就
+    // 轻量）后提交序继续单调，无需作废标志穿透 worker。
+    // 回退开关：MS_HAP_WORKERS=1/0 → 既有串行路径逐字保留（部署保险，
+    // 与 MS_DXT_PASSTHROUGH=0 同款策略）。
+    struct HapSlot {
+        std::mutex mu;                   ///< 仅保护数据字段（pkt/dxt/ok/pts…短临界区）
+        /// 【2026-12-01 死锁修复】状态/序号原子化：collect 与 drain 的等待从
+        /// CV 谓词等待改为原子轮询。全内存 dump 取证实锤卡死点在
+        /// SleepConditionVariableSRW 内部（wait_for 5ms 超时醒来后重新获取
+        /// 槽 mutex 的阶段，与 worker 的 CV relock 竞争；槽 SRWLOCK 卡成
+        /// locked|waiters|waking 无主形态 → collect 与 worker 同队列永久睡
+        /// 眠）。轮询等待侧零锁零 CV，对该类锁状态异常免疫；1ms 周期在
+        /// 11ms/帧（90fps）流水线下开销可忽略。
+        std::atomic<bool> has_job{false};  ///< 提交→worker 取走（任务在位）
+        std::atomic<bool> done{false};     ///< worker 完成当前任务（结果就绪）
+        std::atomic<bool> quit{false};     ///< 停机标志（release 侧置位）
+        std::vector<std::uint8_t> pkt;   ///< 任务输入：HAP 帧比特流（拷贝）
+        std::vector<std::uint8_t> dxt;   ///< worker 独立 DXT 输出缓冲
+        std::size_t  dxt_cap = 0;        ///< HapDecode 输出容量
+        std::uint32_t dxt_format = 0;    ///< 实际 DXT 纹理格式（GL 常量）
+        std::uint32_t dxt_stride = 0;    ///< 压缩块行距（字节）
+        bool ok = false;                 ///< 本帧解码成功
+        std::int64_t pts_us = 0;         ///< 提交时换算的素材内部时间（us）
+        std::atomic<std::uint64_t> seq{0}; ///< 提交序号（收集序=发布序的凭据）
+    };
+
+    /// 旧串行路径（N≤1 / 单图素材回退；原 decodeNext HAP 分支逐字保留）
+    bool decodeNextHapSerial();
+    /// 并行路径：填流水线（读包提交）→ 按序收集一帧 → 发布（语义同串行）
+    bool decodeNextHapParallel();
+    /// 并行路径实现体（decodeNextHapParallel 的异常边界包装目标）
+    bool decodeNextHapParallelInner();
+    /// 提交当前 pkt_（拷贝进槽）到 worker seq=hap_submitted_（调用前保证
+    /// 在途 < N：目标槽必然空闲）。pts 已在解码线程换算完成。
+    void submitHapPacket(std::int64_t pts_us);
+    /// 按序收集 hap_collected_ 序号帧：等该槽 done → memcpy 到 dxt_ 主缓冲
+    /// （保持 publishDxtFrame"补发布重发"依赖的 dxt_ 常驻语义零变化）。
+    /// \return false = 解码失败/停机（produce 按解码失败处理）
+    bool collectHapFrame();
+    /// worker 主循环：等任务 → HapDecode（纯函数，槽内缓冲）→ 置完成
+    void hapWorkerLoop(HapSlot& s);
+    /// prepare HAP 分支末尾启动（MS_HAP_WORKERS>1 时）
+    void startHapWorkers();
+    /// release/析构停机（quit + join；幂等）
+    void stopHapWorkers();
+    /// seek 前：等全部在途完成并作废（不发布）——≤N 帧 ≤26ms，seek 本就
+    /// 是重操作；换取零作废竞态（在途结果与读包位置简单同步）。
+    void syncDrainHapInflight();
+
+    std::vector<std::unique_ptr<HapSlot>> hap_pool_; ///< worker 槽（含线程缓冲）
+    std::vector<std::thread> hap_threads_;           ///< worker 线程
+    std::uint64_t hap_submitted_ = 0;  ///< 已提交包数（仅解码驱动线程推进）
+    std::uint64_t hap_collected_ = 0;  ///< 已收集帧数（= 已发布/已作废）
+    bool hap_read_eof_ = false;        ///< 读包线程已见流尾（在途清空后置 at_eof_）
+    std::int64_t hap_last_submit_pts_ = 0; ///< 无 PTS 流递推基准（提交侧）
+    int hap_workers_ = 0;              ///< 实际 worker 数（0=未启用并行）
     // 注：HapDecode 的 chunk 回调（串行同步执行）为纯实现细节，类型
     // HapDecodeWorkFunction 是第三方 typedef——按本头"FFmpeg 等第三方 C 头
     // 只进 .cpp"的卫生原则，回调为 .cpp 内 static 自由函数，不入头文件。
@@ -271,11 +373,18 @@ private:
     std::int64_t start_pts_ = 0; ///< 媒体起点时间戳（流时间基单位；start_time 校正）
     std::int64_t duration_us_ = 0;  ///< 素材总时长（us）
     std::int64_t frame_span_us_ = 33'333; ///< 单帧显示时长（us，由帧率推得）
+    double fps_ = 0.0;              ///< 素材帧率（fps；无效 = 0，无 30 兜底——
+                                    ///<   导入探测消费方需要"真实值或无"语义）
 
     // ---- 解码状态（produce/decodeNext 维护）----
     std::vector<std::uint8_t> rgba_;  ///< 当前帧 RGBA 像素缓冲
     std::size_t  stride_ = 0;         ///< RGBA 行字节数
     std::int64_t frame_pts_us_ = 0;   ///< 当前帧时间戳（素材内部时间，us）
+    /// 本拍解码目标（produce 入参记录；仅解码线程触碰）——预取边界依据：
+    /// 预取仅当环形库存覆盖目标充分（ringCountAtOrBefore(此值) ≥ 2，
+    /// 覆盖帧不被挤出；领先有界，否则渲染目标被预取甩开 → 每拍触发
+    /// 向后 seek 回退，画面倒跳——2026-11-30 实测）
+    std::int64_t last_target_us_ = 0;
     bool         has_frame_ = false;  ///< 是否已持有有效当前帧
     bool         flushed_ = false;    ///< 解码器已进入 drain 状态（EOF 后置位）
     bool         at_eof_ = false;     ///< 已消费到流尾（此后无更多帧；
@@ -301,10 +410,28 @@ private:
 
     // ---- 帧发布槽（解码→渲染的跨线程交付；见 PublishedFrame 注释）----
     // 写端：produce/convertToRgba（解码驱动线程，或测试单线程）；
-    // 读端：frameView（渲染线程任意时刻）。atomic<shared_ptr>（C++20）：
-    // store(release) / load(acquire) 无锁交接快照所有权。
-    // 解码状态成员（rgba_/frame_pts_us_/has_frame_ 等）仅写端线程触碰，
-    // 与本槽无共享（发布 = 所有权 move，写端不再读已发布缓冲）。
+    // 读端：frameView（渲染线程任意时刻）。
+    //
+    // 【帧号寻址 2026-11-30：环形 3 槽 + 最新指针镜像】
+    //  * ring_：3 槽环形历史。写端按发布序轮转覆盖最旧槽；读端
+    //    frameViewAt(target) 扫 3 槽选 "pts ≤ target 的最大 pts 帧"——
+    //    解码超前（maybePrefetchOne 预取的库存帧）不挤掉目标帧，渲染
+    //    按目标时刻选帧而非"槽里最新"→ 帧内容时刻只由时间轴决定。
+    //    容量 3 = 稳态解码领先 1~2 帧（预取库存 + 管线深度）+ 1 槽裕度
+    //    （防相位抖动瞬间全被未来帧占据 → 渲染 no_frame 黑一拍）。
+    //    NV12 硬解帧 av_frame_clone 后 GPU 表面驻留 ≤3 个（池压力实测项）。
+    //  * published_：最新发布帧镜像（frameView()/rgba_data() 等既有
+    //    访问器继续读它，单槽语义零变化；发布时与环形双写）。
+    //  * 帧选择一致性：渲染线程逐槽独立 load（每槽原子），写端并发覆盖
+    //    最旧槽只影响"读到的槽集合瞬时差一帧"——帧快照不可变 + shared_ptr
+    //    保活，选择逻辑基于读到的 pts 比较始终安全（影响 <1 帧跨度）。
+    //  * seek 兼容（免清空设计）：跳转后旧帧 pts > 新目标 → 未来帧拒绝
+    //    天然过滤；向前大跳时新 GOP 头 pts 比残留帧新 → 优先被选中，
+    //    与既有"关键帧先行"语义一致。回退开关 MS_FRAME_ADDR=0 →
+    //    frameViewAt 退化为 frameView（单槽最新帧，旧行为）。
+    //
+    // atomic<shared_ptr>（C++20）：store(release) / load(acquire) 无锁交接
+    // 快照所有权。
     // 【Android 兼容 2026-11-21】NDK libc++ 未实现 std::atomic<shared_ptr>
     // （P0718，非 trivially copyable 直接 static_assert 拒绝）——退化为
     // 互斥保护的快照槽，接口兼容（order 参数收下但由锁保证序）。
@@ -325,10 +452,15 @@ private:
         mutable std::mutex m_;
         std::shared_ptr<const PublishedFrame> v_;
     };
-    AtomicSharedSlotPub published_;
+    using PublishSlot = AtomicSharedSlotPub;
 #else
-    std::atomic<std::shared_ptr<const PublishedFrame>> published_;
+    using PublishSlot = std::atomic<std::shared_ptr<const PublishedFrame>>;
 #endif
+    /// 环形发布槽容量：稳态解码领先 1~2 帧 + 1 槽裕度（设计推导见上注）
+    static constexpr int kPublishRingSlots = 3;
+    PublishSlot ring_[kPublishRingSlots];  ///< 环形历史（按时刻选帧的候选集）
+    std::size_t ring_write_ = 0;   ///< 下一写入槽位（仅解码线程推进，无锁）
+    PublishSlot published_;        ///< 最新帧镜像（平台类型同 PublishSlot）
 };
 
 } // namespace ms

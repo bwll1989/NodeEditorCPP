@@ -22,6 +22,7 @@
 
 #pragma once
 
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <functional>
@@ -44,6 +45,23 @@ namespace ms::audio {
 
 // 池超限兜底阈值：异常场景（clip id 爆量）下丢弃重建，防无界增长
 inline constexpr std::size_t kAudioPoolLimit = 64;
+
+// 【失败冷却负缓存（2026-12-01，115 取证实锤的风暴修复）】-----------------
+// 无音轨素材 opened()=false 不入池 → 下一拍重构造 AudioMediaSource（每拍
+// avformat_open_input + demux 扫描 + PcmRing/解码线程 spawn）——display 每
+// 渲染拍重开文件一次，115 现场实测 ~60 次/s 的 open 风暴（无音轨 90fps
+// HAP 素材；ffmpeg 容器头解析风暴与 S-合成异常 no_frame=1 同步出现）。
+// 修复：按路径记"上次 open 失败的墙钟"，冷却期内直接无声跳过，不重开。
+// 自愈语义保留：冷却到期重试一次，文件落盘/修复后最迟 kAudioOpenCooldownMs
+// 内自动接管（对比修复前的"下一拍立即接管"，仅慢一个冷却窗，可接受）。
+// 【线程模型】调用方每进程单线程：编辑器 TimelineAudioBusHost（单拍一次
+// track_index=-1）与 display RenderThread::audioTick（渲染线程）各自独占
+// ——static map 无竞争；两端进程隔离，各自独立冷却。
+inline constexpr std::int64_t kAudioOpenCooldownMs = 2000;
+inline std::map<std::string, std::int64_t>& audioOpenCooldown() {
+    static std::map<std::string, std::int64_t> s_open_cooldown; // path → 可重试 steady ms
+    return s_open_cooldown;
+}
 
 // ---------------------------------------------------------------------------
 // buildVoices：收集活跃音频片段 → 池化选源 → 组装混音输入清单。
@@ -126,10 +144,20 @@ inline void buildVoices(const Scene& scene, std::int64_t t_us,
                 AudioPoolEntry e;
                 e.asset_path = asset_path;
                 if (!asset_path.empty()) {
+                    // 【冷却期内直接无声跳过】不开文件、不建线程——无音轨
+                    // 素材不再每渲染拍重开（风暴根因，见上方铁律注释）
+                    const std::int64_t now_ms = std::chrono::duration_cast<
+                        std::chrono::milliseconds>(
+                        std::chrono::steady_clock::now().time_since_epoch())
+                        .count();
+                    auto cd = audioOpenCooldown().find(asset_path);
+                    if (cd != audioOpenCooldown().end() && now_ms < cd->second)
+                        continue; // 冷却期内：无声（下个冷却窗重试一次）
                     auto ams = std::make_unique<AudioMediaSource>(
                         assets_root, asset_path);
                     if (ams->opened()) {
                         e.source = std::move(ams);
+                        audioOpenCooldown().erase(asset_path); // 成功即清冷却
                     } else {
                         // 【无声定位器 2026-11-13】打开失败原为静默（每拍
                         // 重试）——按路径首次打日志，定位"文件不存在/无
@@ -139,15 +167,18 @@ inline void buildVoices(const Scene& scene, std::int64_t t_us,
                             s_openfail_logged[asset_path] = true;
                             std::fprintf(stderr,
                                          "audio: 音频源打开失败: %s"
-                                         "（clip=%s，本拍无声，落盘/修复后"
-                                         "下拍自动接管）\n",
-                                         asset_path.c_str(), c.id.c_str());
+                                         "（clip=%s，本拍无声，%llds 冷却后"
+                                         "重试；落盘/修复后自动接管）\n",
+                                         asset_path.c_str(), c.id.c_str(),
+                                         static_cast<long long>(kAudioOpenCooldownMs));
                             std::fflush(stderr);
                         }
+                        audioOpenCooldown()[asset_path] =
+                            now_ms + kAudioOpenCooldownMs;
                     }
                     // opened()=false（无音轨/文件未到达）：不建条目 →
-                    // 本拍无声，下拍重试（文件到达自动接管，同视频
-                    // "prepare 每帧重试"语义）
+                    // 本拍无声，冷却到期重试（文件到达自动接管，同视频
+                    // "prepare 每帧重试"语义，频率受冷却钳制）
                 }
                 if (!e.source) {
                     if (!kForceSine) continue; // 无音轨 = 无声（不再回退正弦）

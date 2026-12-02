@@ -70,6 +70,7 @@
 #include <iphlpapi.h>
 #include <ws2tcpip.h>
 #include <windows.h>
+
 #include <timeapi.h> // timeBeginPeriod/timeEndPeriod（winmm；高精度定时器）
 #include "GlContextWGL.hpp"       // 关窗即退出旗标（GlContextWGL::userClosed）
 #include "GlRenderer.hpp"         // GL 合成后端（第②阶段渲染管线）
@@ -171,9 +172,18 @@ struct Args {
     long asset_workers = 3;                 ///< --asset-workers=：素材并发
                                             ///<   拉取 worker 数（1=串行旧行为）
     long render_fps = 60;                   ///< --render-fps=：渲染线程目标帧率
-                                            ///<   （0=关闭渲染线程）
+                                            ///<   （0=关闭渲染线程）。【拍率锚定
+                                            ///<   呈现链路 2026-12-01】拍率的锚 =
+                                            ///<   呈现链路刷新率，手动输入不自动
+                                            ///<   检测；取屏率整数倍得最优 pulldown
     std::string render_out;                 ///< --render-out=：诊断帧导出目录
                                             ///<   （渲染画面周期存 BMP，联测核对）
+    long render_capture_max = 12;           ///< --render-capture-max=：诊断帧
+                                            ///<   导出张数上限（节流间隔不变；
+                                            ///<   0=关闭导出；联测可调大）
+    long render_capture_interval_ms = 1000; ///< --render-capture-interval-ms=：
+                                            ///<   诊断帧导出节流间隔（默认 1s；
+                                            ///<   拍节奏量化联测传 16=逐帧）
     long report_interval_ms = 250;          ///< [display] UDP 上报节流周期
     long diag_interval_ms = 5000;           ///< [display] 同步诊断日志周期
                                             ///<   （0=关闭——日常使用静默，
@@ -285,6 +295,8 @@ Args loadDefaultsFromIni(const ms::config::IniConfig& ini) {
     a.asset_workers     = ini.getLong("display", "asset_workers", 3);
     a.render_fps        = ini.getLong("display", "render_fps", 60);
     a.render_out        = ini.getStr("display", "render_out");
+    a.render_capture_max = ini.getLong("display", "render_capture_max", 12);
+    a.render_capture_interval_ms = ini.getLong("display", "render_capture_interval_ms", 1000);
     a.report_interval_ms = ini.getLong("display", "report_interval_ms", 250);
     a.diag_interval_ms  = ini.getLong("display", "diag_interval_ms", 5000);
     a.screen            = ini.getLong("display", "screen", -1);
@@ -382,6 +394,11 @@ std::optional<Args> parseArgs(int argc, char** argv, const Args& defaults) {
                                        // [display].mcast_localaddr；空=自动）
         } else if (auto v = value_of("render-out")) {
             args.render_out = *v;
+        } else if (value_num("render-capture-max", args.render_capture_max)) {
+            // 诊断帧导出张数上限（ini [display].render_capture_max；0=关闭）
+        } else if (value_num("render-capture-interval-ms",
+                             args.render_capture_interval_ms)) {
+            // 诊断帧导出节流间隔 ms（ini 同名；16≈60fps 逐拍导出）
         } else if (arg == "--no-audio") {
             args.audio_enable = false; // 无值开关：关闭音频输出
         } else if (auto v = value_of("audio-device")) {
@@ -442,7 +459,12 @@ void printUsage() {
         "      [--asset-workers=3]    （素材并发拉取 worker 数；1=串行。\n"
         "      多个大素材首次下发时可显著缩短总同步时长）\n"
         "      [--render-fps=60] [--render-out=<dir>]\n"
-        "      （渲染线程帧率；诊断帧 BMP 导出目录，联测核对画面）\n"
+        "      （渲染拍率——拍率的锚 = 呈现链路刷新率（显示器/采集卡/\n"
+        "      LED 处理器），按输出链路实际刷新率手动设定，不自动检测；\n"
+        "      素材帧率只影响选帧不影响拍率。取拍率=屏率整数倍时任意\n"
+        "      帧率素材拿到最优 pulldown。新会话自动打\"拍率×素材帧率\"\n"
+        "      pulldown 形态提示；实测拍率持续偏低 15%% 会告警。\n"
+        "      --render-out=诊断帧 BMP 导出目录，联测核对画面）\n"
         "      [--no-audio] [--audio-device=<名称>]\n"
         "      （音频输出开关——默认开，与画面同会话时刻出声；无声卡时\n"
         "      自动回退静音。--audio-device 按 FriendlyName 包含匹配选设备）\n"
@@ -911,6 +933,12 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
     cfg.audio_enable       = args.audio_enable && args.render_fps > 0;
     cfg.audio_device       = args.audio_device;
     cfg.render_capture_dir = args.render_out;
+    cfg.render_capture_max = static_cast<int>(args.render_capture_max);
+    cfg.render_capture_interval_us = args.render_capture_interval_ms * 1000;
+    // 仅启用导帧时打印（日常部署 render_out 空，一行噪声都省）
+    if (!args.render_out.empty())
+        std::fprintf(stderr, "[display] capture: dir=%s max=%ld(ini→args)\n",
+                     args.render_out.c_str(), args.render_capture_max);
     // 运维可调参数（config.ini [display]；缺省保持旧硬编码值）
     cfg.report_interval_us =
         static_cast<std::int64_t>(args.report_interval_ms) * 1000;

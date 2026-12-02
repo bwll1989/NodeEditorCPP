@@ -45,6 +45,13 @@ struct FrameStats {
     std::size_t drawn    = 0; ///< 实际绘制（取得帧并写入）的项数
     std::size_t no_frame = 0; ///< 源未就绪/该时刻无帧而跳过的项数
     std::size_t invalid  = 0; ///< 素材缺失等非法项数
+    // 【画面新鲜度 2026-11-30】本帧实际绘制帧的最大媒体滞后（us）：
+    // max over drawn items of (di.media_us − fv.pts_us)。
+    // 语义：>0 = 发布槽画面落后解算目标（解码吞吐不足/seek 补齐中），
+    // 0 = 画面恰为目标帧；pts==0 的无时间轴源（Text/Live）豁免不参与
+    // 统计（与上方未来帧拒绝同一豁免口径）。端间对比 = 显示内容同步差
+    // 的直接度量（帧心跳 5s 打点带出，无门控）。
+    std::int64_t max_lag_us = 0;
 };
 
 /// 只读合成一帧：解算 → 取【已发布帧】→ 绘制（不驱动解码）
@@ -104,26 +111,37 @@ FrameStats composeFrame(const Scene& scene,
     // ---- 2. 逐项取【已发布帧】并绘制（不解码——零阻塞）----
     // 【瞬卡探针】逐项 draw 耗时（GL 后端含 interop map/D2D/unmap + 着色
     // 器绘制）——>8ms 打点（500ms 节流）：渲染丢帧的合成层细分布点。
+    // 探针关闭时时间戳全部省略（热路径零 now() 调用）。
+    static const bool s_probe = std::getenv("MS_CANVAS_DBG") != nullptr;
     for (const DrawItem& di : items) {
         if (di.asset == nullptr || di.clip == nullptr) { ++stats.invalid; continue; }
 
         // 只读查表（读锁 <1µs；shared_ptr 保活）+ 读原子发布槽（acquire，无锁）
-        const auto t_find0 = std::chrono::steady_clock::now();
+        // 【帧号寻址 2026-11-30】frameViewAt(media_us) = 按解算目标时刻
+        // 选帧（"pts ≤ 目标 的最大 pts 已发布帧"），替代旧行为"画发布槽
+        // 最新帧"。旧行为的画面内容时刻由解码能力决定（解码慢 1 帧 = 端间
+        // 画面内容差 1 帧）；选帧语义下解码超前时（预取库存）渲染恒选到
+        // 精确目标帧 → 帧内容时刻只由时间轴决定，端间差收敛到时钟差。
+        // 基类默认回退 frameView()：Text/Live/图片等源行为零变化。
+        const auto t_find0 = s_probe ? std::chrono::steady_clock::now()
+                                     : std::chrono::steady_clock::time_point{};
         auto src = scheduler.find(di.asset->id);
         FrameView fv;
-        const bool got = src != nullptr && src->frameView(fv) && fv.valid();
-        const auto t_find1 = std::chrono::steady_clock::now();
+        const bool got = src != nullptr && src->frameViewAt(di.media_us, fv) &&
+                         fv.valid();
+        const auto t_find1 = s_probe ? std::chrono::steady_clock::now() : t_find0;
         if (!got) {
-            ++stats.no_frame; // 解码线程尚未发布帧：占位跳过（自愈）
+            ++stats.no_frame; // 槽空/无 pts≤目标 的帧：占位跳过（自愈）
             continue;
         }
 
-        // ---- 【未来帧拒绝 2026-11-17】解码目标回退后的"旧画面滞留"修复 --
-        // 发布帧 pts 超前渲染目标 100ms 以上 = 解码目标发生过回退（STOP 归
-        // 零/seek 回退/重锚倒回）而 DecodeDriver 尚未发布回退后的目标帧——
-        // 此帧属于"未来"，画出来就是用户报告的"停止后长时间显示最后一帧"
-        // （远程慢磁盘上 seek 回 in 点+首帧解码秒级，旧帧一直占着发布槽）。
-        // 拒绝本帧绘制（露出背景），解码线程发布目标时刻帧后自动恢复。
+        // ---- 【未来帧拒绝 2026-11-17】保留兜底 --------------------------------
+        // frameViewAt 选帧已保证 pts ≤ media_us（视频源）；此拒绝对走基类
+        // 回退（frameView 最新帧）的源仍然必要：发布帧 pts 超前渲染目标
+        // 100ms 以上 = 解码目标发生过回退（STOP 归零/seek 回退/重锚倒回）
+        // 而解码线程尚未发布回退后的目标帧——画出来就是"停止后长时间显示
+        // 最后一帧"。拒绝本帧绘制（露出背景），解码线程发布目标时刻帧后
+        // 自动恢复。
         // 【为何安全】正常前向播放发布帧恒滞后/等于目标（produce 补齐语义
         // 只发布目标帧，pts ≤ media_us）；EOF 末帧停留（pts 滞后目标）不受
         // 影响；慢解码追赶同向滞后；Text/Live 静态帧 pts 恒 0 天然豁免；
@@ -133,17 +151,44 @@ FrameStats composeFrame(const Scene& scene,
             continue;
         }
 
-        if (renderer.draw(di, fv)) ++stats.drawn;
+        if (renderer.draw(di, fv)) {
+            ++stats.drawn;
+            // 【画面新鲜度 2026-11-30】本帧绘制帧相对解算目标的媒体滞后
+            // ——显示内容端间同步差的直接证据源（帧心跳 5s 带出）。
+            // pts==0（Text/Live 无时间轴）豁免：media_us−0 会把 clip 内
+            // 偏移误报成滞后，与未来帧拒绝的豁免口径一致。
+            if (fv.pts_us > 0) {
+                const std::int64_t lag = di.media_us - fv.pts_us;
+                if (lag > stats.max_lag_us) stats.max_lag_us = lag;
+            }
+            // 【拍节奏探针 2026-12-01】每拍打印选中的素材帧 pts——
+            // run-length 分析"每素材帧显示拍数"的无伪影通道（capture
+            // 导帧会把渲染拍拖慢到 40Hz，BMP 序列测的是节流后节奏）。
+            // MS_RHYTHM_DBG=1 独立门控（与 MS_CANVAS_DBG 解耦，其余探针
+            // 关闭时也能跑节奏量化）；仅视频源（pts>0）。
+            if (fv.pts_us > 0) [[unlikely]] {
+                static const bool s_rhythm =
+                    std::getenv("MS_RHYTHM_DBG") != nullptr;
+                if (s_rhythm)
+                    std::fprintf(stderr, "[rhythm] media=%lld pts=%lld\n",
+                                 static_cast<long long>(di.media_us),
+                                 static_cast<long long>(fv.pts_us));
+            }
+        }
         else                       ++stats.invalid;
-        const auto draw_us = std::chrono::duration_cast<
-            std::chrono::microseconds>(std::chrono::steady_clock::now() -
+        const auto draw_us = s_probe
+                                 ? std::chrono::duration_cast<
+                                       std::chrono::microseconds>(
+                                       std::chrono::steady_clock::now() -
                                        t_find1)
-                                 .count();
-        const auto find_us = std::chrono::duration_cast<
-            std::chrono::microseconds>(t_find1 - t_find0)
-                                 .count();
-        static const bool s_probe =
-            std::getenv("MS_CANVAS_DBG") != nullptr;
+                                       .count()
+                                 : 0;
+        const auto find_us = s_probe
+                                 ? std::chrono::duration_cast<
+                                       std::chrono::microseconds>(t_find1 -
+                                                                  t_find0)
+                                       .count()
+                                 : 0;
         if (s_probe && (draw_us > 8'000 || find_us > 8'000)) {
             static std::int64_t s_last_log_ms = 0;
             const std::int64_t now_ms =

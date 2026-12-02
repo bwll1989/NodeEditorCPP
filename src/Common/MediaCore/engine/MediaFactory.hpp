@@ -124,6 +124,19 @@ public:
         return false; // 默认无像素帧（音频源等；视频/图片源覆写）
     }
 
+    /// 【帧号寻址 2026-11-30】取素材内部时间 target_us 时刻应显示的帧——
+    /// 语义 = "pts ≤ target_us 的最大 pts 已发布帧"（目标帧寻址，而非
+    /// "最新已发布帧"）。基类默认回退 frameView()（单槽最新帧行为）：
+    /// Text/Live/图片等无时间轴或单帧源零改动保持原语义；
+    /// FfmpegMediaSource 覆写为按时刻选帧（环形发布槽）。
+    /// \param target_us 素材内部时间（us，渲染解算目标 di.media_us 同域）
+    /// \return false = 无可显示帧（槽空/全部未来帧——跳转过渡期，渲染端
+    ///         占位跳过；与既有"未来帧拒绝"同一豁免口径）
+    virtual bool frameViewAt(std::int64_t target_us, FrameView& out) const {
+        (void)target_us;
+        return frameView(out);
+    }
+
     /// 释放全部底层资源（可随后重新 prepare 复用实例）
     virtual void release() = 0;
 };

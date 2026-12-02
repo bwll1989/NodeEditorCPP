@@ -117,6 +117,11 @@ bool SceneAssembler::probeFile(const std::string& full_utf8, AssetKind kind,
         out.width  = probe.width();
         out.height = probe.height();
         if (kind != AssetKind::Image) out.duration_us = probe.duration_us();
+        // 【拍率锚定呈现链路 2026-12-01】视频素材帧率随导入落库（编辑器
+        // import_media 钩子与 standalone 装配共走本函数——单点补齐双链）。
+        // display 端据此对"拍率 R / 素材帧率 F"打 pulldown 形态提示。
+        // 图片/Artnet 显式清 0（无节拍语义；out 若被调用方复用，防残值）。
+        out.fps = (kind == AssetKind::Video) ? probe.fps() : 0.0;
         probe.release();
     } else if (kind == AssetKind::Audio) {
         // 音频：静态容器探测（不建解码上下文）；UTF-8 路径直通 ffmpeg

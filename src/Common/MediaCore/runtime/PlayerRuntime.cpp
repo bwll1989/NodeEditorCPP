@@ -58,17 +58,25 @@ constexpr std::int64_t kFrameSlotUs = 1'000'000 / 60;
 // 轮间隔跟踪时钟漂移；采纳阈值防抖（offset 微动不写，免得播放头反复微跳）。
 constexpr int         kProbeCount         = 8;
 constexpr std::int64_t kProbeIntervalUs   = 100'000;     // 请求间隔 100ms
-constexpr std::int64_t kProbeRoundUs      = 30'000'000;  // 重测周期 30s
+// 【重测周期 30s→10s 2026-11-30 端间抖动实修】现场实测（10.65.37.x 两端）
+// 端机晶振与 Editor 差 18~43ppm（raw 漂移 -18~-43µs/s，90s 漂 1.6~3.9ms）
+// ——30s 一轮时死区内累积漂移 0.5~1.3ms；10s 轮把它压到 0.2~0.4ms，
+// 配合 0.5ms 采纳阈值，端间残余钟差稳定 <1ms 级（深亚帧）。8 请求/10s
+// 每端，UDP 微秒级直发，负载可忽略。
+constexpr std::int64_t kProbeRoundUs      = 10'000'000;  // 重测周期 10s
 constexpr std::int64_t kProbeTimeoutUs    = 5'000'000;   // 单轮截止 5s
 // 【kProbeMinSamples 退役 2026-11-23】原"最低 3 样本才结算"防丢包噪声；
 // 干净样本过滤（kProbeCleanRttUs）取代其职责——单条干净样本（RTT≤10ms）
 // 的 offset 噪声在 LAN 亚毫秒，远小于 10ms 采纳阈值，≥1 即可结算。
-// 【采纳阈值 50ms→10ms 2026-11-23】播放中端间画面差 = 各端 offset 差——
-// 原 ±50ms 防抖带内 offset 残差永不修正（死区），两端各偏 30ms 即画面
-// 恒差 60ms 且 30s 轮校准永不收敛（"拖动后画面不一致、重发场景又好"
-// 的时钟域根因候选）。测量噪声已由"RTT 最小样本"筛选控制（LAN 亚毫秒），
-// 10ms 阈值安全：显著偏斜立即修正，微噪不反复写。
-constexpr std::int64_t kOffsetAdoptDeltaUs = 10'000;     // 采纳阈值 10ms
+// 【采纳阈值 10ms→0.5ms 2026-11-30 端间抖动实修】现场实测（10.65.37.x
+// 两端）端机晶振差 18~43ppm：raw 以 -18~-43µs/s 持续漂移，10ms 死区内
+// 永不修正 → 端间相对钟差在 0~±10ms 间连续游走（60fps 帧序号对齐关系
+// 随之反复翻转 = "忽快忽慢"），漂满 10ms 才被一次性拉回（画面跳 ~10ms
+// = 60% 帧，肉眼可见的顿挫）。实测测量噪声：干净样本 RTT 0.4~0.8ms、
+// RTT 最小筛选后 offset 噪声 ~0.2ms——0.5ms 阈值 = 2.5× 噪声余量，
+// 每轮修正 ≤0.9ms（亚帧 18 倍），肉眼不可见；死区内残差 ≤0.5ms。
+// （历史：50ms→10ms 2026-11-23——50ms 死区曾让 30ms 级偏斜永不收敛。）
+constexpr std::int64_t kOffsetAdoptDeltaUs = 500;        // 采纳阈值 0.5ms
 // 【干净样本上限 2026-11-23】LAN 正常 UDP 往返亚毫秒——RTT>10ms 的样本
 // 必被某处排队污染（Editor 发送队列拥堵/网络抖动），其 offset 误差=排队
 // 延迟的一半，绝不可采纳。8 样本取"干净样本中 RTT 最小者"；全部被污染
@@ -404,16 +412,18 @@ bool PlayerRuntime::start() {
     //   已退役——display 入口硬编码本模式，Editor 端重连由
     //   DisplayConnector 负责】
     listener_.set_on_connected([this](std::uint64_t cid) {
-        editor_conn_.store(cid);
-        authed_conn_.store(0); // 新连接须重新认证（配对码按连接粒度）
-        // 记录 Editor 对端 IP（2026-11-26 组播 join 同网段推断：组播源
-        // 就在 Editor 那台机器，收流 join 应钉在与 Editor 同网段的本机
-        // 接口——多真实网卡机器零配置正解）。断开不清（组播源机器不变，
-        // 断线重连 join 语义不变；重连时同网段判定幂等覆盖）。
-        setPeerLanIPv4(listener_.peer_host_of(cid));
-        // 连接建立即上报身份（§6.2）：player_id + version + UDP 上报端口。
-        // Editor 收到后回 Ack（含其 UDP 心跳地址）+ 下发场景。
-        if (!sendRegister())
+        // 【杂散连接不劫持会话 2026-11-30】旧逻辑在此无条件
+        // editor_conn_.store(cid)——端口扫描/连通性探测等杂散连接同样
+        // 会抢占会话键；它随即断开（典型：1 字节探测后 RST）时
+        // on_disconnected 命中 editor_conn_==cid 误清 registered_，
+        // 已握手 Editor 连接沦为孤儿：SNTP 主动探测停摆（门卫
+        // maybeProbeTick 查 registered_），端间晶振漂移无人纠偏。
+        // 现场两端 2026-11-30 实锤（conn 2 探测 → 双双停止校准）。
+        // 改为：连接建立只发身份注册帧；editor_conn_ 在该连接收到
+        // RegisterAck 时才落定（谁完成握手谁是会话连接）。配对认证
+        // 本就按 conn_id 门卫，不再在此清 authed_conn_（清了会把已
+        // 认证 Editor 一并踢出认证态）。
+        if (!sendRegister(cid))
             std::fprintf(stderr, "player: 注册帧发送失败\n");
     });
     listener_.set_on_envelope([this](std::uint64_t cid,
@@ -517,6 +527,27 @@ void PlayerRuntime::startRenderThread() {
     rcfg.black_provider = [this]() {
         return black_.load(std::memory_order_relaxed);
     };
+    // 【解码拍栅格锚定 2026-11-30 —— 17:41 回退，通道保留】
+    // 首次注入后两台 display 实测播放中画面冻结（lag 1000~1400ms 不收敛，
+    // 暂停时 pace 返回 0 → 自由拍恢复 → 画面刷新——症状与"锚定等待饿死
+    // 解码拍"吻合，但静态推演未复现饿死路径；两台端同步复现，锚定是唯一
+    // 变量）。先回退注入恢复可用性（帧心跳 lag 诊断保留——它已证明价值），
+    // 待 MS_CANVAS_DBG=1 取证（拍间隔/probe seekTo 频率/锚定 remain 序列）
+    // 定位根因后再启用。锚定实现（DecodeDriver + Config 字段）已验证编译
+    // 与非播放回退路径，未启用时零行为变化。
+    // rcfg.decode_pace_provider = [this]() -> std::int64_t {
+    //     const RenderThread::Playhead ph = playheadSnapshot();
+    //     if (ph.state != PlayState::Playing || ph.session_start_us <= 0)
+    //         return 0;
+    //     const int fps = cfg_.render_fps > 0 ? cfg_.render_fps : 30;
+    //     const FramePacer p(fps, ph.session_start_us); // 纯数学 POD，每拍现构
+    //     const std::int64_t now = renderClockNow();
+    //     // 锚点 = 本帧栅格点 + 半帧；now 已过后半帧则顺延到下一帧栅格
+    //     std::int64_t anchor =
+    //         p.gridTimeUs(p.frameIndexOf(now)) + 500'000 / fps;
+    //     if (now >= anchor) anchor = p.nextPresentTimeUs(now) + 500'000 / fps;
+    //     return anchor - now; // <=0 不会发生（上两行保证 >0）
+    // };
     render_ = std::make_unique<RenderThread>(
         std::move(rcfg),
         [this]() { return sceneSnapshot(); },     // 场景快照（锁内拷贝）
@@ -535,7 +566,7 @@ void PlayerRuntime::startRenderThread() {
 // ---------------------------------------------------------------------------
 // 注册帧（on_connected 触发；§6.2）
 // ---------------------------------------------------------------------------
-bool PlayerRuntime::sendRegister() {
+bool PlayerRuntime::sendRegister(std::uint64_t cid) {
     Envelope reg;
     auto* m = reg.mutable_register_();
     // 【指派模型 2026-11-06】注册帧报生效 id（cfg_.player_id 或 Editor
@@ -543,9 +574,9 @@ bool PlayerRuntime::sendRegister() {
     m->set_player_id(effectiveId());
     m->set_version(cfg_.version);
     m->set_udp_report_port(udp_.port());
-    // 发往已接入的 Editor 连接（on_connected 记录）
-    const auto cid = editor_conn_.load();
-    if (cid == 0) return false; // 尚无连接（正常：等 on_connected 触发）
+    // 显式寻址（2026-11-30 杂散连接修复）：握手期 editor_conn_ 尚未
+    // 接管（Ack 才落定），必须用调用方携带的连接号
+    if (cid == 0) return false; // 无效连接号
     return listener_.send_to(cid, reg);
 }
 
@@ -717,6 +748,14 @@ void PlayerRuntime::onEnvelope(const Envelope& env, std::uint64_t conn_id) {
                 id_reassigned = true;
             }
         }
+        // 【会话连接落定 2026-11-30】Ack 通过 = 该连接完成 Editor 握手，
+        // 此时才接管 editor_conn_（连接建立时不再抢占——杂散连接免疫，
+        // 见 set_on_connected 注释）。Editor 对端 IP 同步学习（组播 join
+        // 同网段钉扎，2026-11-26；自 set_on_connected 迁入——只有完成
+        // 握手的连接才有资格定义"Editor 在哪台机器"）。断开不清语义
+        // 不变（重连握手幂等覆盖）。
+        editor_conn_.store(conn_id);
+        setPeerLanIPv4(listener_.peer_host_of(conn_id));
         registered_.store(true);
         // 【指派 id 采用】必须在锁外重发（sendRegister 内部取锁，重入死锁）；
         // 换 id 前 Ack/Scene 里的过滤均以旧 id 进行，本帧后续逻辑不受影响。
@@ -726,7 +765,7 @@ void PlayerRuntime::onEnvelope(const Envelope& env, std::uint64_t conn_id) {
                          " → 重新注册换键\n",
                          tsMs(), effectiveId().c_str(), cfg_.player_id.c_str());
             std::fflush(stderr);
-            sendRegister();
+            sendRegister(conn_id); // 显式寻址：本连接刚完成握手
         }
         // 端口竞态自愈（推模型，2026-11-04）：AssetSync 清单到达但端口未学
         // 到时会重注册换新 Ack——此处端口首次学到且场景已就位 → 立即补拉，
@@ -904,7 +943,7 @@ void PlayerRuntime::onEnvelope(const Envelope& env, std::uint64_t conn_id) {
         if (http_port == 0) {
             std::fprintf(stderr,
                          "player: 素材清单到达但 HTTP 端口未就绪 → 重新注册\n");
-            sendRegister();
+            sendRegister(conn_id); // 显式寻址：清单来自哪个连接就重注册哪个
             return;
         }
         std::fprintf(stderr,

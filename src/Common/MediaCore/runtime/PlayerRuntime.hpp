@@ -318,8 +318,10 @@ private:
     ///       settleProbe 竞态无害（后写胜，同为校准值域）。
     void passiveCalibrateTick(std::int64_t editor_aligned_now_us);
 
-    /// 发送注册帧（连接建立时经 on_connected 触发；§6.2）
-    bool sendRegister();
+    /// 发送注册帧（\p cid 显式寻址：连接建立 on_connected 与 Ack 换 id
+    /// 重注册两路各自携带目标连接——握手期 editor_conn_ 尚未接管，不能
+    /// 回读；§6.2）
+    bool sendRegister(std::uint64_t cid);
 
     // ---- 锚点应用（§6.1 核心）----------------------------------------------
     /// 在锁内调用：把到点锚点落成 session_start / current / state

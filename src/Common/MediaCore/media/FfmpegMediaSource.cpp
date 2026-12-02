@@ -32,6 +32,10 @@
 #include <filesystem>
 #include <system_error>
 
+#if defined(_WIN32)
+#include <windows.h> // HAP worker 线程降优先级（弱机功耗墙治理 2026-12-02）
+#endif
+
 // FFmpeg C 头（自身带 __BEGIN_DECLS 的 C++ 保护；显式包裹 extern "C" 更保险）
 extern "C" {
 #include <libavformat/avformat.h>
@@ -68,6 +72,18 @@ constexpr std::int64_t kMaxForwardDecodeFrames = 12;
 // （显示当前帧，视觉误差 ≤ 4ms 远低于感知阈值），不重解。
 constexpr std::int64_t kBackwardTolUs = 4'000;
 
+// 帧号寻址总开关（MS_FRAME_ADDR=0 = 关闭，2026-11-30）：同时控制
+// ① frameViewAt 选帧（退化为画最新帧）② maybePrefetchOne 预取——
+// 超前库存帧在旧行为（画最新帧）下会被画成"未来帧"，回退必须两处
+// 同关才是完整旧行为（实测回归：只关选帧时 10/20 拍画到未来帧）。
+static bool frameAddressingEnabled() {
+    static const bool on = [] {
+        const char* e = std::getenv("MS_FRAME_ADDR");
+        return !(e && std::string_view(e) == "0");
+    }();
+    return on;
+}
+
 // ---------------------------------------------------------------------------
 // 【瞬卡探针 2026-11-05】produce 分支观测
 //
@@ -94,6 +110,11 @@ static std::int64_t probeNowMs() {
     return std::chrono::duration_cast<std::chrono::milliseconds>(
                std::chrono::steady_clock::now().time_since_epoch())
         .count();
+}
+
+/// 【临时诊断 2026-12-01】当前线程 id（HAP 并行线程生命周期取证）
+static std::size_t probeTid() {
+    return std::hash<std::thread::id>{}(std::this_thread::get_id());
 }
 
 /// 5s 窗口汇总打点（produce 三分支末尾各调用一次；CAS 抢窗口防并发重复）
@@ -450,6 +471,7 @@ bool FfmpegMediaSource::prepare(const Asset& asset) {
         std::fprintf(stderr,
                      "media: 解码路径: HAP DXT 直传（%dx%d，跳过 avcodec 全解压链）\n",
                      st->codecpar->width, st->codecpar->height);
+        startHapWorkers(); // 帧级并行（MS_HAP_WORKERS>1 时；≤1 保持串行）
     }
 
     // ---- 6. 提取流元数据（尺寸/时间基/帧率/时长/媒体起点）----
@@ -475,6 +497,9 @@ bool FfmpegMediaSource::prepare(const Asset& asset) {
     frame_span_us_ = (fps.num > 0 && fps.den > 0)
         ? av_rescale_q(1, av_inv_q(fps), AVRational{1, AV_TIME_BASE})
         : 33'333;
+    // 素材帧率原值（无兜底——无效流给 0，导入探测/pulldown 形态提示
+    // 需要"真实值或无"语义，与 frame_span_us_ 的 30 兜底刻意不同）
+    fps_ = (fps.num > 0 && fps.den > 0) ? av_q2d(fps) : 0.0;
 
     // 时长：流级（time_base 单位）优先，退化容器级（AV_TIME_BASE 微秒）
     if (st->duration != AV_NOPTS_VALUE && st->duration > 0)
@@ -564,6 +589,29 @@ bool FfmpegMediaSource::produce(std::int64_t media_us) {
     // 此处防御调用方越界时退化为播尾帧而非返回失败。
     if (media_us < 0) media_us = 0;
     if (duration_us_ > 0 && media_us >= duration_us_) media_us = duration_us_ - 1;
+    const std::int64_t prev_target_us = last_target_us_;
+    last_target_us_ = media_us; // 预取边界依据（见 maybePrefetchOne）
+
+    // ---- 【帧号寻址短路（2026-11-30）】预取领先造成的"伪回退"拦截 ----------
+    // 三个条件缺一不可：
+    //   ① frame_pts_us_ > media_us+tol：解码位置【超前】目标——这是伪回退
+    //     的定义（下方回退分支会把"目标比当前帧旧"误判成回退 seek）。若
+    //     解码位置落后目标（前向大跳），旧帧 pts ≤ 目标恒真但那是"需要
+    //     补齐"而非"库存覆盖"——不短路（漏此条件 = 前向大跳被拦截成
+    //     不解码，画面靠预取逐帧爬行，实测 7.5s 跳差爬行 1.8s）。
+    //   ② media_us ≥ prev_target−tol：时间轴未倒退（预取领先时目标单调
+    //     前进）。真实回退（拖播放头/重锚/STOP）照走 seekTo。
+    //   ③ 环形已有 pts ≤ media_us 的帧：选帧库存覆盖目标，渲染端自选。
+    if (has_frame_ && frame_pts_us_ > media_us + kBackwardTolUs &&
+        media_us >= prev_target_us - kBackwardTolUs &&
+        ringCountAtOrBefore(media_us) > 0) {
+        if (g_probe_on) {
+            g_prod_cache.fetch_add(1, std::memory_order_relaxed);
+            probeSummaryTick();
+        }
+        maybePrefetchOne(); // 领先边界内继续预取（解码推进不中断）
+        return true;
+    }
 
     // ---- 0. 单图快速路径（2026-11-05 图片不显示根因修复）------------------
     // png_pipe/image2 等单图 demuxer 无时间轴（判定与理由见 prepare 步骤
@@ -592,6 +640,9 @@ bool FfmpegMediaSource::produce(std::int64_t media_us) {
             g_prod_cache.fetch_add(1, std::memory_order_relaxed);
             probeSummaryTick();
         }
+        // 【帧号寻址预取 2026-11-30】本拍零解码 → 用空余容量预取 1 帧
+        // 进环形槽（解码领先渲染目标，渲染端选帧才能拿到精确目标帧）
+        maybePrefetchOne();
         return true;
     }
 
@@ -662,8 +713,9 @@ bool FfmpegMediaSource::produce(std::int64_t media_us) {
         if (now_ms0 - prev_ms0 >= 200 &&
             s_enter_last_ms.compare_exchange_strong(prev_ms0, now_ms0)) {
             std::fprintf(stderr,
-                         "probe: →seekTo 进入: media_us=%lld pts=%lld "
+                         "probe: →seekTo 进入: tid=%zu media_us=%lld pts=%lld "
                          "跳差=%lldus has_frame=%d span=%lldus\n",
+                         probeTid(),
                          static_cast<long long>(media_us),
                          static_cast<long long>(frame_pts_us_),
                          static_cast<long long>(media_us - frame_pts_us_),
@@ -742,6 +794,10 @@ bool FfmpegMediaSource::seekTo(std::int64_t target_us) {
     // 冲洗解码器内部缓冲（丢弃 seek 点前的旧参考帧/缓存帧）
     // HAP 直传无解码器内部状态（包即帧），跳过冲洗
     if (codec_) avcodec_flush_buffers(codec_);
+    // HAP 并行在途帧同步作废（≤N 帧 ≤26ms；drain 后提交序继续单调，
+    // 读尾标志复位——新位置重新读包。串行路径空池直返）
+    syncDrainHapInflight();
+    hap_read_eof_ = false;
     flushed_   = false;     // 重开输入流：flush 标志复位
     at_eof_    = false;     // 新位置重新解码：EOF 状态作废
     has_frame_ = false;     // 旧帧作废（解出新帧前 frameView 不可用）
@@ -760,6 +816,47 @@ bool FfmpegMediaSource::seekTo(std::int64_t target_us) {
 }
 
 // ---------------------------------------------------------------------------
+// maybePrefetchOne —— 帧号寻址预取（2026-11-30）
+//
+// 在 produce 缓存命中（本拍零解码）的空余容量里顺序多解 1 帧进环形发布
+// 槽：解码领先渲染目标 1 帧后，后续渲染拍经 frameViewAt 总能选到精确
+// 目标帧（而非滞后 1~2 帧的"最新已解出帧"）——端间帧内容时刻差收敛到
+// 时钟差（帧同步核心改动）。
+//
+// 【领先有界（必须）】预取条件 = 环形库存充分覆盖本拍目标：
+//（ringCountAtOrBefore(last_target_us_) >= 2，即 pts ≤ 目标的帧 ≥ 2）——
+//  * 环形按发布序轮转覆盖最旧槽；覆盖帧（pts ≤ 目标的最大 pts 帧）
+//    被挤出 ⟺ 覆盖帧在最旧槽 ⟺ 恰好 1 帧 ≤ 目标。故 count < 2 时
+//    预取必把覆盖帧挤掉 → 渲染选帧落空 → 伪回退 seek → 画面倒跳。
+//    count ≥ 2 时覆盖帧在中间/最新槽，本次发布只挤最旧槽（安全），
+//    预取后解码领先恒 ≤ 2 帧（环形 3 槽 = [覆盖帧, +1, +2] 上界）。
+//  * 解码落后（count = 3，全部 ≤ 目标）时每命中拍预取 1 帧正好让解码
+//    逐拍爬过真实帧界（VFR 素材缓存窗口按平均 span 划定、远宽于实际
+//    帧差，解码必须靠预取跟进，否则覆盖帧陈旧最多 1 个平均 span）。
+//  * 按帧库存判定而非平均帧跨度：VFR 实际帧差（实测 45~90ms）可远小
+//    于平均 span（210ms），按 span 判定挡不住过量预取 → 挤掉目标帧 →
+//    选帧落空 → 伪回退 seek 回跳（2026-11-30 实测：60ms 拍画帧 pts 从
+//    874ms 倒回 813ms；VFR 素材 t=260 无帧、t=280 回跳 97ms——本边界
+//    为两轮实测回归修复）。
+//
+// 节流设计：仅缓存命中拍预取（前向补齐/seek 拍已花掉解码预算，不再追加
+// ——避免 90fps 临界吞吐素材被预取压垮；解码慢的机器预取自动让路，
+// 退化为"画最新已解帧"的旧行为，不会更差）。
+// suppress_publish_ 置位期间不预取（补齐循环的"不闪快进"抑制优先）。
+// EOF/解码失败静默停：播尾停留语义不受影响。
+// ---------------------------------------------------------------------------
+void FfmpegMediaSource::maybePrefetchOne() {
+    if (!frameAddressingEnabled()) return; // 旧行为回退：预取一并关闭
+    if (suppress_publish_ || at_eof_ || !has_frame_) return;
+    if (single_frame_media_) return;          // 单图无时间轴，环形无意义
+    // （prepare 状态检查省略：仅 produce 两分支调用，入口已查 fmt_/codec_）
+    // 领先边界：环形库存覆盖不足（pts ≤ 目标 <2 帧，覆盖帧落在最旧槽）
+    // → 预取会把覆盖帧挤掉 → 选帧落空 → 停（有界领先 + VFR 稳健，见上）
+    if (ringCountAtOrBefore(last_target_us_) < 2) return;
+    (void)decodeNext(); // 顺序解下一帧并发布进环形（EOF/失败静默）
+}
+
+// ---------------------------------------------------------------------------
 // decodeNext —— 解码下一帧并转 RGBA；false = 流结束或解码失败
 // ---------------------------------------------------------------------------
 bool FfmpegMediaSource::decodeNext() {
@@ -770,39 +867,11 @@ bool FfmpegMediaSource::decodeNext() {
     // 起点；无 PTS 退化递推：seek 后首帧锚 seek_base_us_，其余按帧时长顺延）。
     // 发布走 publishDxtFrame（拷贝语义，保留 dxt_ 供 produce 补发布重发）；
     // suppress_publish_ 期间只推进时间轴不发布（与前向补齐"不闪快进"一致）。
+    // 【帧级并行 2026-12-01】多 worker 在位时走并行路径（读包提交 + 按序
+    // 收集，单帧解码耗时被流水线藏掉）；N≤1 / 单图素材回退串行逐字路径。
     if (hap_active_) {
-        while (true) {
-            if (av_read_frame(fmt_, pkt_) < 0) {
-                at_eof_ = true; // 流尾（produce 据此扩展缓存命中区间）
-                return false;
-            }
-            // 非视频流的包（音轨等）直接跳过
-            if (pkt_->stream_index != stream_index_) {
-                av_packet_unref(pkt_);
-                continue;
-            }
-            const std::int64_t pkt_ts = pkt_->pts; // unref 前取（数据归 FFmpeg）
-            const bool ok = hapDecodePacket();
-            av_packet_unref(pkt_);
-            if (!ok) return false;
-
-            // 帧时间戳（流时间基 → 素材内部 us；同 convertToRgba 语义）
-            const AVRational tb{tb_num_, tb_den_};
-            if (pkt_ts != AV_NOPTS_VALUE && tb.den > 0) {
-                frame_pts_us_ =
-                    av_rescale_q(pkt_ts, tb, AVRational{1, AV_TIME_BASE}) -
-                    av_rescale_q(start_pts_, tb, AVRational{1, AV_TIME_BASE});
-                seek_pending_ = false;
-            } else {
-                frame_pts_us_ = has_frame_ ? frame_pts_us_ + frame_span_us_
-                                           : (seek_pending_ ? seek_base_us_ : 0);
-                seek_pending_ = false;
-            }
-            has_frame_ = true;
-            ++decoded_count_;
-            if (!suppress_publish_) publishDxtFrame();
-            return true;
-        }
+        if (hap_pool_.empty() || single_frame_media_) return decodeNextHapSerial();
+        return decodeNextHapParallel();
     }
 
     while (true) {
@@ -932,7 +1001,350 @@ void FfmpegMediaSource::publishDxtFrame() {
     pf->stride     = dxt_stride_;
     pf->dxt_format = dxt_format_;
     pf->pts_us     = frame_pts_us_;
-    published_.store(std::move(pf), std::memory_order_release);
+    publishSnapshot(std::move(pf));
+}
+
+// ---------------------------------------------------------------------------
+// HAP 帧级并行解码（2026-12-01；弱机 90fps HAP 抖动根因修复）
+//
+// 【根因回顾】HapDecode 单线程串行，弱机单帧 ≈11~13ms 恰卡 90fps 实时线
+// （11.1ms/帧）——解码库存零冗余，单帧超时即锁进"落后 K 帧"稳态并在多
+// 稳态间漂移（实测心跳 lag 台阶 16/33/10/26/17ms 乱跳 + 101ms 尖峰）。
+//
+// 【方案】HAP 全 I 帧帧间零依赖 → 读包线程变"提交者+收集者"，N 个 worker
+// 并行解【不同的帧】（帧内仍单线程——chunk 级并行阶段 0 实测收益有限）。
+// 稳态流水线：每拍提交 1 包 + 收集 1 帧，第 2 帧起收集等待≈0（在途帧
+// 已解完），单帧解码耗时被流水线藏掉 → 等效吞吐 ×N。
+//
+// 【同步模型】任务按提交序轮转分槽（seq % N），收集严格按提交序
+//（= pts 序，av_read_frame 顺序保证 HAP 无 B 帧）。在途约束
+// submitted−collected < N 保证提交时目标槽必然空闲（上一任务已收集，
+// worker 空闲）——无需额外互斥逻辑。seek：同步 drain 全部在途（≤N 帧
+// ≤26ms）后提交序继续单调，零作废竞态。回退：MS_HAP_WORKERS=1/0 或
+// 单图素材 → 既有串行路径逐字保留。
+//
+// 【内存】每 worker 一份 DXT 输出缓冲（1080p DXT5 ≈ 2MB）+ 包拷贝，
+// N=2 合计 < 5MB。Android 不走此路径（DXT 直传被禁，hap_active_=false）。
+// ---------------------------------------------------------------------------
+
+// worker 数配置（MS_HAP_WORKERS，默认 2；=1/0 回退串行；上限 4 防呆）。
+// 弱机 4 核：渲染 + 读包 + 2 worker = 4 线程恰好；3 worker 会挤压渲染线程。
+// 【2026-12-02 U 系功耗墙案例】i5-8500U（4C8T 但 15W TDP）现场条纹图抖动：
+// 线程数够、频率不稳——持续满载触发全核降频，渲染拍预算被侵蚀。此类机器
+// 部署约定 MS_HAP_WORKERS=1（配合 worker 降优先级，见 hapWorkerLoop）。
+static int hapWorkersConfig() {
+    static const int n = [] {
+        const char* e = std::getenv("MS_HAP_WORKERS");
+        if (!e || !*e) return 2;
+        const int v = std::atoi(e);
+        if (v <= 1) return 1; // 1/0/负值 = 串行回退
+        return v > 4 ? 4 : v;
+    }();
+    return n;
+}
+
+// 旧串行路径（decodeNext 原 HAP 分支逐字保留；N≤1 / 单图素材回退用）
+bool FfmpegMediaSource::decodeNextHapSerial() {
+    while (true) {
+        if (av_read_frame(fmt_, pkt_) < 0) {
+            at_eof_ = true; // 流尾（produce 据此扩展缓存命中区间）
+            return false;
+        }
+        // 非视频流的包（音轨等）直接跳过
+        if (pkt_->stream_index != stream_index_) {
+            av_packet_unref(pkt_);
+            continue;
+        }
+        const std::int64_t pkt_ts = pkt_->pts; // unref 前取（数据归 FFmpeg）
+        const bool ok = hapDecodePacket();
+        av_packet_unref(pkt_);
+        if (!ok) return false;
+
+        // 帧时间戳（流时间基 → 素材内部 us；同 convertToRgba 语义）
+        const AVRational tb{tb_num_, tb_den_};
+        if (pkt_ts != AV_NOPTS_VALUE && tb.den > 0) {
+            frame_pts_us_ =
+                av_rescale_q(pkt_ts, tb, AVRational{1, AV_TIME_BASE}) -
+                av_rescale_q(start_pts_, tb, AVRational{1, AV_TIME_BASE});
+            seek_pending_ = false;
+        } else {
+            frame_pts_us_ = has_frame_ ? frame_pts_us_ + frame_span_us_
+                                       : (seek_pending_ ? seek_base_us_ : 0);
+            seek_pending_ = false;
+        }
+        has_frame_ = true;
+        ++decoded_count_;
+        if (!suppress_publish_) publishDxtFrame();
+        return true;
+    }
+}
+
+// worker 主循环：等任务 → HapDecode（槽内缓冲，无共享状态）→ 置完成。
+// HapDecode 纯函数（输入 pkt、输出各自 dxt、回调为文件内 static 纯函数），
+// 多线程各自调用安全（Vidvox 库无全局状态）。
+// 【2026-12-01 死锁修复】等待全链原子轮询（原 CV 谓词 wait 在 dump 取证中
+// 实锤可卡死于 SleepConditionVariableSRW 的 relock 阶段）；HapSlot 已删 cv。
+// worker 自降调度优先级（2026-12-02 U 系功耗墙治理）：解码是吞吐型路径
+// （done 后由渲染线程按序收集，产出节奏由渲染拍决定），把 CPU 让给渲染/
+// 音频线程可降低弱机降频场景下的呈现拍抖动；BELOW_NORMAL 仍高于 IDLE，
+// 吞吐量不受实质影响。
+static void hapLowerSelfPriority() {
+#if defined(_WIN32)
+    SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL);
+#endif
+    // 非 Windows 目标（Android 不走 HAP-DXT 路径；Linux 若启用可补 nice(1)）
+}
+
+void FfmpegMediaSource::hapWorkerLoop(HapSlot& s) {
+    static const bool s_dbg = std::getenv("MS_CANVAS_DBG") != nullptr;
+    hapLowerSelfPriority();
+    if (s_dbg) std::fprintf(stderr, "hap-wkr: 启动 槽=%p tid=%zu\n",
+                            (const void*)&s, probeTid());
+    for (;;) {
+        // 等任务/停机：原子轮询 1ms（替代 CV wait）
+        while (!s.quit.load(std::memory_order_acquire) &&
+               !s.has_job.load(std::memory_order_acquire))
+            std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        if (s.quit.load(std::memory_order_acquire)) {
+            if (s_dbg) std::fprintf(stderr, "hap-wkr: 退出 tid=%zu\n",
+                                    probeTid());
+            return;
+        }
+        const std::uint64_t my_seq = s.seq.load(std::memory_order_acquire);
+        s.has_job.store(false, std::memory_order_relaxed); // 取走任务（提交方
+        s.done.store(false,   std::memory_order_relaxed);  //  看到空闲才可再
+                                                           //  提交——在途约
+                                                           //  束下天然保证）
+        // HapDecode 独占本槽 pkt/dxt（无锁：在途约束 submitted−collected<N
+        // 且本帧未收集 → 解码期间 submit 不会触碰本槽；见文件头同步模型）
+        unsigned long used = 0;
+        unsigned int  tex  = 0;
+        bool ok = false;
+        if (s.dxt_cap > 0 && !s.pkt.empty()) {
+            const unsigned int rc = HapDecode(s.pkt.data(),
+                                              static_cast<unsigned long>(s.pkt.size()),
+                                              0, hapSyncDecodeCallback, nullptr,
+                                              s.dxt.data(),
+                                              static_cast<unsigned long>(s.dxt_cap),
+                                              &used, &tex);
+            if (rc == HapResult_No_Error) {
+                ok = true;
+                s.dxt_format = tex;
+                const std::size_t bytes_per_block =
+                    (tex == static_cast<unsigned int>(HapTextureFormat_RGB_DXT1))
+                        ? 8 : 16;
+                s.dxt_stride = static_cast<std::uint32_t>(
+                    static_cast<std::size_t>((width_ + 3) / 4) * bytes_per_block);
+                s.dxt.resize(used);
+            } else {
+                std::fprintf(stderr,
+                             "media: HapDecode 失败(worker rc=%u size=%zu)\n",
+                             rc, s.pkt.size());
+            }
+        }
+        {   // 结果元数据短锁写（collect 侧同锁读）；dxt 缓冲写入已在上方
+            // 完成（本 worker 独占，done 的 release 保证对其后 acquire 可见）
+            std::lock_guard<std::mutex> lk(s.mu);
+            s.ok = ok;
+        }
+        // done 最后置位（release，锁外）：collect 轮询 acquire 读到 true 时
+        // 本帧全部结果（含 dxt 数据）必已可见——唤醒信号与数据解耦。
+        s.done.store(true, std::memory_order_release);
+    }
+}
+
+// prepare HAP 分支末尾启动 worker 池（hap_active_ 且 MS_HAP_WORKERS>1）
+void FfmpegMediaSource::startHapWorkers() {
+    hap_workers_ = hapWorkersConfig();
+    if (hap_workers_ <= 1 || dxt_max_bytes_ == 0) { hap_workers_ = 0; return; }
+    for (int i = 0; i < hap_workers_; ++i) {
+        auto s = std::make_unique<HapSlot>();
+        s->dxt.assign(dxt_max_bytes_, 0); // 独立输出缓冲（容量=16B/块上限）
+        s->dxt_cap = dxt_max_bytes_;
+        hap_pool_.push_back(std::move(s));
+    }
+    // unique_ptr 指针对象稳定（vector 扩容 move 指针不动 pointee）
+    for (auto& s : hap_pool_)
+        hap_threads_.emplace_back(&FfmpegMediaSource::hapWorkerLoop, this,
+                                  std::ref(*s));
+    std::fprintf(stderr, "media: HAP 帧级并行解码: %d worker\n", hap_workers_);
+}
+
+// release/析构停机（quit + join；幂等——空池直接返回）。
+// 【2026-12-01】quit 改原子置位（worker 轮询读取，无需锁无需 notify）。
+void FfmpegMediaSource::stopHapWorkers() {
+    if (hap_pool_.empty()) return;
+    static const bool s_dbg = std::getenv("MS_CANVAS_DBG") != nullptr;
+    if (s_dbg)
+        std::fprintf(stderr, "media: stopHapWorkers this=%p tid=%zu "
+                             "(submitted=%llu collected=%llu)\n",
+                     (const void*)this, probeTid(),
+                     (unsigned long long)hap_submitted_,
+                     (unsigned long long)hap_collected_);
+    for (auto& s : hap_pool_)
+        s->quit.store(true, std::memory_order_release);
+    for (auto& t : hap_threads_) t.join();
+    hap_threads_.clear();
+    hap_pool_.clear();
+    hap_submitted_ = hap_collected_ = 0;
+    hap_read_eof_ = false;
+    hap_workers_  = 0;
+}
+
+// seek 前同步 drain：等全部在途完成并作废（不发布）。
+// 代价 ≤N 帧 ≤26ms——seek 本就是重操作（av_seek_frame + 重读包），换取
+// 零作废竞态：drain 后 collected_==submitted_，后续提交序继续单调。
+// 【2026-12-01 死锁修复】等待改原子轮询（对 CV/SRW 锁状态异常免疫）。
+void FfmpegMediaSource::syncDrainHapInflight() {
+    if (hap_pool_.empty()) return;
+    for (std::uint64_t k = hap_collected_; k < hap_submitted_; ++k) {
+        HapSlot& s = *hap_pool_[k % hap_pool_.size()];
+        // 完成即弃（seq 凭据防串槽；drain 期间本线程不提交，无覆盖竞态）
+        while (!s.done.load(std::memory_order_acquire) ||
+               s.seq.load(std::memory_order_acquire) != k)
+            std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+    hap_collected_ = hap_submitted_; // 全部作废
+}
+
+// 提交当前 pkt_（解码线程；在途约束保证目标槽空闲）。pts 已换算。
+// has_job 锁外最后置位（release）：worker acquire 读到 true 时槽内任务
+// 数据（pkt/pts/seq）必已完整——唤醒信号与数据写入解耦（同 done 语义）。
+void FfmpegMediaSource::submitHapPacket(std::int64_t pts_us) {
+    HapSlot& s = *hap_pool_[hap_submitted_ % hap_pool_.size()];
+    {
+        std::lock_guard<std::mutex> lk(s.mu);
+        s.pkt.assign(pkt_->data, pkt_->data + pkt_->size); // 比特流拷贝
+        s.pts_us = pts_us;
+        s.seq.store(hap_submitted_, std::memory_order_relaxed);
+        s.ok     = false;
+        s.done.store(false, std::memory_order_relaxed);
+    }
+    s.has_job.store(true, std::memory_order_release);
+    ++hap_submitted_;
+}
+
+// 按序收集 hap_collected_ 序号帧：等目标槽 done → 拷入 dxt_ 主缓冲
+// （保持 publishDxtFrame 从 dxt_ 发布 + "补发布重发"常驻语义零变化）。
+// 【2026-12-01 死锁修复】等待改原子轮询 1ms：原 CV wait_for 在全内存 dump
+// 取证中实锤卡死于 SleepConditionVariableSRW 内部 relock（槽 SRW 锁状态卡
+// locked|waking 无主 → 与 worker 同队列永久睡眠）。轮询侧零锁零 CV，对丢
+// 通知与锁状态异常双免疫；临界区仅"结果拷贝"一段短锁。稳态流水线下第 2
+// 帧起 done 已置（首轮循环即命中），等待≈0，轮询零开销。
+bool FfmpegMediaSource::collectHapFrame() {
+    HapSlot& s = *hap_pool_[hap_collected_ % hap_pool_.size()];
+    const std::uint64_t expect = hap_collected_;
+    // 原子轮询（替代 wait_for）：对任何丢通知/锁异常免疫；≥300ms 未完成
+    // 周期打印槽状态（异常路径稀疏打印，无门控——死锁取证需要）。
+    const auto is_ready = [&] {
+        return s.done.load(std::memory_order_acquire) &&
+               s.seq.load(std::memory_order_acquire) == expect;
+    };
+    for (int waited = 0; !s.quit.load(std::memory_order_acquire) && !is_ready();) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        waited += 1;
+        if (waited >= 300 && waited % 500 == 0)
+            std::fprintf(stderr,
+                         "hap-par: collect 卡 %dms expect=%llu 槽=%p "
+                         "this=%p 槽done=%d 槽seq=%llu has_job=%d quit=%d\n",
+                         waited, (unsigned long long)expect,
+                         (const void*)&s, (const void*)this,
+                         s.done.load() ? 1 : 0, (unsigned long long)s.seq.load(),
+                         s.has_job.load() ? 1 : 0, s.quit.load() ? 1 : 0);
+    }
+    if (s.quit.load(std::memory_order_acquire)) return false; // 停机（作废帧）
+    bool ok = false;
+    {
+        std::lock_guard<std::mutex> lk(s.mu); // 短锁：仅标量快照
+        ok = s.ok;
+        if (s.ok) {
+            dxt_format_  = s.dxt_format;
+            dxt_stride_  = s.dxt_stride;
+            frame_pts_us_ = s.pts_us;
+            seek_pending_ = false;
+            has_frame_    = true;
+        }
+    }
+    if (ok)
+        dxt_ = s.dxt; // 【锁外拷贝】done 的 release/acquire 已建立
+                      // happens-before（worker 写完 dxt 才置 done）；本线程
+                      // collect 返回前不会提交新任务到本槽（提交序=收集序
+                      // 单线程推进）→ 锁外无并发写者。锁内拷 1.6MB 曾把
+                      // 临界区拖到 ~0.3ms（与 worker 取任务的锁竞争无谓
+                      // 放大，移出后锁仅护标量）。
+    ++hap_collected_;
+    return ok; // 失败语义与串行路径一致（decodeNext false → produce 处理）
+}
+
+// 并行路径：填流水线（读包领先解码）→ 按序收集一帧 → 发布（语义同串行）
+bool FfmpegMediaSource::decodeNextHapParallel() {
+    static const bool s_dbg = std::getenv("MS_CANVAS_DBG") != nullptr;
+    const auto t0 = s_dbg ? probeNowMs() : 0;
+    try {
+        return decodeNextHapParallelInner();
+    } catch (...) {
+        // 【临时诊断 2026-12-01】并行路径异常边界：上层任务包装会吞异常，
+        // 线程消失/视频链停摆的现场必须在此显式记录
+        std::fprintf(stderr, "hap-par: !!! 异常逃逸 tid=%zu "
+                             "(submitted=%llu collected=%llu)\n",
+                     probeTid(), (unsigned long long)hap_submitted_,
+                     (unsigned long long)hap_collected_);
+        std::fflush(stderr);
+        throw;
+    }
+}
+
+bool FfmpegMediaSource::decodeNextHapParallelInner() {
+    static const bool s_dbg = std::getenv("MS_CANVAS_DBG") != nullptr;
+    const auto t0 = s_dbg ? probeNowMs() : 0;
+    // ① 提交：在途未满且未读尾 → 读包换算 pts 提交（非视频流包跳过）
+    while (!hap_read_eof_ &&
+           hap_submitted_ - hap_collected_ < hap_pool_.size()) {
+        if (av_read_frame(fmt_, pkt_) < 0) {
+            hap_read_eof_ = true; // 读尾；等在途清空后置 at_eof_
+            break;
+        }
+        if (pkt_->stream_index != stream_index_) {
+            av_packet_unref(pkt_);
+            continue;
+        }
+        // pts 提交侧换算（同串行语义：有 PTS 精确换算；无 PTS 递推——
+        // seek 后首帧锚 seek_base_us_，其余按帧时长顺延）
+        std::int64_t pts = 0;
+        const AVRational tb{tb_num_, tb_den_};
+        const std::int64_t pkt_ts = pkt_->pts; // unref 前取
+        if (pkt_ts != AV_NOPTS_VALUE && tb.den > 0) {
+            pts = av_rescale_q(pkt_ts, tb, AVRational{1, AV_TIME_BASE}) -
+                  av_rescale_q(start_pts_, tb, AVRational{1, AV_TIME_BASE});
+        } else if (seek_pending_) {
+            pts = seek_base_us_;
+        } else if (hap_submitted_ > 0) {
+            pts = hap_last_submit_pts_ + frame_span_us_;
+        }
+        hap_last_submit_pts_ = pts;
+        submitHapPacket(pts);
+        av_packet_unref(pkt_);
+    }
+    // ② 读尾且在途清空：确认流尾（produce 据此扩展缓存命中区间）
+    if (hap_read_eof_ && hap_collected_ == hap_submitted_) {
+        at_eof_ = true;
+        return false;
+    }
+    // ③ 按序收集下一帧（提交序 = pts 序；等待 = 流水线深度内的并行时间）
+    if (!collectHapFrame()) {
+        if (s_dbg)
+            std::fprintf(stderr, "hap-par: collect FAIL seq=%llu (耗时 %lldms)\n",
+                         (unsigned long long)hap_collected_,
+                         (long long)(probeNowMs() - t0));
+        return false;
+    }
+    if (s_dbg && hap_collected_ % 90 == 0)
+        std::fprintf(stderr, "hap-par: 收集 seq=%llu pts=%.3fs (耗时 %lldms)\n",
+                     (unsigned long long)hap_collected_,
+                     frame_pts_us_ / 1e6, (long long)(probeNowMs() - t0));
+    ++decoded_count_;
+    if (!suppress_publish_) publishDxtFrame();
+    return true;
 }
 
 // ---------------------------------------------------------------------------
@@ -1017,7 +1429,7 @@ bool FfmpegMediaSource::convertToRgba() {
             }
             has_frame_ = true;
             // decoded_count_ 由 decodeNext 统一累加（本函数不重复计数）
-            published_.store(std::move(pf), std::memory_order_release);
+            publishSnapshot(std::move(pf));
             return true;
         }
         // w/h 非法（异常流）：落到下方常规路径按失败处理
@@ -1120,21 +1532,22 @@ bool FfmpegMediaSource::convertToRgba() {
     pf->height = height_;
     pf->stride = static_cast<std::uint32_t>(stride_);
     pf->pts_us = frame_pts_us_;
-    published_.store(std::move(pf), std::memory_order_release);
+    publishSnapshot(std::move(pf));
     return true;
 }
 
 // ---------------------------------------------------------------------------
-// frameView —— 最近发布帧的通用视图（渲染线程任意时刻可调；与 produce 并发安全）
+// frameView / frameViewAt —— 发布帧视图（渲染线程任意时刻可调；并发安全）
 //
-// 读原子发布槽（acquire 配对 produce 端 release store）：返回的 FrameView
-// 借用快照像素，keep 持有快照引用——绘制期间解码线程发布新帧/源释放均
-// 不悬垂。无发布帧（未解码出首帧/已 release）返回 false。
+// frameView：最新发布帧（published_ 镜像槽，旧行为）。
+// frameViewAt(target)：帧号寻址选帧（2026-11-30 帧同步核心）——扫环形
+// 3 槽选 "pts ≤ target 的最大 pts" 帧。两读法均 acquire 配对写端
+// release store；FrameView 借用快照像素，keep 持引用绘制期间不悬垂。
 // ---------------------------------------------------------------------------
-bool FfmpegMediaSource::frameView(FrameView& out) const {
-    const std::shared_ptr<const PublishedFrame> pf =
-        published_.load(std::memory_order_acquire);
-    if (!pf) return false;
+
+/// 填充 FrameView（从不可变快照借用像素；frameView/frameViewAt 共用尾段）
+static bool fillFrameView(FrameView& out,
+                          const std::shared_ptr<const PublishedFrame>& pf) {
     out.width  = pf->width;
     out.height = pf->height;
     out.stride = pf->stride;
@@ -1160,10 +1573,87 @@ bool FfmpegMediaSource::frameView(FrameView& out) const {
     return true;
 }
 
+bool FfmpegMediaSource::frameView(FrameView& out) const {
+    const std::shared_ptr<const PublishedFrame> pf =
+        published_.load(std::memory_order_acquire);
+    if (!pf) return false;
+    return fillFrameView(out, pf);
+}
+
+// 帧号寻址选帧（2026-11-30）：扫环形 3 槽，选 pts ≤ target 的最大 pts 帧。
+//  * 全部未来帧（跳转残留，旧帧 pts > 新目标）→ false：渲染端占位跳过，
+//    等 seek 发布新帧——与既有"未来帧拒绝"同口径，不画错时刻内容；
+//  * EOF 播尾停留：尾帧 pts ≤ target 恒成立，选尾帧（语义不变）；
+//  * 单图素材 pts=0 ≤ target 恒命中唯一帧（语义不变）；
+//  * pts 相等的重发布帧（HAP 补发布同帧）任取其一（内容相同）。
+// 【半帧边界容差 2026-12-01】30fps@60Hz 拍节奏颤动根因修复：素材帧周期
+//  （33333.33us）不是渲染拍周期（16666.67us）的整数倍，两个取整域的边界
+//  差 ≤1us 在拍-帧交界处相位漂移——"该切帧的拍差 1us 切不了（帧多显 1 拍
+//  =3 拍），下拍连跳（1 拍）"→ 3-1-2 交替节拍 = 用户感知的 30fps 顿挫
+//  （60fps 素材帧周期与拍周期同余，恒 1 拍/帧，天然流畅——与用户实测
+//  "60 流畅 30 抖"完全吻合）。修复：边界放宽半帧（target + frame_span/2）
+//  ——帧边界距拍边界恒有 ≥半拍余量，节拍收敛恒定（30fps@60Hz 恒 2 拍），
+//  代价 = 内容时刻提前 ≤半帧（30fps 16.7ms / 60fps 8.3ms，不可感知，
+//  标准播放器 round-to-nearest 帧语义）。
+// 回退开关：MS_FRAME_ADDR=0 → 直接读最新指针（旧行为，部署端一键回退；
+// 开关语义见文件头 frameAddressingEnabled 注释）。
+bool FfmpegMediaSource::frameViewAt(std::int64_t target_us,
+                                    FrameView& out) const {
+    if (!frameAddressingEnabled()) return frameView(out); // 旧行为一键回退
+
+    // 半帧容差：单图（frame_span 未测出/0）退化为严格 ≤（唯一帧无边界）
+    const std::int64_t tol = frame_span_us_ > 0 ? frame_span_us_ / 2 : 0;
+    std::shared_ptr<const PublishedFrame> best;
+    for (int i = 0; i < kPublishRingSlots; ++i) {
+        std::shared_ptr<const PublishedFrame> pf =
+            ring_[i].load(std::memory_order_acquire);
+        if (!pf) continue;
+        if (pf->pts_us > target_us + tol) continue; // 未来帧：拒绝（跳回过渡期）
+        if (!best || pf->pts_us >= best->pts_us) best = std::move(pf);
+    }
+    if (!best) return false;
+    return fillFrameView(out, best);
+}
+
+// ---------------------------------------------------------------------------
+// publishSnapshot / clearPublished —— 发布槽统一写入口（环形 + 最新镜像）
+// ---------------------------------------------------------------------------
+void FfmpegMediaSource::publishSnapshot(
+    std::shared_ptr<const PublishedFrame> pf) {
+    PublishSlot& slot = ring_[ring_write_];
+    slot.store(pf, std::memory_order_release);
+    ring_write_ = (ring_write_ + 1) % kPublishRingSlots;
+    published_.store(std::move(pf), std::memory_order_release);
+}
+
+void FfmpegMediaSource::clearPublished() {
+    for (auto& slot : ring_)
+        slot.store(nullptr, std::memory_order_release);
+    ring_write_ = 0;
+    published_.store(nullptr, std::memory_order_release);
+}
+
+// 环形里 pts ≤ target 的帧数（写端线程调用；并发安全同上——
+// 每槽独立原子读，逐帧快照不可变）。-1 语义不适用：空槽跳过。
+// produce 短路判据 = 此计数 > 0（选帧库存覆盖目标）。
+int FfmpegMediaSource::ringCountAtOrBefore(std::int64_t target_us) const {
+    int n = 0;
+    for (int i = 0; i < kPublishRingSlots; ++i) {
+        const auto pf = ring_[i].load(std::memory_order_acquire);
+        if (pf && pf->pts_us <= target_us) ++n;
+    }
+    return n;
+}
+
 // ---------------------------------------------------------------------------
 // release —— 释放全部底层资源（可随后重新 prepare 复用实例）
 // ---------------------------------------------------------------------------
 void FfmpegMediaSource::release() {
+    static const bool s_dbg = std::getenv("MS_CANVAS_DBG") != nullptr;
+    if (s_dbg)
+        std::fprintf(stderr, "media: release this=%p tid=%zu\n",
+                     (const void*)this, probeTid());
+    stopHapWorkers(); // HAP 并行池先行停机（join 后缓冲随下复位）
     // av_*_free 家族安全置空入参指针；close_input 同时关文件句柄
     if (pkt_)   av_packet_free(&pkt_);
     if (frame_) av_frame_free(&frame_);
@@ -1193,15 +1683,17 @@ void FfmpegMediaSource::release() {
     start_pts_ = 0;
     duration_us_    = 0;
     frame_span_us_  = 33'333;
+    fps_            = 0.0;
     frame_pts_us_   = 0;
     has_frame_ = false;
     flushed_   = false;
     at_eof_    = false;     // EOF 状态随上下文一起作废
     seek_base_us_  = 0;
     seek_pending_  = false;
-    // 发布槽一并清空：渲染线程随后的 frameView 返回 false（无帧可画）。
-    // 正持旧快照的渲染线程不受影响（shared_ptr 保活到绘制结束）。
-    published_.store(nullptr, std::memory_order_release);
+    // 发布槽一并清空（环形 3 槽 + 最新镜像）：渲染线程随后的 frameView/
+    // frameViewAt 返回 false（无帧可画）。正持旧快照的渲染线程不受影响
+    // （shared_ptr 保活到绘制结束）。
+    clearPublished();
     // decoded_count_ 不清零：跨 prepare 累计，供诊断统计
 }
 

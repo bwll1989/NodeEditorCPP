@@ -6,7 +6,8 @@
 //    MediaScheduler 取帧 + SoftRenderer 合成）装配成一条独立线程，
 //    挂在 PlayerRuntime 侧与网络/tick 并行运行：
 //
-//      渲染线程（本类自持，60fps）：
+//      渲染线程（本类自持，拍率 = cfg.fps，--render-fps= / ini
+//      [display].render_fps 手动设定——拍率的锚 = 呈现链路刷新率）：
 //          now = clock()                          （对齐时钟）
 //          scene = scene_provider()               （场景快照，锁内拷 shared_ptr）
 //          ph    = playhead_provider()            （播放头快照，锁内拷贝）
@@ -153,6 +154,17 @@ public:
         /// 抑制）；场景/锚点链路照常推进——只挡呈现不挡同步，取消后
         /// 下一帧自然回正常画面。空 = 无此能力（旧版行为）。
         std::function<bool()> black_provider;
+
+        // ---- 解码拍栅格锚定（2026-11-30；端间画面新鲜度差收敛）-----------
+        /// 解码驱动节拍锚点提供者：返回【距下一渲染栅格锚点的微秒数】
+        /// （<=0 = 到点/不锚定）。空 = 自由拍回退（8ms，旧行为）。
+        /// 动机：两端解码拍 8ms 节奏相位独立 → 发布槽新鲜度端间随机差
+        /// ±1 帧（实测 disp7 端间 lag 差 1~8ms）。锚定后两端解码拍都在
+        /// 共享栅格点 + 半帧（渲染必已写入本帧 session_t）触发，触发差
+        /// 收敛到 SNTP ±2ms + 轮询粒度，画面内容差随之确定化。
+        /// 由 PlayerRuntime 注入（同 FramePacer 公式：同 epoch 同 fps 同
+        /// 对齐钟）；非 Playing 返回 <=0 自动回退。
+        std::function<std::int64_t()> decode_pace_provider;
     };
 
     /// 对齐时钟读取函数（返回对齐时钟 us；PlayerRuntime 注入 ClockProvider）
