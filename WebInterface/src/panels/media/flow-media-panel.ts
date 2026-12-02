@@ -29,6 +29,8 @@ export class FlowMediaPanel extends LitElement {
   @state() private _mediaStatus = "";
   @state() private _mediaUploading = false;
   @state() private _mediaProgress = { show: false, percent: 0, label: "" };
+  /** 视频处理方式：""=跟随服务器设置 / "hap5"=转码 HAP5 / "original"=保持原格式 */
+  @state() private _mediaTranscode = "";
 
   private _mediaDragOver = false;
 
@@ -71,6 +73,11 @@ export class FlowMediaPanel extends LitElement {
     this._mediaFiles = this._mediaFiles.filter((_, i) => i !== index);
   }
 
+  private _onTranscodeChange(ev: Event): void {
+    const select = ev.target as HTMLSelectElement;
+    this._mediaTranscode = select.value || "";
+  }
+
   private async _uploadMedia(): Promise<void> {
     const list = this._mediaFiles.map((item) => item.file);
     if (!list.length) {
@@ -88,7 +95,10 @@ export class FlowMediaPanel extends LitElement {
         const label = `${i + 1}/${list.length} ${file.name}`;
         this._mediaProgress = { ...this._mediaProgress, label };
         this._mediaStatus = tf("正在上传：%1", label);
-        const url = `/api/upload/media?filename=${encodeURIComponent(file.name)}`;
+        let url = `/api/upload/media?filename=${encodeURIComponent(file.name)}`;
+        if (this._mediaTranscode) {
+          url += `&transcode=${encodeURIComponent(this._mediaTranscode)}`;
+        }
         try {
           await uploadFileBinary(url, file, (pct) => {
             const base = (i / list.length) * 100;
@@ -244,6 +254,21 @@ export class FlowMediaPanel extends LitElement {
                 />
               </div>
               <p class="upload-tip">${t("支持常见音视频 / 图片，可一次选择多个文件")}</p>
+              <label class="transcode-row">
+                <span>${t("视频处理:")}</span>
+                <select
+                  ?disabled=${this._mediaUploading}
+                  .value=${this._mediaTranscode || "follow"}
+                  @change=${this._onTranscodeChange}
+                >
+                  <option value="follow">${t("跟随服务器设置")}</option>
+                  <option value="hap5">${t("转码为 HAP5（推荐，GPU 直传）")}</option>
+                  <option value="original">${t("保持原格式")}</option>
+                </select>
+              </label>
+              <p class="upload-tip transcode-help">
+                ${t("HAP5 可被显示端 GPU 直接解码上屏，播放最流畅；跟随设置时按编辑器「导入视频」配置处理。")}
+              </p>
               ${this._mediaFiles.length
                 ? html`
                     <ul class="pick-list">
@@ -448,6 +473,25 @@ export class FlowMediaPanel extends LitElement {
       margin: 8px 0 0;
       font-size: 12px;
       color: var(--secondary-text-color, rgba(0, 0, 0, 0.45));
+    }
+    .transcode-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+    .transcode-row select {
+      flex: 0 1 260px;
+      padding: 6px 8px;
+      border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
+      border-radius: 8px;
+      background: var(--card-background-color, #fff);
+      color: var(--primary-text-color, rgba(0, 0, 0, 0.87));
+      font-size: 13px;
+    }
+    .transcode-help {
+      margin-top: 6px;
     }
     .pick-list {
       list-style: none;
