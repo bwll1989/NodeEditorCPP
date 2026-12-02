@@ -1214,8 +1214,7 @@ void RenderThread::audioTick(const Scene& scene, std::int64_t session_t,
             std::chrono::duration_cast<std::chrono::microseconds>(
                 std::chrono::steady_clock::now().time_since_epoch())
                 .count() - dbg_t0_us;
-        if (dbg_t0_us != std::numeric_limits<std::int64_t>::min() &&
-            seg_us > 3'000)
+        if (seg_us > 3'000)
             std::fprintf(stderr,
                          "render-probe: audioTick 耗时 %lldus "
                          "(voices=%zu frames=%u)\n",

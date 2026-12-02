@@ -8,10 +8,13 @@
 
 Q_DECLARE_LOGGING_CATEGORY(logTranscoder)
 
+// 守卫：MediaLibrary.h 定义同一宏，同 TU 同时包含两个头时避免 C4005 重定义
+#ifndef MEDIAMANGER_EXPORT
 #ifdef MEDIAMANGER_LIBRARY
 #define MEDIAMANGER_EXPORT Q_DECL_EXPORT
 #else
 #define MEDIAMANGER_EXPORT Q_DECL_IMPORT
+#endif
 #endif
 
 /**

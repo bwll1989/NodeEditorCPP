@@ -94,6 +94,11 @@ struct PublishedFrame {
     std::shared_ptr<const void> native;
 };
 
+/// 环形发布槽容量上限（固定数组；实际槽深 ring_size_ 运行期决定）。
+/// 放类外 namespace 级：cpp 的 publishRingSlotsConfigured() 自由函数同源
+/// 引用，避免"手抄上限"与类内定义漂移。
+inline constexpr int kPublishRingSlotsMax = 16;
+
 class FfmpegMediaSource final : public IMediaSource {
 public:
     // \param assets_root 素材根目录（UTF-8，可空）；非空时与 asset.path
@@ -462,9 +467,7 @@ private:
 #else
     using PublishSlot = std::atomic<std::shared_ptr<const PublishedFrame>>;
 #endif
-    /// 环形发布槽容量上限（固定数组；实际槽深 ring_size_ 运行期决定）
-    static constexpr int kPublishRingSlotsMax = 16;
-    PublishSlot ring_[kPublishRingSlotsMax];  ///< 环形历史（按时刻选帧的候选集）
+    PublishSlot ring_[kPublishRingSlotsMax];  ///< 环形历史（按时刻选帧的候选集；容量上限=类外 kPublishRingSlotsMax）
     /// 实际槽深（构造期定：默认 6，MS_RING_SLOTS=3..16 覆盖；仅解码线程
     /// 与渲染线程读——构造后恒定，无需原子）
     int ring_size_ = 6;

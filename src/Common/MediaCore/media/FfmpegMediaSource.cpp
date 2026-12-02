@@ -146,7 +146,6 @@ static void probeSummaryTick() {
 // 12MB/路、NV12 ≈ 19MB/路）。弱机/NVDEC surface 池紧张时设 3 退回
 // 旧行为量级。静态缓存一次——所有实例同策略，避免逐实例 getenv。
 // ---------------------------------------------------------------------------
-// 16 与头文件 kPublishRingSlotsMax 一致（类内 private，自由函数不可见）
 static int publishRingSlotsConfigured() {
     static const int n = [] {
         int v = 6;
@@ -155,7 +154,7 @@ static int publishRingSlotsConfigured() {
             if (parsed > 0) v = parsed;
         }
         if (v < 3) v = 3;
-        if (v > 16) v = 16;
+        if (v > kPublishRingSlotsMax) v = kPublishRingSlotsMax;
         return v;
     }();
     return n;
@@ -1311,8 +1310,6 @@ bool FfmpegMediaSource::collectHapFrame() {
 
 // 并行路径：填流水线（读包领先解码）→ 按序收集一帧 → 发布（语义同串行）
 bool FfmpegMediaSource::decodeNextHapParallel() {
-    static const bool s_dbg = std::getenv("MS_CANVAS_DBG") != nullptr;
-    const auto t0 = s_dbg ? probeNowMs() : 0;
     try {
         return decodeNextHapParallelInner();
     } catch (...) {
@@ -1613,7 +1610,8 @@ bool FfmpegMediaSource::frameView(FrameView& out) const {
     return fillFrameView(out, pf);
 }
 
-// 帧号寻址选帧（2026-11-30）：扫环形 3 槽，选 pts ≤ target 的最大 pts 帧。
+// 帧号寻址选帧（2026-11-30）：扫环形全部槽（ring_size_，默认 6），选
+// pts ≤ target 的最大 pts 帧。
 //  * 全部未来帧（跳转残留，旧帧 pts > 新目标）→ false：渲染端占位跳过，
 //    等 seek 发布新帧——与既有"未来帧拒绝"同口径，不画错时刻内容；
 //  * EOF 播尾停留：尾帧 pts ≤ target 恒成立，选尾帧（语义不变）；
@@ -1753,9 +1751,9 @@ void FfmpegMediaSource::release() {
     at_eof_    = false;     // EOF 状态随上下文一起作废
     seek_base_us_  = 0;
     seek_pending_  = false;
-    // 发布槽一并清空（环形 3 槽 + 最新镜像）：渲染线程随后的 frameView/
-    // frameViewAt 返回 false（无帧可画）。正持旧快照的渲染线程不受影响
-    // （shared_ptr 保活到绘制结束）。
+    // 发布槽一并清空（环形槽 ring_size_（默认 6）+ 最新镜像）：渲染线程
+    // 随后的 frameView/frameViewAt 返回 false（无帧可画）。正持旧快照的
+    // 渲染线程不受影响（shared_ptr 保活到绘制结束）。
     clearPublished();
     // decoded_count_ 不清零：跨 prepare 累计，供诊断统计
 }

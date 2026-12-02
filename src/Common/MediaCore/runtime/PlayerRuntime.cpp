@@ -528,6 +528,8 @@ void PlayerRuntime::startRenderThread() {
         return black_.load(std::memory_order_relaxed);
     };
     // 【解码拍栅格锚定 2026-11-30 —— 17:41 回退，通道保留】
+    // TODO(锚定重启)：MS_CANVAS_DBG=1 取证（拍间隔/probe seekTo 频率/
+    // 锚定 remain 序列）定位饿死根因后，取消下方注释重新注入。
     // 首次注入后两台 display 实测播放中画面冻结（lag 1000~1400ms 不收敛，
     // 暂停时 pace 返回 0 → 自由拍恢复 → 画面刷新——症状与"锚定等待饿死
     // 解码拍"吻合，但静态推演未复现饿死路径；两台端同步复现，锚定是唯一
