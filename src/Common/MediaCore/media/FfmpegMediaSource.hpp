@@ -199,30 +199,31 @@ private:
     /// \return false = 发布失败（HAP 恒成功；RGBA 路径=转换失败）
     bool publishCurrentFrame();
 
-    /// 【帧号寻址 2026-11-30】解码拍空余容量预取：produce 缓存命中时
-    /// 顺手顺序解 1 帧进环形发布槽（抑制置位时不预取）——逐步建立
-    /// "解码领先渲染目标 1 帧"的库存，渲染端 frameViewAt 才能选到
-    /// 精确目标帧。EOF/解码失败静默停（播尾停留语义不受影响）。
-    void maybePrefetchOne();
+    /// 【满速前瞻 2026-12-02】produce 缓存命中拍的水位线追帧：环形库存
+    /// 里"领先渲染目标"的帧数不足水位线时顺序解码补足（每拍 ≤2 帧，
+    /// 慢机让路）——快机几拍内攒出深库存，解码耗时波动被池深吸收，
+    /// 不再传导为画面陈旧度波动（顿挫感治本）。EOF/解码失败静默停。
+    void maybePrefetchAhead();
 
-    /// 统一发布快照：写环形槽（轮转覆盖最旧）+ 镜像到 published_（最新
-    /// 指针，frameView/rgba_data 等既有访问器继续读它——零行为变化）。
+    /// 统一发布快照：空槽优先，无空槽覆盖 pts 最小（最旧）槽 + 镜像到
+    /// published_（最新指针，frameView/rgba_data 等既有访问器继续读它）。
+    /// 【2026-12-02 满速前瞻配套】覆盖策略从"发布序轮转覆盖"改为
+    /// "覆盖最旧 pts"——深库存下按发布序覆盖会把覆盖帧（pts ≤ target
+    /// 的最大 pts 帧）挤出窗口 → 渲染选帧落空；按 pts 覆盖最旧使环形
+    /// 成为按 pts 排序的滑动窗口 [最旧…最新]，覆盖帧恒在窗口中部。
     /// 仅解码线程（写端）调用。
     void publishSnapshot(std::shared_ptr<const PublishedFrame> pf);
 
-    /// 清空发布槽（release：全部底层资源作废，环形与镜像一并清）
+    /// 清空发布槽（release/seekTo：全部底层资源作废，环形与镜像一并清）
     void clearPublished();
 
-    /// 【预取边界判据（写端线程调用）】环形里 pts ≤ target 的帧数。
-    /// 预取边界依据：<2 即停（≥2 才允许预取）——环形 3 槽按发布序轮转
-    /// 覆盖【最旧】槽，覆盖帧（pts ≤ target 的最大 pts 帧）被挤掉 ⟺
-    /// 覆盖帧落在最旧槽 ⟺ 恰好只有 1 帧 ≤ target（此时预取必把覆盖帧
-    /// 挤出 → 渲染选帧落空 → 伪回退 seek 回跳，VFR 实测 t=260 无帧、
-    /// t=280 回跳 97ms 的根因）。≥2 时覆盖帧在中间/最新槽，本次发布
-    /// 只挤最旧槽，安全且解码领先恒 ≤2 帧。按帧数判定比按平均帧跨度
-    /// 判定稳健（VFR 实际帧差可远小于平均 span，按 span 判定会预取
-    /// 过量，2026-11-30 实测）。
+    /// 【覆盖帧存在判据（写端线程调用）】环形里 pts ≤ target 的帧数。
+    /// produce 帧号寻址短路判据 = 此计数 > 0（选帧库存覆盖目标）。
     int ringCountAtOrBefore(std::int64_t target_us) const;
+
+    /// 【水位线判据（写端线程调用）】环形里 pts > target 的帧数
+    /// （解码领先渲染目标的帧数）——满速前瞻追到水位线即停。
+    int ringCountAfter(std::int64_t target_us) const;
 
     /// 第①阶段硬解：按 hw_cfg_.type 探测并挂接硬解设备（在 avcodec_open2
     /// 之前调用）。任一步失败静默清理并保持软解路径（不改变既有行为）。
@@ -412,23 +413,28 @@ private:
     // 写端：produce/convertToRgba（解码驱动线程，或测试单线程）；
     // 读端：frameView（渲染线程任意时刻）。
     //
-    // 【帧号寻址 2026-11-30：环形 3 槽 + 最新指针镜像】
-    //  * ring_：3 槽环形历史。写端按发布序轮转覆盖最旧槽；读端
-    //    frameViewAt(target) 扫 3 槽选 "pts ≤ target 的最大 pts 帧"——
-    //    解码超前（maybePrefetchOne 预取的库存帧）不挤掉目标帧，渲染
-    //    按目标时刻选帧而非"槽里最新"→ 帧内容时刻只由时间轴决定。
-    //    容量 3 = 稳态解码领先 1~2 帧（预取库存 + 管线深度）+ 1 槽裕度
-    //    （防相位抖动瞬间全被未来帧占据 → 渲染 no_frame 黑一拍）。
-    //    NV12 硬解帧 av_frame_clone 后 GPU 表面驻留 ≤3 个（池压力实测项）。
+    // 【帧号寻址 2026-11-30 / 深库存滑动窗口 2026-12-02】
+    //  * ring_：环形历史（槽深 ring_size_，默认 6，MS_RING_SLOTS 可调）。
+    //    写端发布覆盖"pts 最小的槽"（最旧帧，见 publishSnapshot）；读端
+    //    frameViewAt(target) 扫全部槽选 "pts ≤ target 的最大 pts 帧"——
+    //    解码超前（满速前瞻的库存帧）不挤掉目标帧，渲染按目标时刻选帧
+    //    而非"槽里最新"→ 帧内容时刻只由时间轴决定。
+    //    容量推导：稳态窗口 = 回看 ~2 帧 + 领先 ≤(ring_size_−2) 帧。
+    //    领先 4 帧（60fps ≈ 66ms 突发容忍）+ 回看 2 帧 = 默认 6 槽。
+    //    NV12 硬解帧 av_frame_clone 后 GPU 表面驻留 ≤ring_size_ 个
+    //    （NVDEC surface 池压力项——弱机 MS_RING_SLOTS=3 退回旧行为量级）。
     //  * published_：最新发布帧镜像（frameView()/rgba_data() 等既有
     //    访问器继续读它，单槽语义零变化；发布时与环形双写）。
     //  * 帧选择一致性：渲染线程逐槽独立 load（每槽原子），写端并发覆盖
     //    最旧槽只影响"读到的槽集合瞬时差一帧"——帧快照不可变 + shared_ptr
     //    保活，选择逻辑基于读到的 pts 比较始终安全（影响 <1 帧跨度）。
-    //  * seek 兼容（免清空设计）：跳转后旧帧 pts > 新目标 → 未来帧拒绝
-    //    天然过滤；向前大跳时新 GOP 头 pts 比残留帧新 → 优先被选中，
-    //    与既有"关键帧先行"语义一致。回退开关 MS_FRAME_ADDR=0 →
-    //    frameViewAt 退化为 frameView（单槽最新帧，旧行为）。
+    //  * seek 清池（2026-12-02）：seekTo 入口 clearPublished——深库存下
+    //    "免清空设计"（旧帧 pts > 新目标被未来帧拒绝天然过滤）在回退
+    //    跳转时会被水位线预取稀释（新帧覆盖最旧残留，刚发布的新帧可能
+    //    被下一帧挤出 → 过渡期黑帧）；清池 + 关键帧先行发布（渲染端
+    //    立即有帧）+ fail-safe 快照恢复（seek 失败停留旧帧）语义等价且
+    //    更简单。回退开关 MS_FRAME_ADDR=0 → frameViewAt 退化为 frameView
+    //    （单槽最新帧，旧行为）。
     //
     // atomic<shared_ptr>（C++20）：store(release) / load(acquire) 无锁交接
     // 快照所有权。
@@ -456,10 +462,15 @@ private:
 #else
     using PublishSlot = std::atomic<std::shared_ptr<const PublishedFrame>>;
 #endif
-    /// 环形发布槽容量：稳态解码领先 1~2 帧 + 1 槽裕度（设计推导见上注）
-    static constexpr int kPublishRingSlots = 3;
-    PublishSlot ring_[kPublishRingSlots];  ///< 环形历史（按时刻选帧的候选集）
-    std::size_t ring_write_ = 0;   ///< 下一写入槽位（仅解码线程推进，无锁）
+    /// 环形发布槽容量上限（固定数组；实际槽深 ring_size_ 运行期决定）
+    static constexpr int kPublishRingSlotsMax = 16;
+    PublishSlot ring_[kPublishRingSlotsMax];  ///< 环形历史（按时刻选帧的候选集）
+    /// 实际槽深（构造期定：默认 6，MS_RING_SLOTS=3..16 覆盖；仅解码线程
+    /// 与渲染线程读——构造后恒定，无需原子）
+    int ring_size_ = 6;
+    /// 水位线：环形里"领先渲染目标"的帧数上限（= ring_size_ - 2，留 2 槽
+    /// 回看——覆盖帧永不落窗）。槽深 6 → 领先 ≤4 帧（60fps ≈ 66ms 突发容忍）。
+    int prefetch_watermark() const noexcept { return ring_size_ - 2; }
     PublishSlot published_;        ///< 最新帧镜像（平台类型同 PublishSlot）
 };
 

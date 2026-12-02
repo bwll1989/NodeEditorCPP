@@ -73,7 +73,7 @@ constexpr std::int64_t kMaxForwardDecodeFrames = 12;
 constexpr std::int64_t kBackwardTolUs = 4'000;
 
 // 帧号寻址总开关（MS_FRAME_ADDR=0 = 关闭，2026-11-30）：同时控制
-// ① frameViewAt 选帧（退化为画最新帧）② maybePrefetchOne 预取——
+// ① frameViewAt 选帧（退化为画最新帧）② maybePrefetchAhead 追帧——
 // 超前库存帧在旧行为（画最新帧）下会被画成"未来帧"，回退必须两处
 // 同关才是完整旧行为（实测回归：只关选帧时 10/20 拍画到未来帧）。
 static bool frameAddressingEnabled() {
@@ -140,9 +140,31 @@ static void probeSummaryTick() {
 // ---------------------------------------------------------------------------
 // 构造 / 析构
 // ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// 发布槽深度配置（2026-12-02 满速前瞻）：MS_RING_SLOTS 环境变量覆盖，
+// 默认 6（领先 ≤4 帧 + 回看 2 帧，1080p RGBA ≈ 50MB/路、Hap5 DXT ≈
+// 12MB/路、NV12 ≈ 19MB/路）。弱机/NVDEC surface 池紧张时设 3 退回
+// 旧行为量级。静态缓存一次——所有实例同策略，避免逐实例 getenv。
+// ---------------------------------------------------------------------------
+// 16 与头文件 kPublishRingSlotsMax 一致（类内 private，自由函数不可见）
+static int publishRingSlotsConfigured() {
+    static const int n = [] {
+        int v = 6;
+        if (const char* e = std::getenv("MS_RING_SLOTS")) {
+            const int parsed = std::atoi(e);
+            if (parsed > 0) v = parsed;
+        }
+        if (v < 3) v = 3;
+        if (v > 16) v = 16;
+        return v;
+    }();
+    return n;
+}
+
 FfmpegMediaSource::FfmpegMediaSource(std::string assets_root, AssetKind kind,
                                      HwAccelConfig hw)
-    : assets_root_(std::move(assets_root)), kind_(kind), hw_cfg_(hw) {}
+    : assets_root_(std::move(assets_root)), kind_(kind), hw_cfg_(hw),
+      ring_size_(publishRingSlotsConfigured()) {}
 
 FfmpegMediaSource::~FfmpegMediaSource() {
     release(); // RAII 兜底：全部 FFmpeg 句柄安全释放
@@ -590,7 +612,7 @@ bool FfmpegMediaSource::produce(std::int64_t media_us) {
     if (media_us < 0) media_us = 0;
     if (duration_us_ > 0 && media_us >= duration_us_) media_us = duration_us_ - 1;
     const std::int64_t prev_target_us = last_target_us_;
-    last_target_us_ = media_us; // 预取边界依据（见 maybePrefetchOne）
+    last_target_us_ = media_us; // 水位线判据基准（见 maybePrefetchAhead）
 
     // ---- 【帧号寻址短路（2026-11-30）】预取领先造成的"伪回退"拦截 ----------
     // 三个条件缺一不可：
@@ -609,7 +631,7 @@ bool FfmpegMediaSource::produce(std::int64_t media_us) {
             g_prod_cache.fetch_add(1, std::memory_order_relaxed);
             probeSummaryTick();
         }
-        maybePrefetchOne(); // 领先边界内继续预取（解码推进不中断）
+        maybePrefetchAhead(); // 水位线内继续追帧（解码推进不中断）
         return true;
     }
 
@@ -640,9 +662,9 @@ bool FfmpegMediaSource::produce(std::int64_t media_us) {
             g_prod_cache.fetch_add(1, std::memory_order_relaxed);
             probeSummaryTick();
         }
-        // 【帧号寻址预取 2026-11-30】本拍零解码 → 用空余容量预取 1 帧
-        // 进环形槽（解码领先渲染目标，渲染端选帧才能拿到精确目标帧）
-        maybePrefetchOne();
+        // 【满速前瞻 2026-12-02】本拍零解码 → 水位线追帧进环形槽
+        //（解码领先渲染目标攒深库存，渲染端选帧才能拿到精确目标帧）
+        maybePrefetchAhead();
         return true;
     }
 
@@ -786,6 +808,11 @@ bool FfmpegMediaSource::seekTo(std::int64_t target_us) {
     // 尾部 seek / 目标超尾 EOF），恢复旧帧停留而非黑屏——rgba_ 缓冲
     // 未被破坏，恢复标志即可让 produce 继续返回最后一帧。
     const bool had_frame = has_frame_;
+    // 【清池备份 2026-12-02 满速前瞻】跳转后旧位置帧全部作废：深库存下
+    // 残留帧（pts > 新目标）会虚假垫高水位线判定（ringCountAfter 把
+    // 残留计入"领先库存"→ 追帧停滞 → 新位置库存永远建不起来）。清池
+    // 后环形只含新位置帧；fail-safe 恢复分支用备份快照回填。
+    const auto recovery_frame = published_.load(std::memory_order_acquire);
 
     // AVSEEK_FLAG_BACKWARD：落到 <= target 的最近关键帧——
     // 保证后续 B/P 帧的参考链完整（向前 seek 会解出花屏）
@@ -801,6 +828,10 @@ bool FfmpegMediaSource::seekTo(std::int64_t target_us) {
     flushed_   = false;     // 重开输入流：flush 标志复位
     at_eof_    = false;     // 新位置重新解码：EOF 状态作废
     has_frame_ = false;     // 旧帧作废（解出新帧前 frameView 不可用）
+    // 【跳转清池 2026-12-02】旧位置帧全部作废（残留污染水位线，见上）；
+    // 清池到关键帧发布的空窗 <1ms（本函数同步链内），渲染端至多露底色
+    // 1 拍，与拖播放头的跳变预期一致。
+    clearPublished();
     // 【无 PTS 流基准】记录 seek 目标：无 PTS 流解出的帧没有可靠时间戳，
     // 首帧（convertToRgba 中 has_frame_==false 分支）以 target 建立
     // 递推起点（BACKWARD 关键帧 ≤ target，误差 ≤ 一个 GOP），后续帧
@@ -810,50 +841,52 @@ bool FfmpegMediaSource::seekTo(std::int64_t target_us) {
     seek_pending_  = true;
     if (!decodeNext()) {    // 解不出关键帧（EOF/解码失败）
         has_frame_ = had_frame; // fail-safe：恢复旧帧停留（不黑屏）
+        // 环形已清：回填旧帧快照（零拷贝，shared_ptr 保活）——渲染端
+        // frameViewAt 继续画旧帧（停留语义），不黑屏
+        if (has_frame_ && recovery_frame)
+            publishSnapshot(recovery_frame);
         return false;
     }
     return true;
 }
 
 // ---------------------------------------------------------------------------
-// maybePrefetchOne —— 帧号寻址预取（2026-11-30）
+// maybePrefetchAhead —— 满速前瞻水位线追帧（2026-12-02 解耦架构阶段 1）
 //
-// 在 produce 缓存命中（本拍零解码）的空余容量里顺序多解 1 帧进环形发布
-// 槽：解码领先渲染目标 1 帧后，后续渲染拍经 frameViewAt 总能选到精确
-// 目标帧（而非滞后 1~2 帧的"最新已解出帧"）——端间帧内容时刻差收敛到
-// 时钟差（帧同步核心改动）。
+// produce 缓存命中拍（本拍零解码）里把环形库存追到水位线：环形里
+// "领先渲染目标"的帧数（pts > last_target_us_）< ring_size_−2 时顺序
+// 解码补足，每拍 ≤kPrefetchBeatBudget 帧封顶。快机（解码 1~4ms/帧，
+// Hap5 直传常态）1~2 拍攒满深库存 → 之后 produce 恒短路、解码线程零
+// 负载；解码耗时波动被池深吸收（66~100ms 突发容忍@60fps），不再传导
+// 为画面陈旧度波动（顿挫感治本，方案文档：视频播放解耦架构 2026-12-02）。
 //
-// 【领先有界（必须）】预取条件 = 环形库存充分覆盖本拍目标：
-//（ringCountAtOrBefore(last_target_us_) >= 2，即 pts ≤ 目标的帧 ≥ 2）——
-//  * 环形按发布序轮转覆盖最旧槽；覆盖帧（pts ≤ 目标的最大 pts 帧）
-//    被挤出 ⟺ 覆盖帧在最旧槽 ⟺ 恰好 1 帧 ≤ 目标。故 count < 2 时
-//    预取必把覆盖帧挤掉 → 渲染选帧落空 → 伪回退 seek → 画面倒跳。
-//    count ≥ 2 时覆盖帧在中间/最新槽，本次发布只挤最旧槽（安全），
-//    预取后解码领先恒 ≤ 2 帧（环形 3 槽 = [覆盖帧, +1, +2] 上界）。
-//  * 解码落后（count = 3，全部 ≤ 目标）时每命中拍预取 1 帧正好让解码
-//    逐拍爬过真实帧界（VFR 素材缓存窗口按平均 span 划定、远宽于实际
-//    帧差，解码必须靠预取跟进，否则覆盖帧陈旧最多 1 个平均 span）。
-//  * 按帧库存判定而非平均帧跨度：VFR 实际帧差（实测 45~90ms）可远小
-//    于平均 span（210ms），按 span 判定挡不住过量预取 → 挤掉目标帧 →
-//    选帧落空 → 伪回退 seek 回跳（2026-11-30 实测：60ms 拍画帧 pts 从
-//    874ms 倒回 813ms；VFR 素材 t=260 无帧、t=280 回跳 97ms——本边界
-//    为两轮实测回归修复）。
+// 【水位线语义（取代旧"领先 ≤2 帧"边界）】
+//  * 满库停：领先达 ring_size_−2（默认 6 槽 → 领先 ≤4 帧）即停——
+//    暂停/慢速消费时解码自动归零（旧行为每命中拍仍预取 1 帧空转）；
+//  * 环形按"覆盖最旧 pts"维护（publishSnapshot），覆盖帧（pts ≤ target
+//    的最大 pts 帧）恒在窗口中部不被挤出——水位线只管领先侧，覆盖帧
+//    安全由覆盖策略保证，两判据解耦；
+//  * 每拍预算 kPrefetchBeatBudget=2 帧封顶：临界吞吐素材（解码 ≈ 实时）
+//    单拍最多让路 2 帧（33ms@60fps 拍），弱机退化平滑，不会比旧行为
+//    （每拍 1 帧）激进一倍以上；
+//  * VFR 稳健：按帧数判定（非平均 span）——VFR 帧差可远小于平均
+//    span（2026-11-30 两轮实测教训），帧数水位线天然免疫。
 //
-// 节流设计：仅缓存命中拍预取（前向补齐/seek 拍已花掉解码预算，不再追加
-// ——避免 90fps 临界吞吐素材被预取压垮；解码慢的机器预取自动让路，
-// 退化为"画最新已解帧"的旧行为，不会更差）。
-// suppress_publish_ 置位期间不预取（补齐循环的"不闪快进"抑制优先）。
+// 节流设计：仅缓存命中拍追帧（前向补齐/seek 拍已花掉解码预算，不再
+// 追加）；suppress_publish_ 置位期间不追（补齐循环"不闪快进"抑制优先）。
 // EOF/解码失败静默停：播尾停留语义不受影响。
 // ---------------------------------------------------------------------------
-void FfmpegMediaSource::maybePrefetchOne() {
+void FfmpegMediaSource::maybePrefetchAhead() {
     if (!frameAddressingEnabled()) return; // 旧行为回退：预取一并关闭
     if (suppress_publish_ || at_eof_ || !has_frame_) return;
     if (single_frame_media_) return;          // 单图无时间轴，环形无意义
-    // （prepare 状态检查省略：仅 produce 两分支调用，入口已查 fmt_/codec_）
-    // 领先边界：环形库存覆盖不足（pts ≤ 目标 <2 帧，覆盖帧落在最旧槽）
-    // → 预取会把覆盖帧挤掉 → 选帧落空 → 停（有界领先 + VFR 稳健，见上）
-    if (ringCountAtOrBefore(last_target_us_) < 2) return;
-    (void)decodeNext(); // 顺序解下一帧并发布进环形（EOF/失败静默）
+    // （prepare 状态检查省略：仅 produce 命中拍调用，入口已查 fmt_/codec_）
+    constexpr int kPrefetchBeatBudget = 2; // 每拍追帧上限（弱机让路）
+    for (int budget = 0; budget < kPrefetchBeatBudget; ++budget) {
+        // 水位线：领先帧数（环形 pts > 目标的帧数）达 ring_size_−2 即停
+        if (ringCountAfter(last_target_us_) >= prefetch_watermark()) break;
+        if (!decodeNext()) break; // 顺序解下一帧并发布（EOF/失败静默）
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -1604,7 +1637,7 @@ bool FfmpegMediaSource::frameViewAt(std::int64_t target_us,
     // 半帧容差：单图（frame_span 未测出/0）退化为严格 ≤（唯一帧无边界）
     const std::int64_t tol = frame_span_us_ > 0 ? frame_span_us_ / 2 : 0;
     std::shared_ptr<const PublishedFrame> best;
-    for (int i = 0; i < kPublishRingSlots; ++i) {
+    for (int i = 0; i < ring_size_; ++i) {
         std::shared_ptr<const PublishedFrame> pf =
             ring_[i].load(std::memory_order_acquire);
         if (!pf) continue;
@@ -1618,18 +1651,37 @@ bool FfmpegMediaSource::frameViewAt(std::int64_t target_us,
 // ---------------------------------------------------------------------------
 // publishSnapshot / clearPublished —— 发布槽统一写入口（环形 + 最新镜像）
 // ---------------------------------------------------------------------------
+// 【覆盖策略 2026-12-02 满速前瞻配套】空槽优先；无空槽覆盖 pts 最小（最旧）
+// 槽。环形因此成为按 pts 排序的滑动窗口 [最旧…最新]：
+//  * 稳态前向播放：覆盖帧（pts ≤ target 的最大 pts 帧）在窗口中部，前面
+//    有 ~2 槽过期帧垫底，新帧永远挤不掉覆盖帧——水位线（领先 ≤ ring_size_
+//    −2 帧）+ 本策略共同保证 ringCountAtOrBefore(target) ≥ 1 恒成立；
+//  * 旧行为（发布序轮转）在深库存下会把覆盖帧挤出窗口 → 渲染选帧落空
+//    → 伪回退——满速前瞻必须配套本策略；
+//  * seek 残留由 seekTo 入口清池解决（跳转后环形只含新位置帧）。
+// 槽扫描每帧一次（≤16 槽，<100ns），取代旧 ring_write_ 轮转指针。
 void FfmpegMediaSource::publishSnapshot(
     std::shared_ptr<const PublishedFrame> pf) {
-    PublishSlot& slot = ring_[ring_write_];
-    slot.store(pf, std::memory_order_release);
-    ring_write_ = (ring_write_ + 1) % kPublishRingSlots;
-    published_.store(std::move(pf), std::memory_order_release);
+    // 空槽优先（首次填充/seek 清池后的重建路径）
+    int victim = -1;
+    int oldest = -1;
+    std::int64_t oldest_pts = 0;
+    for (int i = 0; i < ring_size_; ++i) {
+        const auto s = ring_[i].load(std::memory_order_acquire);
+        if (!s) { victim = i; break; }           // 空槽：直接占用
+        if (oldest < 0 || s->pts_us < oldest_pts) {
+            oldest = i;
+            oldest_pts = s->pts_us;
+        }
+    }
+    if (victim < 0) victim = oldest;             // 无空槽：覆盖最旧 pts
+    ring_[victim].store(pf, std::memory_order_release);   // 拷贝进槽
+    published_.store(std::move(pf), std::memory_order_release); // 镜像=最新
 }
 
 void FfmpegMediaSource::clearPublished() {
-    for (auto& slot : ring_)
-        slot.store(nullptr, std::memory_order_release);
-    ring_write_ = 0;
+    for (int i = 0; i < kPublishRingSlotsMax; ++i)
+        ring_[i].store(nullptr, std::memory_order_release);
     published_.store(nullptr, std::memory_order_release);
 }
 
@@ -1638,9 +1690,20 @@ void FfmpegMediaSource::clearPublished() {
 // produce 短路判据 = 此计数 > 0（选帧库存覆盖目标）。
 int FfmpegMediaSource::ringCountAtOrBefore(std::int64_t target_us) const {
     int n = 0;
-    for (int i = 0; i < kPublishRingSlots; ++i) {
+    for (int i = 0; i < ring_size_; ++i) {
         const auto pf = ring_[i].load(std::memory_order_acquire);
         if (pf && pf->pts_us <= target_us) ++n;
+    }
+    return n;
+}
+
+// 环形里 pts > target 的帧数（解码领先渲染目标的帧数）——满速前瞻
+// 水位线判据。与 ringCountAtOrBefore 同一并发语义。
+int FfmpegMediaSource::ringCountAfter(std::int64_t target_us) const {
+    int n = 0;
+    for (int i = 0; i < ring_size_; ++i) {
+        const auto pf = ring_[i].load(std::memory_order_acquire);
+        if (pf && pf->pts_us > target_us) ++n;
     }
     return n;
 }

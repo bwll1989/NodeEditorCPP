@@ -609,7 +609,10 @@ void PreviewRenderer::workerLoop() {
                 auto src = scheduler_.ensureSource(*di.asset);
                 if (!src || !src->produce(di.media_us)) continue;
                 FrameView fv;
-                if (!src->frameView(fv)) continue;
+                // frameViewAt：按解算目标时刻选帧（与 display 端 RenderLoop
+                // 同语义）——满速前瞻后环形库存领先解码位置，frameView
+                //（最新帧镜像）会画到超前帧；按时刻选帧才是预览正确语义
+                if (!src->frameViewAt(di.media_us, fv)) continue;
                 if (!fv.valid()) continue;
                 DeliverItem it;
                 it.item  = di;
@@ -734,7 +737,8 @@ void PreviewRenderer::workerLoop() {
             auto src = scheduler_.ensureSource(*di.asset); // shared_ptr 保活
             if (!src || !src->produce(di.media_us)) continue;
             FrameView fv;
-            if (!src->frameView(fv)) continue; // 视图无效：留底色
+            // frameViewAt：按解算目标时刻选帧（同 GL 直通分支，2026-12-02）
+            if (!src->frameViewAt(di.media_us, fv)) continue; // 视图无效：留底色
             renderer_.draw(di, fv);            // alpha 混合 + z 遮挡
         }
         const auto render_cost_us = std::chrono::duration_cast<
