@@ -177,7 +177,10 @@ void VideoTranscoder::startProbe(const Job& job)
         QStringLiteral("-v"), QStringLiteral("error"),
         QStringLiteral("-select_streams"), QStringLiteral("v:0"),
         QStringLiteral("-show_entries"),
-        QStringLiteral("stream=codec_name,pix_fmt:format=duration"),
+        // codec_tag_string 区分 HAP 变体：'Hap1'/'Hap5' 为 DXT(RGB/RGBA) 可直传，
+        // 'HapY'/'HapM' 的 DXT5 块承载 YCoCg——显示端无 shader 变换（阶段2 待做），
+        // 只能 CPU 软解（60fps 抖动根因），须重转为 Hap5
+        QStringLiteral("stream=codec_name,codec_tag_string,pix_fmt:format=duration"),
         QStringLiteral("-of"), QStringLiteral("json"),
         job.src,
     });
@@ -193,6 +196,7 @@ void VideoTranscoder::startProbe(const Job& job)
 
         bool ok = (status == QProcess::NormalExit && exitCode == 0);
         QString codecName;
+        QString codecTag;
         QString pixFmt;
         double duration = 0.0;
         if (ok) {
@@ -201,6 +205,7 @@ void VideoTranscoder::startProbe(const Job& job)
             if (!streams.isEmpty()) {
                 const QJsonObject st = streams.at(0).toObject();
                 codecName = st.value(QStringLiteral("codec_name")).toString();
+                codecTag  = st.value(QStringLiteral("codec_tag_string")).toString();
                 pixFmt = st.value(QStringLiteral("pix_fmt")).toString();
             }
             duration = root.value(QStringLiteral("format")).toObject()
@@ -216,9 +221,16 @@ void VideoTranscoder::startProbe(const Job& job)
             return;
         }
 
-        // 已是 HAP 编码：跳过（success=true 且 outPath 为空表示跳过，不动任何文件）
-        if (codecName.startsWith(QLatin1String("hap"))) {
-            qCInfo(logTranscoder) << "源已是 HAP，跳过转码:" << src;
+        // 已是 DXT 直传安全的 HAP 变体：跳过（success=true 且 outPath 为空表示跳过，
+        // 不动任何文件）。【2026-12-02 收紧】仅 'Hap1'/'Hap5' 跳过；'HapY'/'HapM'
+        // 承载 YCoCg（显示端 CPU 软解抖动根因），须重转为 Hap5
+        static const QStringList kDxtSafeTags = {
+            QStringLiteral("Hap1"), QStringLiteral("Hap5"),
+        };
+        if (codecName.startsWith(QLatin1String("hap")) &&
+            kDxtSafeTags.contains(codecTag, Qt::CaseInsensitive)) {
+            qCInfo(logTranscoder) << "源已是直传安全 HAP 变体，跳过转码:" << src
+                                  << "tag=" << codecTag;
             finishCurrent(true, QString(), tr("已是 HAP 编码，跳过转码"));
             return;
         }
@@ -259,9 +271,11 @@ void VideoTranscoder::startTranscode(const Job& job, bool audioCopy)
          // DXT 纹理要求宽高为 4 的倍数；已是 4 倍数时该滤镜为无操作
          << QStringLiteral("-vf") << QStringLiteral("scale=trunc(iw/4)*4:trunc(ih/4)*4")
          << QStringLiteral("-c:v") << QStringLiteral("hap")
-         << QStringLiteral("-format") << (m_sourceHasAlpha
-             ? QStringLiteral("hap_alpha")   // DXT5 含 alpha（本构建不支持 hap_q_alpha）
-             : QStringLiteral("hap_q"));     // DXT5-YCoCg 高质量
+         // 【2026-12-02 用户定案】统一转 Hap5（DXT5 RGBA，GPU 直传）：
+         // 原无 alpha 源曾转 hap_q（HapY/YCoCg），但显示端无 YCoCg shader
+         // 变换（阶段2 待做）只能 CPU 软解——60fps 抖动根因。HapY→Hap5
+         // 体积零增长（同为 DXT5 8bpp）；带 alpha 源 hap_alpha 亦为唯一选择
+         << QStringLiteral("-format") << QStringLiteral("hap_alpha");
     if (audioCopy) {
         args << QStringLiteral("-c:a") << QStringLiteral("copy");
     } else {

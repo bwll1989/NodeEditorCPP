@@ -992,11 +992,18 @@ void StaticRequestHandler::handleUploadMedia(HTTPServerRequest& request, HTTPSer
         Poco::FileOutputStream fos(absPath, std::ios::out | std::ios::trunc | std::ios::binary);
         Poco::StreamCopier::copyStream(in, fos);
         fos.close();
-        // 上传完成：队列投递到主线程统一处理（刷新媒体库入库 + 视频自动转码），避免 HTTP 线程跨线程操作模型
+        // 上传完成：队列投递到主线程统一处理（刷新媒体库入库 + 视频按需转码），避免 HTTP 线程跨线程操作模型
+        // 【2026-12-02】transcode 查询参数：original=保持原格式 / hap5=转码 HAP5；
+        // 缺省=follow（按编辑器设置，ask=不动文件）。与媒体库导入弹窗同一套转码链
+        const std::string transcode = parseQueryParam(uri.getQuery(), "transcode");
+        int importIntent = 0; // FollowSettings
+        if (Poco::icompare(transcode, "original") == 0) importIntent = 1; // KeepOriginal
+        else if (Poco::icompare(transcode, "hap5") == 0) importIntent = 2; // ForceHap5
         QMetaObject::invokeMethod(MediaLibrary::instance(),
                                   "handleExternalImport",
                                   Qt::QueuedConnection,
-                                  Q_ARG(QString, qFilePath));
+                                  Q_ARG(QString, qFilePath),
+                                  Q_ARG(int, importIntent));
         // 返回
         std::ostringstream oss;
         oss << "{\"ok\":true,\"path\":\"" << absPath << "\"}";

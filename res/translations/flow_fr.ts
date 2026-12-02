@@ -10729,7 +10729,7 @@ Veuillez soumettre ce fichier à la plateforme du fournisseur pour effectuer l'a
         <translation>Paramètres enregistrés. Certains changements prendront effet après redémarrage.
 %1</translation>
     </message>
-<message><source>简体中文</source><translation>Chinois (simplifié)</translation></message><message><source>繁体中文</source><translation>Chinois (traditionnel)</translation></message><message><source>浅色</source><translation>Clair</translation></message><message><source>深色</source><translation>Sombre</translation></message><message><source>界面主题，切换后重启生效</source><translation>Thème de l'interface, appliqué après redémarrage</translation></message></context>
+<message><source>简体中文</source><translation>Chinois (simplifié)</translation></message><message><source>繁体中文</source><translation>Chinois (traditionnel)</translation></message><message><source>浅色</source><translation>Clair</translation></message><message><source>深色</source><translation>Sombre</translation></message><message><source>界面主题，切换后重启生效</source><translation>Thème de l'interface, appliqué après redémarrage</translation></message><message><source>每次询问</source><translation>Demander à chaque fois</translation></message><message><source>转码为 HAP5（推荐，GPU 直传）</source><translation>Transcoder en HAP5 (recommandé, direct GPU)</translation></message><message><source>保持原格式</source><translation>Format d'origine</translation></message><message><source>导入视频文件的默认处理方式。HAP5 可被显示端 GPU 直接解码上屏，播放最流畅</source><translation>Traitement par défaut des vidéos importées. Le HAP5 peut être décodé et affiché directement par le GPU de l'afficheur pour une lecture fluide.</translation></message><message><source>导入视频:</source><translation>Import de vidéo :</translation></message></context>
 <context>
     <name>SystemInfoWidget</name>
     <message>
@@ -12423,4 +12423,6 @@ Non nulle, le cadrage utilise une homographie en perspective (le contenu n'est p
         <translation>Connecté</translation>
     </message>
 </context>
-</TS>
+<context><name>HapImportChoiceDialog</name><message><source>导入视频</source><translation>Importer la vidéo</translation></message><message><source>本次导入包含 %1 个视频文件。
+HAP5 编码可被显示端 GPU 直接解码上屏，播放最流畅；其他编码（含 HAP Q/HapY）只能 CPU 软解，长时间高帧率素材易抖动。</source><translation>Cet import contient %1 fichier(s) vidéo.
+Le HAP5 peut être décodé et affiché directement par le GPU de l'afficheur pour une lecture fluide ; les autres codecs (dont HAP Q/HapY) passent par le décodage logiciel CPU, susceptible de provoquer des saccades sur des contenus longs à framerate élevé.</translation></message><message><source>转码为 HAP5（推荐，GPU 直传）</source><translation>Transcoder en HAP5 (recommandé, direct GPU)</translation></message><message><source>保持原格式导入</source><translation>Importer au format d'origine</translation></message><message><source>未找到 ffmpeg.exe，转码不可用</source><translation>ffmpeg.exe introuvable — transcodage indisponible</translation></message><message><source>记住为默认，不再询问</source><translation>Mémoriser par défaut, ne plus demander</translation></message></context></TS>

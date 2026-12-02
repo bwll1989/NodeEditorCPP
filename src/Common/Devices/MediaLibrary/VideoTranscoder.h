@@ -8,18 +8,26 @@
 
 Q_DECLARE_LOGGING_CATEGORY(logTranscoder)
 
+#ifdef MEDIAMANGER_LIBRARY
+#define MEDIAMANGER_EXPORT Q_DECL_EXPORT
+#else
+#define MEDIAMANGER_EXPORT Q_DECL_IMPORT
+#endif
+
 /**
  * @class VideoTranscoder
- * @brief 视频自动转码器：将导入的视频统一转码为 HAP（Hap Q）无损编码的 .mov 文件。
+ * @brief 视频自动转码器：将导入的视频统一转码为 HAP5（DXT5 RGBA，显示端 GPU 直传）的 .mov 文件。
  *
  * - 通过 QProcess 调用 ffmpeg.exe / ffprobe.exe（与 FFmpeg DLL 同目录或 appDir 下查找）
  * - 串行队列：同一时刻只运行一个转码进程，UI 线程无阻塞
- * - 探测阶段异步执行 ffprobe：判断源是否已是 HAP（是则跳过），并获取时长用于进度百分比
+ * - 探测阶段异步执行 ffprobe：仅 'Hap1'/'Hap5'（DXT 直传安全变体）跳过；
+ *   'HapY'/'HapM'（YCoCg，显示端 CPU 软解抖动根因）与其他编码一律重转，并获取时长用于进度百分比
  * - 音频优先 stream copy；若 mov 容器不接受源音频编码导致失败，自动回退为 AAC 重编一次
  * - 视频统一加 scale 滤镜取整到 4 的倍数（DXT 纹理约束），已是 4 倍数时为无操作
- * - Hap Q 使用 snappy 无损压缩（FFmpeg 8 默认开启，无需额外参数）
+ * - 【2026-12-02 用户定案】统一 hap_alpha（Hap5）：原无 alpha 源曾转 hap_q（HapY），
+ *   但显示端无 YCoCg shader 变换只能 CPU 软解——弃用
  */
-class VideoTranscoder : public QObject
+class MEDIAMANGER_EXPORT VideoTranscoder : public QObject
 {
     Q_OBJECT
 public:

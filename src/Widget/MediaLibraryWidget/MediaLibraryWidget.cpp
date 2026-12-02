@@ -2,7 +2,10 @@
 #include "MediaLibraryWidget.h"
 #include "MediaLibraryTree.h"
 #include "MediaProgressDelegate.h"
+#include "HapImportChoiceDialog.h"
 #include "Common/ProcessGuard/SpawnNoInherit.hpp"  // bInheritHandles=FALSE 派生（幽灵 socket 修复）
+#include "Common/AppConfig/ConfigManager.h"
+#include "MediaLibrary/VideoTranscoder.h"  // ffmpeg.exe 定位（转码可用性检测）
 #include <QDebug>
 #include <QStandardItem>
 #include <QApplication>
@@ -12,6 +15,7 @@
 #include <QFileInfo>
 #include <QMimeData>
 #include <QSet>
+#include <algorithm>
 
 /**
  * @brief 构造函数：搭建界面、连接信号、初始化树视图
@@ -232,9 +236,73 @@ QString MediaLibraryWidget::categoryDialogFilter(MediaLibrary::Category cat) con
 }
 
 /**
+ * @brief 导入转码决策：候选文件含视频时按 Settings.ini 默认得出转码意图。
+ *        ask（默认）= 弹窗选择一次（可记住默认）；original/hap5 = 直接采用。
+ *        ffmpeg 未找到时强制原格式并留痕，导入不中断。取消返回 false。
+ *        无视频文件时不打扰（图片/音频等直接导入）
+ */
+bool MediaLibraryWidget::resolveImportTranscode(MediaLibrary::TranscodeIntent& intent,
+                                                const QStringList& candidateFiles)
+{
+    intent = MediaLibrary::TranscodeIntent::FollowSettings;
+
+    // 视频检测：与 MediaLibrary::detectCategory 同源的扩展名集合
+    static const QSet<QString> kVideoExts =
+        [] {
+            QSet<QString> s;
+            for (const QString& e : MediaLibrary::categoryExtensions(MediaLibrary::Category::Video))
+                s.insert(e);
+            return s;
+        }();
+    const bool hasVideo = std::any_of(candidateFiles.cbegin(), candidateFiles.cend(),
+                                      [](const QString& p) {
+                                          return kVideoExts.contains(QFileInfo(p).suffix().toLower());
+                                      });
+    if (!hasVideo) return true; // 无视频：按设置（对非视频无意义），不打扰
+
+    const bool ffmpegOk = !VideoTranscoder::ffmpegExecutable().isEmpty();
+    const QString mode = ConfigManager::instance().getImportTranscodeMode();
+
+    if (mode == QLatin1String("original")) {
+        intent = MediaLibrary::TranscodeIntent::KeepOriginal;
+        return true;
+    }
+    if (mode == QLatin1String("hap5") && ffmpegOk) {
+        intent = MediaLibrary::TranscodeIntent::ForceHap5;
+        return true;
+    }
+    if (mode == QLatin1String("hap5") && !ffmpegOk) {
+        // 设置了转码但 ffmpeg 缺失：留痕后原格式导入（不中断）
+        qDebug() << "ms-library: 导入转码被跳过（未找到 ffmpeg.exe），按原格式导入";
+        intent = MediaLibrary::TranscodeIntent::KeepOriginal;
+        return true;
+    }
+
+    // ask：弹窗选择
+    const int videoCount = int(std::count_if(candidateFiles.cbegin(), candidateFiles.cend(),
+                                             [](const QString& p) {
+                                                 return kVideoExts.contains(QFileInfo(p).suffix().toLower());
+                                             }));
+    const HapImportChoiceDialog::Result res =
+        HapImportChoiceDialog::ask(this, videoCount, ffmpegOk);
+    if (res.decision == HapImportChoiceDialog::Decision::Cancel) return false;
+
+    if (res.remember) {
+        ConfigManager::instance().setImportTranscodeMode(
+            res.decision == HapImportChoiceDialog::Decision::ForceHap5
+                ? QStringLiteral("hap5") : QStringLiteral("original"));
+    }
+    intent = res.decision == HapImportChoiceDialog::Decision::ForceHap5
+                 ? MediaLibrary::TranscodeIntent::ForceHap5
+                 : MediaLibrary::TranscodeIntent::KeepOriginal;
+    return true;
+}
+
+/**
  * @brief 导入多个文件（打开文件对话框）。
  *        若右键选中了某分组/子项，则把该分组的过滤器置顶作为默认选中项（分组指定导入）；
- *        选中文件批量入库，仍由 MediaLibrary::detectCategory 按扩展名自动归类
+ *        选中文件批量入库，仍由 MediaLibrary::detectCategory 按扩展名自动归类；
+ *        含视频文件时先走导入转码决策（弹窗/默认），取消则中止
  */
 void MediaLibraryWidget::importFiles()
 {
@@ -275,7 +343,10 @@ void MediaLibraryWidget::importFiles()
     const QStringList files = QFileDialog::getOpenFileNames(
         this, tr("导入媒体文件"), QString(), filter);
     if (files.isEmpty()) return;
-    m_model->addFiles(files);
+    // 含视频时先决策导入转码方式（弹窗/记住的默认）；取消则中止导入
+    MediaLibrary::TranscodeIntent intent;
+    if (!resolveImportTranscode(intent, files)) return;
+    m_model->addFiles(files, intent);
 }
 
 /**
@@ -291,7 +362,14 @@ void MediaLibraryWidget::importFolder()
     const QStringList exts = MediaLibrary::categoryExtensions(m_contextCategory);
     if (exts.isEmpty()) {
         // 无分组上下文或 Unknown：保持旧行为，导入全部文件
-        m_model->addFolder(dir);
+        const QDir d0(dir);
+        QStringList all;
+        for (const QFileInfo& fi : d0.entryInfoList(QDir::Files | QDir::NoDotAndDotDot))
+            all << fi.absoluteFilePath();
+        // 含视频时先决策导入转码方式；取消则中止
+        MediaLibrary::TranscodeIntent intent;
+        if (!resolveImportTranscode(intent, all)) return;
+        m_model->addFiles(all, intent);
         return;
     }
 
@@ -305,7 +383,10 @@ void MediaLibraryWidget::importFolder()
         }
     }
     if (!matched.isEmpty()) {
-        m_model->addFiles(matched);
+        // 分组上下文（含视频组）同样走转码决策；取消则中止
+        MediaLibrary::TranscodeIntent intent;
+        if (!resolveImportTranscode(intent, matched)) return;
+        m_model->addFiles(matched, intent);
     }
 }
 
@@ -451,7 +532,8 @@ void MediaLibraryWidget::dragMoveEvent(QDragMoveEvent* event)
 
 void MediaLibraryWidget::dropEvent(QDropEvent* event)
 {
-    // 函数级注释：放置时解析所有 URL；文件批量导入，文件夹逐个导入
+    // 函数级注释：放置时解析所有 URL；文件批量导入，文件夹逐个导入。
+    // 含视频文件（含拖入文件夹一层内的视频）时先走导入转码决策，取消则中止
     const QMimeData* md = event ? event->mimeData() : nullptr;
     if (!md || !md->hasUrls()) {
         QWidget::dropEvent(event);
@@ -470,8 +552,22 @@ void MediaLibraryWidget::dropEvent(QDropEvent* event)
         else if (fi.isFile()) files << p;
     }
 
-    if (!files.isEmpty()) m_model->addFiles(files);
-    for (const QString& dir : folders) m_model->addFolder(dir);
+    // 决策候选 = 直接拖入的文件 + 拖入文件夹一层内的全部文件
+    // （addFolder 仅扫一层，与决策覆盖范围一致）
+    QStringList candidates = files;
+    for (const QString& dir : folders) {
+        const QDir d(dir);
+        for (const QFileInfo& fi : d.entryInfoList(QDir::Files | QDir::NoDotAndDotDot))
+            candidates << fi.absoluteFilePath();
+    }
+    MediaLibrary::TranscodeIntent intent;
+    if (!resolveImportTranscode(intent, candidates)) {
+        event->acceptProposedAction(); // 用户取消：吞掉本次拖放，不入库
+        return;
+    }
+
+    if (!files.isEmpty()) m_model->addFiles(files, intent);
+    for (const QString& dir : folders) m_model->addFolder(dir, intent);
 
     event->acceptProposedAction();
 }

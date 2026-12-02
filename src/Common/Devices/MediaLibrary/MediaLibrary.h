@@ -45,6 +45,19 @@ public:
     Q_ENUM(Category)
 
     /**
+     * @brief 导入转码决策（2026-12-02 导入转码选项 feature）
+     * FollowSettings 按 Settings.ini General/ImportTranscodeMode 处理
+     * （ask/original→不转；hap5→转码）；KeepOriginal 绝不转码；
+     * ForceHap5 强制转码（UI 弹窗用户选择后传入）
+     */
+    enum class TranscodeIntent {
+        FollowSettings,
+        KeepOriginal,
+        ForceHap5,
+    };
+    Q_ENUM(TranscodeIntent)
+
+    /**
      * @brief 自定义数据角色
      * PathRole     文件绝对路径
      * CategoryRole 文件所属类别
@@ -83,13 +96,16 @@ public:
 
     /**
      * @brief 批量添加文件
+     * @param intent 导入转码决策（默认按设置处理；UI 弹窗后传 KeepOriginal/ForceHap5）
      */
-    void addFiles(const QStringList& absPaths);
+    void addFiles(const QStringList& absPaths,
+                  TranscodeIntent intent = TranscodeIntent::FollowSettings);
 
     /**
      * @brief 添加文件夹（递归或扁平可按需扩展，这里仅一层）
      */
-    void addFolder(const QString& folderPath);
+    void addFolder(const QString& folderPath,
+                   TranscodeIntent intent = TranscodeIntent::FollowSettings);
 
     /**
      * @brief 删除选中索引（支持多选），自动重排序号
@@ -102,10 +118,12 @@ public:
     void clearLibrary();
 
     /**
-     * @brief 外部通道（网页上传等）文件落盘后的统一处理：刷新模型入库，并对视频触发自动转码
+     * @brief 外部通道（网页上传等）文件落盘后的统一处理：刷新模型入库，并按 intent 对视频触发转码
      *        供 HttpServer 线程经 QMetaObject::invokeMethod(QueuedConnection) 调用，实际在主线程执行
+     * @param intent 转码意图：0=FollowSettings（按设置，ask=不转）1=KeepOriginal 2=ForceHap5
+     *        （跨线程 invokeMethod 走 int——TranscodeIntent 枚举已 Q_ENUM，此处保持 int 签名简单）
      */
-    Q_INVOKABLE void handleExternalImport(const QString& absPath);
+    Q_INVOKABLE void handleExternalImport(const QString& absPath, int intent = 0);
 
     /**
      * @brief 返回某索引对应的文件路径（若为组节点则返回空）
@@ -225,17 +243,21 @@ private:
      * @brief 后台线程块拷贝 srcPath→tmp，成功后改名为 targetPath；
      *        进度经 invokeMethod 排回主线程 setEntryProgress，完成走 finishBackgroundCopy
      */
-    void startBackgroundCopy(const QString& srcPath, const QString& targetPath);
+    void startBackgroundCopy(const QString& srcPath, const QString& targetPath,
+                             TranscodeIntent intent);
 
     /**
      * @brief 复制完成回调（恒主线程）：成功清状态+触发转码；失败删临时文件挂【复制失败】
      */
-    void finishBackgroundCopy(const QString& targetPath, bool ok, const QString& err);
+    void finishBackgroundCopy(const QString& targetPath, bool ok, const QString& err,
+                              TranscodeIntent intent);
 
     /**
      * @brief 若为视频类文件则加入 HAP 自动转码队列（仅显式导入时调用）
+     * @param intent 导入转码决策（沿 addFiles/addFolder 链透传；KeepOriginal 直接返回）
      */
-    void maybeTranscode(const QString& absPath);
+    void maybeTranscode(const QString& absPath,
+                        TranscodeIntent intent = TranscodeIntent::FollowSettings);
 private:
     QHash<Category, QStandardItem*> m_categories;
 

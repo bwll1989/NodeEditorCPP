@@ -1,5 +1,6 @@
 #include "MediaLibrary.h"
 #include "VideoTranscoder.h"
+#include "Common/AppConfig/ConfigManager.h"
 #include <QJsonDocument>
 #include <QJsonArray>
 #include <QJsonObject>
@@ -209,8 +210,9 @@ QModelIndex MediaLibrary::addFileCore(const QString& absPath)
 /**
  * @brief 批量添加文件：库外源文件复制到存储目录（后台线程，条目占位显示进度条），
  *        库内源文件直接入库。失败项汇总为一次弹窗（不逐个轰炸）。
+ * @param intent 导入转码决策（沿复制回调链透传；UI 弹窗后传 KeepOriginal/ForceHap5）
  */
-void MediaLibrary::addFiles(const QStringList& absPaths)
+void MediaLibrary::addFiles(const QStringList& absPaths, TranscodeIntent intent)
 {
     QDir storage(QDir(AppConstants::MEDIA_LIBRARY_STORAGE_DIR).absolutePath());
     QStringList failures;
@@ -225,7 +227,7 @@ void MediaLibrary::addFiles(const QStringList& absPaths)
         // 源文件已在存储目录中：直接入库（无需复制）
         if (isInStorageDir(fi.absoluteFilePath())) {
             addFileCore(fi.absoluteFilePath());
-            maybeTranscode(fi.absoluteFilePath());
+            maybeTranscode(fi.absoluteFilePath(), intent);
             continue;
         }
 
@@ -245,7 +247,7 @@ void MediaLibrary::addFiles(const QStringList& absPaths)
 
         // 条目立即占位（状态"复制中…"），后台线程块拷贝、进度条实时推进
         addPendingEntry(targetPath);
-        startBackgroundCopy(fi.absoluteFilePath(), targetPath);
+        startBackgroundCopy(fi.absoluteFilePath(), targetPath, intent);
     }
 
     // 全程 addFileCore/addPendingEntry 均不 emit（信号收敛），行级变更经
@@ -260,23 +262,34 @@ void MediaLibrary::addFiles(const QStringList& absPaths)
 }
 
 
-void MediaLibrary::maybeTranscode(const QString& absPath)
+void MediaLibrary::maybeTranscode(const QString& absPath, TranscodeIntent intent)
 {
     if (detectCategory(absPath) != Category::Video) return;
+    if (intent == TranscodeIntent::KeepOriginal) return; // 用户/设置选择保持原格式
+    if (intent == TranscodeIntent::FollowSettings) {
+        // 非交互导入（网页上传等）按设置处理：ask=无用户决策不擅动文件；
+        // original=保持原格式；仅显式 hap5 才自动转码
+        const QString mode = ConfigManager::instance().getImportTranscodeMode();
+        if (mode != QLatin1String("hap5")) return;
+    }
     VideoTranscoder::instance()->enqueue(absPath);
 }
 
-void MediaLibrary::handleExternalImport(const QString& absPath)
+void MediaLibrary::handleExternalImport(const QString& absPath, int intent)
 {
     // 刷新模型（扫描存储目录，把新落盘文件入库），再对视频类文件触发自动转码
     refresh();
-    maybeTranscode(absPath);
+    // int→TranscodeIntent 映射（0=FollowSettings 1=KeepOriginal 2=ForceHap5，非法回退 FollowSettings）
+    TranscodeIntent ti = TranscodeIntent::FollowSettings;
+    if (intent == 1) ti = TranscodeIntent::KeepOriginal;
+    else if (intent == 2) ti = TranscodeIntent::ForceHap5;
+    maybeTranscode(absPath, ti);
 }
 
 /**
  * @brief 添加文件夹（仅添加该文件夹下的一层文件）
  */
-void MediaLibrary::addFolder(const QString& folderPath)
+void MediaLibrary::addFolder(const QString& folderPath, TranscodeIntent intent)
 {
     QDir dir(folderPath);
     if (!dir.exists()) return;
@@ -286,7 +299,7 @@ void MediaLibrary::addFolder(const QString& folderPath)
     for (const QFileInfo& fi : infos) {
         paths << fi.absoluteFilePath();
     }
-    addFiles(paths);
+    addFiles(paths, intent);
 }
 
 /**
@@ -731,11 +744,12 @@ void MediaLibrary::removeItemForPath(const QString& absPath)
  * @brief 提交后台复制任务：QThreadPool 线程块拷贝到 .copying 临时名，
  *        进度经 invokeMethod 排回主线程（this 析构后自动丢弃），完成后改名收尾
  */
-void MediaLibrary::startBackgroundCopy(const QString& srcPath, const QString& targetPath)
+void MediaLibrary::startBackgroundCopy(const QString& srcPath, const QString& targetPath,
+                                       TranscodeIntent intent)
 {
     s_activeCopies.insert(targetPath);
     const QString tmpPath = targetPath + QLatin1String(kCopyTempSuffix);
-    QThreadPool::globalInstance()->start([srcPath, targetPath, tmpPath, this] {
+    QThreadPool::globalInstance()->start([srcPath, targetPath, tmpPath, intent, this] {
         QString err;
         bool ok = copyFileWithProgress(srcPath, tmpPath,
             [this, targetPath](int percent) {
@@ -757,8 +771,8 @@ void MediaLibrary::startBackgroundCopy(const QString& srcPath, const QString& ta
         } else {
             QFile::remove(tmpPath);
         }
-        QMetaObject::invokeMethod(this, [this, targetPath, ok, err] {
-            finishBackgroundCopy(targetPath, ok, err);
+        QMetaObject::invokeMethod(this, [this, targetPath, ok, err, intent] {
+            finishBackgroundCopy(targetPath, ok, err, intent);
         }, Qt::QueuedConnection);
     });
 }
@@ -767,12 +781,13 @@ void MediaLibrary::startBackgroundCopy(const QString& srcPath, const QString& ta
  * @brief 复制完成回调（恒主线程）：成功清状态+触发转码；失败删条目占位挂【复制失败】
  *        （条目保留可让用户看到哪个失败；下次 refresh 因文件不存在会自然清除）
  */
-void MediaLibrary::finishBackgroundCopy(const QString& targetPath, bool ok, const QString& err)
+void MediaLibrary::finishBackgroundCopy(const QString& targetPath, bool ok, const QString& err,
+                                        TranscodeIntent intent)
 {
     s_activeCopies.remove(targetPath);
     if (ok) {
         setEntryProgress(targetPath, -1, QString());
-        maybeTranscode(targetPath);
+        maybeTranscode(targetPath, intent);
     } else {
         qCWarning(logTranscoder) << "导入复制失败:" << targetPath << err;
         setEntryProgress(targetPath, -1, tr("【复制失败】"));

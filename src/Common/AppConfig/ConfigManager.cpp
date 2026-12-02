@@ -78,6 +78,7 @@ ConfigManager::ConfigManager()
     , m_sceneAutoPublishMs(AppConfigs::SCENE_AUTO_PUBLISH_MS)
     , m_headlessTimelineLoop(true)
     , m_language(QStringLiteral("zh"))
+    , m_importTranscodeMode(QStringLiteral("ask"))
 {
     QString configDir = AppConstants::RECENT_FILES_STORAGE_DIR;
     QDir().mkpath(configDir);
@@ -121,6 +122,18 @@ void ConfigManager::setLanguage(const QString& lang)
         QStringLiteral("zh_TW"), QStringLiteral("fr"),
     };
     m_language = kKnownLanguages.contains(lang) ? lang : QStringLiteral("zh");
+    saveConfig();
+}
+
+QString ConfigManager::getImportTranscodeMode() const { return m_importTranscodeMode; }
+
+void ConfigManager::setImportTranscodeMode(const QString& mode)
+{
+    // 仅接受已知键，未知值回退 ask（每次询问，导入含视频时由 UI 弹窗决策）
+    static const QStringList kKnownModes = {
+        QStringLiteral("ask"), QStringLiteral("hap5"), QStringLiteral("original"),
+    };
+    m_importTranscodeMode = kKnownModes.contains(mode) ? mode : QStringLiteral("ask");
     saveConfig();
 }
 QString ConfigManager::getLicenseCode() const { return m_licenseCode; }
@@ -202,6 +215,14 @@ void ConfigManager::loadConfig()
         QStringLiteral("zh_TW"), QStringLiteral("fr"),
     };
     if (!kKnownLanguages.contains(m_language)) m_language = QStringLiteral("zh");
+
+    // 导入视频默认处理（ask/hap5/original，未知值回退 ask）
+    m_importTranscodeMode = settings.value("General/ImportTranscodeMode",
+                                           QStringLiteral("ask")).toString();
+    if (m_importTranscodeMode != QLatin1String("hap5") &&
+        m_importTranscodeMode != QLatin1String("original")) {
+        m_importTranscodeMode = QStringLiteral("ask");
+    }
 }
 
 void ConfigManager::createDefaultConfig()
@@ -255,6 +276,7 @@ void ConfigManager::saveConfig()
     settings.setValue("Runtime/HeadlessTimelineLoop", m_headlessTimelineLoop);
     // 界面语言（zh/en/ja/zh_TW/fr，切换后重启生效）
     settings.setValue("General/Language", m_language);
+    settings.setValue("General/ImportTranscodeMode", m_importTranscodeMode);
 
     settings.sync();
 }
@@ -298,6 +320,12 @@ void ConfigManager::updateConfig(const QJsonObject& newConfig)
     }
     if (newConfig.contains("ArtnetSendFps")) {
         m_artnetSendFps = qBound(1, newConfig["ArtnetSendFps"].toInt(), 100);
+    }
+    if (newConfig.contains("ImportTranscodeMode")) {
+        const QString mode = newConfig["ImportTranscodeMode"].toString();
+        m_importTranscodeMode = (mode == QLatin1String("hap5") ||
+                                 mode == QLatin1String("original"))
+                                    ? mode : QStringLiteral("ask");
     }
 
     saveConfig();

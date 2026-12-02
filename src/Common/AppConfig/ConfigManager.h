@@ -82,6 +82,16 @@ public:
      */
     void setLanguage(const QString& lang);
     /**
+     * @brief 获取导入视频默认处理方式（General/ImportTranscodeMode）
+     * @return "ask"=每次询问（默认，UI 弹窗）/ "hap5"=转码为 HAP5 / "original"=保持原格式
+     */
+    QString getImportTranscodeMode() const;
+    /**
+     * @brief 设置导入视频默认处理方式并立即持久化（General/ImportTranscodeMode）
+     * @param mode "ask"/"hap5"/"original"，未知值回退 "ask"
+     */
+    void setImportTranscodeMode(const QString& mode);
+    /**
      * 函数级注释：将新路径加入最近文件列表
      * - 规则：去重后插入到首位；保留最多 MaxRecentFiles 个
      * - 同步写入配置文件
@@ -137,6 +147,7 @@ private:
     int m_sceneAutoPublishMs; ///< 场景自动下发节流间隔（ms，Network/SceneAutoPublishMs）
     bool m_headlessTimelineLoop; ///< headless 时间轴回放循环（Runtime/HeadlessTimelineLoop）
     QString m_language; ///< 界面语言（General/Language，zh/en/ja/zh_TW/fr，切换需重启）
+    QString m_importTranscodeMode; ///< 导入视频默认处理（General/ImportTranscodeMode，ask/hap5/original）
     QStringList m_recentFiles;
     QString m_currentFlowPath;
 };

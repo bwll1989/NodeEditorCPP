@@ -10729,7 +10729,7 @@ LTP：最も新しく更新されたソースが全体を引き継ぎます。�
         <translation>設定を保存しました。一部の変更は再起動後に有効になります。
 %1</translation>
     </message>
-<message><source>简体中文</source><translation>簡体字中国語</translation></message><message><source>繁体中文</source><translation>繁体字中国語</translation></message><message><source>浅色</source><translation>ライト</translation></message><message><source>深色</source><translation>ダーク</translation></message><message><source>界面主题，切换后重启生效</source><translation>テーマは再起動後に反映されます</translation></message></context>
+<message><source>简体中文</source><translation>簡体字中国語</translation></message><message><source>繁体中文</source><translation>繁体字中国語</translation></message><message><source>浅色</source><translation>ライト</translation></message><message><source>深色</source><translation>ダーク</translation></message><message><source>界面主题，切换后重启生效</source><translation>テーマは再起動後に反映されます</translation></message><message><source>每次询问</source><translation>毎回確認</translation></message><message><source>转码为 HAP5（推荐，GPU 直传）</source><translation>HAP5 にトランスコード（推奨、GPU 直送）</translation></message><message><source>保持原格式</source><translation>元のフォーマットのまま</translation></message><message><source>导入视频文件的默认处理方式。HAP5 可被显示端 GPU 直接解码上屏，播放最流畅</source><translation>動画インポート時の既定の処理方式。HAP5 は表示端末の GPU で直接デコード・表示でき、再生が最もスムーズです。</translation></message><message><source>导入视频:</source><translation>動画のインポート:</translation></message></context>
 <context>
     <name>SystemInfoWidget</name>
     <message>
@@ -12423,4 +12423,6 @@ LTP：最も新しく更新されたソースが全体を引き継ぎます。�
         <translation>接続済み</translation>
     </message>
 </context>
-</TS>
+<context><name>HapImportChoiceDialog</name><message><source>导入视频</source><translation>動画をインポート</translation></message><message><source>本次导入包含 %1 个视频文件。
+HAP5 编码可被显示端 GPU 直接解码上屏，播放最流畅；其他编码（含 HAP Q/HapY）只能 CPU 软解，长时间高帧率素材易抖动。</source><translation>今回のインポートには %1 個の動画ファイルが含まれています。
+HAP5 は表示端末の GPU で直接デコード・表示でき、再生が最もスムーズです。その他のコーデック（HAP Q/HapY を含む）は CPU ソフトウェアデコードにフォールバックし、高フレームレートの長尺素材でカクつきが発生しやすくなります。</translation></message><message><source>转码为 HAP5（推荐，GPU 直传）</source><translation>HAP5 にトランスコード（推奨、GPU 直送）</translation></message><message><source>保持原格式导入</source><translation>元のフォーマットのままインポート</translation></message><message><source>未找到 ffmpeg.exe，转码不可用</source><translation>ffmpeg.exe が見つからないため、トランスコードは利用できません</translation></message><message><source>记住为默认，不再询问</source><translation>デフォルトとして記憶し、今後確認しない</translation></message></context></TS>

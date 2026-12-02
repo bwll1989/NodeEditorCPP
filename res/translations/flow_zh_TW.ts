@@ -10729,7 +10729,7 @@ LTP：最近更新的源整包勝出，適合單源活躍的接管場景。</tra
         <translation>設定已儲存，部分更改將在重啟後生效。
 %1</translation>
     </message>
-<message><source>简体中文</source><translation>簡體中文</translation></message><message><source>繁体中文</source><translation>繁體中文</translation></message><message><source>浅色</source><translation>淺色</translation></message><message><source>深色</source><translation>深色</translation></message><message><source>界面主题，切换后重启生效</source><translation>介面主題，切換後重啟生效</translation></message></context>
+<message><source>简体中文</source><translation>簡體中文</translation></message><message><source>繁体中文</source><translation>繁體中文</translation></message><message><source>浅色</source><translation>淺色</translation></message><message><source>深色</source><translation>深色</translation></message><message><source>界面主题，切换后重启生效</source><translation>介面主題，切換後重啟生效</translation></message><message><source>每次询问</source><translation>每次詢問</translation></message><message><source>转码为 HAP5（推荐，GPU 直传）</source><translation>轉碼為 HAP5（推薦，GPU 直傳）</translation></message><message><source>保持原格式</source><translation>保持原格式</translation></message><message><source>导入视频文件的默认处理方式。HAP5 可被显示端 GPU 直接解码上屏，播放最流畅</source><translation>匯入影片檔案的預設處理方式。HAP5 可被顯示端 GPU 直接解碼上屏，播放最流暢</translation></message><message><source>导入视频:</source><translation>匯入影片:</translation></message></context>
 <context>
     <name>SystemInfoWidget</name>
     <message>
@@ -12423,4 +12423,6 @@ LTP：最近更新的源整包勝出，適合單源活躍的接管場景。</tra
         <translation>已連線</translation>
     </message>
 </context>
-</TS>
+<context><name>HapImportChoiceDialog</name><message><source>导入视频</source><translation>匯入影片</translation></message><message><source>本次导入包含 %1 个视频文件。
+HAP5 编码可被显示端 GPU 直接解码上屏，播放最流畅；其他编码（含 HAP Q/HapY）只能 CPU 软解，长时间高帧率素材易抖动。</source><translation>本次匯入包含 %1 個影片檔案。
+HAP5 編碼可被顯示端 GPU 直接解碼上屏，播放最流暢；其他編碼（含 HAP Q/HapY）只能 CPU 軟解，長時間高幀率素材易抖動。</translation></message><message><source>转码为 HAP5（推荐，GPU 直传）</source><translation>轉碼為 HAP5（推薦，GPU 直傳）</translation></message><message><source>保持原格式导入</source><translation>保持原格式匯入</translation></message><message><source>未找到 ffmpeg.exe，转码不可用</source><translation>未找到 ffmpeg.exe，轉碼不可用</translation></message><message><source>记住为默认，不再询问</source><translation>記住為預設，不再詢問</translation></message></context></TS>

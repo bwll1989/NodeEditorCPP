@@ -348,6 +348,8 @@ set(CALC_SOURCE_FILES
         src/Widget/CalendarWidget/ScheduledTaskManager.hpp
         src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp
         src/Widget/MediaLibraryWidget/MediaLibraryWidget.h
+        src/Widget/MediaLibraryWidget/HapImportChoiceDialog.cpp
+        src/Widget/MediaLibraryWidget/HapImportChoiceDialog.h
         src/Widget/ExternalControl/HttpServer.cpp
         src/Widget/ExternalControl/HttpServer.hpp
         src/Widget/ExternalControl/ActionRegistry.cpp

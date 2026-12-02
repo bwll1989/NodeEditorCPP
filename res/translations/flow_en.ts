@@ -1043,6 +1043,41 @@ Error: %2</translation>
     </message>
 </context>
 <context>
+    <name>HapImportChoiceDialog</name>
+    <message>
+        <location filename="../../src/Widget/MediaLibraryWidget/HapImportChoiceDialog.cpp" line="30" />
+        <source>导入视频</source>
+        <translation>Import Video</translation>
+    </message>
+    <message>
+        <location filename="../../src/Widget/MediaLibraryWidget/HapImportChoiceDialog.cpp" line="38" />
+        <source>本次导入包含 %1 个视频文件。
+HAP5 编码可被显示端 GPU 直接解码上屏，播放最流畅；其他编码（含 HAP Q/HapY）只能 CPU 软解，长时间高帧率素材易抖动。</source>
+        <translation>This import contains %1 video file(s).
+HAP5 can be decoded and displayed directly by the display's GPU for the smoothest playback; other codecs (including HAP Q/HapY) fall back to CPU software decoding, which can stutter with long high-frame-rate content.</translation>
+    </message>
+    <message>
+        <location filename="../../src/Widget/MediaLibraryWidget/HapImportChoiceDialog.cpp" line="45" />
+        <source>转码为 HAP5（推荐，GPU 直传）</source>
+        <translation>Transcode to HAP5 (recommended, GPU passthrough)</translation>
+    </message>
+    <message>
+        <location filename="../../src/Widget/MediaLibraryWidget/HapImportChoiceDialog.cpp" line="46" />
+        <source>保持原格式导入</source>
+        <translation>Keep original format</translation>
+    </message>
+    <message>
+        <location filename="../../src/Widget/MediaLibraryWidget/HapImportChoiceDialog.cpp" line="50" />
+        <source>未找到 ffmpeg.exe，转码不可用</source>
+        <translation>ffmpeg.exe not found; transcoding unavailable</translation>
+    </message>
+    <message>
+        <location filename="../../src/Widget/MediaLibraryWidget/HapImportChoiceDialog.cpp" line="58" />
+        <source>记住为默认，不再询问</source>
+        <translation>Remember as default, don't ask again</translation>
+    </message>
+</context>
+<context>
     <name>HotKeyItem</name>
     <message>
         <location filename="../../src/Nodes/HotKeyNode/HotKeyItem.hpp" line="45" />
@@ -1519,47 +1554,47 @@ Error: %2</translation>
 <context>
     <name>MediaLibrary</name>
     <message>
-        <location filename="../../src/Common/Devices/MediaLibrary/MediaLibrary.cpp" line="47" />
+        <location filename="../../src/Common/Devices/MediaLibrary/MediaLibrary.cpp" line="48" />
         <source>无法打开源文件：%1</source>
         <translation>Cannot open source file: %1</translation>
     </message>
     <message>
-        <location filename="../../src/Common/Devices/MediaLibrary/MediaLibrary.cpp" line="51" />
+        <location filename="../../src/Common/Devices/MediaLibrary/MediaLibrary.cpp" line="52" />
         <source>无法写入目标文件：%1</source>
         <translation>Cannot write target file: %1</translation>
     </message>
     <message>
-        <location filename="../../src/Common/Devices/MediaLibrary/MediaLibrary.cpp" line="62" />
+        <location filename="../../src/Common/Devices/MediaLibrary/MediaLibrary.cpp" line="63" />
         <source>复制失败：%1</source>
         <translation>Copy failed: %1</translation>
     </message>
     <message>
-        <location filename="../../src/Common/Devices/MediaLibrary/MediaLibrary.cpp" line="142" />
+        <location filename="../../src/Common/Devices/MediaLibrary/MediaLibrary.cpp" line="143" />
         <source>【转码失败】</source>
         <translation>[Transcode Failed]</translation>
     </message>
     <message>
-        <location filename="../../src/Common/Devices/MediaLibrary/MediaLibrary.cpp" line="221" />
+        <location filename="../../src/Common/Devices/MediaLibrary/MediaLibrary.cpp" line="223" />
         <source>%1：文件不存在或不可访问</source>
         <translation>%1: file does not exist or is not accessible</translation>
     </message>
     <message>
-        <location filename="../../src/Common/Devices/MediaLibrary/MediaLibrary.cpp" line="235" />
+        <location filename="../../src/Common/Devices/MediaLibrary/MediaLibrary.cpp" line="237" />
         <source>%1：同名文件正在导入中，请稍后再试</source>
         <translation>%1: a file with the same name is being imported, please try again later</translation>
     </message>
     <message>
-        <location filename="../../src/Common/Devices/MediaLibrary/MediaLibrary.cpp" line="240" />
+        <location filename="../../src/Common/Devices/MediaLibrary/MediaLibrary.cpp" line="242" />
         <source>%1：无法覆盖库内同名文件</source>
         <translation>%1: cannot overwrite the file with the same name in the library</translation>
     </message>
     <message>
-        <location filename="../../src/Common/Devices/MediaLibrary/MediaLibrary.cpp" line="256" />
+        <location filename="../../src/Common/Devices/MediaLibrary/MediaLibrary.cpp" line="258" />
         <source>导入失败</source>
         <translation>Import Failed</translation>
     </message>
     <message>
-        <location filename="../../src/Common/Devices/MediaLibrary/MediaLibrary.cpp" line="257" />
+        <location filename="../../src/Common/Devices/MediaLibrary/MediaLibrary.cpp" line="259" />
         <source>以下文件导入失败：
 
 %1</source>
@@ -1568,36 +1603,36 @@ Error: %2</translation>
 %1</translation>
     </message>
     <message>
-        <location filename="../../src/Common/Devices/MediaLibrary/MediaLibrary.cpp" line="326" />
-        <location filename="../../src/Common/Devices/MediaLibrary/MediaLibrary.cpp" line="361" />
+        <location filename="../../src/Common/Devices/MediaLibrary/MediaLibrary.cpp" line="335" />
+        <location filename="../../src/Common/Devices/MediaLibrary/MediaLibrary.cpp" line="370" />
         <source>删除失败</source>
         <translation>Delete Failed</translation>
     </message>
     <message>
-        <location filename="../../src/Common/Devices/MediaLibrary/MediaLibrary.cpp" line="327" />
-        <location filename="../../src/Common/Devices/MediaLibrary/MediaLibrary.cpp" line="362" />
+        <location filename="../../src/Common/Devices/MediaLibrary/MediaLibrary.cpp" line="336" />
+        <location filename="../../src/Common/Devices/MediaLibrary/MediaLibrary.cpp" line="371" />
         <source>无法删除文件：
 %1</source>
         <translation>Cannot delete files:
 %1</translation>
     </message>
     <message>
-        <location filename="../../src/Common/Devices/MediaLibrary/MediaLibrary.cpp" line="709" />
+        <location filename="../../src/Common/Devices/MediaLibrary/MediaLibrary.cpp" line="718" />
         <source>复制中…</source>
         <translation>Copying…</translation>
     </message>
     <message>
-        <location filename="../../src/Common/Devices/MediaLibrary/MediaLibrary.cpp" line="745" />
+        <location filename="../../src/Common/Devices/MediaLibrary/MediaLibrary.cpp" line="755" />
         <source>复制中 %1%</source>
         <translation>Copying %1%</translation>
     </message>
     <message>
-        <location filename="../../src/Common/Devices/MediaLibrary/MediaLibrary.cpp" line="754" />
+        <location filename="../../src/Common/Devices/MediaLibrary/MediaLibrary.cpp" line="764" />
         <source>复制完成但落位失败（改名 %1 → %2）</source>
         <translation>Copy finished but failed to place the file (renamed %1 → %2)</translation>
     </message>
     <message>
-        <location filename="../../src/Common/Devices/MediaLibrary/MediaLibrary.cpp" line="778" />
+        <location filename="../../src/Common/Devices/MediaLibrary/MediaLibrary.cpp" line="789" />
         <source>【复制失败】</source>
         <translation>[Copy Failed]</translation>
     </message>
@@ -1605,62 +1640,62 @@ Error: %2</translation>
 <context>
     <name>MediaLibraryWidget</name>
     <message>
-        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="113" />
+        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="117" />
         <source>导入文件</source>
         <translation>Import Files</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="114" />
+        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="118" />
         <source>导入文件夹</source>
         <translation>Import Folder</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="115" />
+        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="119" />
         <source>删除选中</source>
         <translation>Delete Selected</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="116" />
+        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="120" />
         <source>清空</source>
         <translation>Clear</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="117" />
+        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="121" />
         <source>刷新</source>
         <translation>Refresh</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="134" />
+        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="138" />
         <source>展开/折叠</source>
         <translation>Expand/Collapse</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="142" />
+        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="146" />
         <source>在资源管理器中显示</source>
         <translation>Show in Explorer</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="242" />
+        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="310" />
         <source>全部支持格式 (*.mp4 *.mov *.mkv *.avi *.wmv *.flv *.webm *.wav *.mp3 *.flac *.aac *.ogg *.m4a *.jpg *.jpeg *.png *.bmp *.gif *.webp *.tif *.tiff *.dmx *.obj *.fbx *.stl *.gltf *.glb *.txt *.json *.xml *.cfg *.log *.md *.csv *.ini *.vwf *.fs *.childflow *.mpcdi *.gdtf *.gba *.gb *.gbc *.dsp);;视频 (*.mp4 *.mov *.mkv *.avi *.wmv *.flv *.webm);;音频 (*.wav *.mp3 *.flac *.aac *.ogg *.m4a);;图片 (*.jpg *.jpeg *.png *.bmp *.gif *.webp *.tif *.tiff);;DMX (*.dmx);;3D 模型 (*.obj *.fbx *.stl *.gltf *.glb);;文档 (*.txt *.json *.xml *.cfg *.log *.md *.csv *.ini);;Vioso (*.vwf);;MPCDI (*.mpcdi);;ISF (*.fs);;Child Flow (*.childflow);;Fixture/GDTF (*.gdtf);;游戏 ROM (*.gba *.gb *.gbc);;Faust DSP (*.dsp);;所有文件 (*.*)</source>
         <translation>All Supported Formats (*.mp4 *.mov *.mkv *.avi *.wmv *.flv *.webm *.wav *.mp3 *.flac *.aac *.ogg *.m4a *.jpg *.jpeg *.png *.bmp *.gif *.webp *.tif *.tiff *.dmx *.obj *.fbx *.stl *.gltf *.glb *.txt *.json *.xml *.cfg *.log *.md *.csv *.ini *.vwf *.fs *.childflow *.mpcdi *.gdtf *.gba *.gb *.gbc *.dsp);;Video (*.mp4 *.mov *.mkv *.avi *.wmv *.flv *.webm);;Audio (*.wav *.mp3 *.flac *.aac *.ogg *.m4a);;Images (*.jpg *.jpeg *.png *.bmp *.gif *.webp *.tif *.tiff);;DMX (*.dmx);;3D Models (*.obj *.fbx *.stl *.gltf *.glb);;Documents (*.txt *.json *.xml *.cfg *.log *.md *.csv *.ini);;Vioso (*.vwf);;MPCDI (*.mpcdi);;ISF (*.fs);;Child Flow (*.childflow);;Fixture/GDTF (*.gdtf);;Game ROMs (*.gba *.gb *.gbc);;Faust DSP (*.dsp);;All Files (*.*)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="276" />
+        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="344" />
         <source>导入媒体文件</source>
         <translation>Import Media Files</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="288" />
+        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="359" />
         <source>选择文件夹</source>
         <translation>Select Folder</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="350" />
+        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="431" />
         <source>清空媒体库</source>
         <translation>Clear Media Library</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="351" />
+        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="432" />
         <source>确定要清空媒体库吗？
 
 存储目录中的媒体文件将被一并删除，此操作不可撤销。</source>
@@ -9752,47 +9787,47 @@ Restore the autosaved version?</translation>
         <translation>(Untitled Project)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="199" />
+        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="203" />
         <source>视频</source>
         <translation>Video</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="200" />
+        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="204" />
         <source>音频</source>
         <translation>Audio</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="201" />
+        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="205" />
         <source>DMX</source>
         <translation>DMX</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="202" />
+        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="206" />
         <source>图片</source>
         <translation>Images</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="203" />
+        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="207" />
         <source>3D 模型</source>
         <translation>3D Models</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="204" />
+        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="208" />
         <source>文档</source>
         <translation>Documents</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="207" />
+        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="211" />
         <source>子流程</source>
         <translation>Child Flow</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="210" />
+        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="214" />
         <source>游戏 ROM</source>
         <translation>Game ROMs</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="211" />
+        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="215" />
         <source>手势库</source>
         <translation>Gesture Library</translation>
     </message>
@@ -10289,7 +10324,7 @@ Restore the autosaved version?</translation>
     <name>SettingWidget</name>
     <message>
         <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="30" />
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="568" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="584" />
         <source>设置</source>
         <translation>Settings</translation>
     </message>
@@ -10327,14 +10362,14 @@ Restore the autosaved version?</translation>
     <message>
         <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="55" />
         <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="80" />
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="275" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="285" />
         <source>日志设置</source>
         <translation>Log Settings</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="56" />
         <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="83" />
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="303" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="313" />
         <source>授权</source>
         <translation>License</translation>
     </message>
@@ -10388,178 +10423,203 @@ Restore the autosaved version?</translation>
         <translation>Language:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="137" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="140" />
+        <source>每次询问</source>
+        <translation>Ask every time</translation>
+    </message>
+    <message>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="141" />
+        <source>转码为 HAP5（推荐，GPU 直传）</source>
+        <translation>Transcode to HAP5 (recommended, GPU passthrough)</translation>
+    </message>
+    <message>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="142" />
+        <source>保持原格式</source>
+        <translation>Keep original format</translation>
+    </message>
+    <message>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="144" />
+        <source>导入视频文件的默认处理方式。HAP5 可被显示端 GPU 直接解码上屏，播放最流畅</source>
+        <translation>Default handling for imported videos. HAP5 can be decoded and displayed directly by the display's GPU for the smoothest playback.</translation>
+    </message>
+    <message>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="145" />
+        <source>导入视频:</source>
+        <translation>Import video:</translation>
+    </message>
+    <message>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="147" />
         <source>自动保存</source>
         <translation>Autosave</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="141" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="151" />
         <source>启用自动保存</source>
         <translation>Enable Autosave</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="142" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="152" />
         <source>自动保存:</source>
         <translation>Autosave:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="146" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="156" />
         <source> 秒</source>
         <translation> s</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="147" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="157" />
         <source>保存间隔:</source>
         <translation>Save Interval:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="150" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="160" />
         <source>时钟设置</source>
         <translation>Clock Settings</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="154" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="164" />
         <source>全局时钟频率已固定，不可在此修改</source>
         <translation>The global clock frequency is fixed and cannot be changed here</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="155" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="165" />
         <source>全局时钟频率:</source>
         <translation>Global Clock Frequency:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="159" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="169" />
         <source> 帧</source>
         <translation> frames</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="160" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="170" />
         <source>多源音频处理节点写出时在时间戳上追加的帧数。50 Hz 下 1 帧约 20 ms。越大越稳，延迟越高。</source>
         <translation>Number of frames appended to timestamps when multi-source audio processing nodes write out. At 50 Hz, 1 frame ≈ 20 ms. Larger values are more stable but add latency.</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="163" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="173" />
         <source>音频输出延时:</source>
         <translation>Audio Output Latency:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="182" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="192" />
         <source>WEB设置 (重启生效)</source>
         <translation>Web Settings (restart to apply)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="187" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="197" />
         <source>HTTP 服务器端口:</source>
         <translation>HTTP Server Port:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="189" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="199" />
         <source>网页访问密码:</source>
         <translation>Web Access Password:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="197" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="207" />
         <source>OSC设置 (重启生效)</source>
         <translation>OSC Settings (restart to apply)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="201" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="211" />
         <source>OSC 反馈主机 IP:</source>
         <translation>OSC Feedback Host IP:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="204" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="214" />
         <source>OSC 反馈端口:</source>
         <translation>OSC Feedback Port:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="207" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="217" />
         <source>OSC 控制端口:</source>
         <translation>OSC Control Port:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="209" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="219" />
         <source>OSC 内部主机 IP:</source>
         <translation>OSC Internal Host IP:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="210" />
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="238" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="220" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="248" />
         <source>启用</source>
         <translation>Enable</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="211" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="221" />
         <source>OSC外部反馈/控制:</source>
         <translation>OSC External Feedback/Control:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="219" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="229" />
         <source>MQTT设置 (重启生效)</source>
         <translation>MQTT Settings (restart to apply)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="223" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="233" />
         <source>broker.emqx.io（仅主机名，勿填 mqtt://）</source>
         <translation>broker.emqx.io (hostname only, do not include mqtt://)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="224" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="234" />
         <source>MQTT Broker 地址:</source>
         <translation>MQTT Broker Address:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="227" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="237" />
         <source>MQTT Broker 端口:</source>
         <translation>MQTT Broker Port:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="229" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="239" />
         <source>公共 Broker 可留空</source>
         <translation>Leave empty for public brokers</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="230" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="240" />
         <source>MQTT 用户名:</source>
         <translation>MQTT Username:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="233" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="243" />
         <source>MQTT 密码:</source>
         <translation>MQTT Password:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="235" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="245" />
         <source>MQTT 控制主题:</source>
         <translation>MQTT Control Topic:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="237" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="247" />
         <source>MQTT 反馈主题:</source>
         <translation>MQTT Feedback Topic:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="239" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="249" />
         <source>MQTT外部反馈/控制:</source>
         <translation>MQTT External Feedback/Control:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="247" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="257" />
         <source>Artnet 设置（即时生效）</source>
         <translation>Artnet Settings (applied immediately)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="252" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="262" />
         <source>HTP（取大，强度合并，多源同写不闪烁）</source>
         <translation>HTP (take highest; merges intensities; no flicker with multiple writers)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="253" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="263" />
         <source>LTP（后写优先，最近更新的源整包胜出）</source>
         <translation>LTP (latest wins; the most recently updated source takes over entirely)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="254" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="264" />
         <source>多个节点同时向同一 universe 写入数据时的合并策略。
 HTP：逐通道取最大值，适合强度合并；
 LTP：最近更新的源整包胜出，适合单源活跃的接管场景。</source>
@@ -10568,137 +10628,137 @@ HTP: per-channel maximum, suitable for merging intensities;
 LTP: the most recently updated source wins as a whole, suitable for takeover by a single active source.</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="258" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="268" />
         <source>合并策略:</source>
         <translation>Merge Strategy:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="263" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="273" />
         <source>Art-Net 发送节拍频率：发送器以固定频率重发所有活跃端点的最后状态。
 默认 50 Hz（20ms）；降低可减小网络流量，升高可降低控制延迟。</source>
         <translation>Art-Net send clock rate: the sender re-transmits the last state of all active endpoints at a fixed rate.
 Default 50 Hz (20 ms); lowering it reduces network traffic, raising it reduces control latency.</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="266" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="276" />
         <source>发送频率:</source>
         <translation>Send Rate:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="289" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="299" />
         <source>最大日志显示条目:</source>
         <translation>Max Log Entries Displayed:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="293" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="303" />
         <source>最大日志保存文件数:</source>
         <translation>Max Log Files Kept:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="317" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="327" />
         <source>向运营索取的激活码</source>
         <translation>Activation code obtained from the vendor</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="320" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="330" />
         <source>生成激活请求(.ft)</source>
         <translation>Generate Activation Request (.ft)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="322" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="332" />
         <source>激活码:</source>
         <translation>Activation Code:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="325" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="335" />
         <source>导入授权文件(.lic)...</source>
         <translation>Import License File (.lic)...</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="326" />
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="372" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="336" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="382" />
         <source>清除激活</source>
         <translation>Deactivate</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="330" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="340" />
         <source>授权文件:</source>
         <translation>License File:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="333" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="343" />
         <source>选择授权文件</source>
         <translation>Select License File</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="335" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="345" />
         <source>授权文件</source>
         <translation>License Files</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="335" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="345" />
         <source>所有文件</source>
         <translation>All Files</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="341" />
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="355" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="351" />
         <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="365" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="375" />
         <source>导入授权</source>
         <translation>Import License</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="342" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="352" />
         <source>无法读取文件：
 %1</source>
         <translation>Cannot read file:
 %1</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="356" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="366" />
         <source>文件内容为空：%1</source>
         <translation>File is empty: %1</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="366" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="376" />
         <source>授权文件无效：
 %1</source>
         <translation>Invalid license file:
 %1</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="373" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="383" />
         <source>确定清除本机授权吗？
 清除后 Advanced 插件不再加载，需重新导入授权文件。</source>
         <translation>Deactivate the license on this machine?
 After clearing, the Advanced plugin will no longer load; you will need to import the license file again.</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="389" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="399" />
         <source>状态:</source>
         <translation>Status:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="408" />
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="412" />
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="423" />
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="430" />
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="436" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="418" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="422" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="433" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="440" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="446" />
         <source>激活请求</source>
         <translation>Activation Request</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="408" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="418" />
         <source>请先填写激活码。</source>
         <translation>Please enter the activation code first.</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="423" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="433" />
         <source>保存激活请求</source>
         <translation>Save Activation Request</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="431" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="441" />
         <source>已生成加密激活请求文件：
 %1
 
@@ -10713,37 +10773,37 @@ Machine code: %2
 Please submit this file to the vendor to complete offline activation. After downloading the license file (.lic), click "Import License File (.lic)..." on this page to import it and finish licensing.</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="508" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="522" />
         <source>已授权</source>
         <translation>Licensed</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="514" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="528" />
         <source>已授权（license.lic）</source>
         <translation>Licensed (license.lic)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="520" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="534" />
         <source>授权无效</source>
         <translation>License Invalid</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="525" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="539" />
         <source>未授权</source>
         <translation>Unlicensed</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="566" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="582" />
         <source>授权有效，重启后将加载外部插件。</source>
         <translation>License valid. External plugins will load after restart.</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="567" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="583" />
         <source>授权无效，Advanced 插件不会加载。</source>
         <translation>License invalid. The Advanced plugin will not load.</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="569" />
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="585" />
         <source>设置已保存，部分更改将在重启后生效。
 %1</source>
         <translation>Settings saved. Some changes take effect after restart.
@@ -11360,12 +11420,12 @@ Please submit this file to the vendor to complete offline activation. After down
 <context>
     <name>VideoTranscoder</name>
     <message>
-        <location filename="../../src/Common/Devices/MediaLibrary/VideoTranscoder.cpp" line="222" />
+        <location filename="../../src/Common/Devices/MediaLibrary/VideoTranscoder.cpp" line="234" />
         <source>已是 HAP 编码，跳过转码</source>
         <translation>Already HAP-encoded, skipping transcode</translation>
     </message>
     <message>
-        <location filename="../../src/Common/Devices/MediaLibrary/VideoTranscoder.cpp" line="321" />
+        <location filename="../../src/Common/Devices/MediaLibrary/VideoTranscoder.cpp" line="335" />
         <source>ffmpeg 退出码 %1</source>
         <translation>ffmpeg exit code %1</translation>
     </message>
@@ -11665,228 +11725,228 @@ on multi-NIC machines, if displays receive no stream, pick the NIC on the displa
         <translation>Screen %1 modified (bound to %2@%3:%4; runtime not running; after startup, use right-click "Push Scene" on the canvas screen to apply)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="2186" />
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="2423" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="2187" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="2424" />
         <source>无场景（加载 .scene 文件后显示预览）</source>
         <translation>No scene (load a .scene file to see the preview)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3013" />
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3294" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3014" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3295" />
         <source>%1 → %2</source>
         <translation>%1 → %2</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3015" />
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3296" />
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3587" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3016" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3297" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3588" />
         <source>(未绑定)</source>
         <translation>(Not bound)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3130" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3131" />
         <source>滚轮缩放 · 左键空白/中键平移 · 双击空白复位</source>
         <translation>Wheel to zoom · Left-drag on empty space / middle button to pan · Double-click empty space to reset</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3660" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3661" />
         <source>沿蓝 Z 轴拖动 Eye 高度（焦距 F）</source>
         <translation>Drag along the blue Z axis to change the Eye height (focal length F)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3661" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3662" />
         <source>沿红 X 轴拖动全局消隐点（VP）</source>
         <translation>Drag the global vanishing point (VP) along the red X axis</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3662" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3663" />
         <source>沿绿 Y 轴拖动全局消隐点（VP）</source>
         <translation>Drag the global vanishing point (VP) along the green Y axis</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3678" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3679" />
         <source>已选中 VP（拖动自由移动；Shift 吸附 10px）</source>
         <translation>VP selected (drag to move freely; Shift snaps to 10 px)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3717" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3718" />
         <source>沿高度轴（蓝 Z）拖动 pos_z</source>
         <translation>Drag pos_z along the height axis (blue Z)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3718" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3719" />
         <source>沿红 X 轴拖动画布 X</source>
         <translation>Drag canvas X along the red X axis</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3719" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3720" />
         <source>沿绿 Y 轴拖动画布 Y</source>
         <translation>Drag canvas Y along the green Y axis</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3746" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3747" />
         <source>拖动旋转（Shift 吸附 15°）</source>
         <translation>Drag to rotate (Shift snaps to 15°)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3821" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3822" />
         <source>拖动角点位移（与属性面板「形变」联动）</source>
         <translation>Drag the corner offset (linked to "Warp" in the Properties panel)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3822" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3823" />
         <source>拖动边线调整大小（对边固定，与属性面板尺寸/位置联动）</source>
         <translation>Drag an edge to resize (opposite edge fixed; linked to size/position in the Properties panel)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3846" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3847" />
         <source>拖动角点调整大小（对角固定）</source>
         <translation>Drag a corner to resize (opposite corner fixed)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3881" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3882" />
         <source>拖动平移视图（左键空白/中键；双击空白复位）</source>
         <translation>Drag to pan the view (left button on empty space / middle button; double-click empty space to reset)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3896" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3897" />
         <source>已选中屏幕 %1（拖动改位置）</source>
         <translation>Screen %1 selected (drag to move)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3908" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3909" />
         <source>已选中片段 %1（拖动改画布位置）</source>
         <translation>Clip %1 selected (drag to change canvas position)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4315" />
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4429" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4316" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4430" />
         <source>视图已复位（缺省视角，画布居中）</source>
         <translation>View reset (default perspective, canvas centered)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4316" />
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4430" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4317" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4431" />
         <source>视图已复位（100%，适配窗口）</source>
         <translation>View reset (100%, fit to window)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4338" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4339" />
         <source>下发场景</source>
         <translation>Push Scene</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4339" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4340" />
         <source>同步媒体</source>
         <translation>Sync Media</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4341" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4342" />
         <source>屏幕属性…</source>
         <translation>Screen Properties...</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4355" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4356" />
         <source>断开显示端</source>
         <translation>Disconnect Display</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4355" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4356" />
         <source>连接显示端</source>
         <translation>Connect Display</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4365" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4366" />
         <source>取消黑屏</source>
         <translation>Cancel Blackout</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4365" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4366" />
         <source>黑屏</source>
         <translation>Blackout</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4368" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4369" />
         <source>删除屏幕</source>
         <translation>Delete Screen</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4385" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4386" />
         <source>%1 %2</source>
         <translation>%1 %2</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4387" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4388" />
         <source>已切黑屏</source>
         <translation>Blackout enabled</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4387" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4388" />
         <source>已恢复显示</source>
         <translation>Display restored</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4405" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4406" />
         <source>添加屏幕</source>
         <translation>Add Screen</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4407" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4408" />
         <source>吸附对齐（边缘/中心）</source>
         <translation>Snap Alignment (Edge/Center)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4419" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4420" />
         <source>重置视图（缺省视角）</source>
         <translation>Reset View (Default Perspective)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4420" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4421" />
         <source>重置视图（100%）</source>
         <translation>Reset View (100%)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4425" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4426" />
         <source>吸附对齐已开启</source>
         <translation>Snap alignment on</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4425" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4426" />
         <source>吸附对齐已关闭</source>
         <translation>Snap alignment off</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4489" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4490" />
         <source>视图 %1%（滚轮缩放 · 左键空白/中键平移 · 双击空白复位）</source>
         <translation>View %1% (wheel to zoom · left-drag on empty space / middle button to pan · double-click empty space to reset)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4512" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4513" />
         <source>视图 %1%（滚轮缩放 · 左键空白/中键拖拽平移 · 双击空白/「适应窗口」复位）</source>
         <translation>View %1% (wheel to zoom · left-drag on empty space / middle-drag to pan · double-click empty space or "Fit to Window" to reset)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4583" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4584" />
         <source>%1：%2 %3%4（Shift 大步进 · Alt 切移动）</source>
         <translation>%1: %2 %3%4 (Shift for large steps · Alt to switch move)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4584" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4585" />
         <source>屏幕</source>
         <translation>Screen</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4584" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4585" />
         <source>片段</source>
         <translation>Clip</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4585" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4586" />
         <source>移动</source>
         <translation>Move</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4585" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4586" />
         <source>大小</source>
         <translation>Size</translation>
     </message>

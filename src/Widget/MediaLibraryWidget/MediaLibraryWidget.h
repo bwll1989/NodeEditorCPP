@@ -116,6 +116,14 @@ private:
      */
     QString categoryDialogFilter(MediaLibrary::Category cat) const;
 
+    /**
+     * @brief 导入转码决策（2026-12-02 导入转码选项）：候选文件含视频时按
+     *        Settings.ini 默认（ask=弹窗选择 / original / hap5）得出转码意图；
+     *        用户取消导入返回 false。无视频文件时不打扰直接放行
+     */
+    bool resolveImportTranscode(MediaLibrary::TranscodeIntent& intent,
+                                const QStringList& candidateFiles);
+
 private:
     MediaLibrary* m_model = nullptr;
     MediaLibraryTree* m_tree = nullptr; // 子类视图：文件条目可拖出（urls mime）
