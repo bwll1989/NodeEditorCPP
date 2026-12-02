@@ -905,7 +905,8 @@ FrameStats RenderThread::renderOnce(std::int64_t now_us) {
     const auto cost_t0 = std::chrono::steady_clock::now();
     if (backend_) {
         stats = composeFrame(*scene, my_id, out_w_, out_h_, session_t,
-                             scheduler_, *backend_);
+                             scheduler_, *backend_, FitMode::Stretch,
+                             present_gate_on_ ? &present_states_ : nullptr);
         // ---- 待机卡合成路径决策（2026-11-23 语义修正；endFrame 前生效）--
         // items>0 = 画面有内容：清卡；且播放中才记"已播放"（此后撤下
         // 场景也永久回黑屏——用户定案"开始播放后不再显示"）。
@@ -984,7 +985,8 @@ FrameStats RenderThread::renderOnce(std::int64_t now_us) {
         }
     } else {
         stats = composeFrame(*scene, my_id, out_w_, out_h_, session_t,
-                             scheduler_, renderer_);
+                             scheduler_, renderer_, FitMode::Stretch,
+                             present_gate_on_ ? &present_states_ : nullptr);
     }
     const auto cost_us = static_cast<std::uint64_t>(
         std::chrono::duration_cast<std::chrono::microseconds>(

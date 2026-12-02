@@ -30,7 +30,10 @@
 #pragma once
 
 #include <cstddef>
+#include <cstdint>
+#include <limits>
 #include <string>
+#include <unordered_map>
 
 #include "engine/MediaScheduler.hpp"
 #include "engine/ScreenMapper.hpp"
@@ -54,6 +57,42 @@ struct FrameStats {
     std::int64_t max_lag_us = 0;
 };
 
+// ---------------------------------------------------------------------------
+// PresentGate —— 渲染端切帧迟滞状态（呈现调度 2026-12-02 阶段 2）
+//
+// 【问题定性】frameViewAt(target+半帧) 的切帧判定依赖 target 单调——稳态
+// 播放满足；但重锚过渡（锚点重算 ±几 ms）/ SNTP 周期校正（offset 微调）/
+// 循环回卷边界处 target 可能微抖，选帧结果在帧界附近回跳（新帧选中后
+// target 抖回阈值下 → 选回旧帧 → 画面倒跳 1 拍 → 再切回）——呈现层节拍
+// 颤动的偶发源。
+//
+// 【迟滞语义】显示帧只前进：选帧结果 pts 比上一显示帧旧时保持上一帧
+//（跨拍 keep 保活，像素零拷贝）；target 真实倒退（> 容差：拖播放头/
+// seek/循环回卷/STOP）时重置状态放行新帧——迟滞只拦截"残差抖动级"回跳。
+//
+// 【状态生命周期】key = clip id（Clip::id 全局唯一且跨拍稳定——Scene
+// 快照重建不影响 id）。渲染线程独占（composeFrame 单线程调用），无锁。
+// map 条目 ≤ 活跃 clip 数（clip 删除后条目残留无害：id 全局唯一不复用，
+// 同 id 复现视为同一 clip 的状态延续）；素材更换（同 clip 换 asset）由
+// last_asset_id 检测重置——旧素材 pts 残留不得拦截新素材首帧。
+//
+// 【开关】MS_PRESENT_SWITCH=0 → RenderThread 不注入状态指针（composeFrame
+// 行为逐位退回阶段 1）。
+// ---------------------------------------------------------------------------
+struct PresentGate {
+    std::int64_t last_pts = (std::numeric_limits<std::int64_t>::min)();
+    std::int64_t last_target = std::numeric_limits<std::int64_t>::min();
+    std::string last_asset_id;   ///< 素材更换检测（同 clip 换素材 → 重置）
+    FrameView   last_fv;         ///< 上一显示帧（keep 保活，跨拍保持用）
+};
+using PresentStates = std::unordered_map<std::string, PresentGate>;
+
+/// 切帧迟滞的回退判定容差（us）：target 倒退超此值 = 真实回退（seek/
+/// 循环/重锚），迟滞重置放行；≤此值的 target 抖动视为残差（迟滞拦截）。
+/// 与 FfmpegMediaSource 的 kBackwardTolUs（4ms）同量级——渲染端与解码端
+/// 对"回退"的判定口径一致。
+constexpr std::int64_t kPresentBackwardTolUs = 4'000;
+
 /// 只读合成一帧：解算 → 取【已发布帧】→ 绘制（不驱动解码）
 ///
 /// 【渲染架构：解码与渲染线程分离】解码驱动是 DecodeDriver 线程的职责，
@@ -62,6 +101,8 @@ struct FrameStats {
 /// 源未就绪的 clip 由上层按占位跳过（no_frame 计数），解码线程
 /// 就绪后自动换真画面。
 ///
+/// \param present_states 切帧迟滞状态表（渲染线程持有，key=clip id；
+///        nullptr = 关闭迟滞——行为逐位退回阶段 1）
 /// \return 本帧统计（no_frame = 源未就绪或无已发布帧）
 template <typename RendererT>
 FrameStats composeFrame(const Scene& scene,
@@ -70,7 +111,8 @@ FrameStats composeFrame(const Scene& scene,
                         std::int64_t session_time_us,
                         MediaScheduler& scheduler,
                         RendererT& renderer,
-                        FitMode mode = FitMode::Stretch) {
+                        FitMode mode = FitMode::Stretch,
+                        PresentStates* present_states = nullptr) {
     FrameStats stats;
 
     // ---- 0. 帧开始：清屏 ----
@@ -149,6 +191,37 @@ FrameStats composeFrame(const Scene& scene,
         if (fv.pts_us > di.media_us + 100'000) {
             ++stats.no_frame; // 未来帧：拒绝（跳回过渡期，目标帧未解出）
             continue;
+        }
+
+        // ---- 【呈现调度：切帧迟滞 2026-12-02 阶段 2】-----------------------
+        // frameViewAt(target+半帧) 的切帧判定在 target 单调时结果单调——
+        // 但重锚过渡/SNTP 周期校正的 offset 微跳会让 target 在帧界附近
+        // 抖动：新帧选中后 target 抖回阈值下 → 选回旧帧 → 画面倒跳 1 拍
+        // → 再切回（节拍颤动偶发源）。迟滞 = 显示帧只前进：选帧结果比
+        // 上一显示帧旧时保持上一帧（跨拍 keep 保活，像素零拷贝）；target
+        // 真实倒退（> kPresentBackwardTolUs：拖播放头/seek/循环回卷/STOP
+        // 归零）重置状态放行新帧——迟滞只拦截残差级抖动，不拦截跳变。
+        // 素材更换（同 clip 换 asset）：id 变化 → 重置（旧素材 pts 残留
+        // 不得拦截新素材首帧）。pts==0 源（Text/Live）无时间轴，迟滞
+        // 无意义但有界无害（last_pts 收敛 0 后恒走 else 更新分支）。
+        if (present_states && di.clip != nullptr) {
+            PresentGate& st = (*present_states)[di.clip->id];
+            if (st.last_asset_id != di.asset->id) {
+                st.last_asset_id = di.asset->id;
+                st.last_pts      = std::numeric_limits<std::int64_t>::min();
+            }
+            const bool backward =
+                di.media_us < st.last_target - kPresentBackwardTolUs;
+            st.last_target = di.media_us;
+            if (backward)
+                st.last_pts = std::numeric_limits<std::int64_t>::min();
+            if (st.last_pts != std::numeric_limits<std::int64_t>::min() &&
+                fv.pts_us < st.last_pts && st.last_fv.valid()) {
+                fv = st.last_fv; // 选帧回跳：保持上一显示帧（防抖）
+            } else {
+                st.last_pts = fv.pts_us;
+                st.last_fv  = fv; // keep 保活（跨拍保持需要像素存活）
+            }
         }
 
         if (renderer.draw(di, fv)) {

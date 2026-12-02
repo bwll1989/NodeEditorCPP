@@ -48,6 +48,7 @@
 #include <functional>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <thread>
 
 #include "engine/DecodeDriver.hpp"
@@ -328,6 +329,15 @@ private:
     /// （构造引用它），析构先于 scheduler_（成员析构逆序——驱动线程先停
     /// 再拆调度器，join 保证无悬垂）。
     DecodeDriver driver_;
+
+    // ---- 呈现调度（2026-12-02 阶段 2：切帧迟滞）---------------------------
+    // 渲染线程独占（composeFrame 单线程调用，无锁）。key=clip id；
+    // MS_PRESENT_SWITCH=0 关闭（传 nullptr 退回阶段 1 行为）。
+    bool present_gate_on_ = [] {
+        const char* e = std::getenv("MS_PRESENT_SWITCH");
+        return !(e && std::string_view(e) == "0");
+    }();
+    PresentStates present_states_;
 
     std::thread      thread_;        ///< 渲染线程（start 起，stop join）
     std::atomic<bool> running_{false};
