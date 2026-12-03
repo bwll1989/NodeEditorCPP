@@ -32,6 +32,7 @@
 #include <vector>
 
 #include "media/FfmpegMediaSource.hpp"
+#include "media/FapMediaSource.hpp"  // .fap 专用格式源（creator 分流 2026-12-02）
 #include "media/TextMediaSource.hpp" // 文本源注册（无条件，无文件依赖）
 #include "media/LiveMediaSource.hpp" // 实时源注册（无条件：NDI 直收/Hub 转发消费端）
 #include "engine/TweenEngine.hpp"    // resolveGain（音频增益解算，P3）
@@ -209,10 +210,17 @@ RenderThread::RenderThread(Config cfg, SceneProvider scene_fn,
         const std::string root = cfg_.assets_root;
         const ms::HwAccelConfig hw = cfg_.hw_accel; // 硬解意图随源实例下发
         factory_.registerCreator(
-            AssetKind::Video, [root, hw](const Asset&) {
-                return std::make_unique<FfmpegMediaSource>(root,
-                                                           AssetKind::Video,
-                                                           hw);
+            AssetKind::Video, [root, hw](const Asset& a) {
+                // 【2026-12-02 .fap】专用格式分流：同 HAP 链解码旁路，
+                // FapReader 取帧比特流（与 MOV packet 同构）
+                if (ms::isFapAsset(a))
+                    return std::unique_ptr<ms::IMediaSource>(
+                        std::make_unique<ms::FapMediaSource>(root,
+                                                              AssetKind::Video));
+                return std::unique_ptr<ms::IMediaSource>(
+                    std::make_unique<ms::FfmpegMediaSource>(root,
+                                                            AssetKind::Video,
+                                                            hw));
             });
         factory_.registerCreator(
             AssetKind::Image, [root, hw](const Asset&) {

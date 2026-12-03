@@ -103,11 +103,18 @@ add_library(MediaCore SHARED
     mpcdi/mpcdi_to_warp.cpp
     # ---- media（渲染管线）----
     media/FfmpegMediaSource.cpp
+    media/FapMediaSource.cpp
     media/HwAccel.cpp
     media/TextRasterizer.cpp
     media/TextMediaSource.cpp
     media/LiveMediaSource.cpp
     media/PreviewSourceAssembly.cpp
+    # ---- fap：Flow 专用视频容器（P0 私有格式，设计文档
+    #      docs/fap容器库详细设计_2026-11-30.md；安卓 FlowDisplayer
+    #      CMakeLists 源清单须同步，见工具链铁律）----
+    fap/FapWriter.cpp
+    fap/FapReader.cpp
+    fap/FapRemux.cpp
     # ---- live（实时源接入）----
     live/LiveIngest.cpp
     live/IngestBase.cpp

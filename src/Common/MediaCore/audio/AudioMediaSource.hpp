@@ -29,6 +29,7 @@
 
 #include "audio/AudioTypes.hpp"
 #include "audio/PcmRing.hpp"
+#include "fap/FapReader.hpp"  // .fap 专用格式内嵌 AAC 分支（2026-12-02）
 
 struct AVFormatContext;
 struct AVCodecContext;
@@ -79,6 +80,13 @@ private:
     int              stream_idx_ = -1;
     int              tb_num_  = 0; ///< 音频流 time_base（分子/分母——AVRational
     int              tb_den_  = 1; ///<  是 FFmpeg 值类型，不入头避免 FFmpeg 泄漏）
+
+    // ---- .fap 专用格式分支（2026-12-02）：内嵌 AAC 逐 chunk 喂解码 ----
+    // is_fap_ 时 fmt_/stream_idx_ 不用（无容器）；tb_ 恒 {1,1000000} 微秒
+    //（fap chunk pts 本就是 us，pushFrame 的 rescale 零改动复用）。
+    // 持独立 Reader 实例（视频源另持一份，游标互不干扰——设计文档 §6）。
+    bool is_fap_ = false;
+    fap::Reader fap_reader_;
 
     // ---- 混音域规格（位置直通：通道数保持源声明）----
     std::uint32_t channels_    = 0;   ///< 0 = 无音频流

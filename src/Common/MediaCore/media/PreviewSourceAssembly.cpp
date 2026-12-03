@@ -4,7 +4,10 @@
 
 #include "PreviewSourceAssembly.hpp"
 
+#include <cstdio>
+
 #include "media/FfmpegMediaSource.hpp"
+#include "media/FapMediaSource.hpp"
 #include "media/LiveMediaSource.hpp"
 #include "media/TextMediaSource.hpp"
 
@@ -18,10 +21,20 @@ void registerPreviewMediaSources(MediaFactory& factory,
     {
         const std::string root = assets_root;
         factory.registerCreator(
-            AssetKind::Video, [root, hw](const Asset&) {
-                return std::make_unique<FfmpegMediaSource>(root,
-                                                           AssetKind::Video,
-                                                           hw);
+            AssetKind::Video, [root, hw](const Asset& a) {
+                // 【2026-12-02 .fap】专用格式分流（与 display 端 RenderThread 同源）
+                // 【2026-12-03】创建留痕（预览黑屏排查：creator 被调即有痕）
+                std::fprintf(stderr,
+                             "preview: create video source: path=%s fap=%d\n",
+                             a.path.c_str(), ms::isFapAsset(a) ? 1 : 0);
+                if (ms::isFapAsset(a))
+                    return std::unique_ptr<ms::IMediaSource>(
+                        std::make_unique<ms::FapMediaSource>(root,
+                                                              AssetKind::Video));
+                return std::unique_ptr<ms::IMediaSource>(
+                    std::make_unique<ms::FfmpegMediaSource>(root,
+                                                            AssetKind::Video,
+                                                            hw));
             });
         factory.registerCreator(
             AssetKind::Image, [root](const Asset&) {

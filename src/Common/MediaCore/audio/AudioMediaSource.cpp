@@ -24,6 +24,8 @@ extern "C" {
 #include <libswresample/swresample.h>
 }
 
+#include "fap/FapTypes.h"
+
 namespace ms {
 
 namespace {
@@ -47,6 +49,20 @@ bool seekDbg() {
         return e && std::string_view(e) == "1";
     }();
     return on;
+}
+
+/// 路径是否 .fap 专用格式（大小写不敏感；与 FapMediaSource::isFapAsset
+/// 同口径——本文件不便 include media 头，独立同源实现）
+bool isFapPath(const std::string& p) {
+    if (p.size() < 4) return false;
+    static constexpr char kExt[4] = {'.', 'f', 'a', 'p'};
+    const char* t = p.c_str() + (p.size() - 4);
+    for (int i = 0; i < 4; ++i) {
+        char c = t[i];
+        if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+        if (c != kExt[i]) return false;
+    }
+    return true;
 }
 } // namespace
 
@@ -84,6 +100,67 @@ bool AudioMediaSource::openInput() {
         reinterpret_cast<const char8_t*>(full.c_str()));
     std::error_code ec;
     if (!std::filesystem::exists(fsp, ec) || ec) return false;
+
+    // ---- 1.5 .fap 专用格式分支（2026-12-02）：内嵌 AAC 逐 chunk 喂解码
+    // 头部即元数据（avformat 打不开私有容器）；ASC 首包作 extradata 建
+    // AAC 解码器；tb_ 恒微秒（chunk pts 即 us，pushFrame 零改动复用）。
+    if (isFapPath(full)) {
+        if (fap::Reader::open(full, fap_reader_) != fap::Err::Ok)
+            return false;
+        const fap::Header& h = fap_reader_.header();
+        if (fap::headerAudioCodec(h) != fap::kAudioCodecAac ||
+            h.audio_frame_count == 0 || h.audio_channels == 0)
+            return release(), false;  // 无音轨/非 AAC → 回退正弦源
+
+        const AVCodec* dec = avcodec_find_decoder(AV_CODEC_ID_AAC);
+        if (!dec) return release(), false;
+        codec_ = avcodec_alloc_context3(dec);
+        if (!codec_) return release(), false;
+
+        // ASC 首包（AudioSpecificConfig）→ extradata（建 AAC 解码器必需）
+        std::vector<std::uint8_t> asc;
+        std::int64_t asc_pts = 0;
+        bool is_asc = false;
+        if (fap_reader_.nextAudio(asc, asc_pts, is_asc) != fap::Err::Ok ||
+            !is_asc || asc.empty())
+            return release(), false;
+        codec_->extradata_size = static_cast<int>(asc.size());
+        codec_->extradata = static_cast<std::uint8_t*>(
+            av_mallocz(asc.size() + AV_INPUT_BUFFER_PADDING_SIZE));
+        if (!codec_->extradata) return release(), false;
+        std::memcpy(codec_->extradata, asc.data(), asc.size());
+
+        codec_->sample_rate = static_cast<int>(h.audio_sample_rate);
+        av_channel_layout_default(&codec_->ch_layout,
+                                  static_cast<int>(h.audio_channels));
+        if (avcodec_open2(codec_, dec, nullptr) < 0) return release(), false;
+
+        channels_ = static_cast<std::uint32_t>(
+            std::min<int>(codec_->ch_layout.nb_channels, kMaxChannels));
+        if (channels_ == 0) return release(), false;
+        sample_rate_ = codec_->sample_rate ? codec_->sample_rate : 48'000;
+        tb_num_ = 1;
+        tb_den_ = 1'000'000;  // 微秒 time_base：chunk pts → 样本号零换算偏差
+
+        AVChannelLayout out_layout;
+        av_channel_layout_default(&out_layout, static_cast<int>(channels_));
+        if (swr_alloc_set_opts2(&swr_, &out_layout, AV_SAMPLE_FMT_FLT,
+                                static_cast<int>(kMixRate), &codec_->ch_layout,
+                                codec_->sample_fmt, codec_->sample_rate,
+                                0, nullptr) < 0 ||
+            swr_init(swr_) < 0) {
+            av_channel_layout_uninit(&out_layout);
+            return release(), false;
+        }
+        av_channel_layout_uninit(&out_layout);
+
+        frame_ = av_frame_alloc();
+        pkt_   = av_packet_alloc();
+        if (!frame_ || !pkt_) return release(), false;
+        scratch_.reserve(4096u * channels_);
+        is_fap_ = true;
+        return true;
+    }
 
     // ---- 2. 容器 + 流探测 ----
     if (avformat_open_input(&fmt_, full.c_str(), nullptr, nullptr) < 0)
@@ -148,6 +225,8 @@ void AudioMediaSource::release() noexcept {
     if (swr_)   { swr_free(&swr_); }
     if (codec_) { avcodec_free_context(&codec_); }
     if (fmt_)   { avformat_close_input(&fmt_); }
+    fap_reader_ = fap::Reader{};
+    is_fap_ = false;
     channels_ = 0;
     opened_.store(false, std::memory_order_relaxed);
 }
@@ -196,6 +275,40 @@ void AudioMediaSource::decodeLoop() {
 // decodeOne：receive 驱动的标准解码节拍（EAGAIN 读包喂入；EOF 冲洗收尾）
 // ---------------------------------------------------------------------------
 bool AudioMediaSource::decodeOne(std::uint32_t my_gen) {
+    // ---- .fap 分支：nextAudio 逐 chunk 喂解码（无容器 av_read_frame）----
+    if (is_fap_) {
+        const int ret = avcodec_receive_frame(codec_, frame_);
+        if (ret == 0) {
+            pushFrame(my_gen);
+            av_frame_unref(frame_);
+            return true;
+        }
+        if (ret == AVERROR(EAGAIN)) {
+            std::vector<std::uint8_t> payload;
+            std::int64_t pts = 0;
+            bool is_asc = false;
+            if (fap_reader_.nextAudio(payload, pts, is_asc) != fap::Err::Ok ||
+                payload.empty()) {
+                avcodec_send_packet(codec_, nullptr);  // 容器尽头：冲洗收尾帧
+                return true;
+            }
+            if (is_asc) return true;  // ASC 已作 extradata（rewind 后重见，跳过）
+            if (av_new_packet(pkt_, static_cast<int>(payload.size())) < 0)
+                return true;
+            std::memcpy(pkt_->data, payload.data(), payload.size());
+            pkt_->pts = pts;
+            pkt_->dts = pts;
+            avcodec_send_packet(codec_, pkt_);
+            av_packet_unref(pkt_);
+            return true;
+        }
+        if (ret == AVERROR_EOF) {
+            flushSwrTail(my_gen);
+            return false;
+        }
+        return false;
+    }
+
     const int ret = avcodec_receive_frame(codec_, frame_);
     if (ret == 0) {
         pushFrame(my_gen);
@@ -349,6 +462,20 @@ void AudioMediaSource::doSeek(std::int64_t target_sample) {
 }
 
 void AudioMediaSource::handleSeek(std::int64_t target_sample) {
+    if (is_fap_) {
+        // .fap 分支：无随机寻址索引——rewind 回头 + 顺序重解码，target
+        // 之前的前缀帧由 pushFrame 裁齐（AAC 解码 ~百倍实时，追赶开销
+        // 亚秒级；ASC 重见由 decodeOne 的 is_asc 分支跳过）。
+        avcodec_flush_buffers(codec_);
+        fap_reader_.rewind();  // 双游标清零（本实例仅消费音频轨）
+        ring_->clear();
+        next_push_ = static_cast<std::uint64_t>(target_sample);
+        eof_.store(false, std::memory_order_relaxed);
+        if (seekDbg())
+            std::fprintf(stderr, "audio:[seek] fap rewind target=%lld\n",
+                         static_cast<long long>(target_sample));
+        return;
+    }
     avcodec_flush_buffers(codec_);
     const std::int64_t st =
         av_rescale_q(target_sample, kSampleTb,

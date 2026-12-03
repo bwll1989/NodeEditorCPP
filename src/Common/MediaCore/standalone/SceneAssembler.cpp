@@ -24,6 +24,8 @@
 #include <utility>
 
 #include "media/FfmpegMediaSource.hpp"
+#include "media/FapMediaSource.hpp"
+#include "fap/FapReader.hpp"  // probeFile .fap 分流：Reader::probe 直读头
 #include "media/TextRasterizer.hpp"
 
 namespace ms::standalone {
@@ -43,7 +45,8 @@ std::string lowerExt(const std::string& file) {
 /// 扩展名 → 素材种类（MVP 识别集；不识别 = Unknown → 拒绝装配）
 AssetKind kindFromExt(const std::string& ext) {
     static const char* kVideo[] = {".mp4", ".mov", ".mkv", ".avi",
-                                   ".webm", ".m4v", ".ts", ".flv"};
+                                   ".webm", ".m4v", ".ts", ".flv",
+                                   ".fap"};  // .fap = Flow 专用格式（2026-12-02）
     static const char* kImage[] = {".png", ".jpg", ".jpeg", ".bmp",
                                    ".gif", ".webp", ".tif", ".tiff"};
     static const char* kAudio[] = {".wav", ".mp3", ".aac", ".flac",
@@ -96,7 +99,33 @@ bool SceneAssembler::probeFile(const std::string& full_utf8, AssetKind kind,
     out.size_bytes = ec ? 0 : static_cast<std::uint64_t>(sz);
 
     // ---- 元数据探测（与 editor 导入链同口径）------------------------------
-    if (kind == AssetKind::Video || kind == AssetKind::Image ||
+    if (kind == AssetKind::Video && isFapAsset(out)) {
+        // 【2026-12-02 .fap】专用格式探测分流：fap::Reader 头部即元数据
+        //（avformat 打不开私有容器）。
+        // 【2026-12-03 性能】改 fap::Reader::probe 直读 96B 头——原走
+        // FapMediaSource::prepare 会建整套解码链（avcodec open2/sws/DXT
+        // 缓冲预分配），探测只需宽高/时长/帧率，全在 Header 里。
+        // 失败语义同旧：文件不存在/头非法 = 探测失败（不再用解码器开否
+        // 做二次把关——软解可建性属运行期问题，不该卡入库）。
+        fap::Header h;
+        if (fap::Reader::probe(full_utf8, h) != fap::Err::Ok ||
+            h.width == 0 || h.height == 0 || h.frame_count == 0) {
+            err = "fap 探测失败: " + full_utf8;
+            return false;
+        }
+        out.width  = static_cast<int>(h.width);
+        out.height = static_cast<int>(h.height);
+        out.fps = (h.fps_num > 0 && h.fps_den > 0)
+                      ? static_cast<double>(h.fps_num) / static_cast<double>(h.fps_den)
+                      : 0.0;
+        if (out.fps > 0.0) {
+            out.duration_us = static_cast<std::int64_t>(
+                static_cast<double>(h.frame_count) /
+                out.fps * 1000000.0 + 0.5);
+        } else {
+            out.duration_us = h.duration_us;
+        }
+    } else if (kind == AssetKind::Video || kind == AssetKind::Image ||
         kind == AssetKind::Artnet) {
         // 视频与图片统一 FFmpeg 容器头探测（打开容器即返回，不解码帧）——
         // 图片本质"单帧媒体"，同一解码路径产出宽高；duration：视频取容器
