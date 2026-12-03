@@ -1,5 +1,6 @@
 #pragma once
 #include <QObject>
+#include <functional>
 // #include <QStandardItemModel>
 #include <QJsonObject>
 #include <QJsonArray>
@@ -50,15 +51,40 @@ public:
     /**
      * @brief 导入转码决策（2026-12-02 导入转码选项 feature）
      * FollowSettings 按 Settings.ini General/ImportTranscodeMode 处理
-     * （ask/original→不转；hap5→转码）；KeepOriginal 绝不转码；
-     * ForceHap5 强制转码（UI 弹窗用户选择后传入）
+     * （ask/original→不转；hap5/fap→转码）；KeepOriginal 绝不转码；
+     * ForceHap5/ForceFap 强制转码（UI 弹窗用户选择后传入）。
+     * 两者转码动作相同（ffmpeg→Hap5 MOV），差异在产物入库：ForceFap
+     * 经 setTranscodeOutFilter 安装的 remux 钩子把 MOV 封装为 .fap。
      */
     enum class TranscodeIntent {
         FollowSettings,
         KeepOriginal,
         ForceHap5,
+        ForceFap,
     };
     Q_ENUM(TranscodeIntent)
+
+    /**
+     * @brief 转码产物入库过滤钩子（2026-12-02 .fap 专用格式）。
+     *        由宿主层（主程序，持有 MediaCore remux 能力）安装——MediaManger
+     *        只链 Qt/AppConfig，不能在此 remux。transcodeFinished 成功且产物
+     *        非空时调用 f(src, out)，返回实际入库路径（如 .mov→.fap）；
+     *        返回原 out（或空串）表示不替换/回退原产物。实现用 cpp 内
+     *        局部 static 存储——不改 MediaLibrary 对象布局（跨 DLL 单例布局铁律）。
+     */
+    using TranscodeOutFilter = std::function<QString(const QString& src, const QString& out)>;
+    static void setTranscodeOutFilter(TranscodeOutFilter f);
+    static const TranscodeOutFilter& transcodeOutFilter();
+
+    /**
+     * @brief FAP 意图按文件精确标记/消费（2026-12-03）。
+     *        maybeTranscode(ForceFap) 时 mark；转码产物入库过滤钩子以 consume
+     *        判定是否 remux——UI 弹窗与网页上传（handleExternalImport）同源，
+     *        不再依赖 widget 层批次级全局开关。转码严格串行且信号在主线程，
+     *        cpp 内局部 static QSet 无需加锁；失败路径 consume 丢弃防残留。
+     */
+    static void markFapIntent(const QString& src);
+    static bool consumeFapIntent(const QString& src);
 
     /**
      * @brief 自定义数据角色
@@ -123,7 +149,7 @@ public:
     /**
      * @brief 外部通道（网页上传等）文件落盘后的统一处理：刷新模型入库，并按 intent 对视频触发转码
      *        供 HttpServer 线程经 QMetaObject::invokeMethod(QueuedConnection) 调用，实际在主线程执行
-     * @param intent 转码意图：0=FollowSettings（按设置，ask=不转）1=KeepOriginal 2=ForceHap5
+     * @param intent 转码意图：0=FollowSettings（按设置，ask=不转）1=KeepOriginal 2=ForceHap5 3=ForceFap
      *        （跨线程 invokeMethod 走 int——TranscodeIntent 枚举已 Q_ENUM，此处保持 int 签名简单）
      */
     Q_INVOKABLE void handleExternalImport(const QString& absPath, int intent = 0);

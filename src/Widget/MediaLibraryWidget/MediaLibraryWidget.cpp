@@ -6,6 +6,7 @@
 #include "Common/ProcessGuard/SpawnNoInherit.hpp"  // bInheritHandles=FALSE 派生（幽灵 socket 修复）
 #include "Common/AppConfig/ConfigManager.h"
 #include "MediaLibrary/VideoTranscoder.h"  // ffmpeg.exe 定位（转码可用性检测）
+#include "fap/FapRemux.hpp"              // .fap 专用格式封装（转码产物 remux 钩子）
 #include <QDebug>
 #include <QStandardItem>
 #include <QApplication>
@@ -15,6 +16,8 @@
 #include <QFileInfo>
 #include <QMimeData>
 #include <QSet>
+#include <QSet>
+#include <QFile>
 #include <algorithm>
 
 /**
@@ -24,6 +27,37 @@ MediaLibraryWidget::MediaLibraryWidget(QWidget* parent)
     : QWidget(parent) {
     // 模型
     m_model =MediaLibrary::instance();
+
+    // 【2026-12-02 .fap】安装转码产物入库过滤钩子：HAP5 MOV → .fap 专用格式
+    // （MediaManger.dll 不依赖 MediaCore，remux 由主程序层执行；失败回退原
+    // MOV 入库不丢素材）。是否 remux 由 MediaLibrary 按文件记录的 FAP 意图
+    // 决定（maybeTranscode(ForceFap) 标记，consumeFapIntent 消费）。
+    // 【2026-12-03】out 为空 = 源已是 Hap1/Hap5 跳过转码：此时对源 MOV 直接
+    // remux（零转码封装）；直通时返回空串 = 调用方不动作（与原跳过语义一致）
+    MediaLibrary::setTranscodeOutFilter(
+        [](const QString& src, const QString& out) -> QString {
+            const bool fap = MediaLibrary::consumeFapIntent(src);
+            if (!fap) return out;  // 非 FAP 意图：直通（跳过时 out 空 = 不动作）
+            const QString prod = out.isEmpty() ? src : out;
+            if (!prod.endsWith(QLatin1String(".mov"), Qt::CaseInsensitive)) {
+                qInfo() << "ms-library: FAP 封装跳过（非 MOV 产物）:" << prod;
+                return out;
+            }
+            const QFileInfo fi(prod);
+            const QString fapPath = fi.absolutePath() + QLatin1Char('/') +
+                                     fi.completeBaseName() + QStringLiteral(".fap");
+            const auto res = fap::remuxMovToFap(prod.toUtf8().toStdString(),
+                                                  fapPath.toUtf8().toStdString());
+            if (res.err == fap::Err::Ok) {
+                QFile::remove(prod);  // 封装成功：删中间 MOV/源 MOV，只留 .fap
+                qInfo() << "ms-library: FAP 封装完成:" << fapPath;
+                return fapPath;
+            }
+            // 封装失败：回退（转码路径回退 MOV 入库；跳过路径返回空串不动作）
+            qWarning() << "ms-library: FAP 封装失败，回退:"
+                       << QString::fromStdString(res.message);
+            return out;
+        });
 
     // 树视图（2026-11-15：MediaLibraryTree 子类——startDrag 产 urls mime，
     // 文件条目可直接拖到时间轴轨道落片段，与资源管理器拖入同一链路）
@@ -271,9 +305,13 @@ bool MediaLibraryWidget::resolveImportTranscode(MediaLibrary::TranscodeIntent& i
         intent = MediaLibrary::TranscodeIntent::ForceHap5;
         return true;
     }
-    if (mode == QLatin1String("hap5") && !ffmpegOk) {
+    if (mode == QLatin1String("fap") && ffmpegOk) {
+        intent = MediaLibrary::TranscodeIntent::ForceFap;
+        return true;
+    }
+    if ((mode == QLatin1String("hap5") || mode == QLatin1String("fap")) && !ffmpegOk) {
         // 设置了转码但 ffmpeg 缺失：留痕后原格式导入（不中断）
-        qDebug() << "ms-library: 导入转码被跳过（未找到 ffmpeg.exe），按原格式导入";
+        qWarning() << "ms-library: 导入转码被跳过（未找到 ffmpeg.exe），按原格式导入";
         intent = MediaLibrary::TranscodeIntent::KeepOriginal;
         return true;
     }
@@ -288,13 +326,24 @@ bool MediaLibraryWidget::resolveImportTranscode(MediaLibrary::TranscodeIntent& i
     if (res.decision == HapImportChoiceDialog::Decision::Cancel) return false;
 
     if (res.remember) {
-        ConfigManager::instance().setImportTranscodeMode(
-            res.decision == HapImportChoiceDialog::Decision::ForceHap5
-                ? QStringLiteral("hap5") : QStringLiteral("original"));
+        QString mode2save = QStringLiteral("original");
+        if (res.decision == HapImportChoiceDialog::Decision::ForceHap5)
+            mode2save = QStringLiteral("hap5");
+        else if (res.decision == HapImportChoiceDialog::Decision::ForceFap)
+            mode2save = QStringLiteral("fap");
+        ConfigManager::instance().setImportTranscodeMode(mode2save);
     }
-    intent = res.decision == HapImportChoiceDialog::Decision::ForceHap5
-                 ? MediaLibrary::TranscodeIntent::ForceHap5
-                 : MediaLibrary::TranscodeIntent::KeepOriginal;
+    switch (res.decision) {
+    case HapImportChoiceDialog::Decision::ForceHap5:
+        intent = MediaLibrary::TranscodeIntent::ForceHap5;
+        break;
+    case HapImportChoiceDialog::Decision::ForceFap:
+        intent = MediaLibrary::TranscodeIntent::ForceFap;
+        break;
+    default:
+        intent = MediaLibrary::TranscodeIntent::KeepOriginal;
+        break;
+    }
     return true;
 }
 

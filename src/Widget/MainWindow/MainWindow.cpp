@@ -99,8 +99,10 @@ static bool msProbeMediaFile(const QString& file, ms::AssetKind kind,
     // 扩展名 → 素材种类（与 standalone SceneAssembler::kindFromExt 同表，
     // 另收 .txt → Text：媒体库文档分类的纯文本可作字幕/标题内容）
     const QString ext = fi.suffix().toLower();
+    // .fap = Flow 专用私有容器（2026-12-03）：Hap5 视频 + AAC 音频，
+    // probeFile 走 fap::Reader 头部元数据分流
     static const char* kVideo[] = {"mp4", "mov", "mkv", "avi",
-                                   "webm", "m4v", "ts", "flv"};
+                                   "webm", "m4v", "ts", "flv", "fap"};
     static const char* kImage[] = {"png", "jpg", "jpeg", "bmp",
                                    "gif", "webp", "tif", "tiff"};
     static const char* kAudio[] = {"wav", "mp3", "aac", "flac",

@@ -132,6 +132,7 @@ void ConfigManager::setImportTranscodeMode(const QString& mode)
     // 仅接受已知键，未知值回退 ask（每次询问，导入含视频时由 UI 弹窗决策）
     static const QStringList kKnownModes = {
         QStringLiteral("ask"), QStringLiteral("hap5"), QStringLiteral("original"),
+        QStringLiteral("fap"),
     };
     m_importTranscodeMode = kKnownModes.contains(mode) ? mode : QStringLiteral("ask");
     saveConfig();
@@ -216,11 +217,12 @@ void ConfigManager::loadConfig()
     };
     if (!kKnownLanguages.contains(m_language)) m_language = QStringLiteral("zh");
 
-    // 导入视频默认处理（ask/hap5/original，未知值回退 ask）
+    // 导入视频默认处理（ask/hap5/original/fap，未知值回退 ask）
     m_importTranscodeMode = settings.value("General/ImportTranscodeMode",
                                            QStringLiteral("ask")).toString();
     if (m_importTranscodeMode != QLatin1String("hap5") &&
-        m_importTranscodeMode != QLatin1String("original")) {
+        m_importTranscodeMode != QLatin1String("original") &&
+        m_importTranscodeMode != QLatin1String("fap")) {
         m_importTranscodeMode = QStringLiteral("ask");
     }
 }
@@ -324,7 +326,8 @@ void ConfigManager::updateConfig(const QJsonObject& newConfig)
     if (newConfig.contains("ImportTranscodeMode")) {
         const QString mode = newConfig["ImportTranscodeMode"].toString();
         m_importTranscodeMode = (mode == QLatin1String("hap5") ||
-                                 mode == QLatin1String("original"))
+                                 mode == QLatin1String("original") ||
+                                 mode == QLatin1String("fap"))
                                     ? mode : QStringLiteral("ask");
     }
 

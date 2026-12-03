@@ -6,6 +6,7 @@
 #include <QJsonObject>
 #include <QJsonArray>
 #include <QLoggingCategory>
+#include <QStorageInfo>
 
 #include "Common/ProcessGuard/JobGuard.hpp"
 
@@ -179,8 +180,9 @@ void VideoTranscoder::startProbe(const Job& job)
         QStringLiteral("-show_entries"),
         // codec_tag_string 区分 HAP 变体：'Hap1'/'Hap5' 为 DXT(RGB/RGBA) 可直传，
         // 'HapY'/'HapM' 的 DXT5 块承载 YCoCg——显示端无 shader 变换（阶段2 待做），
-        // 只能 CPU 软解（60fps 抖动根因），须重转为 Hap5
-        QStringLiteral("stream=codec_name,codec_tag_string,pix_fmt:format=duration"),
+        // 只能 CPU 软解（60fps 抖动根因），须重转为 Hap5。
+        // width/height/avg_frame_rate：转码前磁盘空间预估（2026-12-03 空间守卫）
+        QStringLiteral("stream=codec_name,codec_tag_string,pix_fmt,width,height,avg_frame_rate:format=duration"),
         QStringLiteral("-of"), QStringLiteral("json"),
         job.src,
     });
@@ -199,6 +201,9 @@ void VideoTranscoder::startProbe(const Job& job)
         QString codecTag;
         QString pixFmt;
         double duration = 0.0;
+        int probeW = 0;
+        int probeH = 0;
+        double probeFps = 0.0;
         if (ok) {
             const QJsonObject root = QJsonDocument::fromJson(out.toUtf8()).object();
             const QJsonArray streams = root.value(QStringLiteral("streams")).toArray();
@@ -207,6 +212,16 @@ void VideoTranscoder::startProbe(const Job& job)
                 codecName = st.value(QStringLiteral("codec_name")).toString();
                 codecTag  = st.value(QStringLiteral("codec_tag_string")).toString();
                 pixFmt = st.value(QStringLiteral("pix_fmt")).toString();
+                probeW = st.value(QStringLiteral("width")).toInt();
+                probeH = st.value(QStringLiteral("height")).toInt();
+                // avg_frame_rate 形如 "30000/1001"
+                const QStringList fr = st.value(QStringLiteral("avg_frame_rate"))
+                                           .toString().split(QLatin1Char('/'));
+                if (fr.size() == 2) {
+                    const double num = fr.at(0).toDouble();
+                    const double den = fr.at(1).toDouble();
+                    if (num > 0 && den > 0) probeFps = num / den;
+                }
             }
             duration = root.value(QStringLiteral("format")).toObject()
                            .value(QStringLiteral("duration")).toString().toDouble();
@@ -239,7 +254,37 @@ void VideoTranscoder::startProbe(const Job& job)
         m_sourceHasAlpha = pixFmtHasAlpha(pixFmt);
         qCInfo(logTranscoder) << "探测完成:" << src << "codec=" << codecName
                               << "pix_fmt=" << pixFmt << "alpha=" << m_sourceHasAlpha;
+
+        // 【2026-12-03 空间守卫】Hap5 每帧 = w×h 字节（DXT5 8bpp）原始码量，
+        // snappy 后经验值约 10~40%；中间 MOV 与成品 .fap 携带相同 chunk，
+        // 峰值并存 ≈ 2.2×成品。空间不足直接失败——否则编码数分钟后
+        // "No space left on device" 白跑（2026-12-03 wmv 实证 5 分钟）
+        do {
+            if (probeW <= 0 || probeH <= 0 || duration <= 0) break;
+            const double fps = probeFps > 0 ? probeFps : 25.0;
+            // 0.5 = snappy 经验压缩率上限（保守取高，宁误拒不白跑）
+            const double estFinal = double(probeW) * double(probeH) * fps * duration * 0.5;
+            const double needBytes = estFinal * 2.2;
+            const QStorageInfo si(QFileInfo(src).absolutePath());
+            if (si.isValid() && double(si.bytesAvailable()) < needBytes) {
+                const QString msg = tr("磁盘空间不足：预计转码峰值约 %1 GB，"
+                                       "%2 仅剩 %3 GB，请清理后重试")
+                                        .arg(needBytes / 1.0e9, 0, 'f', 1)
+                                        .arg(si.rootPath())
+                                        .arg(si.bytesAvailable() / 1.0e9, 0, 'f', 1);
+                qCWarning(logTranscoder) << "空间守卫拦截:" << src << msg
+                                         << "估算=" << qint64(needBytes)
+                                         << "剩余=" << si.bytesAvailable();
+                finishCurrent(false, QString(), msg);
+                return;
+            }
+            qCInfo(logTranscoder) << "空间预估:" << src
+                                  << "峰值≈" << qint64(needBytes / 1.0e6) << "MB"
+                                  << "可用=" << si.bytesAvailable() / (1024 * 1024) << "MB";
+        } while (false);
+
         emit transcodeStarted(src);
+        emit transcodeProgress(src, -1);
         startTranscode(m_current, true);
     });
 
@@ -271,11 +316,13 @@ void VideoTranscoder::startTranscode(const Job& job, bool audioCopy)
          // DXT 纹理要求宽高为 4 的倍数；已是 4 倍数时该滤镜为无操作
          << QStringLiteral("-vf") << QStringLiteral("scale=trunc(iw/4)*4:trunc(ih/4)*4")
          << QStringLiteral("-c:v") << QStringLiteral("hap")
-         // 【2026-12-02 用户定案】统一转 Hap5（DXT5 RGBA，GPU 直传）：
-         // 原无 alpha 源曾转 hap_q（HapY/YCoCg），但显示端无 YCoCg shader
-         // 变换（阶段2 待做）只能 CPU 软解——60fps 抖动根因。HapY→Hap5
-         // 体积零增长（同为 DXT5 8bpp）；带 alpha 源 hap_alpha 亦为唯一选择
-         << QStringLiteral("-format") << QStringLiteral("hap_alpha");
+         // 【2026-12-03 用户定案】按源自动选型：无 alpha 源转 Hap1（DXT1 4bpp，
+         // 体积约 -32%、编码快 ~18%）；带 alpha 源恒 Hap5（hap_alpha，DXT5 RGBA，
+         // GPU 直传）。HapY/HapM（YCoCg）显示端只能 CPU 软解（60fps 抖动根因），
+         // 一律重转。实测 ffmpeg hap 编码 450fps 非瓶颈，不加 -chunks/-threads
+         << QStringLiteral("-format")
+         << (m_sourceHasAlpha ? QStringLiteral("hap_alpha")
+                              : QStringLiteral("hap"));
     if (audioCopy) {
         args << QStringLiteral("-c:a") << QStringLiteral("copy");
     } else {
@@ -317,7 +364,8 @@ void VideoTranscoder::startTranscode(const Job& job, bool audioCopy)
         }
         const bool ok = (status == QProcess::NormalExit && exitCode == 0);
         if (ok) {
-            // qCInfo(logTranscoder) << "转码完成:" << m_current.src << "->" << m_current.out;
+            // 【2026-12-03】成功也留痕（原先注释掉导致转码全程无日志可查）
+            qCInfo(logTranscoder) << "转码完成:" << m_current.src << "->" << m_current.out;
             finishCurrent(true, m_current.out, QString());
             return;
         }

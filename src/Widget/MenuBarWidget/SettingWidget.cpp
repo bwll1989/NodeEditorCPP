@@ -139,9 +139,10 @@ SettingWidget::SettingWidget(QWidget* parent)
     m_importTranscodeCombo = new QComboBox(this);
     m_importTranscodeCombo->addItem(tr("每次询问"), QStringLiteral("ask"));
     m_importTranscodeCombo->addItem(tr("转码为 HAP5（推荐，GPU 直传）"), QStringLiteral("hap5"));
+    m_importTranscodeCombo->addItem(tr("转为 FAP（专有格式）"), QStringLiteral("fap"));
     m_importTranscodeCombo->addItem(tr("保持原格式"), QStringLiteral("original"));
     m_importTranscodeCombo->setToolTip(
-        tr("导入视频文件的默认处理方式。HAP5 可被显示端 GPU 直接解码上屏，播放最流畅"));
+        tr("导入视频文件的默认处理方式。HAP5 可被显示端 GPU 直接解码上屏，播放最流畅；FAP 为专有格式，第三方软件无法打开"));
     formGeneral->addRow(tr("导入视频:"), m_importTranscodeCombo);
 
     auto* lblAutosave = new QLabel(tr("自动保存"));

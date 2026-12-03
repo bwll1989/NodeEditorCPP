@@ -2,7 +2,8 @@
 //  HapImportChoiceDialog —— 导入视频转码选择弹窗（2026-12-02 导入转码选项）
 //
 //  导入含视频文件的批次时弹出一次：选择「转码为 HAP5」（推荐，显示端 GPU
-//  直传）或「保持原格式导入」，可勾选「记住为默认，不再询问」持久化到
+//  直传）、「转为 FAP（专有格式，防第三方打开）」或「保持原格式
+//  导入」，可勾选「记住为默认，不再询问」持久化到
 //  Settings.ini General/ImportTranscodeMode。ffmpeg 未就位时禁用转码项。
 //  仅视频类文件触发；图片/音频等不打扰直接导入。
 // ============================================================================
@@ -21,6 +22,7 @@ public:
         Cancel,        ///< 用户取消本次导入
         KeepOriginal,  ///< 保持原格式导入
         ForceHap5,     ///< 转码为 HAP5 后入库
+        ForceFap,     ///< 转码为 HAP5 再封装为 .fap（Flow 专用格式）后入库
     };
     Q_ENUM(Decision)
 
@@ -43,6 +45,7 @@ private:
                                    QWidget* parent = nullptr);
 
     QRadioButton* m_rbHap5 = nullptr;
+    QRadioButton* m_rbFap = nullptr;
     QRadioButton* m_rbKeep = nullptr;
     QCheckBox* m_rememberCheck = nullptr;
 };

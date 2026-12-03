@@ -142,8 +142,8 @@ Q_NAMESPACE_EXPORT(NODE_TIMELINE_PUBLIC)
         Internal,
     };
     Q_ENUM_NS(ClockSource)
-    // 定义支持的文件类型列表
-    inline QStringList VideoTypes = {"mp4", "avi", "mov", "wmv", "mkv", "flv"};
+    // 定义支持的文件类型列表（对齐 TimeLineDefines 同表；fap 2026-12-03）
+    inline QStringList VideoTypes = {"mp4", "avi", "mov", "wmv", "mkv", "flv", "fap"};
     inline QStringList AudioTypes = {"mp3", "wav", "aac", "ogg", "flac"};
     inline QStringList ImageTypes = {"jpg", "jpeg", "png", "bmp", "gif", "webp", "tif", "tiff"};
     inline QStringList ControlTypes = {"ilk"};

@@ -136,15 +136,71 @@ MediaLibrary::MediaLibrary(QObject* parent)
             [this](const QString& src, const QString& out, bool success, const QString& msg) {
         // 清源条目进度（无论成败：转码已结束）
         setEntryProgress(src, -1, QString());
-        if (success && !out.isEmpty()) {
-            addFile(out);  // HAP 版本入库（原始文件已被删除并改名为最终名）
-            refresh();     // 清除指向已删除原文件的条目；mov 源条目路径==最终名会保留
-        } else if (!success) {
+        if (success) {
+            // 【2026-12-02 .fap】产物入库前过宿主层过滤钩子（如 .mov→.fap
+            // remux，由主程序安装；钩子失败自行回退返回原 out）。
+            // 【2026-12-03】跳过转码（源已是 Hap1/Hap5，out 为空）同样过钩子：
+            // FAP 意图下 Hap5 源零转码直接 remux；钩子直通时返回空串=不动作
+            // （与原"跳过无额外动作"一致）
+            QString finalOut = out;
+            if (const auto& filter = transcodeOutFilter(); filter)
+                finalOut = filter(src, out);
+            if (!finalOut.isEmpty()) {
+                addFile(finalOut);  // HAP/FAP 版本入库（原始文件已被删除并改名为最终名）
+                refresh();          // 清除指向已删除原文件的条目；mov 源条目路径==最终名会保留
+            }
+        } else {
+            MediaLibrary::consumeFapIntent(src);  // 失败：丢弃 FAP 意图防残留
             setEntryProgress(src, -1, tr("【转码失败】"));
             qCWarning(logTranscoder) << "转码失败:" << src << msg;
         }
-        // 跳过（已是 HAP）时仅清除状态，无额外动作
     });
+}
+
+// ---- 转码产物入库过滤钩子：cpp 文件级局部 static 存储，不改类布局 ----
+// 【注意】存取必须共享同一实例——若 set/get 各写函数内 local static，
+// 安装与读取将落在两个独立 std::function 上，filter 恒为空、从未被调用
+//（2026-12-03 实测踩坑：FAP 封装静默失效的真正根因）
+namespace {
+MediaLibrary::TranscodeOutFilter& transcodeOutFilterStore()
+{
+    static MediaLibrary::TranscodeOutFilter s_filter;
+    return s_filter;
+}
+} // namespace
+
+void MediaLibrary::setTranscodeOutFilter(TranscodeOutFilter f)
+{
+    transcodeOutFilterStore() = std::move(f);
+}
+
+const MediaLibrary::TranscodeOutFilter& MediaLibrary::transcodeOutFilter()
+{
+    return transcodeOutFilterStore();
+}
+
+// ---- FAP 意图按文件标记/消费：cpp 文件级局部 static QSet（跨 DLL 布局铁律）----
+// 仅主线程访问：maybeTranscode（addFiles/handleExternalImport）与
+// transcodeFinished 信号均在主线程，无需加锁。
+// 【注意】集合必须文件级共享——若写成各函数内 local static，mark/consume
+// 将操作两个独立实例，consume 永远查不到 mark 的记录（2026-12-03 实测踩坑）
+namespace {
+QSet<QString>& fapIntentSet()
+{
+    static QSet<QString> s_fapIntent;
+    return s_fapIntent;
+}
+} // namespace
+
+void MediaLibrary::markFapIntent(const QString& src)
+{
+    fapIntentSet().insert(src);
+    qCInfo(logTranscoder) << "FAP 意图标记:" << src;
+}
+
+bool MediaLibrary::consumeFapIntent(const QString& src)
+{
+    return fapIntentSet().remove(src);
 }
 
 /**
@@ -265,12 +321,17 @@ void MediaLibrary::addFiles(const QStringList& absPaths, TranscodeIntent intent)
 void MediaLibrary::maybeTranscode(const QString& absPath, TranscodeIntent intent)
 {
     if (detectCategory(absPath) != Category::Video) return;
+    // 已是目标私有格式：ffprobe/ffmpeg 均打不开 .fap，入队只会转码失败
+    if (absPath.endsWith(QLatin1String(".fap"), Qt::CaseInsensitive)) return;
     if (intent == TranscodeIntent::KeepOriginal) return; // 用户/设置选择保持原格式
     if (intent == TranscodeIntent::FollowSettings) {
         // 非交互导入（网页上传等）按设置处理：ask=无用户决策不擅动文件；
-        // original=保持原格式；仅显式 hap5 才自动转码
+        // original=保持原格式；仅显式 hap5/fap 才自动转码
         const QString mode = ConfigManager::instance().getImportTranscodeMode();
-        if (mode != QLatin1String("hap5")) return;
+        if (mode != QLatin1String("hap5") && mode != QLatin1String("fap")) return;
+        if (mode == QLatin1String("fap")) markFapIntent(absPath);
+    } else if (intent == TranscodeIntent::ForceFap) {
+        markFapIntent(absPath);
     }
     VideoTranscoder::instance()->enqueue(absPath);
 }
@@ -279,10 +340,11 @@ void MediaLibrary::handleExternalImport(const QString& absPath, int intent)
 {
     // 刷新模型（扫描存储目录，把新落盘文件入库），再对视频类文件触发自动转码
     refresh();
-    // int→TranscodeIntent 映射（0=FollowSettings 1=KeepOriginal 2=ForceHap5，非法回退 FollowSettings）
+    // int→TranscodeIntent 映射（0=FollowSettings 1=KeepOriginal 2=ForceHap5 3=ForceFap，非法回退 FollowSettings）
     TranscodeIntent ti = TranscodeIntent::FollowSettings;
     if (intent == 1) ti = TranscodeIntent::KeepOriginal;
     else if (intent == 2) ti = TranscodeIntent::ForceHap5;
+    else if (intent == 3) ti = TranscodeIntent::ForceFap;
     maybeTranscode(absPath, ti);
 }
 
@@ -535,7 +597,7 @@ bool MediaLibrary::loadFromFile(const QString& jsonPath)
 QStringList MediaLibrary::categoryExtensions(Category cat)
 {
     switch (cat) {
-    case Category::Video:    return { "mp4", "mov", "mkv", "avi", "wmv", "flv", "webm" };
+    case Category::Video:    return { "mp4", "mov", "mkv", "avi", "wmv", "flv", "webm", "fap" };
     case Category::Audio:    return { "wav", "mp3", "flac", "aac", "ogg", "m4a" };
     case Category::DMX:      return { "dmx" };
     case Category::Image:    return { "jpg", "jpeg", "png", "bmp", "gif", "webp", "tif", "tiff" };

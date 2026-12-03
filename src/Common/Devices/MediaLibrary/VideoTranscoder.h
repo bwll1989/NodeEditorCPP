@@ -19,7 +19,7 @@ Q_DECLARE_LOGGING_CATEGORY(logTranscoder)
 
 /**
  * @class VideoTranscoder
- * @brief 视频自动转码器：将导入的视频统一转码为 HAP5（DXT5 RGBA，显示端 GPU 直传）的 .mov 文件。
+ * @brief 视频自动转码器：将导入的视频统一转码为 HAP 编码的 .mov 文件（随后可封装 .fap）。
  *
  * - 通过 QProcess 调用 ffmpeg.exe / ffprobe.exe（与 FFmpeg DLL 同目录或 appDir 下查找）
  * - 串行队列：同一时刻只运行一个转码进程，UI 线程无阻塞
@@ -27,8 +27,11 @@ Q_DECLARE_LOGGING_CATEGORY(logTranscoder)
  *   'HapY'/'HapM'（YCoCg，显示端 CPU 软解抖动根因）与其他编码一律重转，并获取时长用于进度百分比
  * - 音频优先 stream copy；若 mov 容器不接受源音频编码导致失败，自动回退为 AAC 重编一次
  * - 视频统一加 scale 滤镜取整到 4 的倍数（DXT 纹理约束），已是 4 倍数时为无操作
- * - 【2026-12-02 用户定案】统一 hap_alpha（Hap5）：原无 alpha 源曾转 hap_q（HapY），
- *   但显示端无 YCoCg shader 变换只能 CPU 软解——弃用
+ * - 【2026-12-03 用户定案】按源自动选型：无 alpha 源转 hap（Hap1/DXT1，体积 -32%
+ *   编码快 18%）；带 alpha 源恒 hap_alpha（Hap5/DXT5）。HapY/HapM（YCoCg）弃用——
+ *   显示端无 shader 变换只能 CPU 软解
+ * - 【2026-12-03 空间守卫】探测后按 分辨率×帧率×时长 估算 HAP 峰值占用
+ *   （中间 MOV + 成品并存 ≈2.2×成品），剩余空间不足直接失败并明确提示
  */
 class MEDIAMANGER_EXPORT VideoTranscoder : public QObject
 {

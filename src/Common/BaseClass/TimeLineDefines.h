@@ -108,7 +108,8 @@ Q_NAMESPACE_EXPORT(BASECLASS_EXPORT)
 
 
     // 定义支持的文件类型列表
-    inline QStringList VideoTypes = {"mp4", "avi", "mov", "wmv", "mkv", "flv"};
+    // .fap = Flow 专用私有容器（2026-12-03）——拖拽 drop 前置识别同表
+    inline QStringList VideoTypes = {"mp4", "avi", "mov", "wmv", "mkv", "flv", "fap"};
     inline QStringList AudioTypes = {"mp3", "wav", "aac", "ogg", "flac"};
     inline QStringList ImageTypes = {"jpg", "jpeg", "png", "bmp", "gif", "webp", "tif", "tiff"};
     inline QStringList ControlTypes = {"ilk"};
