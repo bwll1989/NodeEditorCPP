@@ -1343,16 +1343,45 @@ const app = createApp({
       saveHint.value = t("已添加字幕（默认 5s·左上角，属性面板可改内容/位置/时长）");
     }
 
-    async function uploadFiles(e) {
-      const files = [...e.target.files];
-      for (const f of files) {
+    /** 上传进度状态（2026-12-03）：.fap 等大文件上传耗时明显，
+     *  XHR upload.onprogress 上报每文件字节进度；null=空闲。 */
+    const libUpload = ref(null);              // { name, percent } | null
+
+    /** 单文件 multipart 上传（XHR 以拿到 upload.onprogress 进度事件） */
+    function uploadOne(f) {
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open("POST", "/api/v1/library/upload");
+        xhr.responseType = "json";
+        xhr.upload.onprogress = (ev) => {
+          if (ev.lengthComputable && libUpload.value)
+            libUpload.value.percent = Math.min(100, Math.round((ev.loaded / ev.total) * 100));
+        };
+        xhr.onload = () =>
+          (xhr.status >= 200 && xhr.status < 300)
+            ? resolve()
+            : reject(new Error((xhr.response && xhr.response.error) || `HTTP ${xhr.status}`));
+        xhr.onerror = () => reject(new Error(t("网络错误")));
         const fd = new FormData();
         fd.append("file", f, f.name);
-        try {
-          await api("/api/v1/library/upload", { method: "POST", body: fd });
-        } catch (err) { alert(tf("上传失败 %1：%2", f.name, humanErr(err.message))); }
-      }
+        xhr.send(fd);
+      });
+    }
+
+    async function uploadFiles(e) {
+      const files = [...e.target.files];
       e.target.value = "";
+      if (!files.length) return;
+      for (const f of files) {
+        libUpload.value = { name: f.name, percent: 0 };
+        try {
+          await uploadOne(f);
+        } catch (err) {
+          libUpload.value = null;
+          alert(tf("上传失败 %1：%2", f.name, humanErr(err.message)));
+        }
+      }
+      libUpload.value = null;
       refreshLibrary();
     }
 
@@ -2369,6 +2398,7 @@ const app = createApp({
     return {
       // 状态/派生
       timelines, currentId, doc, library, status, saveHint, playheadText,
+      libUpload,
       activeName, durationText, stateName, connText, connOk, ui, draft,
       // 移动端抽屉（≤900px；与 style.css 断点一致）
       isMobile, mobilePanel, toggleMobilePanel, closeMobilePanel,

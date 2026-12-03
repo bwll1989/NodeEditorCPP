@@ -3,6 +3,7 @@
 #include "json_util.hpp"
 #include "media/FfmpegMediaSource.hpp"
 #include "path_utf8.hpp"
+#include "fap/FapReader.hpp"  // .fap 私有容器头探测（avformat 打不开）
 
 #include <algorithm>
 #include <chrono>
@@ -16,6 +17,19 @@
 namespace fs = std::filesystem;
 
 namespace media_api {
+
+/// 容器时长探测（视频/音频；图片恒 0）。.fap 走 fap::Reader::probe（只读
+/// 96B 头部并校验，avformat 打不开私有容器）；其余走 FFmpeg 容器头探测。
+/// 探测失败静默 0，由 SceneAssembler 装配期兜底（文档=编辑态真相不受影响）。
+static long long probe_duration_of(const std::string& kind, const std::string& path) {
+    if (kind == "image") return 0;
+    if (kind == "video" && ends_with_ci(path, ".fap")) {
+        fap::Header h;
+        if (fap::Reader::probe(path, h) != fap::Err::Ok) return 0;
+        return h.duration_us > 0 ? static_cast<long long>(h.duration_us) : 0;
+    }
+    return std::max<long long>(0, ms::FfmpegMediaSource::probeDurationUs(path));
+}
 
 void MediaLibrary::set_root(const std::string& root) {
     std::lock_guard<std::mutex> lock(mu_);
@@ -60,11 +74,12 @@ void MediaLibrary::scan_dir(const std::string& abs_dir, const std::string& rel_p
         item.kind = detect_kind(name);
         // 容器时长探测（视频/音频；图片恒 0）：网页"点击素材追加片段"直接
         // 以文件长度建 clip（需求：添加文件后以文件长度为准）。探测只读容器
-        // 头（avformat_open_input + find_stream_info，不解码），失败静默 0，
-        // 由 SceneAssembler 装配期兜底（文档=编辑态真相不受影响）。
-        item.duration_us = (item.kind == "image")
-            ? 0
-            : std::max<long long>(0, ms::FfmpegMediaSource::probeDurationUs(item.path));
+        // 头，失败静默 0，由 SceneAssembler 装配期兜底（文档=编辑态真相不受
+        // 影响）。【2026-12-03】.fap 分流：fap::Reader::probe 读 96B 头（设计
+        // 文档预留的轻量探测），否则 avformat 打不开私有容器 → 恒 0 → 网页
+        // 素材拖入 timeline 长度全为 0（用户实测）。同 SceneAssembler::
+        // probeFile 的 isFapAsset 分流口径。
+        item.duration_us = probe_duration_of(item.kind, item.path);
         items_.push_back(std::move(item));
     }
 }
@@ -243,9 +258,7 @@ bool MediaLibrary::finish_upload(UploadWriter& writer, MediaItem& out, std::stri
     item.size = writer.size;
     item.mtime = now_unix();
     item.kind = detect_kind(final_name);
-    item.duration_us = (item.kind == "image")
-        ? 0
-        : std::max<long long>(0, ms::FfmpegMediaSource::probeDurationUs(item.path));
+    item.duration_us = probe_duration_of(item.kind, item.path);
     items_.push_back(item);
     std::sort(items_.begin(), items_.end(), [](const MediaItem& a, const MediaItem& b) { return a.id < b.id; });
     out = item;
@@ -336,7 +349,10 @@ bool MediaLibrary::is_allowed_media(const std::string& name) {
                                  ".bmp",  ".gif",  ".tif",  ".tiff", ".jxl",  ".avif",
                                  // T7 补测：音频扩展名入库（内核本身支持纯音频播放）
                                  ".mp3",  ".wav",  ".flac", ".aac",  ".m4a",  ".ogg",
-                                 ".opus", ".wma"};
+                                 ".opus", ".wma",
+                                 // .fap = Flow 专用格式（2026-12-03 上传直收；kind 判
+                                 // video 走 SceneAssembler kindFromExt 同表）
+                                 ".fap"};
     for (auto ext : exts) {
         if (ends_with_ci(name, ext)) return true;
     }

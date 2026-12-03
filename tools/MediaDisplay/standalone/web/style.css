@@ -315,6 +315,19 @@ button.primary:hover { background: #3D5D1B; border-color: #3D5D1B; color: #fff; 
   transition: border-color .15s, color .15s, background .15s;
 }
 .upload-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+/* 上传进度（2026-12-03）：.fap 等大文件上传耗时明显，媒体库面板内联进度条 */
+.upload-progress {
+  display: flex; align-items: center; gap: 8px;
+  padding: 0 12px 8px; font-size: 12px; color: var(--text-dim);
+}
+.upload-progress .bar {
+  flex: 1; height: 6px; border-radius: 3px;
+  background: var(--border-strong); overflow: hidden;
+}
+.upload-progress .fill {
+  height: 100%; background: var(--accent); transition: width .15s ease;
+}
+.upload-progress .label { white-space: nowrap; max-width: 55%; overflow: hidden; text-overflow: ellipsis; }
 #lib-search {
   margin: 0 12px 8px; padding: 5px 9px; border: 1px solid var(--border-strong);
   border-radius: var(--radius); width: calc(100% - 24px); font: inherit;

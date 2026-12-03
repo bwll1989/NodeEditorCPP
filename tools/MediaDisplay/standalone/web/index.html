@@ -116,6 +116,10 @@
               <button :title="t('重新扫描素材目录')" @click="refreshLibrary">⟳</button>
               <label class="upload-btn" :title="t('上传素材文件到素材根目录')">{{ t("上传") }}<input type="file" multiple hidden @change="uploadFiles"></label>
             </span>
+            <div class="upload-progress" v-if="libUpload">
+              <div class="bar"><div class="fill" :style="{ width: libUpload.percent + '%' }"></div></div>
+              <span class="label">{{ libUpload.percent }}% · {{ libUpload.name }}</span>
+            </div>
             <input id="lib-search" type="search" :placeholder="t('搜索素材…')" v-model="libQuery">
             <ul id="lib-list">
               <li v-if="!library.length" class="empty-hint">{{ libQuery ? t('没有匹配的素材——换个关键词试试') : t('素材库为空——点击「上传」添加素材') }}</li>
