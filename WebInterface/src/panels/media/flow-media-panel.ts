@@ -263,11 +263,12 @@ export class FlowMediaPanel extends LitElement {
                 >
                   <option value="follow">${t("跟随服务器设置")}</option>
                   <option value="hap5">${t("转码为 HAP5（推荐，GPU 直传）")}</option>
+                  <option value="fap">${t("转为 FAP（专有格式）")}</option>
                   <option value="original">${t("保持原格式")}</option>
                 </select>
               </label>
               <p class="upload-tip transcode-help">
-                ${t("HAP5 可被显示端 GPU 直接解码上屏，播放最流畅；跟随设置时按编辑器「导入视频」配置处理。")}
+                ${t("HAP5 可被显示端 GPU 直接解码上屏，播放最流畅；FAP 为专有格式，第三方软件无法打开；跟随设置时按编辑器「导入视频」配置处理。")}
               </p>
               ${this._mediaFiles.length
                 ? html`

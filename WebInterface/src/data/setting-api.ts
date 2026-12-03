@@ -90,4 +90,4 @@ export async function downloadCurrentFlow(): Promise<{ filename: string; blob: B
 }
 
 export const MEDIA_ACCEPT =
-  "video/*,audio/*,image/*,.mp4,.mov,.avi,.mkv,.mp3,.wav,.png,.jpg,.jpeg,.gif";
+  "video/*,audio/*,image/*,.mp4,.mov,.avi,.mkv,.mp3,.wav,.png,.jpg,.jpeg,.gif,.fap";
