@@ -454,9 +454,6 @@ namespace Nodes
             }
         }
 
-        // 调试：打印前几个样本的原始值和增益后的值，仅在第一次处理时
-        // （调试残留已移除 2026-12-04：qDebug 早已注释，static 只剩置位开销）
-
         // 将 libltc 输出的无符号8位PCM（中心值128）转换为 float32 [-1,1]，并应用线性增益与限幅
         for (int i = 0; i < sampleCount; ++i) {
             int v = static_cast<int>(buf[i]) - 128;

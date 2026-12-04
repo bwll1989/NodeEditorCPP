@@ -96,15 +96,18 @@ namespace Nodes {
         ~LTCGeneratorDataModel() override
         {
             GlobalEventBus::instance()->unsubscribe(this);
-            // 【关闭挂起修复 2026-12-04】旧序=主线程直调 _worker->stopProcessing()
-            //（与 worker 线程上 pending 的 queued start/stop 并发——std::thread
-            // 双 join / unique_ptr 双删 UB）→ quit+wait → deleteLater（事件循环
-            // 已退永不执行，worker 连同两个原生线程泄漏；逃逸线程在进程退出期
-            // 与 loader lock 互等 = Flow 关闭挂起）。
-            // 新序：先 quit+wait 让 queued 槽串行收敛（此时 pending 的
-            // startProcessing 已把原生线程启动），再于无并发窗口直调
-            // stopProcessing join 收尾，最后直接 delete（deleteLater 在已退
-            // 出的事件循环上无效）。
+            // 先断 worker→this 的全部连接再 stopProcessing：图模型析构会逐个
+            // delete 节点，stopProcessing 的 processingStatusChanged(false) 会
+            // 经 onProcessingStatusChanged 反向 emit dataUpdated(1) 打回图模型
+            // ——若其 _connectivity 已先析构即 AV。析构期间零外发信号。
+            if (_worker) {
+                disconnect(_worker, nullptr, this, nullptr);
+            }
+            // 关闭时序：先 quit+wait 让 worker 线程上 pending 的 queued 槽
+            // 串行收敛（与直调 stopProcessing 并发会 std::thread 双 join /
+            // unique_ptr 双删 UB），再直调 stopProcessing join 收尾，最后直接
+            // delete（deleteLater 在已退出的事件循环上无效）。异常卡死时容忍
+            // 泄漏 worker 防 UAF。
             if (_workerThread) {
                 if (_workerThread->isRunning()) {
                     _workerThread->quit();

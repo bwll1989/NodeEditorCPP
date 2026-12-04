@@ -94,10 +94,8 @@ namespace Nodes {
          */
         ~LTCDecoderDataModel()
         {
-            // 【关闭挂起修复 2026-12-04】统一收尾序：先 quit+wait 让 queued 槽
-            // 串行收敛（finished→stopProcessing 在此路径执行、原生线程状态确定），
-            // 再于无并发窗口直调 stopProcessing 幂等收尾；事件循环已退，
-            // deleteLater 永不执行（worker 泄漏）——直接 delete。
+            // 收敛序：先 quit+wait 让 worker 线程 queued 槽串行跑完（含
+            // finished→stopProcessing），再直调 stopProcessing 幂等收尾。
             if (_workerThread && _workerThread->isRunning()) {
                 _workerThread->quit();
                 _workerThread->wait(3000); // 等待最多3秒

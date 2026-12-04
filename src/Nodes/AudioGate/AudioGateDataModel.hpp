@@ -103,10 +103,8 @@ namespace Nodes {
 
         ~AudioGateDataModel() override
         {
-            // 【关闭挂起修复 2026-12-04】先 quit+wait 让 queued 槽串行收敛，
-            // 再直调 stopProcessing 幂等收尾（旧序=与 worker 线程 pending 槽
-            // 并发直调 → 原生线程双 join UB）；deleteLater 在已退事件循环
-            // 上永不执行（worker 泄漏）→ 直接 delete。
+            // 收敛序：先 quit+wait 让 worker 线程 queued 槽串行跑完，再直调
+            // stopProcessing 幂等收尾（避免与 pending 槽并发直调→双 join UB）。
             if (_workerThread && _workerThread->isRunning()) {
                 _workerThread->quit();
                 _workerThread->wait(3000);

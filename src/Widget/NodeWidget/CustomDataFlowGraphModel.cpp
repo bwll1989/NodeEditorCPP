@@ -34,16 +34,19 @@ CustomDataFlowGraphModel::CustomDataFlowGraphModel(std::shared_ptr<NodeDelegateM
 
 CustomDataFlowGraphModel::~CustomDataFlowGraphModel()
 {
-    // 【关闭崩溃根治 2026-12-04 二轮】dump（crash-20261204-175143）实锤：
-    // 析构中成员 _connectivity 先析构（哨兵 free 后 next=0），随后仍有一次
-    // dataUpdated 进入 connections() 遍历 → 读已 free 哨兵 → AV。QPointer
-    // 守护失效时机在 ~QObject 内部（晚于成员析构），挡不住这个窗口。
-    // 治本：把断连从 ~QObject 提前到析构体第一行——
-    //  1) disconnect() 断开所有 receiver=this 的连接（后续 emit 不再进 lambda）；
-    //  2) removePostedEvents(this) 清掉 pending 的 queued dataUpdated 事件。
-    // 两者都在任何成员析构之前执行，窗口封死。
+    // 析构序：成员逆序，_connectivity（332 行）先于 _models（330 行）析构。
+    // 必须在任何成员析构之前断开"节点 → this"的全部连接并清掉 pending 事件：
+    // _models 析构 delete 节点时，节点内部会 emit（如 LTC 析构 stopProcessing
+    // → processingStatusChanged → dataUpdated）打回图模型，若连接还在，
+    // lambda 会遍历已析构的 _connectivity → AV。
+    // 注意 Qt 无参 disconnect() 是 sender 视角，断不动"别人发给我"的连接，
+    // 必须逐节点 disconnect(receiver)。
+    for (auto &kv : _models) {
+        if (kv.second) {
+            kv.second->disconnect(this);
+        }
+    }
     QCoreApplication::removePostedEvents(this);
-    disconnect();
 }
 
 std::unordered_set<NodeId> CustomDataFlowGraphModel::allNodeIds() const
@@ -106,10 +109,8 @@ NodeId CustomDataFlowGraphModel::addNode(QString const nodeType)
         if (auto derived = dynamic_cast<AbstractDelegateModel*>(model.get())) {
             derived->onModelReady();
         }
-        // 【崩溃修复 2026-12-04】关闭/换工程时 worker 线程的 queued dataUpdated
-        // 事件可能在图模型析构后执行（removePostedEvents 与投递竞态），裸捕获
-        // this 已悬空 → connections() 遍历已 free 的 _connectivity → 0xC0000005。
-        // QPointer 守护：this 析构后 guard 自动置空，lambda 判空即返回。
+        // QPointer 守护：worker 线程的 queued dataUpdated 可能在图模型析构
+        // 后（或析构进行中）执行，裸捕获 this 会悬空；guard 判空即返回。
         QPointer<CustomDataFlowGraphModel> guard(this);
         connect(model.get(),
                 &NodeDelegateModel::dataUpdated,
@@ -1009,7 +1010,7 @@ void CustomDataFlowGraphModel::loadNode(QJsonObject const &nodeJson)
     std::unique_ptr<NodeDelegateModel> model = _registry->create(delegateModelName);
 
     if (model) {
-        // 【崩溃修复 2026-12-04】同 addNode：QPointer 守护防析构后 queued 事件执行
+        // QPointer 守护，同 addNode
         QPointer<CustomDataFlowGraphModel> guard(this);
         connect(model.get(),
                 &NodeDelegateModel::dataUpdated,
