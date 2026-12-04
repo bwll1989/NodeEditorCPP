@@ -45,6 +45,9 @@ public:
     void write(const float* interleaved, std::uint32_t frames) override;
     void close() override;
     void flush() override;
+    /// 输出音量 [0,1]（PA 回调拉取侧逐样本乘——即调即生效，延迟 ≈ 环水位
+    /// 60ms；write 侧环内历史样本不改写，音量切换无爆音台阶）。
+    void setVolume(float v) override;
     const char* name() const override {
         return name_.empty() ? "portaudio" : name_.c_str();
     }
@@ -73,10 +76,13 @@ private:
     std::unique_ptr<PcmRing> ring_;      ///< 混音拍 → PA 回调线程交接带
     void*               stream_   = nullptr; ///< PaStream*（避免 pa 头泄入本头）
     bool                pa_inited_ = false;   ///< Pa_Initialize 配对标记
-    std::uint32_t       buf_frames_ = 0;      ///< 目标设备缓冲（帧，≈200ms）
+    std::uint32_t       buf_frames_ = 0;      ///< 高水位（帧，120ms；裁齐目标 = 一半）
     std::uint64_t       underruns_  = 0;      ///< 回调拉取时环欠载次数
     std::uint64_t       overflows_  = 0;      ///< write 推入时环溢出丢帧累计
     std::uint64_t       late_drops_ = 0;      ///< P4 水位裁齐累计丢帧（漂移纠偏）
+    /// 输出音量 [0,1]（setVolume 网页/启动配置写，PA 回调线程读——原子；
+    /// 回调内 load 一次逐样本乘，relaxed 足够：音量切换晚一拍无感知）
+    std::atomic<float>  volume_{1.0f};
 };
 
 } // namespace ms

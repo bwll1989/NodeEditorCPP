@@ -78,6 +78,11 @@ public:
     void setPreviewRenderer(PreviewRenderer* r);
     /// 外部数据变更后刷新（重绘；拖动路径内部已自刷，无需调用）
     void refresh();
+    /// 【预览纹理内容键失效 2026-12-03】素材表变化路径调用（导入/删除/
+    /// 同 id 换文件——与 PreviewRenderer::clearMediaCache 同步触发）：
+    /// 3D 贴图层全部内容键清空，下次 paint 全量重传。防 checksum 缺失
+    /// 场景的同 id 换素材误命中旧帧（画面冻结）。gl3d_ 未创建 = 零操作。
+    void invalidatePreviewTextures();
 
     /// 【方案 A auto-key·画布编辑】（2026-11-06"打过 K 帧后画布拖不动"
     /// 修复；2026-11-09 v3 三维打包升级）：prop 已有 tween 通道 → 新值写入
@@ -545,6 +550,15 @@ private:
     QTimer*  ui_timer_    = nullptr;
     QImage   latest_frame_;          ///< 最近拉到的合成帧（paint 直接画）
     qint64   latest_frame_key_ = 0;  ///< 帧变化检测（QImage::cacheKey）
+    /// 【泵档位自适应 2026-12-03】当前泵周期档位（33 全速 / 150 待机）：
+    /// 播放中 / 场景含 Live 素材 / PreviewRenderer 活动窗内（seek/编辑/
+    /// resize 后 500ms）→ 33ms；暂停静置且无 Live → 150ms（30Hz 空唤醒
+    /// 省电——拉高系统定时器分辨率阻止 CPU 深睡的主因之一）。档位变化
+    /// 才 setInterval（tick 内幂等判定）。
+    int      pull_interval_    = 33;
+    /// 场景是否含 Live 素材（泵降频豁免——Live 恒 30fps 提交依赖泵节拍，
+    /// 与 PreviewRenderer::pump 内 has_live 口径一致）
+    bool     hasLiveAsset() const;
     /// 最近帧的内容域（画布坐标；预览虚拟屏=内容包围盒，起点可为负——
     /// 负坐标素材/出画布屏幕也进域）。贴图矩形 = 域经 fit 映射到控件；
     /// 与 latest_frame_ 同源更新（pull 一并带出）
@@ -557,6 +571,14 @@ private:
     /// 姿态画面）。惰性创建于首个有贴图的面片（上下文 current 时）；
     /// MS_CANVAS_GL3D=0 会话级禁用（QPainter 原路径兜底）
     std::unique_ptr<Canvas3DGl> gl3d_;
+    /// 【P1-3 标注层分离 2026-12-03】静态标注烘焙缓存（视口底 + 地面网格
+    /// + 三轴参照线）：键 = 相机全参数（scale/tx/tz + yaw/pitch——orbit 现
+    /// 屏蔽恒 0，纳入键防恢复 orbit 后旧缓存失真）、视口尺寸 ×dpr、画布
+    /// 尺寸——键命中逐帧一次 drawImage blit（播放期零标注光栅化）；键失配
+    ///（拖视图/缩放/resize/画布尺寸变化）才重建。cue 边框/标签/display 框/
+    /// 选中/gizmo/吸附线依赖场景与交互状态，留动态层每帧薄画（数量小）。
+    QImage    view3d_bg_cache_;
+    quint64   view3d_bg_key_  = 0;  ///< 烘焙键（失配 = 重建）
     Selection sel_;            // 当前选中
     /// 撤销历史（不拥有；setTimelineAdapter 时自适配器取，适配器值成员）
     SceneHistory* hist_ = nullptr;

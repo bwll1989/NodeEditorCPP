@@ -441,12 +441,14 @@ std::shared_ptr<const Scene> SceneAssembler::adoptForStandalone(
     // ---- Display 输出校色搬运（2026-11-20 Display 级 RGB 增益 + Gamma）----
     // 场景 screens 即将被虚拟屏替换——绑定本机（player_id 匹配）的 Display
     // 校色若不搬运会静默丢失（Editor 对话框调的增益到 display 全无效果）。
-    // 取 player_id 匹配的首个 screen 的校色四字段搬到虚拟屏；几何
+    // 取 player_id 匹配的首个 screen 的校色字段搬到虚拟屏；几何
     // （x/y/w/h/rotation/rot_*）不搬运——单机渲染恒全画布取景（历史行为）。
+    // 亮度（2026-12-03 Display 级）同批搬运——漏搬 = display 端亮度失效。
     for (const auto& os : src.screens) {
         if (os.player_id != player_id) continue;
         for (int i = 0; i < 3; ++i) scr.rgb_gain[i] = os.rgb_gain[i];
-        scr.gamma = os.gamma;
+        scr.gamma      = os.gamma;
+        scr.brightness = os.brightness;
         break;
     }
     s.screens.clear();

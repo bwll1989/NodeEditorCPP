@@ -35,6 +35,10 @@ void AudioEngine::flushOutput() {
     if (out_) out_->flush();
 }
 
+void AudioEngine::setOutputVolume(float v) {
+    if (out_) out_->setVolume(v);
+}
+
 // ---------------------------------------------------------------------------
 // start / stop：混音会话生命周期
 // ---------------------------------------------------------------------------

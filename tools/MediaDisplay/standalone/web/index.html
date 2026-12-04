@@ -16,7 +16,9 @@
     <link rel="icon" href="favicon.ico?v=2" type="image/x-icon">
     <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="stylesheet" href="lib/vis-timeline-graph2d.min.css">
-<link rel="stylesheet" href="style.css">
+<!-- ?v=2 破缓存：2026-12-04 音量滑杆样式修复（range 归零 padding/边框）——
+     浏览器对 CSS 缓存激进，换样式时递增版本号强制重新拉取 -->
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <!-- 全局 JS 错误条（在 #app 之外：Vue 自身崩溃时也要可见；headless 排障） -->
@@ -337,6 +339,15 @@
             <label>{{ t("窗宽") }}<input v-model.number="st.display.window_w" type="number" step="10"></label>
             <label>{{ t("窗高") }}<input v-model.number="st.display.window_h" type="number" step="10"></label>
           </div>
+          <!-- 输出音量（2026-12-04）：display 音频输出线性增益 0~1。拖动
+               松手即局部 PUT 实时生效（PA 回调拉取侧乘增益，无需重启）；
+               「保存设置」全量提交时同键落盘（双通道幂等——重启后按 ini
+               audio_volume 恢复本次设定） -->
+          <label class="inline" :title="t('display 音频输出音量：拖动松手立即生效（无需重启）；0%=静音，100%=默认')">
+            {{ t("输出音量") }}<input type="range" min="0" max="1" step="0.05"
+              v-model.number="st.display.audio_volume" @change="applyVolume"
+              style="width:9em">
+            <b>{{ volumePct }}%</b></label>
         </fieldset>
 
         <!-- ============ 独立模式（仅 standalone 运行中可编辑） ============ -->

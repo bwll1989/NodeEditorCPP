@@ -50,6 +50,7 @@
 
 #include "SceneCanvasWidget.hpp"
 
+#include <cstring> // std::memcpy（烘焙键 double 位模式散列）
 #include <QContextMenuEvent>
 #include <QDebug>
 #include <QDialog>
@@ -367,6 +368,23 @@ SceneCanvasWidget::SceneCanvasWidget(QWidget* parent) : QOpenGLWidget(parent) {
     pull_timer_->setTimerType(Qt::PreciseTimer); // 拉帧泵不许粗化（跳帧修复）
     connect(pull_timer_, &QTimer::timeout, this, [this] {
         if (!preview_ || !scene_) return;
+        // 【泵档位自适应 2026-12-03】播放中 / 场景含 Live（Live 恒 30fps
+        // 提交依赖泵节拍——PreviewRenderer::pump 内 has_live 同口径）/
+        // PreviewRenderer 活动窗内（play/stop/seekTo/invalidate/尺寸变化
+        // 各自 touch，500ms 窗）→ 33ms 全速；暂停静置且无 Live → 150ms
+        // 待机（暂停态 pump 零提交 + pull 帧判重，唯剩 30Hz 空唤醒——
+        // PreciseTimer 拉高系统定时器分辨率阻止 CPU 深睡，降档即消）。
+        // seek/编辑经 touchActivity 解禁，活动后下一拍即回全速（≤150ms
+        // 内画面跟上；播放头拖动的暂停态首帧延迟同量级，可接受）。
+        {
+            const bool active = preview_->playing() || hasLiveAsset() ||
+                                preview_->msSinceActivity() < 500;
+            const int want = active ? 33 : 150;
+            if (want != pull_interval_) {
+                pull_interval_ = want;
+                pull_timer_->setInterval(want);
+            }
+        }
         const QRectF cr   = canvasRect();
         const double dpr  = devicePixelRatioF();
         // 【合成降采样】目标合成尺寸 = 内容域控件映射的设备像素（fit 显示
@@ -602,6 +620,23 @@ void SceneCanvasWidget::refresh() {
     // 不到"同指针内容已变"，画布会一直显示旧帧。
     if (preview_) preview_->invalidate();
     update();
+}
+
+void SceneCanvasWidget::invalidatePreviewTextures() {
+    // 【纹理内容键失效 2026-12-03】素材表变化路径（导入/删除/同 id 换
+    // 文件——与 PreviewRenderer::clearMediaCache 同步触发）。gl3d_ 惰性
+    // 创建（首个 GL 贴画面片时），未创建 = 尚无任何纹理 = 零操作。
+    if (gl3d_) gl3d_->invalidateContentKeys();
+}
+
+bool SceneCanvasWidget::hasLiveAsset() const {
+    // 泵降频豁免判定：场景任一素材为 Live 即保持全速泵（与
+    // PreviewRenderer::pump 内 has_live 遍历口径一致——暂停态 Live 恒
+    // 提交依赖 33ms 泵节拍，降频会把 Live 预览拖到 ~7fps）
+    if (!scene_) return false;
+    for (const auto& a : scene_->assets)
+        if (a.kind == AssetKind::Live) return true;
+    return false;
 }
 
 void SceneCanvasWidget::highlight(int kind, int a, int b) {
@@ -900,12 +935,14 @@ void SceneCanvasWidget::openScreenProperty(int screen_idx) {
     const std::string old_pid = scr.player_id;
     // warp 取消还原基准（实时预览：编辑中会先写工作副本）
     const ScreenWarp warp_backup = scr.warp;
-    // 几何取消还原基准（同 warp 语义——取消时还原十一字段：几何八字段
-    // 含屏姿态 + 输出校色四字段 2026-11-20）。std::array 便于值捕获进
-    // 非模态结果槽（C 数组不可捕获）。
-    const std::array<double, 11> geo_backup = {
+    // 几何取消还原基准（同 warp 语义——取消时还原十二字段：几何七字段
+    // x/y/w/h/rotation/rot_x/rot_y + 输出校色五字段（亮度/RGB 增益×3/
+    // gamma，2026-11-20/亮度 2026-12-03）。std::array 便于值捕获进非模态
+    // 结果槽（C 数组不可捕获）。
+    const std::array<double, 12> geo_backup = {
         scr.x, scr.y, scr.w, scr.h, scr.rotation,
         scr.rot_x, scr.rot_y,
+        scr.brightness,
         scr.rgb_gain[0], scr.rgb_gain[1], scr.rgb_gain[2], scr.gamma};
 
     // 登记执行体（OK 对账用；2026-11-17 绑定简化为纯确认制）：prev_pid
@@ -971,6 +1008,7 @@ void SceneCanvasWidget::openScreenProperty(int screen_idx) {
                 s.rotation = g.rotation;
                 // s.z 不拷贝（2026-11-18 层级行退役——对话框不再提供 z）
                 s.rot_x = g.rot_x; s.rot_y = g.rot_y;
+                s.brightness = g.brightness;
                 for (int i = 0; i < 3; ++i) s.rgb_gain[i] = g.rgb_gain[i];
                 s.gamma = g.gamma;
                 break;
@@ -1051,19 +1089,21 @@ void SceneCanvasWidget::openScreenProperty(int screen_idx) {
                         s.w != geo_backup[2] || s.h != geo_backup[3] ||
                         s.rotation != geo_backup[4] ||
                         s.rot_x != geo_backup[5] || s.rot_y != geo_backup[6] ||
-                        s.rgb_gain[0] != geo_backup[7] ||
-                        s.rgb_gain[1] != geo_backup[8] ||
-                        s.rgb_gain[2] != geo_backup[9] ||
-                        s.gamma != geo_backup[10];
+                        s.brightness != geo_backup[7] ||
+                        s.rgb_gain[0] != geo_backup[8] ||
+                        s.rgb_gain[1] != geo_backup[9] ||
+                        s.rgb_gain[2] != geo_backup[10] ||
+                        s.gamma != geo_backup[11];
                     if (warp_changed) s.warp = warp_backup;
                     if (geo_changed) {
                         s.x = geo_backup[0]; s.y = geo_backup[1];
                         s.w = geo_backup[2]; s.h = geo_backup[3];
                         s.rotation = geo_backup[4];
                         s.rot_x = geo_backup[5]; s.rot_y = geo_backup[6];
+                        s.brightness = geo_backup[7];
                         for (int i = 0; i < 3; ++i)
-                            s.rgb_gain[i] = geo_backup[7 + i];
-                        s.gamma = geo_backup[10];
+                            s.rgb_gain[i] = geo_backup[8 + i];
+                        s.gamma = geo_backup[11];
                     }
                     if (warp_changed || geo_changed) refreshViews();
                     break;
@@ -2397,6 +2437,20 @@ void SceneCanvasWidget::paintGL() {
 // ---------------------------------------------------------------------------
 // 【Display 面片贴图 2026-11-18 → 退役 2026-11-20 用户定案】曾把
 // GpuDeliver 逐项交付合成"全局 Eye 总画面" QImage，供 3D 视口屏幕面片
+// 【P1-3 标注层分离 2026-12-03】烘焙键散列（位模式 + boost 式混合——
+// 覆盖静态标注层全部输入：相机三参/视口尺寸/dpr/画布尺寸）
+namespace {
+inline quint64 msHashMix(quint64 h, quint64 v) {
+    h ^= v + 0x9E3779B97F4A7C15ull + (h << 6) + (h >> 2);
+    return h;
+}
+inline quint64 msHashBits(double v) {
+    quint64 u = 0;
+    std::memcpy(&u, &v, sizeof u);
+    return u;
+}
+} // namespace
+
 void SceneCanvasWidget::paintGL3D(
         const std::vector<PreviewRenderer::DeliverItem>& items,
         int comp_w, int comp_h, const QRectF& dom) {
@@ -2416,18 +2470,20 @@ void SceneCanvasWidget::paintGL3D(
         cam3d_.scale = (fs > 0 ? fs : 1.0) * view3d_zoom_;
     }
 
-    // ---- 1. 视口底 ----------------------------------------------------------
-    p.fillRect(rect(), QColor(0x2B, 0x2B, 0x2B));
+    // ---- 1. 视口底（P1-3 静态标注烘焙：底色+网格+三轴 → 缓存 blit）---------
+    // 无场景瞬态不走缓存（低频；网格反投影依赖 scene_ 画布尺寸）
     if (!scene_) {
+        p.fillRect(rect(), QColor(0x2B, 0x2B, 0x2B));
         p.setPen(QColor(0x90, 0x90, 0x90));
         p.drawText(rect(), Qt::AlignCenter,
                    tr("无场景（加载 .scene 文件后显示预览）"));
         return;
     }
 
-    // ---- 2. 地面网格 + 三轴参照线 ------------------------------------------
+    // ---- 2. 地面网格 + 三轴参照线（烘焙层）----------------------------------
     // 可见地面范围：视口四角反投影到地面（h=0）取包围盒。低俯仰时远角
     // 反投影发散到极远——钳到注视点周围有限域（画布对角 ×30 + 5000）。
+    // （gx/gz 每帧现算：吸附参考线（段6）同消费；纯相机函数，微秒级）
     const auto clampG = [this](const QPointF& q) {
         const double diag =
             std::sqrt(scene_->canvas_w * (double)scene_->canvas_w +
@@ -2450,22 +2506,65 @@ void SceneCanvasWidget::paintGL3D(
     while (step * cam3d_.scale < 24.0) step *= 5.0;
     while (step * cam3d_.scale > 160.0 && step > 1.0) step /= 5.0;
 
-    p.setPen(QPen(QColor(0x3A, 0x3A, 0x3A), 1)); // 网格（略亮于视口底）
-    p.setBrush(Qt::NoBrush);
-    const int i0 = (int)std::floor(gx0 / step), i1 = (int)std::ceil(gx1 / step);
-    const int j0 = (int)std::floor(gz0 / step), j1 = (int)std::ceil(gz1 / step);
-    if ((i1 - i0) + (j1 - j0) < 400) { // 极端缩放下放弃细网格（防卡顿）
-        for (int i = i0; i <= i1; ++i)
-            p.drawLine(project3(i * step, 0, gz0), project3(i * step, 0, gz1));
-        for (int j = j0; j <= j1; ++j)
-            p.drawLine(project3(gx0, 0, j * step), project3(gx1, 0, j * step));
+    // 【烘焙缓存】键 = 静态层全部输入（缺一即画面失真）：视口尺寸/dpr、
+    // 相机绝对比例与注视点（拖视图/缩放每帧变）、相机姿态 yaw/pitch
+    //（orbit 现已屏蔽恒 0——纳入键是防御：恢复 orbit 后旧缓存即失真）、
+    // 画布尺寸（范围钳制）。命中 = 一次 drawImage blit（播放期逐帧零
+    // 线段光栅化——原每帧最多数百条 drawLine 是 3D 视口播放期 QPainter
+    // 负载大头）。
+    quint64 bg_key = quint64(quint32(width())) ^ (quint64(quint32(height())) << 32);
+    bg_key = msHashMix(bg_key, msHashBits(cam3d_.scale));
+    bg_key = msHashMix(bg_key, msHashMix(msHashBits(cam3d_.tx),
+                                         msHashBits(cam3d_.tz)));
+    bg_key = msHashMix(bg_key, msHashMix(msHashBits(cam3d_.yaw_deg),
+                                         msHashBits(cam3d_.pitch_deg)));
+    bg_key = msHashMix(bg_key, msHashMix(msHashBits(scene_->canvas_w),
+                                         msHashBits(scene_->canvas_h)));
+    bg_key = msHashMix(bg_key, quint64(quint32(devicePixelRatioF() * 64.0)));
+    const auto drawStaticGround = [&](QPainter& g) {
+        g.setRenderHint(QPainter::Antialiasing, true);
+        g.setPen(QPen(QColor(0x3A, 0x3A, 0x3A), 1)); // 网格（略亮于视口底）
+        g.setBrush(Qt::NoBrush);
+        const int i0 = (int)std::floor(gx0 / step),
+                  i1 = (int)std::ceil(gx1 / step);
+        const int j0 = (int)std::floor(gz0 / step),
+                  j1 = (int)std::ceil(gz1 / step);
+        if ((i1 - i0) + (j1 - j0) < 400) { // 极端缩放下放弃细网格（防卡顿）
+            for (int i = i0; i <= i1; ++i)
+                g.drawLine(project3(i * step, 0, gz0),
+                           project3(i * step, 0, gz1));
+            for (int j = j0; j <= j1; ++j)
+                g.drawLine(project3(gx0, 0, j * step),
+                           project3(gx1, 0, j * step));
+        }
+        // 三轴参照线（Blender 配色语义：红=X、绿=Y）——蓝高度轴已随 2D 化
+        // 退役（2026-11-20：pos_z 恒 0，竖直轴无空间语义可示）
+        g.setPen(QPen(QColor(0xA8, 0x52, 0x52), 1.4));
+        g.drawLine(project3(gx0, 0, 0), project3(gx1, 0, 0)); // 画布 x 轴
+        g.setPen(QPen(QColor(0x52, 0xA0, 0x5E), 1.4));
+        g.drawLine(project3(0, 0, gz0), project3(0, 0, gz1)); // 画布 y 轴
+    };
+    if (view3d_bg_key_ != bg_key || view3d_bg_cache_.isNull()) {
+        const QSize px = size() * devicePixelRatioF();
+        if (px.isEmpty()) { // 视口未成形（首帧/最小化）：直接画底色防御
+            p.fillRect(rect(), QColor(0x2B, 0x2B, 0x2B));
+            view3d_bg_key_ = 0; // 视口成形后重建
+        } else {
+            if (view3d_bg_cache_.size() != px) {
+                view3d_bg_cache_ = QImage(px, QImage::Format_RGB32);
+                view3d_bg_cache_.setDevicePixelRatio(devicePixelRatioF());
+            }
+            view3d_bg_cache_.fill(QColor(0x2B, 0x2B, 0x2B));
+            {
+                QPainter q(&view3d_bg_cache_);
+                drawStaticGround(q);
+            }
+            view3d_bg_key_ = bg_key;
+            p.drawImage(QPointF(0, 0), view3d_bg_cache_);
+        }
+    } else {
+        p.drawImage(QPointF(0, 0), view3d_bg_cache_);
     }
-    // 三轴参照线（Blender 配色语义：红=X、绿=Y）——蓝高度轴已随 2D 化
-    // 退役（2026-11-20：pos_z 恒 0，竖直轴无空间语义可示）
-    p.setPen(QPen(QColor(0xA8, 0x52, 0x52), 1.4));
-    p.drawLine(project3(gx0, 0, 0), project3(gx1, 0, 0)); // 画布 x 轴（世界 X）
-    p.setPen(QPen(QColor(0x52, 0xA0, 0x5E), 1.4));
-    p.drawLine(project3(0, 0, gz0), project3(0, 0, gz1)); // 画布 y 轴（世界 Z）
 
     // ---- 3.（舞台矩形已删——2026-11-05 用户定案：整个 xy 平面就是画布，
     //      画布边界矩形没有空间语义；地面网格 + 三轴即全部参照物）--------------
@@ -2794,6 +2893,13 @@ void SceneCanvasWidget::paintGL3D(
                         td.width  = pr.it->frame.width();
                         td.height = pr.it->frame.height();
                     }
+                    // 【内容键 2026-12-03 纹理脏检查】交付项自带的 (素材内容
+                    // 身份, 源帧 pts) 透传给贴图层——同一交付帧的重复 paint
+                    // （拖视图/缩放/标注重绘）键命中零上传；视频新帧 pts 变化
+                    // 正常上传；Live/Text（pts≤0）豁免恒传。指针生命周期 =
+                    // DeliverItem（本帧绘制结束前有效），drawClipFace 同步消费。
+                    td.ck_asset = pr.it->content_key.c_str();
+                    td.ck_pts   = pr.it->src_pts_us;
                     const double qx[4] = {pr.quad[0].x(), pr.quad[1].x(),
                                           pr.quad[2].x(), pr.quad[3].x()};
                     const double qy[4] = {pr.quad[0].y(), pr.quad[1].y(),

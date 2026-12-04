@@ -501,6 +501,7 @@ void PlayerRuntime::startRenderThread() {
     rcfg.standby_provider = cfg_.standby_provider; // 待机卡地址行透传（2026-11-22）
     rcfg.audio_enable  = cfg_.audio_enable; // P3：音频输出（随渲染拍）
     rcfg.audio_device  = cfg_.audio_device; // 音频设备（空=默认）
+    rcfg.audio_volume  = cfg_.audio_volume; // 启动音量（2026-12-04 设置项）
     // 【素材同步 OSD 2026-11-16】原子量采样注入（零锁）——active 期间
     // GL 输出画面底部叠"Syncing assets n/m · xx%"，就绪后自动消失
     rcfg.asset_osd_provider = [this]() {

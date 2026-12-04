@@ -92,6 +92,10 @@ public:
     /// 按旧内容继续出声，跳转后串音/音画错位）。无输出时空操作。
     /// 实现体在 .cpp（本头只前置声明 IAudioOutput）。
     void flushOutput();
+    /// 输出音量 [0,1]（2026-12-04 display 网页设置项；透传输出实现——
+    /// AudioOut 在 PA 回调拉取侧应用即调即生效；Null 等默认空实现零成本）。
+    /// 实现体在 .cpp（out_ 前置声明不解引用）。
+    void setOutputVolume(float v);
 
     /// 开始/停止混音会话（spec 决定混音域；stop 后 mix 调用被忽略）
     bool start(const AudioSpec& spec);

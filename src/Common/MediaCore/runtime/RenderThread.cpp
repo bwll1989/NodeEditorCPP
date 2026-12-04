@@ -276,6 +276,11 @@ RenderThread::RenderThread(Config cfg, SceneProvider scene_fn,
                         cfg_.player_id.c_str(),
                         audio_engine_->outputName());
         }
+        // 启动音量（2026-12-04 display 设置项）：配置默认 1.0 = 逐位
+        // 历史行为；≠1 时输出实现按 [0,1] 增益应用（实时调音走
+        // setAudioVolume，HTTP 线程直调）。
+        if (audio_engine_ && cfg_.audio_volume != 1.0f)
+            audio_engine_->setOutputVolume(cfg_.audio_volume);
     }
 }
 
@@ -287,6 +292,16 @@ RenderThread::~RenderThread() { stop(); }
 void RenderThread::setMpcdiWarp(std::shared_ptr<const WarpSpec> warp) {
     std::lock_guard<std::mutex> lock(mpcdi_mu_);
     mpcdi_warp_ = std::move(warp);
+}
+
+// ---------------------------------------------------------------------------
+// 音频输出音量（HTTP 线程 → 渲染线程资产；原子透传，无锁）
+// ---------------------------------------------------------------------------
+void RenderThread::setAudioVolume(float v) {
+    // audio_engine_ 在构造期装配（构造完成后指针恒定）——构造期内无
+    // 并发写，此处裸判空安全；未装配（audio_enable=false/初始化失败）
+    // 静默忽略（音量无接收方）。
+    if (audio_engine_) audio_engine_->setOutputVolume(v);
 }
 
 std::shared_ptr<const WarpSpec> RenderThread::mpcdiWarp() const {

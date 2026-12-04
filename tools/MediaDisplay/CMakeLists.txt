@@ -84,6 +84,36 @@ target_link_libraries(FlowDisplay
 target_include_directories(FlowDisplay PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}")
 
+# ---- FlowDisplayBench：显示端性能基准（2026-12-03 硬件选型依据）-------------
+#  显示端播放功能全链基准测试：CPU（HapDecode/Snappy 解压/sws 转换/帧发布
+#  拷贝，与 FfmpegMediaSource 同款调用）+ GPU（GlContextWGL 隐藏窗口 +
+#  GlRenderer 同款着色器/混合/压缩纹理上传与离屏合成）。输出 CPU/GPU 评分
+#  与硬件选型场景判定（控制台 + bench_result.json；退出码可脚本判定）。
+#  零 MediaCore 依赖（部署机无 protobuf/Poco 负担，单 exe 即可评估硬件）；
+#  复用 hap_codec（HapEncode 现场造真实比特流）与 FFmpeg swscale。
+add_executable(FlowDisplayBench
+    bench/BenchMain.cpp    # 入口：参数/CPU 信息/评分汇总/JSON 报告
+    bench/BenchCpu.cpp     # CPU 组：HAP 解码(串行/4路/8路/4K)+sws+发布拷贝
+    bench/BenchGpu.cpp     # GPU 组：DXT/RGBA 上传 + 离屏多层合成
+    GlLoader.cpp           # GL 函数表（与 FlowDisplay 同源）
+    GlContextWGL.cpp       # 隐藏窗口 GL 上下文（bench 离屏测试宿主）
+    # 真实 .fap 素材解码基准（--fap 模式）：FapReader 与播放端同源，
+    # 头文件无外部依赖、实现仅依赖 header-only 的 runtime/AssetPath.hpp
+    "${CMAKE_SOURCE_DIR}/src/Common/MediaCore/fap/FapReader.cpp"
+)
+set_target_properties(FlowDisplayBench PROPERTIES
+    CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin/display")
+# 控制台子系统（默认）——终端直跑收 stdout；结果另落 bench_result.json。
+target_link_libraries(FlowDisplayBench PRIVATE
+    hap_codec              # HapEncode/HapDecode（与解码路径同源实现）
+    opengl32               # GL 1.1 经典函数；1.2+ 经 GlLoader
+    "${FFMPEG_LIB_DIRS}/swscale.lib"   # sws_scale（软解转换链同源）
+    "${FFMPEG_LIB_DIRS}/avutil.lib")
+target_include_directories(FlowDisplayBench PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}"
+    "${CMAKE_SOURCE_DIR}/src/Common/MediaCore")  # platform/ConsoleUtf8.hpp
+
 # ---- CUDA Toolkit 可选探测（③阶段 0 拷贝；QUIET=缺失不致命）--------------
 # 找到 → MS_HAS_CUDA 编译启用完整 interop 实现 + cudart_static 静态链接
 #（运行机只需显卡驱动，无 cudart DLL 部署负担）；找不到 → 桩实现，

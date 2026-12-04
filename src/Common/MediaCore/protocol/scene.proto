@@ -403,6 +403,16 @@ message Screen {
   repeated double rgb_gain = 13; // R/G/B 线性增益（定长 3，走 corner 先例：
                                  // 全默认省略；不足/超出按 1 补齐/截断）
   double gamma = 14;             // 伽马指数（1.0 = 不校正）
+  // ---- 亮度（2026-12-03 Display 级）----
+  // 整屏线性亮度乘数 [0,2]（1=不变，0=全黑，>1 提亮）。ScreenMapper 合成
+  // 时乘进 rgb_gain（数学上=三通道同值增益，渲染端零感知）。
+  // 【optional 2026-12-04 修"亮度不保存"】：隐式标量缺席=0 会与合法值
+  // 0（全黑）混淆——.show JSON 的 always_print_fields_with_no_presence
+  // 把未写的 1.0 打成 "brightness":0，重开即全黑（2026-12-04 用户报障）。
+  // 改 optional（显式 presence）：写端非 1 才 set（wire 兼容旧版），读端
+  // has()==false = 1；0=全黑经 set(0) 可表达。gamma 不中招纯因"≤0 钳 1"
+  // 的读端收口恰好把缺席 0 归位；brightness 的 0 是合法值故必须 presence。
+  optional double brightness = 15; // 整屏亮度乘数（1.0 = 不调整；缺席 = 1）
 }
 
 // ---------------------------------------------------------------------------

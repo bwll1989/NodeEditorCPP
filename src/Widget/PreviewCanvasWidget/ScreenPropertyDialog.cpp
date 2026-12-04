@@ -127,13 +127,24 @@ ScreenPropertyDialog::ScreenPropertyDialog(Screen& screen,
     // 【2026-11-18 定案】层级 z 行移除：Screen = 取景窗，无叠放语义
     //（模型字段已随 2026-11-20 清理删除；多屏重叠命中序 = 场景追加序）。
 
-    // ---- 输出校色（2026-11-20 Display 级 RGB 增益 + Gamma）--------------
-    // 本屏输出环节的最终校色：素材采样后逐通道乘增益，gamma≠1 再
-    // pow(c,1/γ)。与片段级（片段属性面板 rgb_gain/gamma 行）在解算层
-    // 合成（增益相乘、gamma 相乘）。1=默认（逐位历史行为）；gain=0 =
+    // ---- 输出校色（2026-11-20 Display 级 RGB 增益 + Gamma；2026-12-03
+    //      追加亮度）--------------------------------------------------------
+    // 本屏输出环节的最终校色：素材采样后逐通道乘增益（亮度乘数合入增益），
+    // gamma≠1 再 pow(c,1/γ)。与片段级（片段属性面板 rgb_gain/gamma 行）在
+    // 解算层合成（增益相乘、gamma 相乘）。1=默认（逐位历史行为）；gain=0 =
     // 该通道压黑；>1 提亮。实时链与几何字段同构（变化即下发）。
     auto* grade_box = new QGroupBox(tr("输出校色"), this);
     auto* grade_form = new QFormLayout(grade_box);
+
+    // 亮度（2026-12-03 Display 级）：整屏线性乘数——最常用的整屏调整放首行。
+    // 独立字段不经 R/G/B 三旋钮（互不干扰），ScreenMapper 端乘进合成增益。
+    brightness_ = new FloatDragValueWidget(grade_box);
+    brightness_->setRange(0.0, 2.0);
+    brightness_->setDecimals(2);
+    brightness_->setSingleStep(0.05);
+    brightness_->setValue(screen.brightness);
+    brightness_->setToolTip(tr("整屏亮度乘数：1.0=不变，0=全黑，>1 提亮\n"
+                               "（采样值 × 亮度后与 R/G/B 增益合成）。"));
 
     gain_r_ = new FloatDragValueWidget(grade_box);
     gain_r_->setRange(0.0, 2.0);
@@ -164,6 +175,7 @@ ScreenPropertyDialog::ScreenPropertyDialog(Screen& screen,
     gamma_->setToolTip(tr("伽马指数：1.0=不校正；<1 画面变亮，>1 画面变暗\n"
                           "（c' = c^(1/γ)——补正显示端物理屏伽马偏差）。"));
 
+    grade_form->addRow(tr("亮度："), brightness_);
     grade_form->addRow(tr("R 增益："), gain_r_);
     grade_form->addRow(tr("G 增益："), gain_g_);
     grade_form->addRow(tr("B 增益："), gain_b_);
@@ -190,7 +202,8 @@ ScreenPropertyDialog::ScreenPropertyDialog(Screen& screen,
         g.rotation = rotation_->value();
         g.rot_x    = rot_x_->value();
         g.rot_y    = rot_y_->value();
-        // 输出校色（2026-11-20）：与几何字段同链实时下发
+        // 输出校色（2026-11-20；亮度 2026-12-03）：与几何字段同链实时下发
+        g.brightness = brightness_->value();
         g.rgb_gain[0] = gain_r_->value();
         g.rgb_gain[1] = gain_g_->value();
         g.rgb_gain[2] = gain_b_->value();
@@ -205,6 +218,7 @@ ScreenPropertyDialog::ScreenPropertyDialog(Screen& screen,
     connect(rotation_, &FloatDragValueWidget::valueChanged, this, emitGeometryLive);
     connect(rot_x_,    &FloatDragValueWidget::valueChanged, this, emitGeometryLive);
     connect(rot_y_,    &FloatDragValueWidget::valueChanged, this, emitGeometryLive);
+    connect(brightness_, &FloatDragValueWidget::valueChanged, this, emitGeometryLive);
     connect(gain_r_,   &FloatDragValueWidget::valueChanged, this, emitGeometryLive);
     connect(gain_g_,   &FloatDragValueWidget::valueChanged, this, emitGeometryLive);
     connect(gain_b_,   &FloatDragValueWidget::valueChanged, this, emitGeometryLive);
@@ -289,10 +303,10 @@ void ScreenPropertyDialog::syncFrom(const Screen& s) {
     // 【2026-11-25 双向联动·画布→弹窗】QSignalBlocker 包住全部 setValue：
     // 控件值变化不发 valueChanged → 不触发 geometry_live_ → 不会把画布
     // 会话刚写入的同一批值再回写场景（拖动会话每拍调用，回环 = 值抖动
-    // + 下发风暴）。几何八字段 + 输出校色四字段全量刷。
+    // + 下发风暴）。几何八字段 + 输出校色五字段全量刷。
     const QSignalBlocker b1(x_), b2(y_), b3(w_), b4(h_), b5(rotation_),
-        b6(rot_x_), b7(rot_y_), b8(gain_r_), b9(gain_g_), b10(gain_b_),
-        b11(gamma_);
+        b6(rot_x_), b7(rot_y_), b12(brightness_), b8(gain_r_), b9(gain_g_),
+        b10(gain_b_), b11(gamma_);
     x_->setValue(s.x);
     y_->setValue(s.y);
     w_->setValue(s.w > 0 ? s.w : 1.0);
@@ -300,6 +314,7 @@ void ScreenPropertyDialog::syncFrom(const Screen& s) {
     rotation_->setValue(s.rotation);
     rot_x_->setValue(s.rot_x);
     rot_y_->setValue(s.rot_y);
+    brightness_->setValue(s.brightness);
     gain_r_->setValue(s.rgb_gain[0]);
     gain_g_->setValue(s.rgb_gain[1]);
     gain_b_->setValue(s.rgb_gain[2]);
@@ -321,7 +336,8 @@ void ScreenPropertyDialog::applyTo(Screen& s) const {
     s.rotation  = rotation_->value();
     s.rot_x     = rot_x_->value();
     s.rot_y     = rot_y_->value();
-    // 输出校色（2026-11-20 Display 级）：与几何字段同语义写回
+    // 输出校色（2026-11-20 Display 级；亮度 2026-12-03）：与几何字段同语义写回
+    s.brightness = brightness_->value();
     s.rgb_gain[0] = gain_r_->value();
     s.rgb_gain[1] = gain_g_->value();
     s.rgb_gain[2] = gain_b_->value();

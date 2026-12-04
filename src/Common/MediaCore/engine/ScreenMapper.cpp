@@ -76,7 +76,11 @@ static void buildDrawItemsForScreen(const Scene& scene, const EvalResult& eval,
         // 增益相乘、gamma 相乘（pow(c,1/g1) 后再 pow(·,1/g2) ≡
         // pow(c,1/(g1·g2))，忽略中间 clamp 的微差）。合成后下游单一来源，
         // 渲染端零感知两级来源；两级全默认时渲染端走原快速路径逐位退化。
-        for (int i = 0; i < 3; ++i) di.rgb_gain[i] = judge.rgb_gain[i] * scr.rgb_gain[i];
+        // 亮度（2026-12-03 Display 级）：整屏线性乘数，数学上=三通道同值
+        // 增益——直接乘进合成增益（读端已钳 [0,2]；乘 1.0 逐位不变）。
+        const double bright = std::clamp(scr.brightness, 0.0, 2.0);
+        for (int i = 0; i < 3; ++i)
+            di.rgb_gain[i] = judge.rgb_gain[i] * scr.rgb_gain[i] * bright;
         di.gamma    = judge.gamma * scr.gamma;
         di.z        = judge.z;
         // 锚点 + 四角位移透传（2026-11-09；corner 全 0 时渲染端走原快速路径）

@@ -745,6 +745,16 @@ input.inline-rename {
   outline: none; border-color: var(--accent);
   box-shadow: var(--focus-ring);
 }
+/* 输出音量滑杆（2026-12-04 用户报障：0%/100% 时滑块顶不到两端）：
+   上面通用 input 样式给 range 也套了 padding+边框+底色，滑轨两端各留
+   ~9px 死区。range 专用归零——裸原生滑轨铺满输入框，滑块贴边；
+   focus 光环一并去掉（拖动本身即有即时反馈，矩形光环套裸滑杆很怪） */
+.set-groups input[type="range"] {
+  padding: 0; border: 0; border-radius: 0;
+  background: transparent; box-shadow: none;
+  accent-color: var(--accent); cursor: pointer;
+}
+.set-groups input[type="range"]:focus { box-shadow: none; }
 .set-groups .row4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .set-groups fieldset:disabled input, .set-groups fieldset:disabled select {
   color: var(--text-dim); background: var(--bg);

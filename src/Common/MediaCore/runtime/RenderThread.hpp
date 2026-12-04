@@ -128,6 +128,9 @@ public:
         bool audio_enable = false;
         /// 音频设备名（空 = 系统默认播放设备；FriendlyName 包含匹配）
         std::string audio_device;
+        /// 启动音量 [0,1]（2026-12-04 display 网页设置项；1=默认逐位
+        /// 历史行为）。运行中实时调整走 setAudioVolume（HTTP 线程直调）。
+        float audio_volume = 1.0f;
         /// 音频输出实现工厂（测试注入点——方案 P1"抽 IAudioSink 薄接口"
         /// 同款：单测注入 Null/记录器替代 WASAPI，混音产出可确定性断言；
         /// 空 = 真实 AudioOut）。工厂产出 open 失败 → 自动回退 Null
@@ -274,6 +277,12 @@ public:
     /// （回落场景 warp）。锁内拷贝 shared_ptr，每帧成本可忽略——
     /// GlRenderer 内部比对去重，网格未变零副作用。
     void setMpcdiWarp(std::shared_ptr<const WarpSpec> warp);
+
+    // ---- 音频输出音量（2026-12-04 display 网页设置项；HTTP 线程直调）--
+    /// 线程安全设置输出音量 [0,1]（透传 audio_engine_ → 输出实现——
+    /// AudioOut 在 PA 回调拉取侧逐样本乘，即调即生效）。音频未装配
+    ///（audio_enable=false 或引擎初始化失败）时静默忽略。
+    void setAudioVolume(float v);
 
 private:
     /// 取当前 MPCDI 网格（渲染线程每帧调用；空 = 未激活/已撤销）。

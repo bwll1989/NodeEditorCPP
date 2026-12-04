@@ -15,6 +15,7 @@
 #include <portaudio.h>
 #include <pa_win_wasapi.h>
 
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 
@@ -191,7 +192,19 @@ int AudioOut::paCallback(void* output, unsigned long frameCount) {
                         sizeof(float));
         ++underruns_; // 欠载：静音填缝（P4 漂移纠偏观测点）
     }
+    // 输出音量（2026-12-04 display 设置项）：拉取侧逐样本乘——设备即将
+    // 播放的样本即时生效；1.0 乘法逐位不变（默认无开销路径一致）。
+    const float vol = volume_.load(std::memory_order_relaxed);
+    if (vol != 1.0f) {
+        const std::size_t n =
+            static_cast<std::size_t>(want) * spec_.channels;
+        for (std::size_t i = 0; i < n; ++i) out[i] *= vol;
+    }
     return open_.load(std::memory_order_relaxed) ? paContinue : paComplete;
+}
+
+void AudioOut::setVolume(float v) {
+    volume_.store(std::clamp(v, 0.0f, 1.0f), std::memory_order_relaxed);
 }
 
 void AudioOut::flush() {

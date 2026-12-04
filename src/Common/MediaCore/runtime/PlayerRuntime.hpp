@@ -155,6 +155,9 @@ public:
         bool audio_enable = false;
         /// 音频设备名（空 = 系统默认播放设备；FriendlyName 包含匹配）
         std::string audio_device;
+        /// 启动音量 [0,1]（2026-12-04 display 网页设置项；透传
+        /// RenderThread::Config；运行中实时调整走 setAudioVolume）
+        float audio_volume = 1.0f;
 
         // ---- standalone 本机模式（display×MMC 合并方案 v2.2，2026-11-11）--
         /// true = 单机播放节点：start() 跳过网络三件套（TCP 监听 / UDP

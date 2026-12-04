@@ -1032,6 +1032,7 @@ settingSchema() {
           {"window_h", true},      {"report_interval_ms", true},
           {"diag_interval_ms", true}, {"pairing_code", false},
           {"audio_enable", true},  {"audio_device", false},
+          {"audio_volume", false},
           {"mcast_localaddr", false}}},
         {"standalone",
          {{"http_port", true},    {"max_upload_mb", true},
@@ -1052,6 +1053,17 @@ std::string validateSetting(const std::string& sec, const std::string& key,
     if (key == "render_backend" && !value.empty() &&
         value != "gl" && value != "soft")
         return "仅支持 gl/soft";
+    // audio_volume（2026-12-04 网页音量设置项）：浮点 [0,1]（0=静音，
+    // 1=100%）。is_int=false 走字符串存储（ini 无浮点型），此处做数值
+    // 解析 + 值域校验——网页滑杆/hand-edit ini 双通道都在信任边界内。
+    if (key == "audio_volume") {
+        char* endp = nullptr;
+        const double v = std::strtod(value.c_str(), &endp);
+        const bool numeric = !value.empty() && endp && *endp == '\0';
+        if (!numeric) return "应为 0~1 的小数（音量倍率）";
+        if (v < 0.0 || v > 1.0) return "超出范围（0=静音，1=100%）";
+        return {};
+    }
     static const char* kAccel[] = {"d3d11va", "cuda", "nvdec", "vaapi",
                                    "mediacodec", "auto", "soft", "off", "none"};
     if (key == "hw_accel") {
@@ -1194,6 +1206,14 @@ bool StandaloneApi::routeSettings(RouteCtx& ctx) {
         emit_long("display", "diag_interval_ms", 5000);
         emit_str("display", "pairing_code"); emit_long("display", "audio_enable", 1);
         emit_str("display", "audio_device");
+        // audio_volume（2026-12-04）：ini 存字符串，回显转数值（解析失败
+        // = 缺省 1.0——与 main Args 读端同源语义，网页滑杆直接绑定）
+        {
+            double vol = 1.0;
+            try { vol = std::stod(ini.getStr("display", "audio_volume", "1")); }
+            catch (...) {}
+            data << "\"audio_volume\":" << vol << ",";
+        }
         emit_str("display", "mcast_localaddr");
         data << "\"__stub\":1},";
         // standalone
@@ -1274,6 +1294,17 @@ bool StandaloneApi::routeSettings(RouteCtx& ctx) {
                                                value)) {
                     errors += sec + "." + key + ":落盘失败;";
                     continue;
+                }
+                // audio_volume 实时生效（2026-12-04）：音量是运行参数而
+                // 非启动配置——落盘 + 即时透传输出实现（PA 回调拉取侧
+                // 乘，~60ms 内生效），无需重启。渲染线程未启用/音频未
+                // 装配时静默忽略（值已落盘，下次启动生效）。
+                if (sec == "display" && key == "audio_volume") {
+                    try {
+                        if (auto* rt = player_.renderThread())
+                            rt->setAudioVolume(
+                                static_cast<float>(std::stod(value)));
+                    } catch (...) {}
                 }
                 ++saved;
             }

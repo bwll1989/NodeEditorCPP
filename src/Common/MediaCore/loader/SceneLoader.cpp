@@ -434,6 +434,10 @@ ms_proto::Screen SceneLoader::toProtoScreen(const Screen& s) {
         for (int i = 0; i < 3; ++i) ps.add_rgb_gain(s.rgb_gain[i]);
     }
     if (s.gamma != 1.0) ps.set_gamma(s.gamma);
+    // 亮度（2026-12-03 Display 级）：非 1 才写——缺席读端按业务默认 1
+    // 处理（fromProtoScreen has() 收口）；显式 0（全黑）经 set 写出保留
+    // presence。proto 已改 optional（2026-12-04 修"亮度不保存"）。
+    if (s.brightness != 1.0) ps.set_brightness(s.brightness);
     // 输出变形（2026-11-09）：仅 mode 非 0 时写入——保持"无变形 screen"
     // 的 wire 格式与旧版本完全一致（message 缺席 = has_warp()==false）
     if (s.warp.active()) {
@@ -470,6 +474,16 @@ Screen SceneLoader::fromProtoScreen(const ms_proto::Screen& ps) {
         }
         s.gamma = (std::isfinite(ps.gamma()) && ps.gamma() > 0.0)
                       ? ps.gamma() : 1.0;
+        // 亮度（2026-12-03 Display 级）：optional presence——缺席（旧文件/
+        // 未写）= 1（不调整）。【2026-12-04 修"亮度不保存"】原实现读隐式
+        // 标量：缺席=0 被 clamp 当合法全黑收下，叠加 .show JSON 零值打印
+        // + 写端"非 1 不写" = 保存重开全黑。改 has() 收口后 0=全黑仍可表达
+        //（写端 set(0) → has==true），非有限值防御钳 1 同 gamma。
+        s.brightness = 1.0;
+        if (ps.has_brightness()) {
+            const double bv = ps.brightness();
+            s.brightness = std::isfinite(bv) ? std::clamp(bv, 0.0, 2.0) : 1.0;
+        }
     }
     // 输出变形（2026-11-09）：缺席 = 无变形（默认构造 mode=0）；存在则
     // 拷贝后经 normalize() 收口信任边界（尺寸/坐标钳制）——长度根本

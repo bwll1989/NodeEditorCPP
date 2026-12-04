@@ -23,6 +23,7 @@
 //    通用项（assets_root）可写 [common]，[display] 同键覆盖 [common]。
 // ============================================================================
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cstdio>
@@ -227,6 +228,10 @@ struct Args {
     /// [display] audio_device：音频设备名（空 = 系统默认播放设备；
     /// FriendlyName 包含匹配，大小写不敏感）
     std::string audio_device;
+    /// [display] audio_volume：启动音量 [0,1]（2026-12-04 网页设置项；
+    /// 1=默认。运行中经 PUT /api/v1/settings 实时调整——落盘 + 即时生效，
+    /// 本键为下次启动的初始值）
+    float audio_volume = 1.0f;
     /// [display] render_backend：画面合成后端（gl/soft，第②阶段 GL 管线）。
     /// gl = GPU 合成（shader 采样 + 双线性，硬解帧经 GPU 上屏）；soft =
     /// 旧版 CPU 画布 + GDI 预览窗。默认 gl（GL 初始化失败自动告警，
@@ -314,6 +319,12 @@ Args loadDefaultsFromIni(const ms::config::IniConfig& ini) {
     a.render_backend    = ini.getStr("display", "render_backend", "gl");
     a.audio_enable      = ini.getLong("display", "audio_enable", 1) != 0;
     a.audio_device      = ini.getStr("display", "audio_device");
+    // 启动音量（2026-12-04 网页设置项）：字符串转浮点（ini 无 getFloat）；
+    // 非法/越界值钳 [0,1]——信任边界防御（手改 ini 打错字不炸音频链）
+    try {
+        a.audio_volume = std::clamp(
+            std::stof(ini.getStr("display", "audio_volume", "1")), 0.0f, 1.0f);
+    } catch (...) { a.audio_volume = 1.0f; }
     a.borderless        = ini.getLong("display", "borderless", 1);
     a.topmost           = ini.getLong("display", "topmost", 1);
     a.mcast_localaddr   = ini.getStr("display", "mcast_localaddr");
@@ -932,6 +943,7 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
     // 音频输出（P3）：默认开；渲染线程关闭时音频拍无处挂载 → 随之关闭
     cfg.audio_enable       = args.audio_enable && args.render_fps > 0;
     cfg.audio_device       = args.audio_device;
+    cfg.audio_volume       = args.audio_volume; // 启动音量（2026-12-04）
     cfg.render_capture_dir = args.render_out;
     cfg.render_capture_max = static_cast<int>(args.render_capture_max);
     cfg.render_capture_interval_us = args.render_capture_interval_ms * 1000;

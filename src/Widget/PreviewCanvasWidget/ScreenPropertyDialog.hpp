@@ -114,6 +114,7 @@ private:
     FloatDragValueWidget* gain_g_ = nullptr; ///< G 通道线性增益
     FloatDragValueWidget* gain_b_ = nullptr; ///< B 通道线性增益
     FloatDragValueWidget* gamma_  = nullptr; ///< 伽马指数（1.0=不校正）
+    FloatDragValueWidget* brightness_ = nullptr; ///< 整屏亮度乘数（2026-12-03；1.0=不调整）
     // projection_mode_ 已退役（2026-11-20 用户定案）：纯 2D 取景范式下
     // Display 恒为取景窗（Framed）；模型/proto 字段 projectionMode 已删
     QLineEdit*      player_id_ = nullptr; ///< 绑定的显示端（player id；

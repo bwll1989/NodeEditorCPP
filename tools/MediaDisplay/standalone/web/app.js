@@ -357,6 +357,24 @@ const app = createApp({
       } catch (e) { settingsHint.value = tf("保存失败：%1", humanErr(e.message)); }
     }
 
+    /** 输出音量（2026-12-04）：滑杆松手局部 PUT——后端落盘 + 即时透传
+     *  输出实现（无需重启；与其他重启类设置键解耦）。失败回读修正滑杆。 */
+    async function applyVolume() {
+      const v = typeof st.display.audio_volume === "number"
+        ? Math.round(st.display.audio_volume * 100) / 100 : 1;
+      try {
+        await api("/api/v1/settings", {
+          method: "PUT", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ display: { audio_volume: v } }),
+        });
+        settingsHint.value = tf("输出音量已实时生效：%1%", String(Math.round(v * 100)));
+      } catch (e) { settingsHint.value = tf("音量下发失败：%1", humanErr(e.message)); }
+    }
+    /** 音量百分比显示（缺键/未加载 = 100%——与后端默认同源） */
+    const volumePct = computed(() =>
+      typeof st.display.audio_volume === "number"
+        ? Math.round(st.display.audio_volume * 100) : 100);
+
     // ---- 派生显示 -------------------------------------------------------------
     const activeTl = computed(() =>
       status.value ? timelines.value.find((t) => t.id === status.value.active_timeline) : null);
@@ -2406,6 +2424,7 @@ const app = createApp({
       // 模式/设置
       st, settingsHint, restarting, modeIsStandalone, modeIsSync, screens,
       lanIfaces, loadSettings, saveSettings, restartDisplay,
+      volumePct, applyVolume, // 输出音量（2026-12-04 网页设置项）
       // 授权（加密激活；UI 占位）
       lic, licStatusText, generateLicenseRequest, onLicenseFilePick, clearLicense,
       // MPCDI 输出校准（M4）

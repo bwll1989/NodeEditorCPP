@@ -642,6 +642,11 @@ struct Screen {
     // gamma 相乘）；全默认 = 逐位历史行为。
     double rgb_gain[3] = {1, 1, 1}; ///< R/G/B 线性增益（1=不变，0=压黑）
     double gamma = 1.0;             ///< 伽马指数（1.0=不校正）
+    // ---- 亮度（2026-12-03 Display 级）----------------------------------
+    // 整屏线性亮度乘数 [0,2]（1=不变，0=全黑，>1 提亮）。数学上=三通道
+    // 同值增益，ScreenMapper 合成时直接乘进 rgb_gain（渲染端零感知）；
+    // 与 R/G/B 独立增益分立成字段，避免 UI 上两个旋钮互相改写。
+    double brightness = 1.0;        ///< 整屏亮度乘数（1.0=不调整）
 };
 
 inline bool operator==(const Screen& a, const Screen& b) {
@@ -651,7 +656,7 @@ inline bool operator==(const Screen& a, const Screen& b) {
            a.rot_x == b.rot_x && a.rot_y == b.rot_y &&
            std::equal(std::begin(a.rgb_gain), std::end(a.rgb_gain),
                       std::begin(b.rgb_gain)) &&
-           a.gamma == b.gamma;
+           a.gamma == b.gamma && a.brightness == b.brightness;
 }
 
 // ---------------------------------------------------------------------------
