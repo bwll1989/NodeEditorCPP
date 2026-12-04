@@ -96,15 +96,29 @@ namespace Nodes {
         ~LTCGeneratorDataModel() override
         {
             GlobalEventBus::instance()->unsubscribe(this);
-            if (_worker) {
-                _worker->stopProcessing();
+            // 【关闭挂起修复 2026-12-04】旧序=主线程直调 _worker->stopProcessing()
+            //（与 worker 线程上 pending 的 queued start/stop 并发——std::thread
+            // 双 join / unique_ptr 双删 UB）→ quit+wait → deleteLater（事件循环
+            // 已退永不执行，worker 连同两个原生线程泄漏；逃逸线程在进程退出期
+            // 与 loader lock 互等 = Flow 关闭挂起）。
+            // 新序：先 quit+wait 让 queued 槽串行收敛（此时 pending 的
+            // startProcessing 已把原生线程启动），再于无并发窗口直调
+            // stopProcessing join 收尾，最后直接 delete（deleteLater 在已退
+            // 出的事件循环上无效）。
+            if (_workerThread) {
+                if (_workerThread->isRunning()) {
+                    _workerThread->quit();
+                    _workerThread->wait(3000);
+                }
             }
-            if (_workerThread && _workerThread->isRunning()) {
-                _workerThread->quit();
-                _workerThread->wait(3000);
-            }
             if (_worker) {
-                _worker->deleteLater();
+                _worker->stopProcessing(); // worker 线程已死，直调无竞态；幂等
+                if (!_workerThread || _workerThread->isFinished()) {
+                    delete _worker; // 线程已终结才析构；异常卡死时容忍泄漏防 UAF
+                } else {
+                    qWarning() << "LTCGenerator: worker thread stuck, leak worker to avoid UAF";
+                }
+                _worker = nullptr;
             }
         }
 

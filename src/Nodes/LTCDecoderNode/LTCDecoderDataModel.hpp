@@ -94,14 +94,20 @@ namespace Nodes {
          */
         ~LTCDecoderDataModel()
         {
-            // 安全停止工作线程
+            // 【关闭挂起修复 2026-12-04】统一收尾序：先 quit+wait 让 queued 槽
+            // 串行收敛（finished→stopProcessing 在此路径执行、原生线程状态确定），
+            // 再于无并发窗口直调 stopProcessing 幂等收尾；事件循环已退，
+            // deleteLater 永不执行（worker 泄漏）——直接 delete。
             if (_workerThread && _workerThread->isRunning()) {
                 _workerThread->quit();
                 _workerThread->wait(3000); // 等待最多3秒
             }
-            
             if (_worker) {
-                _worker->deleteLater();
+                _worker->stopProcessing();
+                if (!_workerThread || _workerThread->isFinished()) {
+                    delete _worker; // wait 超时卡死时容忍泄漏，防 UAF
+                }
+                _worker = nullptr;
             }
         }
 

@@ -83,15 +83,20 @@ namespace Nodes
             if (_portSyncTimer) {
                 _portSyncTimer->stop();
             }
-            if (_worker) {
-                _worker->stopProcessing();
-            }
+            // 【关闭挂起修复 2026-12-04】先 quit+wait 让 queued 槽串行收敛，
+            // 再直调 stopProcessing 幂等收尾（旧序=与 worker 线程 pending 槽
+            // 并发直调 → 原生线程双 join UB）；deleteLater 在已退事件循环
+            // 上永不执行（worker 泄漏）→ 直接 delete。
             if (_workerThread && _workerThread->isRunning()) {
                 _workerThread->quit();
                 _workerThread->wait(3000);
             }
             if (_worker) {
-                _worker->deleteLater();
+                _worker->stopProcessing();
+                if (!_workerThread || _workerThread->isFinished()) {
+                    delete _worker; // wait 超时卡死时容忍泄漏，防 UAF
+                }
+                _worker = nullptr;
             }
         }
 

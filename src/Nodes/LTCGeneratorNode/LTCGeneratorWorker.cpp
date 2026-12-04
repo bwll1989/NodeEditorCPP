@@ -249,15 +249,6 @@ namespace Nodes
     {
         QMutexLocker locker(&_mutex);
         _volumeDb = db;
-        // Reset debug print flag when volume changes significantly
-        static float lastVol = -999.0f;
-        if (std::abs(db - lastVol) > 1.0f) {
-            // Can't easily access the static bool inside encodeOneLtcFrameLocked without changing scope or making it member
-            // But we can add a member or just rely on the first print.
-            // Let's add a simple debug here
-            // qDebug() << "LTC Volume set to:" << db << "dB";
-            lastVol = db;
-        }
     }
 
     /**
@@ -464,13 +455,7 @@ namespace Nodes
         }
 
         // 调试：打印前几个样本的原始值和增益后的值，仅在第一次处理时
-        static bool debugPrinted = false;
-        if (!debugPrinted && sampleCount > 0) {
-             int v = static_cast<int>(buf[0]) - 128;
-             float f = (static_cast<float>(v) / 128.0f) * linearGain;
-             // qDebug() << "LTC Debug: Raw[0]=" << (int)buf[0] << " Val=" << v << " Gain=" << linearGain << " Result=" << f;
-             debugPrinted = true;
-        }
+        // （调试残留已移除 2026-12-04：qDebug 早已注释，static 只剩置位开销）
 
         // 将 libltc 输出的无符号8位PCM（中心值128）转换为 float32 [-1,1]，并应用线性增益与限幅
         for (int i = 0; i < sampleCount; ++i) {
