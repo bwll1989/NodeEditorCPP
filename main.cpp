@@ -23,7 +23,6 @@
 static QString makeSingleInstanceKey() {
     return QString(AppConstants::COMPANY_NAME) + "_" + QString(AppConstants::PRODUCT_NAME);
 }
-
 /**
  * @brief 设置应用程序基本信息
  * 配置应用程序的显示名称、版本号、组织名称和域名

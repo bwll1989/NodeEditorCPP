@@ -126,6 +126,7 @@ void PreviewRenderer::play() {
         t0_us_   = now;
         playing_ = true;
     }
+    touchActivity(); // 【泵档位联动】开播 → 泵回全速
 }
 
 void PreviewRenderer::pause() {
@@ -135,12 +136,15 @@ void PreviewRenderer::pause() {
     if (!playing_) return;
     playhead_us_ += now - t0_us_;
     playing_ = false;
+    // 【泵档位联动】此处刻意不 touch：暂停后泵在 500ms 活动窗内自然回
+    // 降档（暂停态无 Live 时 33→150ms 省电）——touch 会白延长全速窗
 }
 
 void PreviewRenderer::stop() {
     std::lock_guard<std::mutex> lock(playhead_mutex_);
     playing_     = false;
     playhead_us_ = 0; // 对齐 cmdStop：归零回 Idle
+    touchActivity(); // 【泵档位联动】归零须立即出帧 → 泵回全速
 }
 
 void PreviewRenderer::seekTo(std::int64_t us) {
@@ -163,6 +167,8 @@ void PreviewRenderer::seekTo(std::int64_t us) {
     std::lock_guard<std::mutex> lock(playhead_mutex_);
     playhead_us_ = us;
     if (playing_) t0_us_ = now; // 播放态跳转：重置推进锚点不中断
+    touchActivity(); // 【泵档位联动】seek 后画面须即时跟上 → 泵回全速
+                     //（含播放期 echo 每拍 seekTo——恒在活动窗内无副作用）
 }
 
 bool PreviewRenderer::playing() const {
@@ -202,7 +208,16 @@ bool PreviewRenderer::tick() {
 // 降载接口：内容版本（invalidate/setTargetSize/clearMediaCache 只递增
 // rev_，实际重解算延后到下一次 render——GUI 高频调用零成本）
 // ---------------------------------------------------------------------------
-void PreviewRenderer::invalidate() { ++rev_; }
+void PreviewRenderer::invalidate() {
+    ++rev_;
+    touchActivity(); // 【泵档位联动】编辑失效 → 泵回全速（refresh 统一入口）
+}
+
+std::int64_t PreviewRenderer::steadyNowMs() noexcept {
+    return std::chrono::duration_cast<std::chrono::milliseconds>(
+               std::chrono::steady_clock::now().time_since_epoch())
+        .count();
+}
 
 void PreviewRenderer::setTargetSize(int max_w, int max_h) {
     // 尺寸未变：paintEvent 每帧都会调用，必须零成本短路（不递增版本，
@@ -211,6 +226,8 @@ void PreviewRenderer::setTargetSize(int max_w, int max_h) {
     target_w_ = max_w;
     target_h_ = max_h;
     ++rev_; // 显示尺寸变化 → 下一帧按新尺寸重新合成（窗口拉大升清晰度）
+    touchActivity(); // 【泵档位联动】尺寸真变化 → 泵回全速（resize 后
+                     // 静置回落省电档）
 }
 
 void PreviewRenderer::clearMediaCache() {
@@ -341,7 +358,8 @@ void PreviewRenderer::pump() {
     }
 
     // ---- 自适应节流：worker 渲染慢时降低提交频率（CPU 占用自适应）----
-    // 间隔 = max(33ms, 上轮渲染耗时)：渲染 50ms/帧 → 提交也 50ms 一拍，
+    // 间隔 = max(33ms, 上轮渲染耗时, 1000/PreviewFpsCap)（【质量档位
+    // 2026-12-03】第三元见下方注释）：渲染 50ms/帧 → 提交也 50ms 一拍，
     // worker 占用 ~50% 而非 100%，整机不再被多路软解拖死。
     // 【交互跟手修正】纯自适应节流在重素材下拖动预览仅 2~3fps（渲染
     // 300ms/帧 → 提交也 300ms 一拍），时间轴拖片段时预览滞后明显，且
@@ -358,10 +376,23 @@ void PreviewRenderer::pump() {
     const auto now = std::chrono::steady_clock::now();
     if (last_submit_tp_.time_since_epoch().count() != 0) {
         const auto since_submit = now - last_submit_tp_;
+        // 【预览质量档位 2026-12-03】第三道闸门：帧率上限（General/
+        // PreviewFpsCap，默认 15fps，0=不限）。提交率是预览全链路的节拍
+        // 源——produce 缓存命中语义使解码率天然跟随提交率，合成/纹理
+        // 上传同拍，一个闸门即让解码 CPU、软/硬合成、纹理上传随档位线性
+        // 降载（降回放质量换性能的代理模式思路；Live 恒提交路径同样
+        // 经过本闸门）。cap<=0 = 不限（零间隔不参与 max）。100ms 交互
+        // 硬上限保留：拖动播放头仍最多 100ms 必出一拍，跟手性不受档位
+        // 影响，只是稳态帧率变低。
+        const auto cap_interval =
+            preview_fps_cap_ > 0
+                ? std::chrono::milliseconds(1000 / preview_fps_cap_)
+                : std::chrono::steady_clock::duration::zero();
         const auto min_interval =
             std::max<std::chrono::steady_clock::duration>(
-                std::chrono::milliseconds(33),
-                std::chrono::microseconds(cost_us));
+                {std::chrono::milliseconds(33),
+                 std::chrono::microseconds(cost_us),
+                 cap_interval});
         // 双闸门：常规节流窗（自适应降帧）+ 硬上限（100ms 交互跟手）。
         // 两者都未到才跳过——渲染再慢，交互中最多 100ms 必提交一拍。
         if (since_submit < min_interval &&
@@ -623,6 +654,18 @@ void PreviewRenderer::workerLoop() {
                 // 交付列表，故身份必须在组装时随项携带而非按下标对应）
                 it.clip_id = (i < job.clip_ids.size()) ? job.clip_ids[i]
                                                        : std::string();
+                // 【内容键 2026-12-03 纹理脏检查】asset_id#checksum + pts：
+                // (内容身份, 帧身份) 唯一确定纹理内容——GUI 侧同键重复
+                // drawClipFace（同一交付帧多次 paint）跳过全量上传。
+                // checksum 并入 = 同 id 换文件自动失效（MediaScheduler
+                // 指纹失效换实例后，新帧同 pts 也会因键不同强制重传）。
+                // pts≤0（Live/Text 无时间轴源）置 -1 = 豁免恒上传。
+                if (di.asset) {
+                    it.content_key = di.asset->id;
+                    if (!di.asset->checksum.empty())
+                        it.content_key += "#" + di.asset->checksum;
+                    it.src_pts_us = fv.pts_us > 0 ? fv.pts_us : -1;
+                }
                 if (fv.domain == FrameDomain::CpuRgba) {
                     // CPU 域（软解 / 硬解下载回退 / Live 快照）。
                     // Format_RGBA8888 行距恒 width*4（32bit 行对齐零填充），

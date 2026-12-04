@@ -248,11 +248,36 @@ bool Canvas3DGl::drawClipFace(const std::string& key, const TexData& d,
         s.h   = d.height;
         s.fmt = fmt;
         rebuilt = true;
+        // 存储已重建：旧内容键作废（本帧上传/带数据后由下方统一重记；
+        // 显式清 = 防"同键不同尺寸"的假命中残留）
+        s.ck_asset.clear();
+        s.ck_pts = -1;
     }
     tex = s.tex;
 
-    // ---- 内容上传（每帧全量；视频帧逐帧变化本就必须，图片与 QPainter
-    //      路径逐帧 raster 上传同成本——内容哈希脏检查留待后续）------------
+    // ---- 内容上传（内容键脏检查 2026-12-03：兑现头文件自留欠账）----------
+    // 键 = (ck_asset = asset_id#checksum, ck_pts = 源帧 pts)。命中跳过
+    // texSubImage 的正确性依据：
+    //   * 视频帧内容确定性：同素材文件同 pts 的解码帧像素恒相同（同 id
+    //     换文件由 checksum 并入键防住——键变化强制重传）；
+    //   * 重复 paint 零上传：pullGpu 的新帧才拷出语义下，同一交付帧会在
+    //     拖视图/缩放/选中态/标注层变化的每次 paint 中重复 drawClipFace
+    //     ——旧行为每次全量上传，键命中后这类重绘零纹理流量；
+    //   * 豁免（恒上传）：ck_pts<0 = Live/Text 无时间轴源（pts 恒 0 但
+    //     内容逐帧可变，键判重会冻结画面）或交付端未带键（保守默认）。
+    // 重建帧（rebuilt）已随 TexImage2D 带首帧数据（DXT 路径）或即将上传
+    // （RGBA 路径），两种情况上传后都须记录键。
+    const bool ck_valid  = (d.ck_asset != nullptr) && d.ck_pts >= 0;
+    const bool content_same =
+        ck_valid && s.ck_pts == d.ck_pts && s.ck_asset == d.ck_asset;
+    if (content_same) {
+        // 键命中：纹理内容已就位，零上传（直接进贴图提交）
+        return bilinear
+                   ? submitFaceBilinear(tex, sx, sy, opacity, u0, v0, u1, v1,
+                                        rgb_gain, gamma)
+                   : submitFace(tex, sx, sy, opacity, u0, v0, u1, v1,
+                                rgb_gain, gamma);
+    }
     if (!(rebuilt && is_dxt)) { // DXT 重建帧已随 TexImage2D 带数据
         gl::glActiveTexture(gl::GL_TEXTURE0);
         gl::glBindTexture(gl::GL_TEXTURE_2D, tex);
@@ -294,6 +319,11 @@ bool Canvas3DGl::drawClipFace(const std::string& key, const TexData& d,
             gl::glPixelStorei(gl::GL_UNPACK_ROW_LENGTH, 0);
         }
     }
+
+    // 键记录（命中提前返回不会到这里；上传/重建两种路径都须记）：
+    // 下一帧同键重复 paint 即命中零上传
+    s.ck_asset = ck_valid ? d.ck_asset : std::string();
+    s.ck_pts   = ck_valid ? d.ck_pts : -1;
 
     // ---- 贴图提交（按语义分派；纹理已建并传给本函数）----------------------
     // bilinear=true = 双线性细分（corner 拖角 2D 变形——2026-11-23 用户

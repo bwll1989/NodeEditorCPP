@@ -22,6 +22,7 @@
 // ---- 时间轴回放运行时（2026-11-23 headless 集成；与 MainWindow 同族）----
 #include "../TimeLineWidget/QtTimelineModelAdapter.hpp"     // Scene↔帧模型适配器
 #include "Widget/TimeLineWidget/MsRuntimeBridge.hpp"        // 下发运行时桥
+#include "Widget/TimeLineWidget/TimelineAudioBusHost.hpp"   // timeline 混音宿主（音频 bus）
 #include "Widget/TimeLineWidget/TimelinePlaybackController.hpp" // 播放总控
 
 #include <QApplication>
@@ -57,10 +58,13 @@ MainWindowHeadLess::~MainWindowHeadLess()
 {
     shutdown();
     // 时间轴回放运行时拆卸：先控制器（内部发送调度线程持有 adapter/桥的
-    // 借用指针——先停线程再拆依赖），桥/适配器虽挂 this 父子仍显式删除
+    // 借用指针——先停线程再拆依赖），音频宿主次之（worker 线程 + 注册表
+    // 发布面；适配器持有其借用指针），桥/适配器虽挂 this 父子仍显式删除
     // 保证析构序；Scene 纯结构最后。
     delete msPlayback_;
     msPlayback_ = nullptr;
+    delete msAudioBusHost_;
+    msAudioBusHost_ = nullptr;
     delete msTimelineAdapter_;
     msTimelineAdapter_ = nullptr;
     delete msRuntime_;
@@ -144,9 +148,12 @@ void MainWindowHeadLess::init()
     emit initStatus(tr("HTTP 服务初始化完成"));
 
     // ---- 时间轴回放运行时（headless 回放半边）--------------------------------
-    // GUI 版对应装配 = MainWindow：Scene + 下发桥 + 适配器 + 播放总控；
-    // 刻意不建预览渲染器/音频 bus/时间轴视图/画布（Deps 各指针允许 null）——
-    // 显示端（FlowDisplay）是唯一画面消费方。运行时启动失败仅降级
+    // GUI 版对应装配 = MainWindow：Scene + 下发桥 + 音频 bus 宿主 + 适配器 +
+    // 播放总控；刻意不建预览渲染器/时间轴视图/画布（Deps 各指针允许 null）
+    // ——显示端（FlowDisplay）是唯一画面消费方。音频 bus 与 GUI 同款注册表
+    // 路由（2026-12-03 接入）：audio 片段解码混音写 "BUS N" 队列，节点图
+    // 音频链（TimeLineAudioBus 节点→声卡节点）照常消费；场景快照由适配器
+    // publishScene 内 updateScene 自动喂入。运行时启动失败仅降级
     // （时间轴可加载、无下发能力），与 GUI 同语义。
     msScene_ = new ms::Scene();
     msScene_->canvas_w = 1920.0;
@@ -156,14 +163,18 @@ void MainWindowHeadLess::init()
         qWarning() << "ms-headless: 下发运行时启动失败（端口占用？）——"
                       "时间轴可加载，display 下发不可用";
     }
+    msAudioBusHost_ = new ms::TimelineAudioBusHost();
+    msAudioBusHost_->start(); // worker 即起：getInstance() 钟线程随之激活
     msTimelineAdapter_ = new ms::QtTimelineModelAdapter(this);
     msTimelineAdapter_->attachWorkScene(msScene_);
     msTimelineAdapter_->setRuntimeBridge(msRuntime_);
+    msTimelineAdapter_->setAudioBusHost(msAudioBusHost_);
     // 编辑自动追平节流沿用全局配置（headless 无编辑，仅保持同参）
     msTimelineAdapter_->setAutoPublishInterval(
         ConfigManager::instance().getSceneAutoPublishMs());
     msPlayback_ = new ms::TimelinePlaybackController(
-        {msRuntime_, nullptr, nullptr, msTimelineAdapter_, nullptr}, this);
+        {msRuntime_, nullptr, msAudioBusHost_, msTimelineAdapter_, nullptr},
+        this);
     // 循环模式按配置（默认开：无人值守播完回零续播；运行中可经
     // /timeline/master/loop OSC 命令翻转——与 GUI 同源）
     msPlayback_->setLoop(ConfigManager::instance().isHeadlessTimelineLoop());
@@ -281,7 +292,7 @@ bool MainWindowHeadLess::loadFileFromPath(const QString &path)
     finishLoadSplash();
 
     if (trayIcon) {
-        trayIcon->setToolTip(tr("正在运行 %1").arg(QFileInfo(readResult.absolutePath).fileName()));
+        trayIcon->setToolTip(tr("%1").arg(QFileInfo(readResult.absolutePath).fileName()));
     }
     qDebug() << tr("正在运行 %1").arg(QFileInfo(readResult.absolutePath).fileName());
 

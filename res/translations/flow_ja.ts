@@ -12057,7 +12057,9 @@ LTP：最も新しく更新されたソースが全体を引き継ぎます。�
         <source>绑定</source>
         <translation>バインド</translation>
     </message>
-</context>
+<message><source>整屏亮度乘数：1.0=不变，0=全黑，&gt;1 提亮
+（采样值 × 亮度后与 R/G/B 增益合成）。</source><translation>画面全体の輝度乗数：1.0=変更なし、0=黒、&gt;1=明るく
+（サンプル値 × 輝度の後、R/G/B ゲインと合成）。</translation></message><message><source>亮度：</source><translation>明るさ：</translation></message></context>
 <context>
     <name>ms::ScreenWarpPanel</name>
     <message>

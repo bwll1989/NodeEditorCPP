@@ -79,6 +79,7 @@ ConfigManager::ConfigManager()
     , m_headlessTimelineLoop(true)
     , m_language(QStringLiteral("zh"))
     , m_importTranscodeMode(QStringLiteral("ask"))
+    , m_previewFpsCap(15)
 {
     QString configDir = AppConstants::RECENT_FILES_STORAGE_DIR;
     QDir().mkpath(configDir);
@@ -126,6 +127,8 @@ void ConfigManager::setLanguage(const QString& lang)
 }
 
 QString ConfigManager::getImportTranscodeMode() const { return m_importTranscodeMode; }
+
+int ConfigManager::getPreviewFpsCap() const { return m_previewFpsCap; }
 
 void ConfigManager::setImportTranscodeMode(const QString& mode)
 {
@@ -225,6 +228,10 @@ void ConfigManager::loadConfig()
         m_importTranscodeMode != QLatin1String("fap")) {
         m_importTranscodeMode = QStringLiteral("ask");
     }
+    // 预览回放帧率上限（fps）：0=不限（原始 30~60fps 手感），默认 15
+    //（编辑预览降质换性能——解码/合成/上传随提交率线性降载）；钳 0-60
+    //（>60 无意义，泵节拍 33ms 已把物理上限压在 ~30fps，负值即不限）
+    m_previewFpsCap = qBound(0, settings.value("General/PreviewFpsCap", 15).toInt(), 60);
 }
 
 void ConfigManager::createDefaultConfig()
@@ -279,6 +286,8 @@ void ConfigManager::saveConfig()
     // 界面语言（zh/en/ja/zh_TW/fr，切换后重启生效）
     settings.setValue("General/Language", m_language);
     settings.setValue("General/ImportTranscodeMode", m_importTranscodeMode);
+    // 预览回放帧率上限（fps，0=不限）
+    settings.setValue("General/PreviewFpsCap", m_previewFpsCap);
 
     settings.sync();
 }

@@ -92,6 +92,14 @@ public:
      */
     void setImportTranscodeMode(const QString& mode);
     /**
+     * @brief 获取预览回放帧率上限（General/PreviewFpsCap，fps）
+     * @return 15 = 默认档（编辑预览 15fps，牺牲流畅度换解码/合成/上传
+     *         全链路线性降载）；0 = 不限（30~60fps 原始手感）；钳制 0-60
+     * @note 仅 editor 预览画布消费（PreviewRenderer 泵节流闸门）；display
+     *       端输出质量不受影响。类似代理模式思路：降回放质量换性能
+     */
+    int getPreviewFpsCap() const;
+    /**
      * 函数级注释：将新路径加入最近文件列表
      * - 规则：去重后插入到首位；保留最多 MaxRecentFiles 个
      * - 同步写入配置文件
@@ -148,6 +156,7 @@ private:
     bool m_headlessTimelineLoop; ///< headless 时间轴回放循环（Runtime/HeadlessTimelineLoop）
     QString m_language; ///< 界面语言（General/Language，zh/en/ja/zh_TW/fr，切换需重启）
     QString m_importTranscodeMode; ///< 导入视频默认处理（General/ImportTranscodeMode，ask/hap5/original）
+    int m_previewFpsCap; ///< 预览回放帧率上限 fps（General/PreviewFpsCap，0=不限，默认 15）
     QStringList m_recentFiles;
     QString m_currentFlowPath;
 };

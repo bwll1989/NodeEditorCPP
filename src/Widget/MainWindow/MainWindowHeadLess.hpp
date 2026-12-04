@@ -22,6 +22,7 @@ struct Scene;                   // 时间轴权威场景（model/SceneModel.hpp�
 class MsRuntimeBridge;          // 下发运行时桥（EditorRuntime PIMPL 壳）
 class QtTimelineModelAdapter;   // Scene↔帧模型适配器（兼下发编排）
 class TimelinePlaybackController; // 播放总控（headless 无视图装配）
+class TimelineAudioBusHost;     // timeline 混音宿主（headless 同 GUI 装配）
 }
 
 /**
@@ -63,15 +64,15 @@ private:
     QString currentProjectPath;
 
     // ---- 时间轴回放运行时（2026-11-23 headless 集成）------------------------
-    // 无界面回放半边（GUI 版对应物 = MainWindow 的 ms* 成员族）：
-    // Scene（mediaTimeline 段回灌落点）+ 下发桥（mediaDisplays 段登记 +
-    // 场景/素材/锚点命令）+ 适配器（装载/下发编排）+ 播放总控（加载即
-    // 下发"打开即追平"；播放不自动——由外部 OSC 命令经控制器同源起播）。
-    // 刻意不建：预览渲染器、音频 bus、时间轴视图、画布——Deps 各指针
-    // 允许 null，显示端是唯一消费方。
+    // 无界面回放半边（GUI 版对应物 = MainWindow 的 ms* 成员族）：Scene +
+    // 下发桥 + 适配器 + 音频 bus 宿主（2026-12-03 接入，GUI 同款注册表
+    // 路由）+ 播放总控——装配细节与语义见 init() 注释。刻意不建预览渲染
+    // 器/时间轴视图/画布（Deps 各指针允许 null），显示端是唯一画面消费方。
+    // 成员序 = 析构序（playback → audioBusHost → adapter → runtime → scene）。
     ms::Scene* msScene_ = nullptr;
     ms::MsRuntimeBridge* msRuntime_ = nullptr;
     ms::QtTimelineModelAdapter* msTimelineAdapter_ = nullptr;
+    ms::TimelineAudioBusHost* msAudioBusHost_ = nullptr;
     ms::TimelinePlaybackController* msPlayback_ = nullptr;
 
     QSystemTrayIcon* trayIcon = nullptr;

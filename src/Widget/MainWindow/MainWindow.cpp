@@ -229,6 +229,11 @@ MainWindow::~MainWindow()
         httpServer = nullptr;
     }
     delete controller;
+    // 播放总控先于桥/适配器拆（发送调度线程时钟回调访问 runtime_ 借用
+    // 指针——先 join 线程再拆依赖，防半析构 UAF；本对象挂 this 父子，
+    // 不显式删会拖到 QObject 阶段才死，晚于下方 delete msRuntime_）
+    delete msPlayback_;
+    msPlayback_ = nullptr;
     // 下发运行时先于预览/场景回收：桥析构内部 stop EditorRuntime
     // （停 recv/看门狗/发送线程），避免半析构期仍在下发/回调。
     delete msRuntime_;
@@ -296,6 +301,10 @@ void MainWindow::init()
     msPreview_ = new ms::PreviewRenderer(
         std::string(), {},                                 // 空素材根：素材按绝对路径寻址
         ms::PreviewRenderer::DeliverMode::GpuDeliver);
+    // 【预览质量档位 2026-12-03】回放帧率上限从配置注入（General/
+    // PreviewFpsCap，默认 15fps，0=不限）：牺牲预览流畅度换解码/合成/
+    // 上传全链路线性降载；display 端输出不受影响
+    msPreview_->setPreviewFpsCap(ConfigManager::instance().getPreviewFpsCap());
     msTimelineAdapter_ = new ms::QtTimelineModelAdapter(this);
     msTimelineAdapter_->attachWorkScene(msScene_);
     // 素材导入（用于将素材导入到场景中）
@@ -316,6 +325,10 @@ void MainWindow::init()
             }
             msScene_->assets.push_back(a);
             if (msPreview_) msPreview_->clearMediaCache();
+            // 【纹理内容键失效 2026-12-03】与 clearMediaCache 同步：3D 贴
+            // 图层内容键全清（素材 id 线性探测可复用"media-N"——同 id 换
+            // 文件时防内容键误命中旧素材帧）。msCanvas_ 后置注入判空。
+            if (msCanvas_) msCanvas_->invalidatePreviewTextures();
             qDebug() << QStringLiteral("ms-main: 导入素材 %1 ← %2（时长 %3 us %4x%5）")
                         .arg(QString::fromStdString(a.id), file)
                         .arg(static_cast<long long>(a.duration_us))

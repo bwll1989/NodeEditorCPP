@@ -131,10 +131,12 @@ public:
     // ---- 引擎驱动接口（GUI 泵定时调用；对齐 display 端"渲染循环独立、
     // ---- 窗口只拉帧"的架构，2026-11-03 第八迭代）--------------------------
     /// 【泵】状态变化检测 + 快照提交：输入（内容版本/播放头/合成尺寸）相对
-    /// 上次提交有变化时，构建绘制列表快照并投递最新请求。内置自适应节流：
-    /// 距上次提交不足 max(33ms, 上轮渲染耗时) 时跳过——解码慢时自动降帧，
-    /// worker CPU 占用自适应（预览帧率让位于整机流畅）。
-    /// 调用节奏由调用方定时器决定（预览画布 ~33ms 拉帧泵）。
+    /// 上次提交有变化时，构建绘制列表快照并投递最新请求。内置三重节流闸门：
+    /// 距上次提交不足 max(33ms, 上轮渲染耗时, 1000/PreviewFpsCap) 时跳过
+    /// ——解码慢自动降帧（CPU 自适应）+ 帧率上限档（General/PreviewFpsCap
+    /// 质量档，解码/合成/上传随提交率线性降载）；100ms 交互硬上限保留
+    ///（拖动中最多 100ms 必提交一拍，跟手不受节流影响）。
+    /// 调用节奏由调用方定时器决定（预览画布泵 33↔150ms 档位自适应）。
     void pump();
 
     /// 【拉帧】取最新合成完成帧（不触发任何解码/提交；尚无完成帧返回
@@ -178,6 +180,17 @@ public:
         const std::uint8_t* dxt = nullptr;   ///< 裸 DXT 块流（行主序 4×4 块）
         std::uint32_t dxt_format = 0;        ///< GL 内部格式（0x83F0/0x83F3）
         std::uint32_t dxt_stride = 0;        ///< 块行字节距
+        /// 【内容键 2026-12-03 纹理脏检查】asset_id#checksum —— 素材内容
+        /// 身份（同 id 换文件时 checksum 变化 → 键失效 → 强制重传）。
+        /// 与 src_pts_us 组成 (内容身份, 帧身份) 二元组：Canvas3DGl 据此
+        /// 判定"同一交付帧的重复 paint"（拖视图/缩放/标注层重绘——pullGpu
+        /// 返回同一批 items 的每次 paint 都会 drawClipFace）跳过全量
+        /// texSubImage。生命周期随本项（GUI 贴图在交付帧有效期内消费）。
+        std::string content_key;
+        /// 源帧 pts（us）：>0 = 有时间轴的视频帧（内容键有效）；≤0
+        /// （Live/Text 无时间轴源——内容逐帧可变但 pts 恒 0）= -1 =
+        /// 脏检查豁免，恒上传（保守正确：宁可多传不可冻结）。
+        std::int64_t src_pts_us = -1;
     };
     /// 【拉帧·GL 直通】取最新逐项交付（与 pull 同一"新帧才拷出"语义）：
     /// \param out_items 本帧全部可绘片段（z 序=合成序，逐项 draw 即可）
@@ -211,6 +224,28 @@ public:
     /// SceneCanvasWidget::refresh 统一触发；下一次 render 提交新请求）
     void invalidate();
 
+    /// 【泵档位联动 2026-12-03】距最近一次"内容可能变化"的 GUI 活动的
+    /// 毫秒数（steady_clock）：play/stop/seekTo/invalidate/setTargetSize
+    /// （真变化分支）各自 touch。SceneCanvasWidget 的 pull 泵据此待机
+    /// 降频（33↔150ms 档）：活动后 500ms 内保持全速（seek/编辑/开播
+    /// 即时跟上），静置且无 Live 素材才进省电档。GUI 线程写读，atomic
+    /// 仅防跨拍竞态。
+    std::int64_t msSinceActivity() const noexcept {
+        return steadyNowMs() -
+               last_activity_ms_.load(std::memory_order_relaxed);
+    }
+
+    /// 【预览质量档位 2026-12-03】回放帧率上限（fps）：泵提交节流的第三
+    /// 道闸门——min_interval = max(33ms, 上轮渲染耗时, 1000/cap)。提交率
+    /// 是预览全链路的节拍源（produce 缓存命中语义使解码率天然跟随提交
+    /// 率，合成/纹理上传同拍），一个闸门即让解码 CPU、软/硬合成、纹理
+    /// 上传随档位线性降载——"降回放质量换性能"的代理模式思路。Live 实时
+    /// 流的恒提交路径同样经过本闸门（同语义）。cap<=0 = 不限（回退双
+    /// 闸门历史行为）；交互跟手的 100ms 硬上限保留不受影响。装配点
+    ///（MainWindow 构造期）从 ConfigManager General/PreviewFpsCap 注入；
+    /// 仅影响 editor 预览画布，display 端输出不受影响。
+    void setPreviewFpsCap(int fps) noexcept { preview_fps_cap_ = fps; }
+
     /// 合成降采样上限（画布 setTargetSize 通知预览显示区域像素数；
     /// 合成尺寸 = 画布等比缩到上限内，<=0 或上限≥画布 = 1:1 不缩）
     /// 仅在尺寸真变化时递增内容版本（paintEvent 每帧都会调用）
@@ -231,6 +266,14 @@ public:
     void setRepaintTarget(QWidget* w);
 
 private:
+    /// 活动时间戳（msSinceActivity 基准；GUI 线程 play/stop/seekTo/
+    /// invalidate/setTargetSize 各自 touch——状态机方法尾部一行）
+    static std::int64_t steadyNowMs() noexcept;
+    void touchActivity() noexcept {
+        last_activity_ms_.store(steadyNowMs(), std::memory_order_relaxed);
+    }
+    std::atomic<std::int64_t> last_activity_ms_{0};
+
     // ---- 工作线程消息（锁保护；GUI 写请求 / worker 写结果）----
     struct Request {
         std::vector<DrawItem> items;  ///< 绘制项快照（标量；asset 指针
@@ -312,6 +355,8 @@ private:
                                            ///  透传；逐屏解算同时刻依据）
     std::chrono::steady_clock::time_point last_submit_tp_{}; ///< 上次提交时刻
                                                              ///< （自适应节流）
+    int preview_fps_cap_ = 0; ///< 预览回放帧率上限 fps（0=不限；
+                              ///  setPreviewFpsCap 注入，GUI 线程 pump 读）
 
     // ---- 工作线程共享（mutex_ 保护）----
     std::mutex              mutex_;

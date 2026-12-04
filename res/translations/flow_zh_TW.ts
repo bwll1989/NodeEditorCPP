@@ -12057,7 +12057,9 @@ LTP：最近更新的源整包勝出，適合單源活躍的接管場景。</tra
         <source>绑定</source>
         <translation>繫結</translation>
     </message>
-</context>
+<message><source>整屏亮度乘数：1.0=不变，0=全黑，&gt;1 提亮
+（采样值 × 亮度后与 R/G/B 增益合成）。</source><translation>整屏亮度乘數：1.0=不變，0=全黑，&gt;1 提亮
+（取樣值 × 亮度後與 R/G/B 增益合成）。</translation></message><message><source>亮度：</source><translation>亮度：</translation></message></context>
 <context>
     <name>ms::ScreenWarpPanel</name>
     <message>

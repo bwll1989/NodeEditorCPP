@@ -39,9 +39,11 @@
 //    * 混合 out = src.rgb·src.a·opa + dst·(1−src.a·opa)（alpha 通道
 //      separate——与 GlRenderer/SoftRenderer 同公式）。
 //
-//  【纹理缓存】key = clip_id（工作副本内稳定）：首帧建存储、后续帧
-//    全量重传内容（视频帧本就逐帧变；图片重传成本与 QPainter 路径的
-//    逐帧 raster 上传同级——内容哈希脏检查留待后续，避免半吊子缓存）。
+//  【纹理缓存】key = clip_id（工作副本内稳定）：首帧建存储、后续帧按
+//    内容键脏检查重传（2026-12-03 兑现"内容哈希脏检查"欠账）——键 =
+//    (asset_id#checksum, 源帧 pts)：同一交付帧的多次 paint（拖视图/
+//    缩放/标注层重绘）键命中跳过全量 texSubImage；pts≤0 的无时间轴源
+//    （Live/Text——内容逐帧可变）豁免恒传。视频新帧 pts 变化正常上传。
 //    尺寸/格式变化 → 删对象重建。容量上限 64（超出逐出最久未用）。
 //
 //  【失败语义】loadGl/程序链接/S3TC 首传探测 任一失败 → failed_ 永久
@@ -69,6 +71,13 @@ public:
         const std::uint8_t* dxt = nullptr;    ///< DXT 域：裸压缩块流（非空=优先）
         std::uint32_t       dxt_format = 0;   ///< 0x83F0(DXT1)/0x83F3(DXT5)
         int                 width = 0, height = 0;
+        /// 【内容键 2026-12-03 脏检查】nullptr 或 pts<0 = 恒上传（安全默认
+        /// ——Live/Text 无时间轴源由交付端置 -1 豁免）。非空 = 同键重复
+        /// drawClipFace（同一交付帧多次 paint：拖视图/缩放/标注层重绘）
+        /// 跳过全量 texSubImage——视频帧键 = (asset#checksum, pts)。
+        /// 指针生命周期须覆盖本次调用（DeliverItem::content_key 满足）。
+        const char*  ck_asset = nullptr;
+        std::int64_t ck_pts   = -1;
     };
 
     Canvas3DGl() = default;
@@ -120,6 +129,17 @@ public:
     /// 显式释放全部 GL 资源（owner 析构中 makeCurrent 后调用；幂等）
     void shutdown();
 
+    /// 【内容键全失效 2026-12-03】素材表变化路径调用（导入/删除/同 id 换
+    /// 文件——clearMediaCache 联动入口）：全部 slot 的内容键清空，下次
+    /// drawClipFace 全量重传。防 checksum 缺失场景的同 id 换素材误命中。
+    /// 纯标量操作（GL 纹理对象保留复用），须上下文 current 与否皆安全。
+    void invalidateContentKeys() noexcept {
+        for (auto& kv : cache_) {
+            kv.second.ck_asset.clear();
+            kv.second.ck_pts = -1;
+        }
+    }
+
 private:
     /// 4 点单应解算（单位方 (0,0)(1,0)(1,1)(0,1) → dst 八元组）：
     /// 8×8 线性系统 + 部分主元消元；dst 退化（共线/重复点）返回 false
@@ -152,6 +172,12 @@ private:
         int           w = 0, h = 0;   ///< 分配尺寸（变化 → 重建存储）
         std::uint32_t fmt = 0;        ///< 0 = RGBA 可变存储；否则 DXT 内部格式
         std::uint64_t last_used = 0;  ///< 容量逐出依据（frame 计数）
+        /// 【内容键（脏检查 2026-12-03）】已上传纹理对应的内容身份：
+        /// (ck_asset, ck_pts) 与本帧 TexData 键全等 → 跳过 texSubImage
+        /// （同一交付帧多次 paint 零上传）。空/-1 = 键无效（未上传或
+        /// 已失效——重建分支/invalidateContentKeys 重置）。
+        std::string   ck_asset;
+        std::int64_t  ck_pts = -1;
     };
 
     std::unordered_map<std::string, TexSlot> cache_;

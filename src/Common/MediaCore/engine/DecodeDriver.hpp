@@ -47,6 +47,7 @@
 #include <vector>
 
 #include "engine/MediaScheduler.hpp"
+#include "engine/FramePacer.hpp"   // detail::高精度等待（P1-2 共用）
 #include "engine/ScreenMapper.hpp"
 #include "model/SceneModel.hpp"
 
@@ -166,22 +167,34 @@ private:
             // 共享钟栅格驱动 → 触发相位差 = SNTP ±2ms + 轮询粒度（替代
             // 旧行为两端各自 8ms 自由拍的 0~8ms 随机相位差）→ 发布槽画面
             // 新鲜度端间差从 ±1 帧随机收敛到毫秒级。等待策略同
-            // FramePacer::waitUntil：剩余 >2ms sleep 让 CPU，最后 2ms
-            // 自旋（规避 Windows sleep 1~15ms 粒度系统性迟到）；>100ms
+            // FramePacer::waitUntil：剩余 > 自旋窗高精度睡眠（共用
+            // detail::highResSleepUs，~0.1ms 精度），最后 0.5ms 自旋
+            //（规避 Windows sleep 1~15ms 粒度系统性迟到）；>100ms
             // 视为时钟域跳变立即放行（下一拍按新域现算）。stop 响应上界
             // = 一个锚点间隔（≤1 帧），与旧 8ms 拍同级。
             // poke：seek 后本就在等待中——锚点 ≤8ms 后自然到点（poke 的
             // "立即"语义弱化为"下一锚点"，≤1 帧，可接受）。
             if (busy && pace_fn_) {
+                // 【P1-2 高精度等待 2026-12-03】自旋窗 2ms→0.5ms：高分辨率
+                // waitable timer（FramePacer::detail 共用，精度 ~0.1ms）睡
+                // 到剩 0.5ms 才自旋——播放期渲染+解码两条节拍线程的收尾
+                // 自旋合计约降 75%；timer 不可用回退旧 2ms 窗 + sleep_for
+                //（行为与原实现一致）。stop 响应上界不变（一个锚点间隔）。
+                const std::int64_t spin =
+                    detail::highResUsable()
+                        ? detail::kSpinWindowUs
+                        : detail::kSpinFallbackUs;
                 for (;;) {
                     if (!running_.load(std::memory_order_relaxed)) break;
                     const std::int64_t remain = pace_fn_();
                     if (remain <= 0 || remain > 100'000) break;
-                    if (remain > 2'000)
-                        std::this_thread::sleep_for(
-                            std::chrono::microseconds(remain - 2'000));
-                    else
+                    if (remain > spin) {
+                        if (!detail::highResSleepUs(remain - spin))
+                            std::this_thread::sleep_for(
+                                std::chrono::microseconds(remain - spin));
+                    } else {
                         std::this_thread::yield();
+                    }
                 }
             } else {
                 // 无锚定回退（旧行为）：有活跃素材 8ms 快拍（追赶 30/60fps

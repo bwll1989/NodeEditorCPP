@@ -12057,7 +12057,9 @@ Non nulle, le cadrage utilise une homographie en perspective (le contenu n'est p
         <source>绑定</source>
         <translation>Liaison</translation>
     </message>
-</context>
+<message><source>整屏亮度乘数：1.0=不变，0=全黑，&gt;1 提亮
+（采样值 × 亮度后与 R/G/B 增益合成）。</source><translation>Multiplicateur de luminosité plein écran : 1.0 = inchangé, 0 = noir, &gt;1 = plus lumineux
+(valeur échantillonnée × luminosité, puis combinée avec les gains R/V/B).</translation></message><message><source>亮度：</source><translation>Luminosité :</translation></message></context>
 <context>
     <name>ms::ScreenWarpPanel</name>
     <message>

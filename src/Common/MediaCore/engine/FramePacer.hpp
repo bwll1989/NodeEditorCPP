@@ -29,7 +29,86 @@
 #include <cstdint>
 #include <thread>
 
+#ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+// CREATE_WAITABLE_TIMER_HIGH_RESOLUTION：Win10 1803+（旧 SDK 头未定义）
+#ifndef CREATE_WAITABLE_TIMER_HIGH_RESOLUTION
+#define CREATE_WAITABLE_TIMER_HIGH_RESOLUTION 0x00000002
+#endif
+#endif
+
 namespace ms {
+
+// ---- 高精度睡眠 helper（P1-2 2026-12-03）--------------------------------
+namespace detail {
+
+#ifdef _WIN32
+/// thread_local 高分辨率 waitable timer（每线程惰性创建一次）：
+/// 高分辨率标志（Win10 1803+）失败回退普通 timer（~1ms 粒度，仍优于
+/// sleep 粒度抖动）；两个都失败 = 机制不可用（调用方回退 sleep_for）。
+struct HighResTimer {
+    HANDLE h = nullptr;
+    bool   tried = false;
+    ~HighResTimer() { if (h) CloseHandle(h); }
+};
+inline HighResTimer& highResTimer() noexcept {
+    thread_local HighResTimer s;
+    if (!s.tried) {
+        s.tried = true;
+        s.h = CreateWaitableTimerExW(nullptr, nullptr,
+                                     CREATE_WAITABLE_TIMER_HIGH_RESOLUTION,
+                                     TIMER_ALL_ACCESS);
+        if (!s.h) // pre-1803：普通 timer 回退
+            s.h = CreateWaitableTimerExW(nullptr, nullptr, 0,
+                                         TIMER_ALL_ACCESS);
+    }
+    return s;
+}
+#endif
+
+/// 高精度机制是否可用（首次调用触发 thread_local 惰性创建）
+inline bool highResUsable() noexcept {
+#ifdef _WIN32
+    return highResTimer().h != nullptr;
+#else
+    return false;
+#endif
+}
+
+/// 高分辨率定时器睡眠：睡 approximately us 微秒（精度 ~0.1ms 级，远优于
+/// Sleep(1) 的 1~15ms 粒度）。非 Windows（Android NDK/Linux）恒返回
+/// false——调用方回退 sleep_for（POSIX nanosleep 原生精度 ~0.1ms 够用）。
+/// \return true = 高精度睡眠完成；false = 不可用，调用方自行回退。
+inline bool highResSleepUs(std::int64_t us) noexcept {
+#ifdef _WIN32
+    HANDLE h = highResTimer().h;
+    if (!h) return false;
+    LARGE_INTEGER due;
+    due.QuadPart = -(us * 10); // 相对到期（负值），100ns 单位
+    if (!SetWaitableTimer(h, &due, 0, nullptr, nullptr, FALSE)) return false;
+    WaitForSingleObject(h, INFINITE);
+    return true;
+#else
+    (void)us;
+    return false;
+#endif
+}
+
+/// 自旋窗宽度（us）：等待收尾的 yield 兜底窗。高精度 timer 可用（精度
+/// ~0.1ms）时收窄到 0.5ms——自旋窗从旧 2ms 收窄，播放期两条 33ms 节拍
+/// 线程的自旋空转约降 75%；机制不可用（回退 sleep_for，粒度 1~15ms）
+/// 保持旧 2ms 安全余量。
+inline constexpr std::int64_t kSpinWindowUs   = 500;
+inline constexpr std::int64_t kSpinFallbackUs = 2'000;
+
+} // namespace detail
+
 
 class FramePacer {
 public:
@@ -73,8 +152,9 @@ public:
     }
 
     /// 阻塞等待到目标时刻（真实主循环用；now_fn 返回对齐时钟 us）
-    /// 策略：剩余 >2ms 先 sleep 让出 CPU，最后 2ms 自旋——
-    /// 规避 Windows sleep 精度（1~15ms）导致的系统性迟到
+    /// 策略：剩余 > 自旋窗先高精度睡眠（detail::highResSleepUs，精度
+    /// ~0.1ms）让出 CPU，最后 0.5ms 自旋兜底；机制不可用时自旋窗放大到
+    /// 2ms 并回退 sleep_for（规避 Windows sleep 1~15ms 粒度的系统性迟到）。
     ///
     /// 【时钟回拨防护 2026-11-16 实测校准卡死 40s】target 由主循环在本拍
     /// 开始时按对齐时钟推导（旧域），等待中 SNTP 校准写入 offset（实测
@@ -87,15 +167,24 @@ public:
     /// 返回，无需防护。
     template <typename NowFn>
     void waitUntil(NowFn now, std::int64_t target_us) const {
+        // 【P1-2 高精度等待 2026-12-03】自旋窗 2ms→0.5ms：高分辨率
+        // waitable timer（精度 ~0.1ms）睡到剩 0.5ms 再自旋兜底——播放期
+        // 渲染+解码两条 33ms 节拍线程的自旋空转合计约降 75%（~120ms/s
+        // → ~30ms/s 单核）。timer 不可用回退旧 2ms 窗 + sleep_for。
+        const std::int64_t spin =
+            detail::highResUsable() ? detail::kSpinWindowUs
+                                    : detail::kSpinFallbackUs;
         for (;;) {
             const std::int64_t remain = target_us - now();
             if (remain <= 0) return;
             if (remain > 100'000) return; // >100ms ≈ 6 帧 = 时钟域跳变
-            if (remain > 2'000)
-                std::this_thread::sleep_for(
-                    std::chrono::microseconds(remain - 2'000));
-            else
+            if (remain > spin) {
+                if (!detail::highResSleepUs(remain - spin))
+                    std::this_thread::sleep_for(
+                        std::chrono::microseconds(remain - spin));
+            } else {
                 std::this_thread::yield();
+            }
         }
     }
 
