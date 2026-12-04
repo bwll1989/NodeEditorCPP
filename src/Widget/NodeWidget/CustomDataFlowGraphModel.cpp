@@ -7,6 +7,7 @@
 #include <stdexcept>
 #include <QMessageBox>
 #include <QPointer>
+#include <QCoreApplication>
 #include "QtNodes/internal/ConnectionIdHash.hpp"
 #include "QtNodes/internal/GroupIdUtils.hpp"
 #include "Widget/PortEditWidget/PortEditAddRemoveWidget.hpp"
@@ -33,11 +34,16 @@ CustomDataFlowGraphModel::CustomDataFlowGraphModel(std::shared_ptr<NodeDelegateM
 
 CustomDataFlowGraphModel::~CustomDataFlowGraphModel()
 {
-    // 先清 UI 控件（持有 model 引用），再析构节点，避免退出/换工程时悬空访问
-    // for (auto &kv : _nodeWidgets)
-    //     delete kv.second;
-    // _nodeWidgets.clear();
-    // _models.clear();
+    // 【关闭崩溃根治 2026-12-04 二轮】dump（crash-20261204-175143）实锤：
+    // 析构中成员 _connectivity 先析构（哨兵 free 后 next=0），随后仍有一次
+    // dataUpdated 进入 connections() 遍历 → 读已 free 哨兵 → AV。QPointer
+    // 守护失效时机在 ~QObject 内部（晚于成员析构），挡不住这个窗口。
+    // 治本：把断连从 ~QObject 提前到析构体第一行——
+    //  1) disconnect() 断开所有 receiver=this 的连接（后续 emit 不再进 lambda）；
+    //  2) removePostedEvents(this) 清掉 pending 的 queued dataUpdated 事件。
+    // 两者都在任何成员析构之前执行，窗口封死。
+    QCoreApplication::removePostedEvents(this);
+    disconnect();
 }
 
 std::unordered_set<NodeId> CustomDataFlowGraphModel::allNodeIds() const
