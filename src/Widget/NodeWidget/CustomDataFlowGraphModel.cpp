@@ -6,6 +6,7 @@
 
 #include <stdexcept>
 #include <QMessageBox>
+#include <QPointer>
 #include "QtNodes/internal/ConnectionIdHash.hpp"
 #include "QtNodes/internal/GroupIdUtils.hpp"
 #include "Widget/PortEditWidget/PortEditAddRemoveWidget.hpp"
@@ -99,41 +100,56 @@ NodeId CustomDataFlowGraphModel::addNode(QString const nodeType)
         if (auto derived = dynamic_cast<AbstractDelegateModel*>(model.get())) {
             derived->onModelReady();
         }
+        // 【崩溃修复 2026-12-04】关闭/换工程时 worker 线程的 queued dataUpdated
+        // 事件可能在图模型析构后执行（removePostedEvents 与投递竞态），裸捕获
+        // this 已悬空 → connections() 遍历已 free 的 _connectivity → 0xC0000005。
+        // QPointer 守护：this 析构后 guard 自动置空，lambda 判空即返回。
+        QPointer<CustomDataFlowGraphModel> guard(this);
         connect(model.get(),
                 &NodeDelegateModel::dataUpdated,
                 this,
-                [newId, this](PortIndex const portIndex) {
-                    onOutPortDataUpdated(newId, portIndex);
+                [newId, guard](PortIndex const portIndex) {
+                    if (!guard)
+                        return;
+                    guard->onOutPortDataUpdated(newId, portIndex);
                 });
 
         connect(model.get(),
                 &NodeDelegateModel::portsAboutToBeDeleted,
                 this,
-                [newId, this](PortType const portType, PortIndex const first, PortIndex const last) {
-                    portsAboutToBeDeleted(newId, portType, first, last);
+                [newId, guard](PortType const portType, PortIndex const first, PortIndex const last) {
+                    if (!guard)
+                        return;
+                    guard->portsAboutToBeDeleted(newId, portType, first, last);
                 });
 
         connect(model.get(),
                 &NodeDelegateModel::portsDeleted,
                 this,
-                [newId, this]() {
-                    portsDeleted();
-                    Q_EMIT nodeUpdated(newId);
+                [newId, guard]() {
+                    if (!guard)
+                        return;
+                    guard->portsDeleted();
+                    Q_EMIT guard->nodeUpdated(newId);
                 });
 
         connect(model.get(),
                 &NodeDelegateModel::portsAboutToBeInserted,
                 this,
-                [newId, this](PortType const portType, PortIndex const first, PortIndex const last) {
-                    portsAboutToBeInserted(newId, portType, first, last);
+                [newId, guard](PortType const portType, PortIndex const first, PortIndex const last) {
+                    if (!guard)
+                        return;
+                    guard->portsAboutToBeInserted(newId, portType, first, last);
                 });
 
         connect(model.get(),
                 &NodeDelegateModel::portsInserted,
                 this,
-                [newId, this]() {
-                    portsInserted();
-                    Q_EMIT nodeUpdated(newId);
+                [newId, guard]() {
+                    if (!guard)
+                        return;
+                    guard->portsInserted();
+                    Q_EMIT guard->nodeUpdated(newId);
                 });
 
         _models[newId] = std::move(model);
@@ -987,37 +1003,49 @@ void CustomDataFlowGraphModel::loadNode(QJsonObject const &nodeJson)
     std::unique_ptr<NodeDelegateModel> model = _registry->create(delegateModelName);
 
     if (model) {
+        // 【崩溃修复 2026-12-04】同 addNode：QPointer 守护防析构后 queued 事件执行
+        QPointer<CustomDataFlowGraphModel> guard(this);
         connect(model.get(),
                 &NodeDelegateModel::dataUpdated,
                 this,
-                [restoredNodeId, this](PortIndex const portIndex) {
-                    onOutPortDataUpdated(restoredNodeId, portIndex);
+                [restoredNodeId, guard](PortIndex const portIndex) {
+                    if (!guard)
+                        return;
+                    guard->onOutPortDataUpdated(restoredNodeId, portIndex);
                 });
         connect(model.get(),
                 &NodeDelegateModel::portsAboutToBeDeleted,
                 this,
-                [restoredNodeId, this](PortType const portType, PortIndex const first, PortIndex const last) {
-                    portsAboutToBeDeleted(restoredNodeId, portType, first, last);
+                [restoredNodeId, guard](PortType const portType, PortIndex const first, PortIndex const last) {
+                    if (!guard)
+                        return;
+                    guard->portsAboutToBeDeleted(restoredNodeId, portType, first, last);
                 });
         connect(model.get(),
                 &NodeDelegateModel::portsDeleted,
                 this,
-                [restoredNodeId, this]() {
-                    portsDeleted();
-                    Q_EMIT nodeUpdated(restoredNodeId);
+                [restoredNodeId, guard]() {
+                    if (!guard)
+                        return;
+                    guard->portsDeleted();
+                    Q_EMIT guard->nodeUpdated(restoredNodeId);
                 });
         connect(model.get(),
                 &NodeDelegateModel::portsAboutToBeInserted,
                 this,
-                [restoredNodeId, this](PortType const portType, PortIndex const first, PortIndex const last) {
-                    portsAboutToBeInserted(restoredNodeId, portType, first, last);
+                [restoredNodeId, guard](PortType const portType, PortIndex const first, PortIndex const last) {
+                    if (!guard)
+                        return;
+                    guard->portsAboutToBeInserted(restoredNodeId, portType, first, last);
                 });
         connect(model.get(),
                 &NodeDelegateModel::portsInserted,
                 this,
-                [restoredNodeId, this]() {
-                    portsInserted();
-                    Q_EMIT nodeUpdated(restoredNodeId);
+                [restoredNodeId, guard]() {
+                    if (!guard)
+                        return;
+                    guard->portsInserted();
+                    Q_EMIT guard->nodeUpdated(restoredNodeId);
                 });
         model->setNodeID(restoredNodeId);
         model->setParentAlias(modelAlias());

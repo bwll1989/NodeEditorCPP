@@ -44,6 +44,7 @@
 #include "Widget/TimeLineWidget/TimelinePlaybackController.hpp" // 播放总控（状态机+tick+OSC 绑定，用于控制播放、暂停、停止、seek等操作，刷新电平显示）
 #include <QDebug>
 #include <QFileInfo>
+#include "Common/Devices/TimestampGenerator/TimestampGenerator.hpp"  // 关闭时停全局时钟（收敛时钟驱动的 worker）
 using namespace ads;
 
 /**
@@ -840,6 +841,10 @@ void MainWindow::setupAutosave()
         if (isRestarting) {
             return;
         }
+        // 【挂起修复 2026-12-04】兜底停全局时钟（closeEvent 已停则幂等）：
+        // 应用即将退出事件循环，此后不再有人消费 queued dataUpdated 事件，
+        // 先收敛时钟驱动的 worker，防止析构期事件积压与悬空执行。
+        TimestampGenerator::getInstance()->stop();
         if (httpServer && httpServer->running()) {
             httpServer->stop();
         }
@@ -989,6 +994,12 @@ void MainWindow::closeEvent(QCloseEvent* event)
             this->hide();
             event->ignore(); // 保持进程运行
         } else if (reply == FramelessConfirmDialog::Result::Secondary) {
+            // 【挂起修复 2026-12-04】先停全局时钟再打退出日志：时钟驱动的
+            // worker（AudioBus 等）的 tick 立即收敛，停止向主线程投递 queued
+            // dataUpdated 事件；独立线程的节点 worker（如 LTC）在自身析构中
+            // 停止。若不停，析构链进行中事件仍陆续出队，配合事件投递竞态即
+            // 悬空 this 崩溃（crash-20261204-171610 实锤链）。
+            TimestampGenerator::getInstance()->stop();
             // 先停 HTTP/WebSocket，再打退出日志，避免日志广播 sendFrame 拖慢关闭
             if (httpServer && httpServer->running()) {
                 httpServer->stop();
@@ -1001,6 +1012,8 @@ void MainWindow::closeEvent(QCloseEvent* event)
             event->ignore();
         }
     } else {
+        // 【挂起修复 2026-12-04】同上：退出前先停全局时钟
+        TimestampGenerator::getInstance()->stop();
         if (httpServer && httpServer->running()) {
             httpServer->stop();
         }
