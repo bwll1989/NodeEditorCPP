@@ -19,12 +19,15 @@
 #include <QtCore/QMutex>
 #include <QtCore/QWaitCondition>
 #include <QtCore/QThread>
+#include <QtCore/QElapsedTimer>
 #include <QJsonObject>
 #include <QJsonValue>
 #include <QtGui/QOpenGLContext>
 #include <QtGui/QOffscreenSurface>
 #include <QtGui/QSurfaceFormat>
 #include <QDebug>
+#include <cstdio>
+#include <cstdarg>
 #include "Common/BaseClass/AbstractDelegateModel.h"
 #include "Common/DataTypes/ImageGpuUpload.h"
 #include "Common/DataTypes/ImageReadback.h"
@@ -278,6 +281,9 @@ cv::Mat toBgraMat(const cv::Mat& src)
                 return;
             }
 
+            // 文件式诊断日志（CPU 占用排查；context 就绪后开启）
+            diagOpen();
+
             {
                 QMutexLocker locker(&m_mutex);
                 setSpoutSenderName(m_spout, m_senderName);
@@ -325,6 +331,8 @@ cv::Mat toBgraMat(const cv::Mat& src)
                         // bInvert=false：2026-12-07 实测与旧 CPU 链（readback flipY=true +
                         // SendImage false）方向一致；true 时上下颠倒。
                         while (glGetError() != GL_NO_ERROR) {} // 排空旧错误，保证下方检测的是本次调用
+                        QElapsedTimer sendTimer;
+                        sendTimer.start();
                         m_spout->SendTexture(
                             currentFrame.texture.textureId,
                             GL_TEXTURE_2D,
@@ -332,10 +340,33 @@ cv::Mat toBgraMat(const cv::Mat& src)
                             static_cast<unsigned int>(currentFrame.texture.height),
                             false);
                         const GLenum glErr = glGetError();
+                        const double sendMs = static_cast<double>(sendTimer.nsecsElapsed()) / 1.0e6;
+                        ++m_dbgFrames;
+                        m_dbgSendMsTotal += sendMs;
+                        m_dbgSendMsPeak = qMax(m_dbgSendMsPeak, sendMs);
                         if (glErr != GL_NO_ERROR) {
+                            ++m_dbgErrors;
                             qDebug() << "[SpoutOut] SendTexture GL error 0x" << Qt::hex << glErr << Qt::dec
                                      << "texId=" << currentFrame.texture.textureId
                                      << "size=" << currentFrame.texture.width << "x" << currentFrame.texture.height;
+                            diagPrintf("SendTexture glErr=0x%04x texId=%u sendMs=%.3f",
+                                       glErr, currentFrame.texture.textureId, sendMs);
+                        }
+                        if (m_dbgFrames % 120 == 1) {
+                            // 心跳：窗口内平均/单帧峰值耗时 + 实际发送帧率（CPU 占用排查）
+                            static thread_local QElapsedTimer hbWall;
+                            if (m_dbgFrames == 1) {
+                                hbWall.start();
+                            }
+                            const double wallS = qMax(1e-6, static_cast<double>(hbWall.restart()) / 1000.0);
+                            diagPrintf("hb frames=%lld avgSendMs=%.3f peakSendMs=%.3f errors=%lld sendRate=%.1f/s",
+                                       m_dbgFrames,
+                                       m_dbgSendMsTotal / 120.0,
+                                       m_dbgSendMsPeak,
+                                       m_dbgErrors,
+                                       120.0 / wallS);
+                            m_dbgSendMsTotal = 0.0;
+                            m_dbgSendMsPeak = 0.0;
                         }
                     } else {
                         // CPU 兜底：格式转换在发送线程，SendImage 上传。
@@ -364,6 +395,7 @@ cv::Mat toBgraMat(const cv::Mat& src)
                 m_spout->Release();
                 m_spout = nullptr;
             }
+            diagClose();
 
             emit connectionStatusChanged(false);
             destroyGlContextInWorkerThread(m_context);
@@ -386,6 +418,43 @@ cv::Mat toBgraMat(const cv::Mat& src)
         // OpenGL 上下文
         QOpenGLContext* m_context;
         QOffscreenSurface* m_surface;
+
+        // 文件式诊断日志（FLOW_SPOUTOUT_DBG=<路径>；CPU 占用排查，仅工作线程访问）
+        FILE* m_dbgLog = nullptr;          ///< null = 未开启
+        long long m_dbgFrames = 0;         ///< SendTexture 调用次数
+        long long m_dbgErrors = 0;         ///< SendTexture GL 错误次数
+        double m_dbgSendMsTotal = 0.0;     ///< SendTexture 累计耗时（心跳窗口内）
+        double m_dbgSendMsPeak = 0.0;      ///< SendTexture 单帧峰值（心跳窗口内）
+
+        void diagOpen() {
+            const QString path = qEnvironmentVariable("FLOW_SPOUTOUT_DBG");
+            if (path.isEmpty()) return;
+            m_dbgLog = fopen(path.toLocal8Bit().constData(), "a");
+            if (m_dbgLog) {
+                fprintf(m_dbgLog, "==== SpoutOut diag open %lld ms name=\"%s\" ====\n",
+                        static_cast<long long>(QDateTime::currentMSecsSinceEpoch()),
+                        m_senderName.toLocal8Bit().constData());
+                fflush(m_dbgLog);
+            }
+        }
+        void diagPrintf(const char* fmt, ...) {
+            if (!m_dbgLog) return;
+            va_list args;
+            va_start(args, fmt);
+            fprintf(m_dbgLog, "%lld ms ", static_cast<long long>(QDateTime::currentMSecsSinceEpoch()));
+            vfprintf(m_dbgLog, fmt, args);
+            va_end(args);
+            fputc('\n', m_dbgLog);
+            fflush(m_dbgLog);
+        }
+        void diagClose() {
+            if (m_dbgLog) {
+                fprintf(m_dbgLog, "==== SpoutOut diag close：frames=%lld errors=%lld ====\n",
+                        m_dbgFrames, m_dbgErrors);
+                fclose(m_dbgLog);
+                m_dbgLog = nullptr;
+            }
+        }
     };
 
     /**
