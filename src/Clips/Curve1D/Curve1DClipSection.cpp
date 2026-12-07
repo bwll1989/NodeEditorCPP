@@ -219,6 +219,9 @@ void Curve1DClipSection::onSendTest() {
 
 // ---------------------------------------------------------------------------
 // 组合状态 → 紧凑 JSON（{"points","closed","messages"}；closed 恒 false）
+// 【审计 ARC-6】本 Section 对 clip_data 独占且整体覆盖：写回以本 JSON
+// 整体替换片段域，第三方键（迁移工具/未来版本追加）不保留——勿从其他
+// 写入方向 clip_data 塞键。
 // ---------------------------------------------------------------------------
 QString Curve1DClipSection::currentJson() const {
     QJsonObject obj;
@@ -341,6 +344,8 @@ void Curve1DClipSection::sendMessagesAtFraction(double fraction) {
             message.value = value_list;
         } else if (expression.startsWith(QLatin1Char('['))) {
             message.type = QStringLiteral("List");
+            // 【审计 ARC-9】信任边界：表达式来自场景文件，with(Math) 为全权 JS——
+            // 与 Control/Mapping 既有口径一致，仅限可信工程文件（离线桌面工具）。
             const QJSValue result = engine.evaluate(
                 QStringLiteral("with(Math) { (%1) }").arg(expression));
             QVariantList list;
@@ -386,16 +391,13 @@ void Curve1DClipSection::refreshPlayhead(qint64 now_us) {
     const Clip* c = boundClip();
     if (!c) return; // 片段已删：显示冻结（同宿主广播既有语义）
     const qint64 st = c->start_us;
-    const qint64 du = qint64(c->duration_us);
+    const qint64 du = c->duration_us; // duration_us 已是 int64_t（审计 STD-5：冗余 cast 删）
     if (du <= 0) return;
     if (now_us < st || now_us > st + du) return; // 区间外：保留末次显示
 
-    // ---- 25ms 节流闸（懒建计时器；窗口内记 pending 等闸后补尾帧）--------
-    if (!echo_gate_) {
-        echo_gate_ = new QElapsedTimer();
-        echo_gate_->start();
-    }
-    if (echo_gate_->elapsed() < 25) {
+    // ---- 25ms 节流闸（值成员计时器；窗口内记 pending 等闸后补尾帧）----
+    if (!echo_gate_.isValid()) echo_gate_.start(); // 首用启动（审计 ARC-8：原懒建指针每开面板泄漏一个）
+    if (echo_gate_.elapsed() < 25) {
         pending_echo_us_ = now_us;
         if (!echo_timer_) {
             echo_timer_ = new QTimer(this);
@@ -409,10 +411,10 @@ void Curve1DClipSection::refreshPlayhead(qint64 now_us) {
             });
         }
         if (!echo_timer_->isActive())
-            echo_timer_->start(25 - int(echo_gate_->elapsed()) + 1);
+            echo_timer_->start(25 - int(echo_gate_.elapsed()) + 1);
         return;
     }
-    echo_gate_->restart();
+    echo_gate_.restart();
     pending_echo_us_ = -1;
 
     const double fraction = double(now_us - st) / double(du);

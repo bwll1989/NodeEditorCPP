@@ -24,7 +24,7 @@
 #include "CurvePath.hpp"                // 插件自包含副本（源出节点体系）
 
 class QCheckBox;
-class QElapsedTimer;                   // 全局 Qt 类（播放头回显节流闸）
+#include <QElapsedTimer>               // 值成员需完整类型（审计 ARC-8：指针改值成员）
 class QGroupBox;
 class QLabel;
 class QPushButton;
@@ -114,7 +114,7 @@ private:
     QTimer*    poll_ = nullptr; ///< 800ms 轮询定时器（仅可见时启动）
 
     // ---- 播放头回显节流（同 Curve3D CPU 治理）--------------------------------
-    QElapsedTimer* echo_gate_ = nullptr; ///< 节流计时（懒建）
+    QElapsedTimer echo_gate_; ///< 节流计时（值成员，isValid()==false 即未启动；审计 ARC-8）
     QTimer*  echo_timer_ = nullptr; ///< 单发补尾帧（懒建；窗口内 pending 触发）
     qint64   pending_echo_us_ = -1; ///< 节流窗口内待补的播放头（-1 = 无）
     double   last_echo_fraction_ = -1.0; ///< 上次已回显 fraction（静止短路）
