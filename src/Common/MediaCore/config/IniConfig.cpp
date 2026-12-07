@@ -15,6 +15,11 @@
 #include <fstream>
 #include <sstream>
 
+#include "runtime/AssetPath.hpp" // ms::u8Path：MSVC 窄串构造按 ACP 解码，
+                                 // config.ini 路径含中文用户名目录时静默
+                                 // 读不到——UTF-8 协议路径必经 u8Path 转
+                                 // 宽（2026-12-07 审计 BUG-3 收口）
+
 #ifdef _WIN32
 // windows.h 的三件套保护与 platform/ConsoleUtf8.hpp 同款
 // （LEAN 排 winsock/dlgs 老宏、NOMINMAX 排 min/max）——本 cpp 属于
@@ -45,8 +50,21 @@ std::string trim(const std::string& s) {
 IniConfig IniConfig::load(const std::string& path) {
     IniConfig cfg;
 
-    std::ifstream in(path, std::ios::binary);
-    if (!in) return IniConfig{}; // 文件不存在 → 空配置（正常路径）
+    std::ifstream in(ms::u8Path(path), std::ios::binary);
+    if (!in) {
+        // 文件不存在 → 空配置（正常路径）；打开失败（存在但读不了）原
+        // 实现同样静默返回空配置——生产难排查，此处区分打日志（stderr
+        // 单行，IniConfig 无 Qt 依赖不打扰引擎核心）
+        if (::GetFileAttributesW(ms::u8Path(path).c_str()) ==
+            INVALID_FILE_ATTRIBUTES) {
+            // 不存在 → 保持静默（正常路径）
+        } else {
+            std::fprintf(stderr, "ini-config: open failed (exists): %s\n",
+                         path.c_str());
+            std::fflush(stderr);
+        }
+        return IniConfig{};
+    }
 
     std::string current; // 当前节名（节外键归 ""，本加载器不暴露——
                          // 两端约定所有键都写在节内）
@@ -149,7 +167,7 @@ bool IniConfig::getBool(const std::string& section, const std::string& key,
 std::string findConfigFile(const std::vector<std::string>& candidates) {
     for (const std::string& p : candidates) {
         if (p.empty()) continue;
-        std::ifstream in(p, std::ios::binary);
+        std::ifstream in(ms::u8Path(p), std::ios::binary);
         if (in) return p; // 第一个可读的候选
     }
     return {};
@@ -160,7 +178,7 @@ bool saveKeyToFile(const std::string& path, const std::string& section,
     // ---- 读全文件（不存在 = 空 → 下方按"新建仅含目标节"处理）--------------
     std::string content;
     {
-        std::ifstream in(path, std::ios::binary);
+        std::ifstream in(ms::u8Path(path), std::ios::binary);
         if (in) {
             std::ostringstream ss;
             ss << in.rdbuf();
@@ -237,7 +255,7 @@ bool saveKeyToFile(const std::string& path, const std::string& section,
         out += lines[i];
         out += eol;
     }
-    std::ofstream out_f(path, std::ios::binary | std::ios::trunc);
+    std::ofstream out_f(ms::u8Path(path), std::ios::binary | std::ios::trunc);
     if (!out_f) return false;
     out_f.write(out.data(), static_cast<std::streamsize>(out.size()));
     return out_f.good();
