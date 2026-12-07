@@ -182,6 +182,9 @@ private:
         double video_fps = 0.0;
         int w = 0, h = 0;       ///< 宽恒 512（DMX 通道数）；高 = universe 数
         std::vector<QByteArray> dmx; ///< 每 universe 512 字节缓存
+        /// 【审计 PERF-2】上次成功解出帧的 pts（时间戳域）。前向连续目标
+        ///（差 ≤2 帧间隔）免 seek 顺序读；INT64_MIN = 无基线（走 seek）。
+        int64_t last_decoded_ts = INT64_MIN;
         bool ensureOpened(const QString& abs_path);  ///< 懒打开 + 校验
         bool readFrameAt(double seconds);            ///< 定位 + 解码一帧
         void extractDmx();                           ///< 当前帧 → dmx

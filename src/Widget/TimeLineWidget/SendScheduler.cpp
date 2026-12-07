@@ -290,6 +290,7 @@ void PlaybackSendScheduler::DmxDecoder::reset() {
     time_base = video_fps = 0.0;
     w = h = 0;
     dmx.clear();
+    last_decoded_ts = INT64_MIN; // 前向免 seek 基线一并失效
 }
 
 /// 懒打开 + 校验（ArtnetClipModel::ensureVideoOpened 逐行移植）：宽必须
@@ -355,12 +356,29 @@ bool PlaybackSendScheduler::DmxDecoder::ensureOpened(const QString& abs_path) {
 
 /// 定位 + 解码一帧（ArtnetClipModel::readFrameAt 逐行移植）：秒 → 流时间戳
 /// → av_seek_frame(BACKWARD) + flush → 读解。
+/// 【审计 PERF-2 前向免 seek】FFV1 全 I 帧无参考依赖——上次解出帧之后、
+/// 步进 ≤2 帧间隔的目标（连续播放/补帧 gap≤8 的每帧步进）直接顺序
+/// av_read_frame 到目标时戳帧，跳过 av_seek_frame + avcodec_flush_buffers
+/// （磁盘 seek + 内核调用 25-200 次/s → 0）。命中判据：解出帧 pts 与
+/// target 半帧吻合；不吻合（跳变/时戳漂移）当场回退 seek 路径——语义与
+/// 旧实现逐位一致。非前向目标（scrub 回退/换序列/首次）一律走原路径。
 bool PlaybackSendScheduler::DmxDecoder::readFrameAt(double seconds) {
     if (!fmt || !codec || time_base <= 0) return false;
     const int64_t target_ts = static_cast<int64_t>(seconds / time_base);
-    if (av_seek_frame(fmt, video_stream, target_ts, AVSEEK_FLAG_BACKWARD) < 0)
-        return false;
-    avcodec_flush_buffers(codec);
+    // 帧间隔（时间戳域）：1/fps 秒 × (1/time_base) ts/秒
+    const int64_t frame_step = (video_fps > 0)
+        ? llround(1.0 / (video_fps * time_base)) : 0;
+    const int64_t half_step =
+        frame_step > 0 ? std::max<int64_t>(frame_step / 2, 1) : 0;
+    bool forward = (frame_step > 0 && last_decoded_ts != INT64_MIN &&
+                    target_ts > last_decoded_ts &&
+                    target_ts - last_decoded_ts <= 2 * frame_step);
+    if (!forward) {
+        if (av_seek_frame(fmt, video_stream, target_ts,
+                          AVSEEK_FLAG_BACKWARD) < 0)
+            return false;
+        avcodec_flush_buffers(codec);
+    }
 
     while (av_read_frame(fmt, packet) >= 0) {
         if (packet->stream_index == video_stream) {
@@ -370,7 +388,20 @@ bool PlaybackSendScheduler::DmxDecoder::readFrameAt(double seconds) {
             }
             const int ret = avcodec_receive_frame(codec, frame);
             av_packet_unref(packet);
-            if (ret == 0) return true;
+            if (ret == 0) {
+                last_decoded_ts = frame->pts;
+                if (!forward ||
+                    llabs(frame->pts - target_ts) <= half_step)
+                    return true; // 前向命中 / seek 路径首帧（同旧语义）
+                // 前向模式但帧不对位（跳变/时戳漂移）：当场回退 seek
+                // 重定位（本帧弃用——正确性优先于已付的顺序读）
+                forward = false;
+                if (av_seek_frame(fmt, video_stream, target_ts,
+                                  AVSEEK_FLAG_BACKWARD) < 0)
+                    return false;
+                avcodec_flush_buffers(codec);
+                continue;
+            }
             if (ret == AVERROR(EAGAIN)) continue;
             return false;
         }
