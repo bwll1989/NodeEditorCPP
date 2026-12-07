@@ -35,6 +35,14 @@ bool SoftRenderer::draw(const DrawItem& di, const FrameView& frame) {
         !std::isfinite(di.w) || !std::isfinite(di.h))
         return false;
     if (di.w <= 0 || di.h <= 0) return false; // 退化矩形
+    // 【极小正分母防御（2026-12-07 审计 BUG-1）】isfinite+>0 拦不住
+    // denormal 极小值（w=1e-300 是合法 double）——缩放比 su=frame.width/w
+    // 爆到 1e308 后采样坐标的 static_cast<int> 落入 UB 域。入口把宽高
+    // 下限钳到 1e-6（缩放比天然有界），采样 cast 点另有 clamp-then-cast
+    // 兜底（双保险）。
+    constexpr double kMinSide = 1.0e-6;
+    const double w_safe = std::max(di.w, kMinSide);
+    const double h_safe = std::max(di.h, kMinSide);
 
     // ---- scissor：目标矩形（或 AABB）裁剪到画布范围（等价 GL scissor；
     //      跨屏素材在本屏的出屏部分在此被裁掉）----
@@ -92,14 +100,19 @@ bool SoftRenderer::draw(const DrawItem& di, const FrameView& frame) {
         const double fu0 = di.crop_u0 * frame.width;
         const double fv0 = di.crop_v0 * frame.height;
         // 采样步长：目标像素 → 帧像素（1:1 时 = 1，无重采样畸变）
-        const double su = (di.crop_u1 - di.crop_u0) * frame.width  / di.w;
-        const double sv = (di.crop_v1 - di.crop_v0) * frame.height / di.h;
+        // （w_safe/h_safe：入口极小分母钳制——su/sv 恒有界非 inf）
+        const double su = (di.crop_u1 - di.crop_u0) * frame.width  / w_safe;
+        const double sv = (di.crop_v1 - di.crop_v0) * frame.height / h_safe;
 
         // 逐目标像素：最近邻采样 + alpha 混合
         for (int py = y0; py < y1; ++py) {
-            // 目标像素中心 py+0.5 → 帧行号（窗原点偏移 + 钳到帧内）
-            int sy = static_cast<int>(fv0 + (py + 0.5 - di.y) * sv);
-            sy = std::clamp(sy, 0, frame.height - 1);
+            // 目标像素中心 py+0.5 → 帧行号（窗原点偏移 + 钳到帧内）。
+            // 【clamp-then-cast】先在 double 域钳到帧内再转 int——cast 的
+            // UB 源（值超 int 域/NaN）被消除；正常域与原"先 cast 后 clamp"
+            // 逐位一致。
+            const int sy = static_cast<int>(std::clamp(
+                fv0 + (py + 0.5 - di.y) * sv,
+                0.0, static_cast<double>(frame.height - 1)));
             const std::uint8_t* src_row = frame.rgba +
                 static_cast<std::size_t>(sy) * frame.stride;
 
@@ -107,8 +120,9 @@ bool SoftRenderer::draw(const DrawItem& di, const FrameView& frame) {
                 static_cast<std::size_t>(py) * width_ * 4;
 
             for (int px = x0; px < x1; ++px) {
-                int sx = static_cast<int>(fu0 + (px + 0.5 - di.x) * su);
-                sx = std::clamp(sx, 0, frame.width - 1);
+                const int sx = static_cast<int>(std::clamp(
+                    fu0 + (px + 0.5 - di.x) * su,
+                    0.0, static_cast<double>(frame.width - 1)));
                 const std::uint8_t* s = src_row + static_cast<std::size_t>(sx) * 4;
                 blendPixel(dst_row, px, s, clip_a, gain_ptr, gamma_v, key_ptr);
             }
@@ -152,8 +166,15 @@ bool SoftRenderer::draw(const DrawItem& di, const FrameView& frame) {
     // 公式逐位一致（0.5·fw 与 fw/2 同为精确运算）。
     const double fu0 = di.crop_u0 * frame.width;
     const double fv0 = di.crop_v0 * frame.height;
-    const double su  = (di.crop_u1 - di.crop_u0) * frame.width  / di.canvas_w;
-    const double sv  = (di.crop_v1 - di.crop_v0) * frame.height / di.canvas_h;
+    // 【极小分母防御（审计 BUG-1 同源）】canvas_w/h 仅保证 >0——denormal
+    // 分母令 su/sv=inf → fx/fy=inf/NaN → 下方采样 cast UB。钳有界：
+    // 畸形数据时采样点全落帧边缘（宁错不崩）。
+    const double su = std::clamp(
+        (di.crop_u1 - di.crop_u0) * frame.width  / di.canvas_w,
+        -1.0e9, 1.0e9);
+    const double sv = std::clamp(
+        (di.crop_v1 - di.crop_v0) * frame.height / di.canvas_h,
+        -1.0e9, 1.0e9);
     double au = 0.5, av = 0.5;
     Transform::anchorUV(di.anchor, au, av);
     const double acx = di.canvas_x + au * di.canvas_w; // 锚点（画布域）
@@ -191,10 +212,12 @@ bool SoftRenderer::draw(const DrawItem& di, const FrameView& frame) {
                 fx > fu0 + (di.crop_u1 - di.crop_u0) * frame.width ||
                 fy > fv0 + (di.crop_v1 - di.crop_v0) * frame.height)
                 continue;
-            const int sx = std::clamp(
-                static_cast<int>(fx), 0, frame.width - 1);
-            const int sy = std::clamp(
-                static_cast<int>(fy), 0, frame.height - 1);
+            // 【clamp-then-cast（审计 BUG-1）】fx/fy 在 double 域钳入帧内
+            // 再转 int——消除超域 cast UB；正常域逐位一致。
+            const int sx = static_cast<int>(std::clamp(
+                fx, 0.0, static_cast<double>(frame.width - 1)));
+            const int sy = static_cast<int>(std::clamp(
+                fy, 0.0, static_cast<double>(frame.height - 1)));
             const std::uint8_t* s = frame.rgba +
                 static_cast<std::size_t>(sy) * frame.stride +
                 static_cast<std::size_t>(sx) * 4;
@@ -325,13 +348,15 @@ void SoftRenderer::drawQuadSampling(const DrawItem& di, const FrameView& frame,
                 const double w2 = 1.0 - w0 - w1;
                 if (w0 < -1e-9 || w1 < -1e-9 || w2 < -1e-9)
                     continue; // 不在本三角形（另一三角形负责或出界）
-                // canvas → frame 采样坐标（凸组合保证在帧矩形内）
+                // canvas → frame 采样坐标（凸组合保证在帧矩形内）。
+                // 【clamp-then-cast（审计 BUG-1）】ta..tf 由四点对解出，
+                // 畸形 P 点可令 fx 超域——double 域先钳帧内再转 int。
                 const double fx = ta * cxp + tb * cyp + tc;
                 const double fy = td * cxp + te * cyp + tf;
-                const int sx = std::clamp(
-                    static_cast<int>(fx), 0, frame.width - 1);
-                const int sy = std::clamp(
-                    static_cast<int>(fy), 0, frame.height - 1);
+                const int sx = static_cast<int>(std::clamp(
+                    fx, 0.0, static_cast<double>(frame.width - 1)));
+                const int sy = static_cast<int>(std::clamp(
+                    fy, 0.0, static_cast<double>(frame.height - 1)));
                 const std::uint8_t* s = frame.rgba +
                     static_cast<std::size_t>(sy) * frame.stride +
                     static_cast<std::size_t>(sx) * 4;

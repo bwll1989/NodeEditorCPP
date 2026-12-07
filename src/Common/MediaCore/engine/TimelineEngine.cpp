@@ -25,7 +25,11 @@ namespace ms {
 //   边界正确性由 test_timeline_engine.cpp 的边界用例锁定。
 // ---------------------------------------------------------------------------
 bool TimelineEngine::isActive(const Clip& c, std::int64_t t_us) noexcept {
-    return t_us >= c.start_us && t_us < c.start_us + c.duration_us;
+    // 【溢出防御（2026-12-07 审计 BUG-2）】start+duration 在 start 接近
+    // INT64_MAX 的畸形工程下有符号溢出 UB；改写为减法式——两操作数均
+    // 非负（start_us≥0 / duration_us>0 由 SceneLoader R3 校验），减法
+    // 不溢出，数学等价。
+    return t_us >= c.start_us && t_us - c.start_us < c.duration_us;
 }
 
 // ---------------------------------------------------------------------------
