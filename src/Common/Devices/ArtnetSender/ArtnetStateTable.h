@@ -99,7 +99,13 @@ public:
         }
         QMutexLocker locker(&mMutex);
         InputBucket& bucket = mTable[{f.host, f.port}][f.universe].inputs[owner];
-        bucket.dmx = f.getFormattedDmxData();
+        // 【2026-12-07 审计 PERF-5】512B 满载帧（SendScheduler 50Hz 热路径）
+        // 直接 COW 浅共享——getFormattedDmxData 的 leftJustified 恒深拷贝
+        // 512B，64 universe×50Hz ≈3200 次/s 白付；快照单源直通/发送侧均为
+        // 只读不会 detach。非满载帧保持补齐语义。
+        bucket.dmx = (f.dmxData.size() == 512)
+                         ? f.dmxData
+                         : f.getFormattedDmxData();
         bucket.updateMs = QDateTime::currentMSecsSinceEpoch();
     }
 

@@ -31,6 +31,7 @@
 #include <cmath> // llround
 #include <cstdio>
 #include <cstdlib>
+#include <cstring> // memcpy（extractDmx GRAY8 整行拷贝，审计 PERF-11）
 #include <unordered_map>
 
 #include <QDateTime>
@@ -423,8 +424,10 @@ void PlaybackSendScheduler::DmxDecoder::extractDmx() {
         out.fill(char(0x00));
         const uint8_t* row = frame->data[0] + universe * frame->linesize[0];
         if (frame->format == AV_PIX_FMT_GRAY8) {
-            for (int col = 0; col < usable_width; ++col)
-                out[col] = char(row[col]);
+            // 【2026-12-07 审计 PERF-11】GRAY8 行内连续——整行 memcpy 替换
+            // 逐字节循环（w 恒 512 已由 ensureOpened 校验）；RGBA 步长 4
+            // 不连续，保持逐通道取 R。
+            memcpy(out.data(), row, static_cast<size_t>(usable_width));
         } else {
             for (int col = 0; col < usable_width; ++col)
                 out[col] = char(row[col * 4]); // RGBA 步长 4，取 R 通道
