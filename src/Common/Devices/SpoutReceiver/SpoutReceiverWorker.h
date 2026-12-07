@@ -40,9 +40,11 @@
  * 负责在独立线程中管理 OpenGL 上下文和 Spout 接收操作。
  * 实现了线程安全的发送器切换和图像接收。
  *
- * 接收路径（2026-12-07）：
- *   - GPU 直通（默认）：ReceiveTexture 到每帧新建的共享组纹理，RAII 句柄出帧，
- *     全程无 CPU 像素路径（与 SpoutOut 的 SendTexture 对称）
+ * 接收路径（2026-12-07 闪屏修复版）：
+ *   - GPU 直通（默认）：持久 scratch 纹理接收 Spout 拷贝，确认新帧后 blit 到
+ *     独立 RAII 输出纹理发布，全程无 CPU 像素路径（与 SpoutOut 的 SendTexture 对称）。
+ *     scratch/输出分离 + IsUpdated 跳过重建拍 + bInvert=false 与 CPU 路径同向 +
+ *     glFinish 发布前同步；GPU 连续失败熔断本会话转 CPU，杜绝两路径混发
  *   - CPU 兜底：ReceiveImage BGRA 直出（下游走 fromBgra8Mat 快路径），
  *     环境变量 FLOW_SPOUTIN_FORCE_CPU=1 可强制
  */
@@ -102,6 +104,15 @@ private:
      */
     bool receiveFrame();
 
+    /** @brief 确保持久 scratch 接收纹理就绪（尺寸跟随 sender；参数与 ImageReadback 契约一致） */
+    bool ensureScratchTexture();
+
+    /** @brief 设置下游显示契约的采样参数（GL_LINEAR + CLAMP_TO_EDGE；缺省值构成不完整纹理） */
+    static void setDefaultSampleParams();
+
+    /** @brief GPU 路径失败记账：一次性告警，连续 30 次熔断本会话 GPU 直通（防与 CPU 路径混发） */
+    void noteGpuFailure(const QString& reason);
+
     /**
      * @brief 清理资源
      */
@@ -129,4 +140,11 @@ private:
     unsigned char* m_imageBuffer; // CPU 兜底路径的接收缓冲
     unsigned int m_width;
     unsigned int m_height;
+
+    // GPU 直通状态（仅工作线程访问，无需加锁）
+    GLuint m_scratchTex = 0;      ///< 持久接收 scratch 纹理（Spout 拷入；非新帧轮询拍零分配）
+    unsigned int m_scratchWidth = 0;
+    unsigned int m_scratchHeight = 0;
+    int m_gpuFailStreak = 0;      ///< GPU 拷贝连续失败计数（≥30 熔断转 CPU）
+    bool m_gpuDisabled = false;   ///< 本会话 GPU 直通熔断标志
 };

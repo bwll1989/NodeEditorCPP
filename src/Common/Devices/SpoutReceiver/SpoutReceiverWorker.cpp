@@ -210,45 +210,84 @@ bool SpoutReceiverWorker::receiveFrame()
             m_width = senderWidth;
             m_height = senderHeight;
             m_imageBuffer = new unsigned char[m_width * m_height * 4]; // BGRA（CPU 兜底路径用）
+            // 释放接收器强制干净重建：interop 与 Spout 内部纹理尺寸缓存随重建刷新，
+            // 下一拍 ReceiveTexture 置 IsUpdated（本函数对该拍跳过出帧）
+            m_spout->ReleaseReceiver();
         }
     }
 
     if (m_width == 0 || m_height == 0 || !m_imageBuffer) return false;
 
-    // 2. GPU 直通（默认）：每帧新建接收纹理（与上游 GPU 链纹理生命周期模式一致，RAII 自动回收），
-    //    Spout 内部把共享纹理 GPU 拷进来，全程无 CPU 像素路径。
-    //    bInvert=true：共享纹理 v=0 为图像底行（Out 端 bInvert=false 原样发出），
-    //    翻转后本地纹理 v=0 为图像顶行，与 ImageFrame::fromMat 上传语义一致（下游采样惯例）。
-    //    注意 Spout 的 ReceiveTexture 内部失败也恒返回 true，必须以 glGetError 为准。
-    if (!kSpoutInForceCpu) {
+    // 2. GPU 直通（默认）：持久 scratch 纹理接收 Spout 共享纹理拷贝，确认新帧后
+    //    blit 到独立 RAII 输出纹理发布，全程无 CPU 像素路径。scratch/输出分离的原因：
+    //      a) 输出纹理一经发布即被跨线程消费，不可被下一拍覆写（scratch 专职承拷）
+    //      b) 无新帧的轮询拍零纹理分配（直发设计每拍分配/删除 8MB 纹理，100Hz churn）
+    //      c) Spout 静默拷贝失败（共享纹理互斥锁超时，返回 true 但未拷贝）时 scratch
+    //         仍是上一帧完整内容，blit 出合法旧帧而非未初始化垃圾帧（自愈，不闪黑）
+    if (!kSpoutInForceCpu && !m_gpuDisabled) {
+        if (!ensureScratchTexture()) {
+            noteGpuFailure(QStringLiteral("scratch 纹理分配失败"));
+            return true; // 连接状态不变，本拍不出帧
+        }
+
+        // bInvert=false：Out 端 bInvert=false 原样发出（实测定案，共享 DX 纹理自顶向下），
+        // 接收不翻转 → 本地纹理 v=0 仍为图像顶行，与 CPU 兜底路径（ReceiveImage 不翻转 +
+        // fromBgra8Mat 原样上传）同向，两路径帧可无损互换。
+        // 注意 Spout 的 ReceiveTexture 内部失败也恒返回 true，必须以 glGetError 为准。
+        while (glGetError() != GL_NO_ERROR) {} // 排空旧错误，保证下方检测的是本次调用
+        const bool received = m_spout->ReceiveTexture(m_scratchTex, GL_TEXTURE_2D, false);
+        const GLenum glErr = glGetError();
+        if (!received) {
+            return false; // 发送器断开（Spout 内部已释放接收器，下一拍自动重连）
+        }
+        if (glErr != GL_NO_ERROR) {
+            noteGpuFailure(QStringLiteral("ReceiveTexture GL error 0x%1")
+                               .arg(glErr, 4, 16, QLatin1Char('0')));
+            return true; // 拷贝失败 ≠ 断连：本拍不出帧，连接状态保持
+        }
+        if (m_spout->IsUpdated()) {
+            // 连接/换源/重建 interop 的这一拍 Spout 提前返回、未拷贝，
+            // scratch 仍是旧内容 → 禁发（直接发布会把重建期垃圾帧推给下游）
+            return true;
+        }
+        if (!m_spout->IsFrameNew()) {
+            return true; // 无新帧：Spout 内部未拷贝，scratch 保持上一帧内容
+        }
+
+        // 新帧已拷入 scratch → blit 到独立输出纹理发布（不翻转，方向与 CPU 路径一致）
         GLuint texId = 0;
         glGenTextures(1, &texId);
         if (texId != 0) {
             glBindTexture(GL_TEXTURE_2D, texId);
+            setDefaultSampleParams();
             glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, m_width, m_height, 0, GL_BGRA, GL_UNSIGNED_BYTE, nullptr);
             glBindTexture(GL_TEXTURE_2D, 0);
 
-            while (glGetError() != GL_NO_ERROR) {} // 排空旧错误，保证下方检测的是本次调用
-            const bool received = m_spout->ReceiveTexture(texId, GL_TEXTURE_2D, true);
-            const GLenum glErr = glGetError();
-            if (received && glErr == GL_NO_ERROR && m_spout->IsFrameNew()) {
+            if (m_spout->CopyTexture(m_scratchTex, GL_TEXTURE_2D, texId, GL_TEXTURE_2D,
+                                     m_width, m_height, false, 0)
+                && glGetError() == GL_NO_ERROR) {
+                // 发布前同步：输出纹理将被跨线程/跨上下文消费（GUI 渲染端 bind），
+                // 共享组无 fence 时消费端可能读到未完成的写入；旧 CPU 路径由
+                // readback 隐式同步，此处 glFinish 等价兜底
+                glFinish();
                 NodeDataTypes::GpuTextureHandle handle = NodeDataTypes::makeTextureLifetime(texId);
                 handle.width = static_cast<int>(m_width);
                 handle.height = static_cast<int>(m_height);
                 handle.internalFormat = GL_RGBA8;
                 emit frameTextureReceived(handle);
+                m_gpuFailStreak = 0;
                 return true;
             }
-            if (glErr != GL_NO_ERROR) {
-                qWarning() << "[SpoutIn] ReceiveTexture GL error 0x" << Qt::hex << glErr << Qt::dec
-                           << "size=" << m_width << "x" << m_height << "-> 回落 CPU 路径";
-            }
-            // 未成功出帧：立即释放本次纹理（成功路径的回收由 RAII 句柄接管）
             glDeleteTextures(1, &texId);
+            noteGpuFailure(QStringLiteral("scratch→输出 blit 失败"));
+            return true; // 本拍不出帧，连接状态保持
         }
+        noteGpuFailure(QStringLiteral("输出纹理分配失败"));
+        return true;
     }
 
-    // 3. CPU 兜底：ReceiveImage → BGRA 直出（下游 fromBgra8Mat 快路径，跳过 BGR 转换）
+    // 3. CPU 兜底：仅在强制开关或 GPU 熔断后逐帧执行。
+    //    ReceiveImage → BGRA 直出（下游 fromBgra8Mat 快路径，跳过 BGR 转换）
     const bool result = m_spout->ReceiveImage(m_imageBuffer, GL_BGRA, false); // false = 不翻转
     if (result) {
         if (m_spout->IsFrameNew()) {
@@ -263,6 +302,14 @@ bool SpoutReceiverWorker::receiveFrame()
 
 void SpoutReceiverWorker::cleanup()
 {
+    // GPU 直通资源（context 仍 current，须在 doneCurrent 前释放）
+    if (m_scratchTex != 0) {
+        glDeleteTextures(1, &m_scratchTex);
+        m_scratchTex = 0;
+    }
+    m_scratchWidth = 0;
+    m_scratchHeight = 0;
+
     if (m_imageBuffer) {
         delete[] m_imageBuffer;
         m_imageBuffer = nullptr;
@@ -272,5 +319,52 @@ void SpoutReceiverWorker::cleanup()
         m_spout->ReleaseReceiver();
         m_spout->Release();
         m_spout = nullptr;
+    }
+}
+
+bool SpoutReceiverWorker::ensureScratchTexture()
+{
+    if (m_scratchTex != 0 && m_scratchWidth == m_width && m_scratchHeight == m_height) {
+        return true;
+    }
+    if (m_scratchTex != 0) {
+        glDeleteTextures(1, &m_scratchTex);
+        m_scratchTex = 0;
+    }
+    glGenTextures(1, &m_scratchTex);
+    if (m_scratchTex == 0) {
+        return false;
+    }
+    glBindTexture(GL_TEXTURE_2D, m_scratchTex);
+    setDefaultSampleParams();
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, m_width, m_height, 0, GL_BGRA, GL_UNSIGNED_BYTE, nullptr);
+    glBindTexture(GL_TEXTURE_2D, 0);
+    m_scratchWidth = m_width;
+    m_scratchHeight = m_height;
+    return true;
+}
+
+void SpoutReceiverWorker::setDefaultSampleParams()
+{
+    // 采样契约与 ImageReadback 上传纹理一致（下游显示端不重设参数直接采样）：
+    // 裸 glGenTextures 的缺省 MIN_FILTER=NEAREST_MIPMAP_LINEAR + NPOT 上 REPEAT
+    // = 不完整纹理，采样结果驱动相关（黑/未定义）
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+}
+
+void SpoutReceiverWorker::noteGpuFailure(const QString& reason)
+{
+    ++m_gpuFailStreak;
+    if (m_gpuFailStreak == 1) {
+        qWarning() << "[SpoutIn] GPU 直通失败：" << reason
+                   << "size=" << m_width << "x" << m_height;
+    }
+    if (m_gpuFailStreak >= 30) {
+        m_gpuDisabled = true;
+        qWarning() << "[SpoutIn] GPU 直通连续失败" << m_gpuFailStreak
+                   << "次，本会话熔断转 CPU 路径";
     }
 }

@@ -59,8 +59,8 @@
 
 - **端口语义**：输入 0 收到字符串即调用 `setSource`（切换发送端，同时同步线程目标名与下拉框，不自动启停）；输入 1 收到布尔即调用 `setEnable`（`true` 启动接收线程，`false` 停止）。
 - **接收线程**：独立 `SpoutReceiverWorker`（QThread）按发送端名称连接；工作线程上下文**格式对齐共享组锚 + 显式 `setShareContext(globalShareContext)`**（与 SpoutOut 同款，防 wglShareLists 静默失败黑帧）；运行中切换 `source` 会将新名称转发给线程，无需重启。
-- **GPU 纹理直通（默认）**：`ReceiveTexture` 到每帧新建的共享组纹理（RAII 句柄），Spout 内部 GPU 拷贝，**全程无 CPU 像素路径**（与 SpoutOut 的 SendTexture 对称）；`bInvert=true` 使本地纹理 v=0 为图像顶行，与 `ImageFrame::fromMat` 上传语义一致。注意 Spout 的 ReceiveTexture 内部失败也恒返回 true，须以 `glGetError` 为准。
-- **CPU 兜底路径**：`ReceiveImage` BGRA 直出（不再转 BGR），下游 `ImageFrame::fromBgra8Mat` 快路径上传（跳过色彩转换）；环境变量 `FLOW_SPOUTIN_FORCE_CPU=1` 强制走此路径（诊断对照用）。
+- **GPU 纹理直通（默认）**：持久 scratch 纹理承接 `ReceiveTexture` 拷贝，确认新帧后 blit 到独立 RAII 输出纹理发布，**全程无 CPU 像素路径**（与 SpoutOut 的 SendTexture 对称）。scratch/输出分离：输出纹理一经发布即被跨线程消费不可覆写，且无新帧轮询拍零纹理分配、Spout 静默拷贝失败（共享纹理互斥锁超时）时 blit 出上一帧合法内容自愈不闪黑。`bInvert=false`（Out 端原样发出，共享 DX 纹理自顶向下），与 CPU 路径同向；`IsUpdated()` 跳过连接/换源/重建 interop 拍（该拍 Spout 未拷贝，直接发即垃圾帧）；发布前 `glFinish` 保证跨线程/跨上下文可见性；GPU 连续失败 30 次熔断本会话转 CPU（防两路径方向不一致混发翻跳）。注意 Spout 的 ReceiveTexture 内部失败也恒返回 true，须以 `glGetError` 为准。
+- **CPU 兜底路径**：`ReceiveImage` BGRA 直出（不再转 BGR），下游 `ImageFrame::fromBgra8Mat` 快路径上传（跳过色彩转换）；仅在强制开关或 GPU 熔断后逐帧执行，环境变量 `FLOW_SPOUTIN_FORCE_CPU=1` 强制走此路径（诊断对照用）。
 - **帧管线（与 NDI In 同模式）**：接收线程回调将新帧写入挂起槽（pending 合并、只留最新；GPU 帧存 RAII 句柄、CPU 帧存裸 BGRA Mat），调度到 GUI 线程后一次性完成纹理获取/上传并按时间戳去重推入输出环形缓冲，避免重复帧。
 - **停止清理**：`stopReceiving` 停线程后释放挂起帧、清空输出缓冲并重置时间戳；关闭状态指示。析构 `wait(3000)` 带超时，防 Spout 调用卡死拖挂关闭。
 - **持久化**：`save()` 使用**顶层键** `currentSender`（发送端名）、`isReceiving`（是否接收），无 `values` 包裹、也不调用基类 save；`load()` 恢复发送端名后，若 `isReceiving=true` 则延迟 **1000 ms** 自动调用 `setEnable(true)` 重新开始接收（等待界面初始化完成）。
