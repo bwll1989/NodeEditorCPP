@@ -1,5 +1,10 @@
 #pragma once
 
+// ─── 副本同步哨兵（2026-12-07 曲线三维分化新增副本）──────────────────
+// 本文件是有意副本（两份：src/Nodes/CurvesNode/Core/（权威）/
+// / src/Clips/Curve2D/）。权威版本 V1，同步日期 2026-12-07。
+// ⚠ 改任一份必须两份同步（逐位）；校验：
+// python tools/audit/check_curve_copies.py（漂移即非零退出）。
 #include "CurvePath.hpp"
 
 #include <QList>
