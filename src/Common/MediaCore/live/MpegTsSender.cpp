@@ -486,7 +486,11 @@ void MpegTsSender::teardown() {
     av_ok_ = false;
     enc_w_ = 0; // 会话已拆——尺寸指纹一并失效
     enc_h_ = 0;
-    first_pts_us_ = 0;
+    // 【2026-12-07 重建 PTS 连续性】first_pts_us_ 不随会话拆链复位：
+    // 编码会话重建（尺寸变化/网络重装配）若重锚，TS 流 PTS 跳回起点
+    // ——display 端按 PTS 排程，时间戳回跳 = 帧全排到过去 = 画面卡死
+    //（"预览与 display 不一致"实证）。sender 存续期锚恒有效（连续时基）；
+    // sender 销毁时成员随之消亡，无需手动复位。
 }
 
 } // namespace ms
