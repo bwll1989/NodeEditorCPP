@@ -85,7 +85,6 @@ Curve2DClipSection::Curve2DClipSection(const ClipSectionContext& ctx,
     lay->addWidget(editor_, 1);
 
     auto* point_row = new QHBoxLayout();
-    point_label_ = new QLabel(curve_box);
     auto make_axis = [this](const QString& suffix) {
         auto* editor = new FloatDragValueWidget(this);
         editor->setRange(-10000.0, 10000.0);
@@ -96,15 +95,9 @@ Curve2DClipSection::Curve2DClipSection(const ClipSectionContext& ctx,
     };
     x_edit_ = make_axis(QStringLiteral("X"));
     y_edit_ = make_axis(QStringLiteral("Y"));
-    point_row->addWidget(point_label_);
     point_row->addWidget(x_edit_, 1);
     point_row->addWidget(y_edit_, 1);
     lay->addLayout(point_row);
-
-    readout_ = new QLabel(curve_box);
-    readout_->setObjectName("curveReadout");
-    readout_->setTextInteractionFlags(Qt::TextSelectableByMouse);
-    lay->addWidget(readout_);
 
     root->addWidget(curve_box);
 
@@ -114,13 +107,9 @@ Curve2DClipSection::Curve2DClipSection(const ClipSectionContext& ctx,
     mlay->setContentsMargins(6, 6, 6, 6);
     mlay->setSpacing(4);
 
-    auto* hint = new QLabel(
-        tr("播放期间按曲线位置逐帧发送：表达式可用 $x/$y（曲线坐标）、"
-           "$percent（片段内进度 0~1）、$frame（片段内相对帧号）；表达式"
-           "留空 = 发送列表 [x,y]"), msg_box);
+    auto* hint = new QLabel(tr("播放期间按曲线位置逐帧发送"), msg_box);
     hint->setObjectName("curveHint");
     hint->setStyleSheet(QStringLiteral("color:#888;"));
-    hint->setWordWrap(true);
     mlay->addWidget(hint);
 
     list_ = new OSCMessageListWidget(/*onlyInternal=*/true, msg_box);
@@ -133,7 +122,10 @@ Curve2DClipSection::Curve2DClipSection(const ClipSectionContext& ctx,
     send_btn_ = new QPushButton(tr("测试发送"), msg_box);
     send_btn_->setObjectName("curveSend");
     send_btn_->setToolTip(tr("按曲线中点（50% 进度）求值一次并全部发送"
-                             "（与播放触发同一入口）"));
+                             "（与播放触发同一入口）\n"
+                             "表达式可用 $x/$y（曲线坐标）、$percent"
+                             "（片段内进度 0~1）、$frame（片段内相对帧号）；"
+                             "表达式留空 = 发送列表 [x,y]"));
     btn_row->addWidget(send_btn_);
     mlay->addLayout(btn_row);
 
@@ -168,10 +160,6 @@ Curve2DClipSection::Curve2DClipSection(const ClipSectionContext& ctx,
             this, &Curve2DClipSection::onSendTest);
 
     syncEditors();
-    const QVector3D start_pos = path_.positionAtFraction(0.0);
-    readout_->setText(tr("输出 [%1, %2]")
-                          .arg(double(start_pos.x()), 0, 'f', 3)
-                          .arg(double(start_pos.y()), 0, 'f', 3));
 
     // ---- 轮询 diff 写回（仅可见时；800ms 对编辑落定足够即时）-----------------
     poll_ = new QTimer(this);
@@ -285,10 +273,6 @@ void Curve2DClipSection::syncEditors() {
     const bool enabled = index >= 0 && index < path_.points().size();
     x_edit_->setEnabled(enabled);
     y_edit_->setEnabled(enabled);
-    if (point_label_) {
-        point_label_->setText(enabled ? tr("点 %1").arg(index + 1)
-                                      : tr("未选择"));
-    }
     if (!enabled) return;
     const QVector3D point = path_.points().at(index);
     const QSignalBlocker block_x(x_edit_);
@@ -368,16 +352,12 @@ void Curve2DClipSection::sendMessagesAtFraction(double fraction) {
         }
         StatusContainer::instance()->parseOSC(message);
     }
-
-    readout_->setText(tr("输出 [%1, %2]")
-                          .arg(double(position.x()), 0, 'f', 3)
-                          .arg(double(position.y()), 0, 'f', 3));
 }
 
 // ---------------------------------------------------------------------------
 // 播放头回显（宿主 33ms tick / 拖播放头事件连发经 panel_refs_ 按名调用）：
-// 播放头 ∈ [start, start+duration] → 编辑器播放头 + readout 输出值。纯
-// 显示——不写回、不发消息。区间外不更新（保留末次显示）。
+// 播放头 ∈ [start, start+duration] → 编辑器播放头 + 位置点。纯显示——
+// 不写回、不发消息。区间外不更新（保留末次显示）。
 // 【CPU 治理】三闸同 Curve3D（25ms 节流 + fraction 短路 + 上游过滤）。
 // ---------------------------------------------------------------------------
 void Curve2DClipSection::refreshPlayhead(qint64 now_us) {
@@ -419,13 +399,6 @@ void Curve2DClipSection::refreshPlayhead(qint64 now_us) {
     last_echo_fraction_ = fraction;
 
     editor_->setPlaybackFraction(fraction);
-
-    if (readout_) {
-        const QVector3D position = path_.positionAtFraction(fraction);
-        readout_->setText(tr("输出 [%1, %2]")
-                              .arg(double(position.x()), 0, 'f', 3)
-                              .arg(double(position.y()), 0, 'f', 3));
-    }
 }
 
 } // namespace ms

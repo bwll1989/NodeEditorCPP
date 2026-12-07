@@ -65,7 +65,7 @@ private slots:
 public slots:
     /// 【播放头回显】宿主经 panel_refs_ 注册表按名动态调用（插件边界，
     /// 适配器不 include 本头——QMetaObject::invokeMethod 鸭子分派）：
-    /// 播放头 ∈ 片段区间 → 编辑器播放弧段/位置点 + readout 输出值同步。
+    /// 播放头 ∈ 片段区间 → 编辑器播放弧段/位置点同步。
     /// 区间外不更新（保留最后位置显示）；不写回不发消息（纯显示）。
     /// 25ms 节流闸 + 单发补尾帧 + fraction 短路（CPU 治理同 Curve3D）。
     void refreshPlayhead(qint64 now_us);
@@ -90,7 +90,7 @@ private:
     /// 实时定位，无 lookup 时兜底工厂时刻指针。
     Clip* boundClip();
     const Clip* boundClip() const;
-    /// 同步轴编辑器/点号标签到当前选中点（selectionChanged/curveChanged）
+    /// 同步轴编辑器到当前选中点（selectionChanged/curveChanged）
     void syncEditors();
     /// 轴编辑器改动 → 写回选中点（X/Y 共用；z 恒 0——节点 Curve2D 语义）
     void onAxisEdited();
@@ -102,10 +102,8 @@ private:
     // ---- 控件（objectName = 测试定位锚）--------------------------------------
     Curve2DEditor*        editor_    = nullptr; ///< curveEditor：二维曲线编辑器
     QCheckBox*            closed_box_ = nullptr; ///< curveClosed：闭合曲线
-    QLabel*               point_label_ = nullptr; ///< 选中点号（点 N/未选择）
     FloatDragValueWidget* x_edit_ = nullptr;      ///< X 轴编辑
     FloatDragValueWidget* y_edit_ = nullptr;      ///< Y 轴编辑
-    QLabel*               readout_ = nullptr;     ///< 播放头处输出只读
     OSCMessageListWidget* list_     = nullptr;     ///< curveMessages：输出消息表
     QPushButton*          send_btn_ = nullptr;     ///< curveSend：测试发送
 

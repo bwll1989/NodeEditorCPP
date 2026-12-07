@@ -92,7 +92,6 @@ CurveClipSection::CurveClipSection(const ClipSectionContext& ctx,
     lay->addWidget(viewport_, 1);
 
     auto* point_row = new QHBoxLayout();
-    point_label_ = new QLabel(curve_box);
     auto make_axis = [this](const QString& suffix) {
         auto* editor = new FloatDragValueWidget(this);
         editor->setRange(-10000.0, 10000.0);
@@ -104,16 +103,10 @@ CurveClipSection::CurveClipSection(const ClipSectionContext& ctx,
     x_edit_ = make_axis(QStringLiteral("X"));
     y_edit_ = make_axis(QStringLiteral("Y"));
     z_edit_ = make_axis(QStringLiteral("Z"));
-    point_row->addWidget(point_label_);
     point_row->addWidget(x_edit_, 1);
     point_row->addWidget(y_edit_, 1);
     point_row->addWidget(z_edit_, 1);
     lay->addLayout(point_row);
-
-    readout_ = new QLabel(curve_box);
-    readout_->setObjectName("curveReadout");
-    readout_->setTextInteractionFlags(Qt::TextSelectableByMouse);
-    lay->addWidget(readout_);
 
     root->addWidget(curve_box);
 
@@ -124,12 +117,9 @@ CurveClipSection::CurveClipSection(const ClipSectionContext& ctx,
     mlay->setSpacing(4);
 
     auto* hint = new QLabel(
-        tr("播放期间按曲线位置逐帧发送：表达式可用 $x/$y/$z（曲线坐标）、"
-           "$percent（片段内进度 0~1）、$frame（片段内相对帧号）；表达式"
-           "留空 = 发送列表 [x,y,z]"), msg_box);
+        tr("播放期间按曲线位置逐帧发送"), msg_box);
     hint->setObjectName("curveHint");
     hint->setStyleSheet(QStringLiteral("color:#888;"));
-    hint->setWordWrap(true);
     mlay->addWidget(hint);
 
     list_ = new OSCMessageListWidget(/*onlyInternal=*/true, msg_box);
@@ -142,7 +132,10 @@ CurveClipSection::CurveClipSection(const ClipSectionContext& ctx,
     send_btn_ = new QPushButton(tr("测试发送"), msg_box);
     send_btn_->setObjectName("curveSend");
     send_btn_->setToolTip(tr("按曲线中点（50% 进度）求值一次并全部发送"
-                             "（与播放触发同一入口）"));
+                             "（与播放触发同一入口）\n"
+                             "表达式可用 $x/$y/$z（曲线坐标）、$percent"
+                             "（片段内进度 0~1）、$frame（片段内相对帧号）；"
+                             "表达式留空 = 发送列表 [x,y,z]"));
     btn_row->addWidget(send_btn_);
     mlay->addLayout(btn_row);
 
@@ -179,11 +172,6 @@ CurveClipSection::CurveClipSection(const ClipSectionContext& ctx,
             this, &CurveClipSection::onSendTest);
 
     syncEditors();
-    const QVector3D start_pos = path_.positionAtFraction(0.0);
-    readout_->setText(tr("输出 [%1, %2, %3]")
-                          .arg(double(start_pos.x()), 0, 'f', 3)
-                          .arg(double(start_pos.y()), 0, 'f', 3)
-                          .arg(double(start_pos.z()), 0, 'f', 3));
 
     // ---- 轮询 diff 写回（仅可见时；800ms 对编辑落定足够即时）-----------------
     poll_ = new QTimer(this);
@@ -303,10 +291,6 @@ void CurveClipSection::syncEditors() {
     x_edit_->setEnabled(enabled);
     y_edit_->setEnabled(enabled);
     z_edit_->setEnabled(enabled);
-    if (point_label_) {
-        point_label_->setText(enabled ? tr("点 %1").arg(index + 1)
-                                      : tr("未选择"));
-    }
     if (!enabled) return;
     const QVector3D point = path_.points().at(index);
     const QSignalBlocker block_x(x_edit_);
@@ -388,25 +372,19 @@ void CurveClipSection::sendMessagesAtFraction(double fraction) {
         }
         StatusContainer::instance()->parseOSC(message);
     }
-
-    readout_->setText(tr("输出 [%1, %2, %3]")
-                          .arg(double(position.x()), 0, 'f', 3)
-                          .arg(double(position.y()), 0, 'f', 3)
-                          .arg(double(position.z()), 0, 'f', 3));
 }
 
 // ---------------------------------------------------------------------------
 // 播放头回显（宿主 33ms tick / 拖播放头事件连发经 panel_refs_ 按名调用）：
 // 播放头 ∈ [start, start+duration] → viewport 播放弧段/位置点（
-// setPlaybackFraction 内部 diff + update）+ readout 输出值。纯显示——
-// 不写回、不发消息（发送链在 SendScheduler 播放快照，与此无涉）。
+// setPlaybackFraction 内部 diff + update）。纯显示——不写回、不发消息
+//（发送链在 SendScheduler 播放快照，与此无涉）。
 // 区间外不更新（保留最后位置——播放头离开后曲线停在末次状态）。
 // 【CPU 治理（2026-12-07）】三闸：
 //   1) 25ms 节流：拖播放头事件连发（数百 Hz）直驱 QOpenGLWidget 全量
 //      GL 重绘 = CPU 飙升——窗口内只记 pending，闸后单发补尾帧（最终
 //      位置必达）；播放期 33ms tick 间隔 > 25ms 天然全通过；
-//   2) fraction 短路：与上次已回显值差 <1e-6 → 整段跳过（连 readout
-//      setText 都不发——同文本 QLabel 也会触发重排）；
+//   2) fraction 短路：与上次已回显值差 <1e-6 → 整段跳过；
 //   3) 上游 isVisible 过滤（适配器侧）：面板不可见不 invoke。
 // ---------------------------------------------------------------------------
 void CurveClipSection::refreshPlayhead(qint64 now_us) {
@@ -448,14 +426,6 @@ void CurveClipSection::refreshPlayhead(qint64 now_us) {
     last_echo_fraction_ = fraction;
 
     viewport_->setPlaybackFraction(fraction);
-
-    if (readout_) {
-        const QVector3D position = path_.positionAtFraction(fraction);
-        readout_->setText(tr("输出 [%1, %2, %3]")
-                              .arg(double(position.x()), 0, 'f', 3)
-                              .arg(double(position.y()), 0, 'f', 3)
-                              .arg(double(position.z()), 0, 'f', 3));
-    }
 }
 
 } // namespace ms

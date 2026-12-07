@@ -84,7 +84,6 @@ Curve1DClipSection::Curve1DClipSection(const ClipSectionContext& ctx,
     lay->addWidget(editor_, 1);
 
     auto* point_row = new QHBoxLayout();
-    point_label_ = new QLabel(curve_box);
     // X = 进度，恒 0~1（函数语义）；Y = 值（自由）
     x_edit_ = new FloatDragValueWidget(this);
     x_edit_->setRange(0.0, 1.0);
@@ -96,15 +95,9 @@ Curve1DClipSection::Curve1DClipSection(const ClipSectionContext& ctx,
     y_edit_->setDecimals(3);
     y_edit_->setSingleStep(0.01);
     y_edit_->setSuffix(QStringLiteral("Y"));
-    point_row->addWidget(point_label_);
     point_row->addWidget(x_edit_, 1);
     point_row->addWidget(y_edit_, 1);
     lay->addLayout(point_row);
-
-    readout_ = new QLabel(curve_box);
-    readout_->setObjectName("curveReadout");
-    readout_->setTextInteractionFlags(Qt::TextSelectableByMouse);
-    lay->addWidget(readout_);
 
     root->addWidget(curve_box);
 
@@ -114,13 +107,9 @@ Curve1DClipSection::Curve1DClipSection(const ClipSectionContext& ctx,
     mlay->setContentsMargins(6, 6, 6, 6);
     mlay->setSpacing(4);
 
-    auto* hint = new QLabel(
-        tr("播放期间按包络取值逐帧发送：表达式可用 $value（曲线输出值）、"
-           "$percent（片段内进度 0~1）、$frame（片段内相对帧号）；表达式"
-           "留空 = 发送单值列表 [value]"), msg_box);
+    auto* hint = new QLabel(tr("播放期间按包络取值逐帧发送"), msg_box);
     hint->setObjectName("curveHint");
     hint->setStyleSheet(QStringLiteral("color:#888;"));
-    hint->setWordWrap(true);
     mlay->addWidget(hint);
 
     list_ = new OSCMessageListWidget(/*onlyInternal=*/true, msg_box);
@@ -133,7 +122,10 @@ Curve1DClipSection::Curve1DClipSection(const ClipSectionContext& ctx,
     send_btn_ = new QPushButton(tr("测试发送"), msg_box);
     send_btn_->setObjectName("curveSend");
     send_btn_->setToolTip(tr("按包络中点（50% 进度）求值一次并全部发送"
-                             "（与播放触发同一入口）"));
+                             "（与播放触发同一入口）\n"
+                             "表达式可用 $value（曲线输出值）、$percent"
+                             "（片段内进度 0~1）、$frame（片段内相对帧号）；"
+                             "表达式留空 = 发送单值列表 [value]"));
     btn_row->addWidget(send_btn_);
     mlay->addLayout(btn_row);
 
@@ -170,8 +162,6 @@ Curve1DClipSection::Curve1DClipSection(const ClipSectionContext& ctx,
             this, &Curve1DClipSection::onSendTest);
 
     syncEditors();
-    readout_->setText(tr("输出 %1")
-                          .arg(curve1DValueAt(&path_, 0.0), 0, 'f', 3));
 
     // ---- 轮询 diff 写回（仅可见时；800ms 对编辑落定足够即时）-----------------
     poll_ = new QTimer(this);
@@ -296,10 +286,6 @@ void Curve1DClipSection::syncEditors() {
     const bool enabled = index >= 0 && index < path_.points().size();
     x_edit_->setEnabled(enabled);
     y_edit_->setEnabled(enabled);
-    if (point_label_) {
-        point_label_->setText(enabled ? tr("点 %1").arg(index + 1)
-                                      : tr("未选择"));
-    }
     if (!enabled) return;
     const QVector3D point = path_.points().at(index);
     const QSignalBlocker block_x(x_edit_);
@@ -379,14 +365,12 @@ void Curve1DClipSection::sendMessagesAtFraction(double fraction) {
         }
         StatusContainer::instance()->parseOSC(message);
     }
-
-    readout_->setText(tr("输出 %1").arg(value, 0, 'f', 3));
 }
 
 // ---------------------------------------------------------------------------
 // 播放头回显（宿主 33ms tick / 拖播放头事件连发经 panel_refs_ 按名调用）：
-// 播放头 ∈ [start, start+duration] → 编辑器播放头 + readout 输出值。纯
-// 显示——不写回、不发消息。区间外不更新（保留末次显示）。
+// 播放头 ∈ [start, start+duration] → 编辑器播放头。纯显示——不写回、
+// 不发消息。区间外不更新（保留末次显示）。
 // 【CPU 治理】三闸同 Curve2D/3D（25ms 节流 + fraction 短路 + 上游过滤）。
 // ---------------------------------------------------------------------------
 void Curve1DClipSection::refreshPlayhead(qint64 now_us) {
@@ -428,11 +412,6 @@ void Curve1DClipSection::refreshPlayhead(qint64 now_us) {
     last_echo_fraction_ = fraction;
 
     editor_->setPlaybackFraction(fraction);
-
-    if (readout_) {
-        readout_->setText(tr("输出 %1")
-                              .arg(curve1DValueAt(&path_, fraction), 0, 'f', 3));
-    }
 }
 
 } // namespace ms
