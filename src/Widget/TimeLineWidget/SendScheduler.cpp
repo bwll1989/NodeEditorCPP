@@ -34,6 +34,7 @@
 #include <unordered_map>
 
 #include <QDateTime>
+#include <QElapsedTimer>
 #include <QJSEngine>
 #include <QJSValue>
 #include <QJsonArray>
@@ -442,14 +443,31 @@ void PlaybackSendScheduler::runGuarded() {
 
     bool hr_timer = false; // timeBeginPeriod(1) 生效标志
 
+    // ---- 拍级探针（审计 PERF-1a；MS_SCHED_DBG=1 时每拍打印本拍累计）----
+    // 目的：把「JS 求值」与「DMX seek+解码」两个热点在调度线程的占比
+    // 直接量化（费敏杰 PERF-1/PERF-2 的实测前置）。
+    QElapsedTimer perf_timer;
+    perf_timer.start();
+    qint64 perf_eval_ns  = 0; // 本拍 JS 求值累计
+    int    perf_evals    = 0; // 本拍 evaluate 次数
+    qint64 perf_dmx_ns   = 0; // 本拍 DMX readFrameAt 累计
+    int    perf_dmx_reads = 0;
+
     // ---- 单条消息求值（Mapping/Curve 共享链：[ 列表 with(Math) / Int /
     // Float / String 四态——emitMappingFrame/emitCurveFrame 同构复用）-----
+    auto jsEval = [&](const QString& code) -> QJSValue {
+        ++perf_evals;
+        const qint64 t0 = perf_timer.nsecsElapsed();
+        QJSValue r = engine.evaluate(code);
+        perf_eval_ns += perf_timer.nsecsElapsed() - t0;
+        return r;
+    };
     auto evalEntry = [&](const MappingEntry& e, OSCMessage& m) {
         const QString trimmed = e.expression.trimmed();
         if (trimmed.startsWith(QLatin1Char('['))) {
             // 列表：with(Math) 求值（报错/非数组回退 JSON 直解→空列表）
             m.type  = QStringLiteral("List");
-            const QJSValue result = engine.evaluate(
+            const QJSValue result = jsEval(
                 QStringLiteral("with(Math) { (%1) }").arg(trimmed));
             QVariantList list;
             if (!result.isError() && result.isArray()) {
@@ -469,12 +487,12 @@ void PlaybackSendScheduler::runGuarded() {
             }
             m.value = list;
         } else if (e.type == QLatin1String("Int")) {
-            const QJSValue r = engine.evaluate(
+            const QJSValue r = jsEval(
                 QStringLiteral("with(Math) { %1 }").arg(e.expression));
             m.type  = QStringLiteral("Int");
             m.value = r.isError() ? 0 : r.toInt();
         } else if (e.type == QLatin1String("Float")) {
-            const QJSValue r = engine.evaluate(
+            const QJSValue r = jsEval(
                 QStringLiteral("with(Math) { %1 }").arg(e.expression));
             m.type  = QStringLiteral("Float");
             m.value = r.isError() ? 0.0 : r.toNumber();
@@ -556,7 +574,13 @@ void PlaybackSendScheduler::runGuarded() {
         const QString abs_path = AppConstants::MEDIA_LIBRARY_STORAGE_DIR +
                                  QStringLiteral("/") + seq.file;
         if (!run.dec->ensureOpened(abs_path)) return;
-        if (!run.dec->readFrameAt(seconds)) return;
+        { // 【PERF-1a 探针】readFrameAt（seek+demux+decode）拍级耗时
+            const qint64 t0 = perf_timer.nsecsElapsed();
+            const bool ok = run.dec->readFrameAt(seconds);
+            perf_dmx_ns += perf_timer.nsecsElapsed() - t0;
+            ++perf_dmx_reads;
+            if (!ok) return;
+        }
         run.dec->extractDmx();
 
         ArtnetService* svc = ArtnetService::getInstance();
@@ -795,6 +819,21 @@ void PlaybackSendScheduler::runGuarded() {
                              burst);
         }
         lk.lock();
+        // 【PERF-1a 探针】拍级热点汇总（MS_SCHED_DBG=1 才有输出）：JS 求值
+        // 与 DMX seek+read 两个热点在调度线程的耗时分布——PERF-1b 预编译与
+        // PERF-2 免 seek 的收益基线
+        if (schedDbg() && (perf_evals || perf_dmx_reads)) {
+            std::fprintf(stderr,
+                         "sched-dbg: beat us=%lld eval=%lldns/%d "
+                         "dmx=%lldns/%d\n",
+                         (long long)now_us, (long long)perf_eval_ns,
+                         perf_evals, (long long)perf_dmx_ns,
+                         perf_dmx_reads);
+            std::fflush(stderr);
+        }
+        perf_eval_ns = perf_evals = 0;
+        perf_dmx_ns = 0;
+        perf_dmx_reads = 0;
     }
     // 高分辨率时钟归还兜底（正常路径在空闲分支已归还）
     if (hr_timer) timeEndPeriod(1);
