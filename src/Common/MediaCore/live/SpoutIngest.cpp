@@ -140,7 +140,7 @@ void SpoutIngest::recvLoop() {
             readback.read(context, shared_tex, schedule_delay_us_);
         if (locked) fcount.AllowTextureAccess(shared_tex);
         if (frame == nullptr) continue; // 预算已在 read() 内打戳（可变处）
-        emitFrame(std::move(frame));
+        presentFrame(std::move(frame));
     }
 
     disconnect(); // 线程收尾（纹理/mutex 清理）

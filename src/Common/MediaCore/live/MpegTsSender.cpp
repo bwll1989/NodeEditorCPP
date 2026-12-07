@@ -8,6 +8,7 @@
 #include <chrono>
 #include <cstdio>
 #include <cstring>
+#include <thread>
 
 #include "live/LanProbe.hpp" // 出口接口探测（localaddr 钉定）
 
@@ -35,6 +36,9 @@ struct MpegTsSender::Av {
     AVFrame*                   in      = nullptr; ///< RGBA 直喂包装帧（nvenc 专用）
     AVPacket*                  pkt     = nullptr; ///< 编码输出包（会话内复用）
     std::int64_t               pts     = 0;       ///< 递增 PTS（编码时基）
+    std::int64_t               pace_rate_bps = 0; ///< pacing 速率（字节/s，0=未启用）
+    std::int64_t               pace_tokens   = 0; ///< 桶内令牌（字节）
+    std::int64_t               pace_last_us  = 0; ///< 上次补桶时刻
     bool                       nvenc_rgba = false; ///< true = RGBA 直喂（跳过 sws）
 };
 
@@ -69,6 +73,10 @@ bool ffmpegNetInit() {
     }();
     return ok;
 }
+
+/// 发包 pacing 桶容量（字节）：允许中等突发（帧内分包连续），超出部分
+/// 按速率匀速出——消每帧整包突发（交换机缓冲溢出丢包根因）
+constexpr std::int64_t kPaceBurstBytes = 16 * 1024;
 } // namespace
 
 MpegTsSender::MpegTsSender(std::string url, std::weak_ptr<LiveHub::Feed> feed,
@@ -115,6 +123,10 @@ bool MpegTsSender::setupEncoder(int w, int h) {
         std::clamp<std::int64_t>(
             static_cast<std::int64_t>(ew) * eh * 60 / (1920 * 1080) * 16'000'000 / 60,
             4'000'000, 40'000'000);
+
+    // 发包 pacing 速率：编码码率 ×1.5（覆盖 TS 打包开销 188/184、PAT/PMT
+    // 周期包与瞬时峰值），换算为字节/s
+    a->pace_rate_bps = bitrate / 8 * 3 / 2;
 
     // ---- 编码器探测：nvenc 打开成功才用；否则回退 libx264 ----
     // 【2026-11-23 性能修复】nvenc 成功路径直接喂 RGBA（enc->pix_fmt=
@@ -298,6 +310,34 @@ bool MpegTsSender::encodeAndSend(const LiveFrame& frame) {
     while (avcodec_receive_packet(a->enc, a->pkt) == 0) {
         av_packet_rescale_ts(a->pkt, a->enc->time_base, a->vs->time_base);
         a->pkt->stream_index = a->vs->index;
+        // 【2026-12-05 发包 pacing（token bucket）】按编码码率 ×1.5 匀速
+        // 出包：旧逻辑每帧整包突发（一帧 ~33KB 瞬时入网），交换机缓冲
+        // 溢出即组播丢包 → display 花屏/卡顿。桶容量 16KB 允许中等突发，
+        // 赤字睡眠补足——发包节拍从"帧突发"变为近恒定速率，段 B 抖动
+        // 源头直接减震（与收端 jitter ring 互不替代：一个治源头、一个
+        // 治残余）。
+        if (a->pace_rate_bps > 0) {
+            const std::int64_t now = av_gettime();
+            if (a->pace_last_us == 0) { // 首包起桶
+                a->pace_last_us = now;
+                a->pace_tokens  = kPaceBurstBytes;
+            }
+            a->pace_tokens += (now - a->pace_last_us) *
+                              a->pace_rate_bps / 1'000'000;
+            if (a->pace_tokens > kPaceBurstBytes)
+                a->pace_tokens = kPaceBurstBytes;
+            a->pace_last_us = now;
+            a->pace_tokens -= a->pkt->size;
+            if (a->pace_tokens < 0) { // 赤字 → 睡到补平（恒速出包；单帧
+                // 最大等待 ≈ 帧尺寸/速率，1080p60 ≈ 5~10ms 量级）
+                const std::int64_t wait_us = -a->pace_tokens *
+                    1'000'000 / a->pace_rate_bps;
+                std::this_thread::sleep_for(
+                    std::chrono::microseconds(wait_us));
+                a->pace_tokens  = 0;
+                a->pace_last_us = av_gettime();
+            }
+        }
         if (av_interleaved_write_frame(a->mux, a->pkt) < 0) ok = false;
         av_packet_unref(a->pkt);
     }

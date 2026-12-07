@@ -33,7 +33,7 @@ constexpr std::int64_t kHubPathLatencyUs = 60'000;
 // 【竞态推演（2026-11-10）】本类无显式析构时成员按声明逆序析构：
 // latest_/snap_mutex_（78/77 行）先析构，ingest_（74 行）最后析构——
 // 其 stop() 内 join 接收线程，等待期间 recvLoop 仍可再跑一轮（Sleep
-// 16~500ms 醒来）→ 拉到帧 → emitFrame → sink 回调 storeFrame →
+// 16~500ms 醒来）→ 拉到帧 → presentFrame → sink 回调 storeFrame →
 // lock 已析构的 snap_mutex_ + 写已析构的 latest_ = use-after-free 崩溃。
 //
 // 为何只有 display 崩、预览端没事：Hub 模式 ingest_ 恒空（帧来自

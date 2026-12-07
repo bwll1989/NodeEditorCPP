@@ -47,7 +47,7 @@ public:
     LiveFramePool& operator=(const LiveFramePool&) = delete;
 
     /// 取可写帧（池命中复用缓冲 / 池空新建）。调用方重写 w/h/pts_us 并
-    /// 写 rgba（尺寸不变时 resize 为 no-op）；发布经 emitFrame 转常量
+    /// 写 rgba（尺寸不变时 resize 为 no-op）；发布经 presentFrame 转常量
     /// 指针后进入"不可变快照"语义（LiveFrame.hpp 契约不变）。
     std::shared_ptr<LiveFrame> acquire() {
         {

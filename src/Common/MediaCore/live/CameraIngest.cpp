@@ -333,7 +333,7 @@ void CameraIngest::recvLoop() {
             auto cam_frame = frameFromSample(sample.Get(), w, h, stride,
                                              *pool_, schedule_delay_us_);
             if (cam_frame) {
-                emitFrame(std::move(cam_frame));
+                presentFrame(std::move(cam_frame));
             }
         }
 

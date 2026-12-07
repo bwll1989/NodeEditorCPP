@@ -1132,11 +1132,13 @@ void prepareLiveForDisplay(Scene& snap) {
         //   * live_url 空（勾选框退役前的存量素材）→ 按确定性地址补齐，
         //     display 恒有画面（跨机按名直收必黑屏，该分支已淘汰）；
         //   * live_latency ≠ 1 → 同步（低延迟丢帧档退役）；
-        //   * 帧同步 ≤ 0（旧"监视"档）→ 120ms 默认档。
+        //   * 帧同步 ≤ 0（旧"监视"档）→ 80ms 默认档（2026-12-05：自
+        //     120ms 下调——采集端 JitterBuffer 蓄水上线后两端延迟预算
+        //     配平，全链总预算守 ~200ms：蓄水 100ms + display 80ms + 传输）。
         if (a.live_url.empty()) a.live_url = multicastUrlFor(a.id);
         a.live_latency = 1;
         if (a.live_target_latency_us <= 0)
-            a.live_target_latency_us = 120'000;
+            a.live_target_latency_us = 80'000;
         hub.ensureAsset(a); // 收端/组播发送器统一由 editor Hub 持有
     }
 }

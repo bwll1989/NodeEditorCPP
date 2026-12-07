@@ -6,6 +6,9 @@
 
 #include <chrono>
 #include <cstdio>
+#include <utility>
+
+#include "clock/ClockProvider.hpp" // processAlignedNowUs（ring 释放门限钟源）
 
 #ifdef _WIN32
 #include <windows.h> // WideCharToMultiByte / MultiByteToWideChar
@@ -19,6 +22,14 @@ namespace ms {
 bool IngestBase::start() {
     if (running_.load(std::memory_order_acquire)) return true; // 幂等
     if (!onStart()) return false; // 子类前置（运行时初始化/系统能力检查）
+    // 抖动缓冲装配（2026-12-05）：深度 >0 才启用；放行出口直连 sink
+    //（收帧计数在 presentFrame 入口做——语义 = 到达而非放行）
+    if (jitter_depth_us_ > 0)
+        ring_ = std::make_unique<JitterBuffer>(
+            [this](const LiveFramePtr& f) {
+                if (sink_) sink_(f);
+            },
+            jitter_lead_us_);
     running_.store(true, std::memory_order_release); // 先置位：线程首查即真
     try {
         worker_ = std::thread([this] { recvLoopShell(); });
@@ -37,6 +48,7 @@ void IngestBase::stop() {
     }
     onCleanup(); // 子类资源销毁（join 后调用——无并发；必须幂等）
     connected_.store(false, std::memory_order_release);
+    if (ring_) ring_->clear(); // 丢掉未放行的蓄水帧（live 恒最新帧语义）
 }
 
 bool IngestBase::connected() const noexcept {
@@ -88,10 +100,19 @@ void IngestBase::logThrottled(const std::string& msg, std::int64_t& last_ms,
     std::fflush(stderr);
 }
 
-void IngestBase::emitFrame(LiveFramePtr f) {
+void IngestBase::presentFrame(LiveFramePtr f) {
     if (f == nullptr) return;
-    if (sink_) sink_(std::move(f));
     frames_received_.fetch_add(1, std::memory_order_relaxed);
+    if (!ring_) { // 直通（depth=0）：行为与旧 emitFrame 完全一致
+        if (sink_) sink_(std::move(f));
+        return;
+    }
+    ring_->push(std::move(f));
+    ring_->pump(processAlignedNowUs());
+}
+
+void IngestBase::pumpPending() {
+    if (ring_) ring_->pump(processAlignedNowUs());
 }
 
 // ---------------------------------------------------------------------------

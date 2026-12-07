@@ -300,7 +300,7 @@ void WgcIngest::recvLoop() {
                     s_last_n  = n;
                 }
             }
-            emitFrame(std::move(f));
+            presentFrame(std::move(f));
         }
 
         // ---- 本轮会话清理（目标关闭/停止——重连走外层循环）----

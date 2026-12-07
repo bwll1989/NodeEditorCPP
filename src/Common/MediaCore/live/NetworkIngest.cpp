@@ -45,6 +45,14 @@ void NetworkIngest::recvLoop() {
     SwsContext*      sws = nullptr;
     int              vs_index = -1;
     std::int64_t     last_log_ms = 0;
+    // 【2026-12-05 阶段② TS-PTS 媒体轴】锚点状态（函数局部，跨重开循环
+    // 存活；重开连接成功时强制重锚——见"已连接"处与打戳点）
+    bool          ts_anchored  = false;
+    std::int64_t  ts_anchor_us = 0; ///< 锚帧 TS PTS（µs，流时基换算）
+    std::int64_t  al_anchor_us = 0; ///< 锚帧对齐钟到达时刻（µs）
+    std::int64_t  last_ts_us   = 0; ///< 上一帧 TS PTS（µs——跳变检测基准）
+    std::int64_t  last_out_pts = 0; ///< 单调护栏（0=尚未打戳）
+    std::uint64_t ts_reanchors = 0; ///< 锚定/重锚计数（含首帧锚定，稳态=1）
     int sws_w = 0, sws_h = 0;          // sws 转换器当前目标尺寸（变化重建判据）
     enum AVPixelFormat sws_fmt = AV_PIX_FMT_NONE; // 源像素格式（同上）
 
@@ -146,6 +154,7 @@ void NetworkIngest::recvLoop() {
                      open_url.c_str(), dec_desc->name,
                      dec->width, dec->height);
         std::fflush(stderr);
+        ts_anchored = false; // 新流会话强制重锚（发送端重装配后 PTS 归零）
 
         // ---- 读包解码循环 ----
         AVPacket* pkt = av_packet_alloc();
@@ -196,11 +205,63 @@ void NetworkIngest::recvLoop() {
                 sws_scale(sws, src, stride, 0, fr->height, dst,
                           const_cast<int*>(dst_stride));
 
-                // 应显时刻 = 解码出画时刻 + 延迟预算（组播链路 display 端
-                // 打戳落点：组播同流同达 → 多 display 解码时刻差亚毫秒，
-                // "解码+预算"即跨机同步戳——pts 语义 = 应显时刻 2026-11-25；
-                // 进程对齐时钟域，display 端含 SNTP offset）
-                out->pts_us = processAlignedNowUs() + schedule_delay_us_;
+                // 【2026-12-05 阶段② TS-PTS 媒体钟打戳】应显时刻 = 锚定
+                // 对齐钟 + TS PTS 相对差 + 延迟预算。TS PTS 由编辑端
+                // MpegTsSender 自编辑端媒体钟线性映射（首帧锚定），帧间
+                // 隔精确——到达/解码抖动不再烙进 pts（旧"解码出画时刻+
+                // 预算"把段 B 网络抖动直接写进时间轴，display 排程被抖
+                // 成一顿一顿）。锚点取到达时刻：整体传输延迟只平移轴、
+                // 恒定预算语义不变，抖动只在锚点生效一次、不逐帧累积；
+                // 组播同流同达 → 多 display 锚点差亚毫秒 + 同一 PTS 差
+                // → 跨机帧同步语义保持（对齐钟含 SNTP offset）。
+                std::int64_t out_pts = 0;
+                if (fr->pts != AV_NOPTS_VALUE) {
+                    // 解码帧 pts 与包同时间基（pkt_timebase 未设时即流
+                    // 时基，TS 恒 1/90000）
+                    const AVRational tb = dec->pkt_timebase.num > 0
+                        ? dec->pkt_timebase
+                        : fmt->streams[vs_index]->time_base;
+                    const std::int64_t ts_us =
+                        av_rescale_q(fr->pts, tb,
+                                     AVRational{1, 1000000});
+                    // 不连续检测【相邻帧差】：流重启（PTS 归零→大负
+                    // 跳）/ 换源（跳变超 ±2s）。不可用相对锚累计差——
+                    // 那会随流线性增长，每 2s 误触发一次重锚（冒烟测
+                    // 试 idx=60/120/180/240 实锤，2026-12-05）
+                    const std::int64_t jump = ts_us - last_ts_us;
+                    if (!ts_anchored) {
+                        ts_anchor_us = ts_us;
+                        al_anchor_us = processAlignedNowUs();
+                        ts_anchored  = true;
+                        ++ts_reanchors;
+                        last_out_pts = 0;
+                    } else if (jump < -2'000'000 || jump > 2'000'000) {
+                        // 优先轴【连续平移】：锚沿旧轴外推到新 PTS——
+                        // display 排程零跳变；仅外推会回跳（时间回退，
+                        // 真断点/回绕）才整轴跳到 now。ts 基更新两种
+                        // 分支一致（外推式已含平移量）。
+                        const std::int64_t al_new =
+                            al_anchor_us + (ts_us - ts_anchor_us);
+                        ts_anchor_us = ts_us;
+                        ++ts_reanchors;
+                        if (al_new + schedule_delay_us_ > last_out_pts) {
+                            al_anchor_us = al_new; // 连续：pts 不跳
+                        } else {
+                            al_anchor_us = processAlignedNowUs();
+                            last_out_pts = 0;      // 回跳：跳 now 重起
+                        }
+                    }
+                    last_ts_us = ts_us;
+                    out_pts = al_anchor_us + (ts_us - ts_anchor_us);
+                    if (out_pts <= last_out_pts) // 单调护栏（B 帧 0 流
+                        out_pts = last_out_pts + 1; // 理论单调，防御）
+                    last_out_pts = out_pts;
+                } else {
+                    // 无 PTS 包兜底：退回旧行为（到达+预算——仅该帧抖动
+                    // 入轴；正常 TS 流不出现）
+                    out_pts = processAlignedNowUs();
+                }
+                out->pts_us = out_pts + schedule_delay_us_;
 
                 // 【2026-11-25 帧率取证】收端实际解码交付帧率（5s 一条，
                 // 与 NdiIngest 同款）——组播链路瓶颈段定位：editor 端采集/
@@ -220,13 +281,15 @@ void NetworkIngest::recvLoop() {
                             frames_received_.load(std::memory_order_relaxed);
                         std::fprintf(stderr,
                                      "live-ingest: 收帧速率 %.1f fps"
-                                     "（累计收 %llu 丢 %llu） %dx%d\n",
+                                     "（累计收 %llu 丢 %llu 重锚 %llu） %dx%d\n",
                                      double(n - s_last_n) /
                                          double(now_ms - s_last_ms) * 1000.0,
                                      static_cast<unsigned long long>(n),
                                      static_cast<unsigned long long>(
                                          frames_dropped_.load(
                                              std::memory_order_relaxed)),
+                                     static_cast<unsigned long long>(
+                                         ts_reanchors),
                                      out->w, out->h);
                         std::fflush(stderr);
                         s_last_ms = now_ms;
@@ -234,7 +297,7 @@ void NetworkIngest::recvLoop() {
                     }
                 }
                 connected_.store(true, std::memory_order_release);
-                emitFrame(std::move(out));
+                presentFrame(std::move(out));
             }
         }
         av_packet_free(&pkt);

@@ -4,10 +4,12 @@
 
 #include "live/NdiIngest.hpp"
 
+#include <algorithm>
 #include <chrono>
 #include <cctype>
 #include <cstdio>
 #include <cstring>
+#include <string>
 
 #if defined(__x86_64__) || defined(_M_X64) || defined(__i386__) || defined(_M_X86)
 #include <tmmintrin.h> // SSSE3 pshufb（BGRX→RGBA 批量换序；x86/x64 专属）
@@ -208,6 +210,13 @@ NdiIngest::NdiIngest(std::string source_name, int latency_mode,
     // 应显时刻偏移——发送端捕获时已加延迟预算，2026-11-25 定案），
     // 见 publishNdiFrame。
     hub_source_ = source_ref_.rfind("ms-live/", 0) == 0;
+
+    // ---- 抖动缓冲分档（2026-12-05；全源共用 ring 代码路径，差异只是
+    //      深度参数。深度已折进打戳：应显时刻 = 媒体时刻 + depth）----
+    //   hub 再发布源：tc 锚定已保证 pts 干净，深度只防打嗝（小）
+    //   外部源：网络段 A 抖动主力，需要满档蓄水（大）——联调可调
+    jitter_depth_us_ = hub_source_ ? 60'000 : 100'000;
+    jitter_lead_us_  = kDefaultJitterLeadUs;
 }
 
 NdiIngest::~NdiIngest() {
@@ -248,6 +257,8 @@ void NdiIngest::recvLoop() {
     const bool   drain         = latency_mode_ != 1; // 0=最低（宁丢勿延迟）
 
     while (running_.load(std::memory_order_acquire)) {
+        pumpPending(); // ring 到期帧放行（空闲拍也要调——源停帧恢复前的
+                       // 到期帧不能饿死；未启用时零开销）
         // ---- 无接收器：发现源 → 创建并连接 ----
         if (recv_ == nullptr) {
             NDIlib_source_t      direct_src{};
@@ -301,6 +312,10 @@ void NdiIngest::recvLoop() {
             }
             NDIlib_recv_connect(static_cast<NDIlib_recv_instance_t>(recv_), hit);
             connected_.store(true, std::memory_order_release);
+            // 虚拟媒体轴重置（路 C 打戳源；新流 = 新轴——base_offset =
+            // 延迟预算 + 蓄水深度，首帧起锚后按估出周期推进）
+            axis_.reset(schedule_delay_us_ + jitter_depth_us_);
+            last_stamp_us_ = 0;
             std::fprintf(stderr,
                          "live-ingest: %p 已连接 NDI 源 '%s'（latency=%d）\n",
                          static_cast<void*>(this),
@@ -400,15 +415,30 @@ void NdiIngest::publishNdiFrame(const void* ndi_video_frame) {
         } else if (now_ms - s_last_ms >= 5000) {
             const std::uint64_t n =
                 frames_received_.load(std::memory_order_relaxed);
-            std::fprintf(stderr,
-                         "live-ingest: 收帧速率 %.1f fps（累计收 %llu 丢 %llu）"
-                         " %dx%d\n",
-                         double(n - s_last_n) / double(now_ms - s_last_ms) *
-                             1000.0,
-                         static_cast<unsigned long long>(n),
-                         static_cast<unsigned long long>(
-                             frames_dropped_.load(std::memory_order_relaxed)),
-                         v->xres, v->yres);
+            if (ring_ != nullptr) { // ring 态附蓄水诊断（2026-12-05）
+                std::fprintf(stderr,
+                             "live-ingest: 收帧速率 %.1f fps（累计收 %llu 丢 %llu）"
+                             " %dx%d | ring 队 %zu 溢丢 %llu 轴重锚 %llu\n",
+                             double(n - s_last_n) / double(now_ms - s_last_ms) *
+                                 1000.0,
+                             static_cast<unsigned long long>(n),
+                             static_cast<unsigned long long>(
+                                 frames_dropped_.load(std::memory_order_relaxed)),
+                             v->xres, v->yres,
+                             ring_->queued(),
+                             static_cast<unsigned long long>(ring_->dropped()),
+                             static_cast<unsigned long long>(axis_.reanchors()));
+            } else {
+                std::fprintf(stderr,
+                             "live-ingest: 收帧速率 %.1f fps（累计收 %llu 丢 %llu）"
+                             " %dx%d\n",
+                             double(n - s_last_n) / double(now_ms - s_last_ms) *
+                                 1000.0,
+                             static_cast<unsigned long long>(n),
+                             static_cast<unsigned long long>(
+                                 frames_dropped_.load(std::memory_order_relaxed)),
+                             v->xres, v->yres);
+            }
             std::fflush(stderr);
             s_last_ms = now_ms;
             s_last_n  = n;
@@ -443,27 +473,47 @@ void NdiIngest::publishNdiFrame(const void* ndi_video_frame) {
     // 2026-11-24）。timecode 与预览排程同戳同域（SNTP 对齐），收端直接
     // 换算。旧版发送端（timecode=0）或窗口外异常值退回本地接收戳（原
     // 语义，外部 NDI 源直收恒走此路径）。
+    // 语义，外部 NDI 源直收恒走此路径）。【2026-12-05 重构】外部源不再
+    // 退回"到达打戳"——抖动会进轴（camera 卡顿根因）；改走虚拟媒体轴。
     const std::int64_t now_us = processAlignedNowUs();
-    bool anchored = false;
-    if (hub_source_ && v->timecode != 0 &&
-        v->timecode != NDIlib_recv_timestamp_undefined) {
-        const std::int64_t tc_us = v->timecode / 10;
-        // 同钟域 sanity：SNTP 正常对齐残差亚毫秒级；网络延迟正常 <1s。
-        // 窗从 ±10s 收紧到 ±2s（2026-11-25）：两机时钟漂移几百 ms~数秒
-        // （SNTP 失效）时 ±10s 窗放行 → 排程恒错位（帧到达即过期/恒未
-        // 到期）= 跨机"幻灯片"根因之一；±2s 外退回本地接收戳（LiveMedia
-        // Source 另有 5s 滑窗自愈覆盖病态中间态）。
-        if (tc_us > now_us - 2'000'000 && tc_us < now_us + 2'000'000) {
-            frame->pts_us = tc_us; // 应显时刻（发送端已加延迟预算），透传
-            anchored      = true;
-        } else {
-            logThrottled("NDI timecode 超出对齐时钟窗口（" +
-                             std::to_string(tc_us) + " vs " +
-                             std::to_string(now_us) + "），退回接收戳",
-                         tc_anchor_log_ms_, 5000);
-        }
+    const bool tc_present = v->timecode != 0 &&
+                            v->timecode != NDIlib_recv_timestamp_undefined;
+    const std::int64_t tc_us = tc_present ? v->timecode / 10 : 0;
+    // 窗判定：hub 源 ±2s（自家发送端，信任度高）；外部源 ±250ms（外部
+    // 钟仅 SNTP 对齐时可信——漂移大的源落窗外退路 C，防系统性错位排程；
+    // 旧 ±10s 窗放行漂移钟的教训沿用，2026-11-25）
+    bool tc_ok = false;
+    if (tc_present) {
+        const std::int64_t win = hub_source_ ? 2'000'000 : 250'000;
+        tc_ok = tc_us > now_us - win && tc_us < now_us + win;
     }
-    if (!anchored) frame->pts_us = now_us + schedule_delay_us_;
+    // 路 A（hub）：tc 已含预算 → + 蓄水深度 D 平移；
+    // 路 B（外部 tc 可信）：发送端晶振媒体钟 + 延迟预算 + D；
+    // 路 C（兜底）：虚拟媒体轴（轴内含 offset，抖动不进 pts）。
+    const char* path_name = "axis";
+    if (hub_source_ && tc_ok) {
+        frame->pts_us = tc_us + jitter_depth_us_;
+        path_name = "hub-tc";
+    } else if (!hub_source_ && tc_ok) {
+        frame->pts_us = tc_us + schedule_delay_us_ + jitter_depth_us_;
+        path_name = "ext-tc";
+    } else {
+        frame->pts_us = axis_.stamp(now_us);
+        if (tc_present) // 有 tc 但落窗外——现场可见降级原因
+            logThrottled("NDI timecode 超出可信窗（" +
+                             std::to_string(tc_us) + " vs " +
+                             std::to_string(now_us) + "），走虚拟媒体轴",
+                         tc_anchor_log_ms_, 5000);
+    }
+    // 跨路单调护栏（路 A/B/C 切换瞬间防时间轴回跳——降级/恢复平滑衔接）
+    if (frame->pts_us <= last_stamp_us_)
+        frame->pts_us = last_stamp_us_ + 1;
+    last_stamp_us_ = frame->pts_us;
+    // 打戳路径限频日志（5s 一条——现场排障一眼可判 camera 源走的哪条路）
+    logThrottled(std::string("打戳路径 ") + path_name +
+                     "（depth=" + std::to_string(jitter_depth_us_ / 1000) +
+                     "ms lead=" + std::to_string(jitter_lead_us_ / 1000) + "ms）",
+                 stamp_path_log_ms_, 5000);
 
     const int          w      = v->xres;
     const int          h      = v->yres;
@@ -477,7 +527,7 @@ void NdiIngest::publishNdiFrame(const void* ndi_video_frame) {
     // BGRX/BGRA 换序、RGBX 补 alpha——三者曾是逐像素标量热点
     deinterleaveToRgba(src, stride, dst, w * 4, w, h, swap_rb, has_alpha);
 
-    emitFrame(std::move(frame));
+    presentFrame(std::move(frame)); // ring 入队/直发（2026-12-05 抖动治理）
 }
 
 } // namespace ms

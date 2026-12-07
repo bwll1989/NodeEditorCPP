@@ -9,9 +9,11 @@
 //  analyzeduration 0 + 3s 超时断流检测）→ H.264 软解（硬解后续可加）
 //  → sws YUV→RGBA → LiveFrame 打进程对齐接收戳 → sink。
 //
-//  打戳语义：display 端解码出画时刻 + 延迟预算（processAlignedNowUs + 
-//  schedule_delay_us，含 SNTP offset；pts 语义 = 应显时刻 2026-11-25）——
-//  组播同流同达 → 多 display 解码时刻差亚毫秒，同戳同延迟 → 跨机帧同步。
+//  打戳语义（2026-12-05 阶段② TS-PTS 媒体钟）：应显时刻 = 锚定对齐钟 +
+//  TS PTS 相对差 + schedule_delay——TS PTS 由编辑端 MpegTsSender 自编辑端
+//  媒体钟线性映射（首帧锚定，间隔精确），到达/解码抖动不进 pts（旧
+//  "解码+预算"到达打戳已废弃）；组播同流同达 → 多 display 锚点差亚
+//  毫秒 + 同一 PTS 差 → 跨机帧同步。
 //
 //  自愈：av_read_frame 失败/超时 → 关闭重开（500ms 退避）；源离线
 //  占位语义与 NdiIngest 一致。线程骨架继承 IngestBase（start/stop/
