@@ -33,7 +33,7 @@ public:
         : SceneClipModel(startUs, "Curve2D", {}, parent) {
         RESIZEABLE  = true;  // 曲线片段 = 时间区间语义（区间内逐帧取值）
         EMBEDWIDGET = false;
-        SHOWBORDER  = true;
+        SHOWBORDER  = false; // 【2026-11-27 用户定案】所有片段无边框
         // 与曲线家族同默认色（3D 同款，标题区分维度）
         setColor(QColor(0x3a, 0x86, 0xff));
     }
