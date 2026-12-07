@@ -317,6 +317,14 @@ public slots:
     /// WATCHOUT 取景语义）。只灌 tween 区显示，不触发通用面板/写回链路
     /// （内容未变，仅观测点移动）。注册表空时零开销（播放期高频调用安全）。
     void refreshTweenPanelsPlayhead();
+    /// 【Curve 专用·播放头驱动刷新（2026-12-07）】播放头移动时刷新已打开
+    /// Curve 专属区的实时播放位置（CurveViewport 播放弧段/位置点 + 输出
+    /// readout）。插件边界零 include：panel_refs_ 的 Section 区块按
+    /// metaObject 探测 refreshPlayhead(long long) 槽（无此槽的 section
+    /// 零开销跳过——鸭子分派，CurveClipSection 自描述）。只动显示，
+    /// 不写回不发消息。两个播放头落点挂载（onSetPlayheadPos 手动 seek /
+    /// setPlayheadFromRuntimeUs 播放回显），同 Tween 链。
+    void refreshCurvePanelsPlayhead(std::int64_t now_us);
 
 
     // ---- 时间轴选中 → 画布高亮（2026-11-15 画布选中分工配套）---------------

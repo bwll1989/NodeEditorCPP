@@ -26,6 +26,7 @@
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QJsonDocument> // OSC drag → Control：control_messages JSON 构造
+#include <QMetaMethod>   // Curve 播放回显：panel_refs_ 区块按名 invoke（插件边界）
 #include <QDebug>
 
 #include "SendScheduler.hpp" // ms::PlaybackSendScheduler（时敏发送快照构建）
@@ -909,6 +910,36 @@ void QtTimelineModelAdapter::refreshTweenPanelsPlayhead() {
 }
 
 // ---------------------------------------------------------------------------
+// 【Curve 专用·播放头驱动刷新（2026-12-07 曲线片段移植）】播放头移动 →
+// 已打开 Curve 专属区的实时播放位置回显（CurveViewport 播放弧段/位置点 +
+// 输出 readout——节点体系 publishAt 的显示半边；发送半边在 SendScheduler
+// 快照线程，与此无涉）。
+// 插件边界零 include（主程序源不含插件目录源码铁律）：Section 区块按
+// metaObject 现查 refreshPlayhead(long long) 槽——CurveClipSection 自声明
+// 该槽，无此槽的 section（Text/Live/Control…）indexOfMethod<0 直接跳过
+//（鸭子分派，每 33ms×面板数的字符串查找成本可忽略）。QMetaMethod::invoke
+// 直连同栈（本函数只在 GUI 线程被调）。注册表空时零开销。
+// ---------------------------------------------------------------------------
+void QtTimelineModelAdapter::refreshCurvePanelsPlayhead(
+        std::int64_t now_us) {
+    if (panel_refs_.empty() || now_us < 0) return; // 常态零开销
+    for (auto& kv : panel_refs_) {
+        for (const PanelRef& e : kv.second) {
+            if (e.kind != PanelRef::Kind::Section || e.w.isNull()) continue;
+            // 不可见区块（面板关闭/隐藏/折叠）不 invoke——QOpenGLWidget
+            // 隐藏态 update 无意义，省掉 invoke 与 metaObject 查找
+            if (!e.w.data()->isVisible()) continue;
+            const QMetaObject* mo = e.w.data()->metaObject();
+            const int idx =
+                mo->indexOfMethod("refreshPlayhead(long long)");
+            if (idx < 0) continue; // 非 Curve 区块（无此槽）
+            mo->method(idx).invoke(e.w.data(), Qt::DirectConnection,
+                                   Q_ARG(qint64, now_us));
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
 // 【双向同步·模型→面板向】广播刷新：工作副本当前值 → 该片段所有打开中
 // 属性面板的非焦点控件（灌值不产生编辑事件，refreshFrom 内 QSignalBlocker
 // 防回环——广播链路：本函数 → refreshFrom，不会重新触发 sceneEdited）。
@@ -1285,6 +1316,8 @@ void QtTimelineModelAdapter::onSetPlayheadPos(qint64 newPlayheadPos) {
     if (!seek_flush_->isActive()) seek_flush_->start();
     // 3) Tween 区"播放头处数值显示"跟随（注册表空时零开销——2026-11-05）
     refreshTweenPanelsPlayhead();
+    // 3.5) Curve 专属区实时播放位置回显（CurveViewport 播放弧段/位置点）
+    refreshCurvePanelsPlayhead(newPlayheadPos);
     // 4) Control 触发引擎（上升沿检测；见 updateControlTriggers 注释）
     updateControlTriggers(newPlayheadPos);
 }
@@ -1303,6 +1336,8 @@ void QtTimelineModelAdapter::setPlayheadFromRuntimeUs(std::int64_t us_total) {
     // Tween 区"播放头处数值显示"跟随播放回显（注册表空时零开销；
     // 播放期每帧 echo 驱动——refreshFrom 灌值走 QSignalBlocker，无写回）
     refreshTweenPanelsPlayhead();
+    // Curve 专属区实时播放位置回显（播放期 33ms tick 驱动）
+    refreshCurvePanelsPlayhead(us_total);
     // Control 触发引擎（播放回显与手动 seek 同一检测——语义一致）
     updateControlTriggers(us_total);
 }
@@ -1322,6 +1357,31 @@ void QtTimelineModelAdapter::rebuildSendSnapshot() {
     // （如同轨道不存在，收端零发送）；判定 helper 与画面/音频同源
     // （SceneModel.hpp 单源）。行号 = work_ 轨序（双侧同步不变量）。
     const bool any_solo = work_ ? anySoloTrack(work_->timeline) : false;
+    // messages 表解析（Mapping/Curve 共用——{"messages":[{…,type,value}]}，
+    // value 持久化即表达式原文；数值/布尔载荷还原成表达式字符串）
+    auto parseMessageEntries =
+        [](const QJsonDocument& doc,
+           std::vector<PlaybackSendScheduler::MappingEntry>& out) {
+            if (!doc.isObject()) return;
+            const QJsonArray arr =
+                doc.object()[QStringLiteral("messages")].toArray();
+            out.reserve(arr.size());
+            for (const auto& v : arr) {
+                const QJsonObject o = v.toObject();
+                PlaybackSendScheduler::MappingEntry e;
+                e.address = o[QStringLiteral("address")].toString();
+                e.type    = o[QStringLiteral("type")].toString();
+                const QJsonValue jv = o[QStringLiteral("value")];
+                if (jv.isString())      e.expression = jv.toString();
+                else if (jv.isDouble())
+                    e.expression = QString::number(jv.toDouble());
+                else if (jv.isBool())
+                    e.expression = jv.toBool()
+                        ? QStringLiteral("true")
+                        : QStringLiteral("false");
+                out.push_back(std::move(e));
+            }
+        };
     for (int row = 0; row < m_tracks.size(); ++row) {
         TrackData* td = m_tracks[row];
         if (!td) continue;
@@ -1330,7 +1390,8 @@ void QtTimelineModelAdapter::rebuildSendSnapshot() {
         for (AbstractClipModel* clip : td->clips) {
             if (!clip) continue;
             const QString type = clip->type();
-            if (type != "Mapping" && type != "Artnet") continue;
+            if (type != "Mapping" && type != "Artnet" && type != "Curve")
+                continue;
             Clip* c = locateWorkClip(clip->clipAnchor());
             if (!c) continue; // 模型在、工作副本已删（删除中）：跳过
             if (type == "Mapping") {
@@ -1340,27 +1401,34 @@ void QtTimelineModelAdapter::rebuildSendSnapshot() {
                 // 解析 {"messages":[...]}（坏 JSON = 空表——播放路径容错）
                 const QJsonDocument doc =
                     QJsonDocument::fromJson(c->clip_data.c_str());
-                if (doc.isObject()) {
-                    const QJsonArray arr =
-                        doc.object()[QStringLiteral("messages")].toArray();
-                    seq.entries.reserve(arr.size());
-                    for (const auto& v : arr) {
-                        const QJsonObject o = v.toObject();
-                        PlaybackSendScheduler::MappingEntry e;
-                        e.address = o[QStringLiteral("address")].toString();
-                        e.type    = o[QStringLiteral("type")].toString();
-                        const QJsonValue jv = o[QStringLiteral("value")];
-                        if (jv.isString())      e.expression = jv.toString();
-                        else if (jv.isDouble())
-                            e.expression = QString::number(jv.toDouble());
-                        else if (jv.isBool())
-                            e.expression = jv.toBool()
-                                ? QStringLiteral("true")
-                                : QStringLiteral("false");
-                        seq.entries.push_back(std::move(e));
-                    }
-                }
+                parseMessageEntries(doc, seq.entries);
                 snap->mappings.push_back(std::move(seq));
+            } else if (type == "Curve") {
+                // 曲线片段（2026-12-07 移植）：控制点 + closed + messages
+                //（曲线求值在调度线程——弧长样本表由 worker 从控制点构建）
+                PlaybackSendScheduler::CurveSeq seq;
+                seq.start_us = clip->start();
+                seq.end_us   = clip->end();
+                const QJsonDocument doc =
+                    QJsonDocument::fromJson(c->clip_data.c_str());
+                if (doc.isObject()) {
+                    const QJsonObject o = doc.object();
+                    seq.closed =
+                        o[QStringLiteral("closed")].toBool(false);
+                    const QJsonArray pts =
+                        o[QStringLiteral("points")].toArray();
+                    seq.points.reserve(pts.size());
+                    for (const auto& v : pts) {
+                        const QJsonArray p = v.toArray();
+                        if (p.size() < 3) continue;
+                        seq.points.push_back(
+                            {float(p.at(0).toDouble()),
+                             float(p.at(1).toDouble()),
+                             float(p.at(2).toDouble())});
+                    }
+                    parseMessageEntries(doc, seq.entries);
+                }
+                snap->curves.push_back(std::move(seq));
             } else { // Artnet
                 PlaybackSendScheduler::ArtnetSeq seq;
                 seq.start_us = clip->start();
@@ -1465,6 +1533,8 @@ inline bool isHostMediaType(const QString& type) {
     return type == "Video" || type == "Image" ||
            type == "Text"  || type == "Audio" || type == "Live" ||
            type == "Control" || type == "Artnet" || type == "Mapping" ||
+           type == "Curve" || // 曲线片段（2026-12-07 移植）：无媒体/无画布，
+                              // 三维曲线逐帧发 OSC（数据存 Clip.clip_data）
            type == "Minimal"; // SDK 示例类型（2026-11-27）：无媒体/无画布，
                               // 纯时间轴片段——与 Control 同口径放行，
                               // 供 sdk/templates/MinimalClip 验收加载链

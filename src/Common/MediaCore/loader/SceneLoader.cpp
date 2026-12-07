@@ -1005,10 +1005,13 @@ bool SceneLoader::validateScene(const Scene& scene, std::string& err) {
             // 为空的历史 Control 片段）。
             // 【2026-11-15 扩展】Artnet/Mapping 同为无素材片段（业务数据在
             // clip_data，非 asset 域）——同口径豁免。
+            // 【2026-12-07 扩展】Curve（曲线片段移植）业务数据（控制点/
+            // closed/OSC 表）全在 clip_data——同口径豁免。
             const bool no_media_clip =
                 t.kind == AssetKind::Control || c.type == "Control" ||
                 t.kind == AssetKind::Artnet  || c.type == "Artnet"  ||
-                t.kind == AssetKind::Mapping || c.type == "Mapping";
+                t.kind == AssetKind::Mapping || c.type == "Mapping" ||
+                c.type == "Curve";
             if (no_media_clip) {
                 if (!c.asset_id.empty()) {
                     err = "R2: 无媒体片段 '" + c.id + "' (type=" + c.type +

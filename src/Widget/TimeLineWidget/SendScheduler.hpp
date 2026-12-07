@@ -7,6 +7,10 @@
 // GUI 忙时 tick 派发推迟 → 发送"晚"（9df35f3e 补帧只保"不丢"）；且发送
 // 合约分散在片段模型（QJSEngine/FFmpeg 与界面耦合）。
 //
+// 【2026-12-07 Curve 并入】曲线片段（Clips/Curve 移植）与 Mapping 同构
+// 逐帧发送：[st,en] 双闭、帧域去重、fraction 取曲线位置（弧长样本表二分
+// 插值）、$percent/$frame/$x/$y/$z 注入求值（表达式空 = List [x,y,z]）。
+//
 // 本类把发送执行独立成专用线程（快照交接，GUI 零阻塞）：
 //   * 时钟：构造注入 ClockFn（controller 装配：会话播放优先 sessionTimeUs，
 //     否则预览 playheadUs——两者均线程安全；非播放返回 -1）。调度循环每拍
@@ -38,6 +42,7 @@
 #pragma once
 
 #include <cstdint>
+#include <array>
 #include <condition_variable>
 #include <functional>
 #include <memory>
@@ -59,8 +64,8 @@ namespace ms {
 class PlaybackSendScheduler {
 public:
     // ---- 快照数据（GUI 线程构建；worker 只读；纯值自持）-------------------
-    /// Mapping 单条消息（clip_data messages 表条目镜像；value 持久化即
-    /// 表达式原文，求值在 worker）
+    /// Mapping/Curve 共用单条消息（clip_data messages 表条目镜像；value
+    /// 持久化即表达式原文，求值在 worker）
     struct MappingEntry {
         QString address;     ///< OSC 地址
         QString type;        ///< 控件类型（"Int"/"Float"/"String"）
@@ -71,6 +76,18 @@ public:
         std::int64_t start_us = 0;
         std::int64_t end_us   = 0;
         std::vector<MappingEntry> entries;
+    };
+    /// Curve 序列：区间 [start, end] 双闭（Mapping 同口径）。曲线以控制点
+    /// 传递（worker 快照采纳时构建弧长样本表——主程序源不含插件目录源码
+    ///（2026-11-13 彻底解耦铁律），向心 Catmull-Rom 算法在 SendScheduler.cpp
+    /// 内逐位同源复刻 src/Clips/Curve/CurvePath.cpp，改动两侧须同步）。
+    /// points 空 = 默认曲线（fromJson → resetToDefault 同语义）。
+    struct CurveSeq {
+        std::int64_t start_us = 0;
+        std::int64_t end_us   = 0;
+        std::vector<std::array<float, 3>> points; ///< 控制点 [x,y,z]
+        bool closed = false;                      ///< 闭合曲线
+        std::vector<MappingEntry> entries;        ///< OSC 消息（$x/$y/$z 注入）
     };
     /// Artnet 序列：区间 [start, end) 前闭后开（库时间约定）；owner 为
     /// 状态表桶令牌（ArtnetService::updateFrame/releaseOwner 的 void* 键
@@ -87,6 +104,7 @@ public:
     struct Snapshot {
         std::vector<MappingSeq> mappings;
         std::vector<ArtnetSeq>  artnets;
+        std::vector<CurveSeq>   curves;
     };
 
     /// 时钟源：返回当前播放头 μs；会话与预览都不在播返回 -1（= 空闲）。
@@ -121,6 +139,14 @@ private:
     struct MappingRun {
         std::int64_t last_frame = -1; ///< 上次已发绝对帧号（usToFrames 域；
                                       ///  -1 = 未初始化只发当前帧；出区间复位）
+    };
+    /// Curve 运行态：弧长样本表（快照采纳时从控制点一次性构建——算法复刻
+    /// CurvePath::rebuildSamples；worker 私有，非播放拍零开销）
+    struct CurveRun {
+        std::int64_t last_frame = -1;        ///< 同 MappingRun 去重/复位语义
+        std::vector<std::array<float, 3>> sample_pos; ///< 弧长样本位置
+        std::vector<double> sample_dist;     ///< 累积弧长（与 sample_pos 等长）
+        double arc_length = 0.0;             ///< 总弧长（= sample_dist.back()）
     };
     /// DMX 视频解码器（ArtnetClipModel 解码栈移植；按绝对路径缓存跨快照
     /// 复用——懒打开/校验/定位解码/提取，全部 worker 线程私有状态）

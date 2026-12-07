@@ -45,7 +45,9 @@
 # ——无媒体文件、无画布呈现，仅时间轴存在；消息列表存 Clip.control_messages
 #（片段域）。Artnet/Mapping（2026-11-15）：自节点体系移植的灯光/映射
 # 片段（业务数据存 Clip.clip_data 片段域，field 13）。
-set(MS_PLUGIN_TYPES Video Image Text Audio Live Control Artnet Mapping)
+# Curve（2026-12）：自节点体系 TimeLineNode/curveclipmodel.hpp 移植的
+# 曲线片段——轨迹点 CurvePath + OSC 表达式发送（数据存 Clip.clip_data）。
+set(MS_PLUGIN_TYPES Video Image Text Audio Live Control Artnet Mapping Curve)
 
 foreach(_t IN LISTS MS_PLUGIN_TYPES)
     add_subdirectory(${_t})

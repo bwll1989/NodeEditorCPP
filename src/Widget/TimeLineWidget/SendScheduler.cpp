@@ -11,6 +11,12 @@
 //     前闭后开、相对视频帧号去重、离开不清零（状态表保持末帧 50Hz 重发）、
 //     FFV1 512×N 校验、GRAY8 直读 / RGBA 取 R、owner 桶状态表；
 //   * 补帧 cap：Mapping 120 / Artnet 8（每帧 seek+decode 成本高）。
+// 【2026-12-07 Curve 并入（曲线片段移植）】求值链与 Mapping 同构：区间
+//   [st,en] 双闭、绝对帧号判等去重、$percent/$frame 注入、with(Math) 求值、
+//   List/Int/Float/String 四态、补帧 cap 120、出区间复位去重；新增曲线
+//   位置取值（弧长样本表二分插值，算法复刻 Clips/Curve/CurvePath.cpp——
+//   主程序源不含插件目录源码铁律）与 $x/$y/$z 注入（节点侧 publishAt
+//   同源）、表达式空 = List [x,y,z] 默认载荷。
 // 差异点（治本带来的唯一行为变化）：
 //   * 驱动源从"GUI 33ms tick 采样（适配器 onPlayheadAdvanced 虚钩子）"换成
 //     "调度线程按主时钟帧格 deadline 醒"——发送不再受 GUI 事件循环抖动影响
@@ -60,6 +66,169 @@ bool schedDbg() {
     static const bool on = std::getenv("MS_SCHED_DBG") != nullptr;
     return on;
 }
+} // namespace
+
+// ===========================================================================
+// Curve 弧长样本表（2026-12-07 曲线片段并入）：算法逐位同源复刻
+// src/Clips/Curve/CurvePath.cpp（向心 Catmull-Rom kCentripetalAlpha=0.5 +
+// 每段 kSteps=24 弧长取样 + positionAtFraction 二分插值）。主程序源不含
+// 插件目录源码（2026-11-13 彻底解耦铁律），故本地复刻——**改动两侧须
+// 同步**（原件为权威；数值语义：float 位置 + double 累积弧长）。
+// ===========================================================================
+namespace {
+
+constexpr float kCurveCentripetalAlpha = 0.5f;
+constexpr int   kCurveSteps            = 24;
+
+using CurvePt = std::array<float, 3>;
+
+float curveDist(const CurvePt& a, const CurvePt& b) {
+    const float dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2];
+    return std::sqrt(dx * dx + dy * dy + dz * dz);
+}
+
+// knotSpan：distance^alpha（下限 1e-4 防重合点零跨度——CurvePath 同源）
+float curveKnotSpan(const CurvePt& a, const CurvePt& b) {
+    return std::pow(std::max(curveDist(a, b), 1.0e-4f),
+                    kCurveCentripetalAlpha);
+}
+
+// lerpKnot：结点区间线性插值（span≈0 → a——CurvePath 同源）
+CurvePt curveLerpKnot(const CurvePt& a, const CurvePt& b, float ta, float tb,
+                      float t) {
+    const float span = tb - ta;
+    if (std::abs(span) < 1.0e-6f) return a;
+    const float w = (t - ta) / span;
+    return {a[0] * (1.0f - w) + b[0] * w,
+            a[1] * (1.0f - w) + b[1] * w,
+            a[2] * (1.0f - w) + b[2] * w};
+}
+
+// centripetalPoint：段内 u ∈ [0,1] 三次插值（CurvePath::centripetalPoint 同构）
+CurvePt curveCentripetalPoint(const CurvePt& p0, const CurvePt& p1,
+                              const CurvePt& p2, const CurvePt& p3, float u) {
+    const float t0 = 0.0f;
+    const float t1 = t0 + curveKnotSpan(p0, p1);
+    const float t2 = t1 + curveKnotSpan(p1, p2);
+    const float t3 = t2 + curveKnotSpan(p2, p3);
+    const float t  = t1 + (t2 - t1) * std::clamp(u, 0.0f, 1.0f);
+
+    const CurvePt a1 = curveLerpKnot(p0, p1, t0, t1, t);
+    const CurvePt a2 = curveLerpKnot(p1, p2, t1, t2, t);
+    const CurvePt a3 = curveLerpKnot(p2, p3, t2, t3, t);
+    const CurvePt b1 = curveLerpKnot(a1, a2, t0, t2, t);
+    const CurvePt b2 = curveLerpKnot(a2, a3, t1, t3, t);
+    return curveLerpKnot(b1, b2, t1, t2, t);
+}
+
+// 控制点环绕/clamp 取值（closed ∧ n≥3 环绕，否则 clamp 首尾——pointAt 同源）
+CurvePt curvePointAt(const std::vector<CurvePt>& pts, bool closed, int index) {
+    const int count = static_cast<int>(pts.size());
+    if (count == 0) return {0.f, 0.f, 0.f};
+    if (closed && count >= 3) {
+        int wrapped = index % count;
+        if (wrapped < 0) wrapped += count;
+        return pts[static_cast<size_t>(wrapped)];
+    }
+    if (index < 0) return pts.front();
+    if (index >= count) return pts.back();
+    return pts[static_cast<size_t>(index)];
+}
+
+int curveSegmentCount(const std::vector<CurvePt>& pts, bool closed) {
+    const int count = static_cast<int>(pts.size());
+    if (closed && count >= 3) return count;
+    return std::max(0, count - 1);
+}
+
+} // namespace
+
+namespace {
+
+/// 弧长样本表构建（CurvePath::rebuildSamples 逐位同源）：每段 25 个采样
+///（跨段共享端点），累积弧长 double。输出与 CurveRun 的样本槽位对齐。
+void buildCurveSamples(const std::vector<CurvePt>& pts, bool closed,
+                       std::vector<CurvePt>& out_pos,
+                       std::vector<double>& out_dist, double& out_length) {
+    out_pos.clear();
+    out_dist.clear();
+    out_length = 0.0;
+    const int segments = curveSegmentCount(pts, closed);
+    if (pts.empty()) return;
+    if (segments == 0) {
+        out_pos.push_back(pts.front());
+        out_dist.push_back(0.0);
+        return;
+    }
+    bool has_previous = false;
+    CurvePt previous{};
+    for (int segment = 0; segment < segments; ++segment) {
+        for (int step = 0; step <= kCurveSteps; ++step) {
+            if (segment > 0 && step == 0) continue; // 跨段共享端点
+            const CurvePt position = curveCentripetalPoint(
+                curvePointAt(pts, closed, segment - 1),
+                curvePointAt(pts, closed, segment),
+                curvePointAt(pts, closed, segment + 1),
+                curvePointAt(pts, closed, segment + 2),
+                float(step) / float(kCurveSteps));
+            if (has_previous) out_length += double(curveDist(previous, position));
+            out_pos.push_back(position);
+            out_dist.push_back(out_length);
+            previous = position;
+            has_previous = true;
+        }
+    }
+}
+
+/// fraction → 位置（CurvePath::positionAtFraction 逐位同源二分插值）。
+/// 空样本表 = 原点（调用方保证 points 非空时样本表非空）。
+std::array<double, 3> curvePositionAt(const std::vector<CurvePt>& pos,
+                                      const std::vector<double>& dist,
+                                      double arc_length, double fraction) {
+    if (pos.empty()) return {0.0, 0.0, 0.0};
+    if (pos.size() == 1 || arc_length <= 1.0e-8) {
+        const CurvePt& p = pos.front();
+        return {double(p[0]), double(p[1]), double(p[2])};
+    }
+    const double distance = std::clamp(fraction, 0.0, 1.0) * arc_length;
+    if (distance <= 0.0) {
+        const CurvePt& p = pos.front();
+        return {double(p[0]), double(p[1]), double(p[2])};
+    }
+    if (distance >= arc_length) {
+        const CurvePt& p = pos.back();
+        return {double(p[0]), double(p[1]), double(p[2])};
+    }
+    int low = 0;
+    int high = static_cast<int>(dist.size()) - 1;
+    while (low < high) {
+        const int mid = (low + high) / 2;
+        if (dist[static_cast<size_t>(mid)] < distance) low = mid + 1;
+        else high = mid;
+    }
+    if (low <= 0) {
+        const CurvePt& p = pos.front();
+        return {double(p[0]), double(p[1]), double(p[2])};
+    }
+    const size_t i = static_cast<size_t>(low);
+    const size_t prev = i - 1;
+    const double span = dist[i] - dist[prev];
+    const float weight =
+        span > 1.0e-8 ? float((distance - dist[prev]) / span) : 0.0f;
+    const CurvePt& a = pos[prev];
+    const CurvePt& b = pos[i];
+    return {double(a[0] * (1.0f - weight) + b[0] * weight),
+            double(a[1] * (1.0f - weight) + b[1] * weight),
+            double(a[2] * (1.0f - weight) + b[2] * weight)};
+}
+
+/// 默认曲线（CurvePath::resetToDefault 同款 6 点——空 points 语义：
+/// fromJson 空数组 → resetToDefault，与模型镜像/编辑区一致）
+std::vector<CurvePt> defaultCurvePoints() {
+    return {{0.0f, 0.0f, 0.0f},  {1.2f, 0.3f, 0.6f}, {1.8f, 1.5f, 1.5f},
+            {0.4f, 2.5f, 0.7f},  {-1.0f, 1.8f, 1.6f}, {-1.3f, 0.4f, 0.4f}};
+}
+
 } // namespace
 
 // ===========================================================================
@@ -244,10 +413,54 @@ void PlaybackSendScheduler::run() {
     // ---- 运行态（worker 局部；快照采纳时与快照下标对齐重建）--------------
     std::vector<MappingRun> mruns;
     std::vector<ArtnetRun>  aruns;
+    std::vector<CurveRun>   cruns;
     // 解码器按绝对路径缓存（跨快照复用——同路径视频不因编辑重开）
     std::unordered_map<QString, std::shared_ptr<DmxDecoder>> dec_cache;
 
     bool hr_timer = false; // timeBeginPeriod(1) 生效标志
+
+    // ---- 单条消息求值（Mapping/Curve 共享链：[ 列表 with(Math) / Int /
+    // Float / String 四态——emitMappingFrame/emitCurveFrame 同构复用）-----
+    auto evalEntry = [&](const MappingEntry& e, OSCMessage& m) {
+        const QString trimmed = e.expression.trimmed();
+        if (trimmed.startsWith(QLatin1Char('['))) {
+            // 列表：with(Math) 求值（报错/非数组回退 JSON 直解→空列表）
+            m.type  = QStringLiteral("List");
+            const QJSValue result = engine.evaluate(
+                QStringLiteral("with(Math) { (%1) }").arg(trimmed));
+            QVariantList list;
+            if (!result.isError() && result.isArray()) {
+                const int n =
+                    result.property(QStringLiteral("length")).toInt();
+                list.reserve(n);
+                for (int i = 0; i < n; ++i) {
+                    const QJSValue el = result.property(i);
+                    if (el.isNumber())      list.append(el.toNumber());
+                    else if (el.isBool())   list.append(el.toBool());
+                    else                    list.append(el.toString());
+                }
+            } else {
+                const QJsonDocument doc =
+                    QJsonDocument::fromJson(trimmed.toUtf8());
+                if (doc.isArray()) list = doc.array().toVariantList();
+            }
+            m.value = list;
+        } else if (e.type == QLatin1String("Int")) {
+            const QJSValue r = engine.evaluate(
+                QStringLiteral("with(Math) { %1 }").arg(e.expression));
+            m.type  = QStringLiteral("Int");
+            m.value = r.isError() ? 0 : r.toInt();
+        } else if (e.type == QLatin1String("Float")) {
+            const QJSValue r = engine.evaluate(
+                QStringLiteral("with(Math) { %1 }").arg(e.expression));
+            m.type  = QStringLiteral("Float");
+            m.value = r.isError() ? 0.0 : r.toNumber();
+        } else {
+            // String：表达式原文直发（不修剪——控件同口径）
+            m.type  = QStringLiteral("String");
+            m.value = e.expression;
+        }
+    };
 
     // ---- Mapping 单帧求值 + 发送（emitForFrame/evaluateAndSend/evalList
     // 逐行复刻；tUs = 帧代表时刻）------------------------------------------
@@ -268,43 +481,44 @@ void PlaybackSendScheduler::run() {
         for (const auto& e : seq.entries) {
             OSCMessage m;
             m.address = e.address;
+            evalEntry(e, m);
+            StatusContainer::instance()->parseOSC(m);
+        }
+    };
+
+    // ---- Curve 单帧求值 + 发送（节点侧 CurveClipModel::publishAt +
+    // Mapping 求值链同构）：fraction = 片段内进度 → 弧长样本表二分插值取
+    // 位置 → $percent/$frame/$x/$y/$z 注入 → 表达式空 = List [x,y,z]------
+    auto emitCurveFrame = [&](const CurveSeq& seq, CurveRun& run,
+                              std::int64_t t_us) {
+        const std::int64_t frame = QtTimeline::usToFrames(t_us);
+        if (frame == run.last_frame) return; // 同帧去重（帧域语义）
+        run.last_frame = frame;
+
+        const std::int64_t st  = seq.start_us;
+        const std::int64_t len = seq.end_us - seq.start_us;
+        const double fraction = len > 0 ? double(t_us - st) / double(len) : 0.0;
+        const int rel_frame =
+            static_cast<int>(QtTimeline::usToFrames(t_us - st));
+        const std::array<double, 3> pos = curvePositionAt(
+            run.sample_pos, run.sample_dist, run.arc_length, fraction);
+
+        engine.globalObject().setProperty(QStringLiteral("$percent"), fraction);
+        engine.globalObject().setProperty(QStringLiteral("$frame"), rel_frame);
+        engine.globalObject().setProperty(QStringLiteral("$x"), pos[0]);
+        engine.globalObject().setProperty(QStringLiteral("$y"), pos[1]);
+        engine.globalObject().setProperty(QStringLiteral("$z"), pos[2]);
+
+        for (const auto& e : seq.entries) {
+            OSCMessage m;
+            m.address = e.address;
             const QString trimmed = e.expression.trimmed();
-            if (trimmed.startsWith(QLatin1Char('['))) {
-                // 列表：with(Math) 求值（报错/非数组回退 JSON 直解→空列表）
+            if (trimmed.isEmpty()) {
+                // 表达式空 = List [x,y,z]（节点侧 publishAt 默认载荷）
                 m.type  = QStringLiteral("List");
-                const QJSValue result = engine.evaluate(
-                    QStringLiteral("with(Math) { (%1) }").arg(trimmed));
-                QVariantList list;
-                if (!result.isError() && result.isArray()) {
-                    const int n =
-                        result.property(QStringLiteral("length")).toInt();
-                    list.reserve(n);
-                    for (int i = 0; i < n; ++i) {
-                        const QJSValue el = result.property(i);
-                        if (el.isNumber())      list.append(el.toNumber());
-                        else if (el.isBool())   list.append(el.toBool());
-                        else                    list.append(el.toString());
-                    }
-                } else {
-                    const QJsonDocument doc =
-                        QJsonDocument::fromJson(trimmed.toUtf8());
-                    if (doc.isArray()) list = doc.array().toVariantList();
-                }
-                m.value = list;
-            } else if (e.type == QLatin1String("Int")) {
-                const QJSValue r = engine.evaluate(
-                    QStringLiteral("with(Math) { %1 }").arg(e.expression));
-                m.type  = QStringLiteral("Int");
-                m.value = r.isError() ? 0 : r.toInt();
-            } else if (e.type == QLatin1String("Float")) {
-                const QJSValue r = engine.evaluate(
-                    QStringLiteral("with(Math) { %1 }").arg(e.expression));
-                m.type  = QStringLiteral("Float");
-                m.value = r.isError() ? 0.0 : r.toNumber();
+                m.value = QVariantList{pos[0], pos[1], pos[2]};
             } else {
-                // String：表达式原文直发（不修剪——控件同口径）
-                m.type  = QStringLiteral("String");
-                m.value = e.expression;
+                evalEntry(e, m);
             }
             StatusContainer::instance()->parseOSC(m);
         }
@@ -386,6 +600,29 @@ void PlaybackSendScheduler::run() {
         emitMappingFrame(seq, run, now_us); // 末帧（now 本尊）
     };
 
+    // ---- Curve 序列一拍推进（tickMappingSeq 同构；[st,en] 双闭、帧域
+    // 去重、出区间复位——曲线区间语义与 Mapping 完全一致）------------------
+    auto tickCurveSeq = [&](const CurveSeq& seq, CurveRun& run,
+                            std::int64_t now_us) {
+        if (now_us < seq.start_us || now_us > seq.end_us) { // [st,en] 双闭
+            run.last_frame = -1; // 出区间复位（再进 = 重新触发）
+            return;
+        }
+        const std::int64_t f_now = QtTimeline::usToFrames(now_us);
+        if (run.last_frame >= 0 && run.last_frame < f_now) {
+            const std::int64_t f_from = std::max(
+                run.last_frame + 1, QtTimeline::usToFrames(seq.start_us));
+            if (f_now - f_from < 120) { // kMaxCatchupFrames（Mapping 同族）
+                for (std::int64_t f = f_from; f < f_now; ++f)
+                    emitCurveFrame(
+                        seq, run,
+                        std::max(QtTimeline::framesToUs(static_cast<int>(f)),
+                                 seq.start_us));
+            }
+        }
+        emitCurveFrame(seq, run, now_us); // 末帧（now 本尊）
+    };
+
     // ---- 主循环 -----------------------------------------------------------
     std::unique_lock<std::mutex> lk(mutex_);
     while (!quit_) {
@@ -400,9 +637,10 @@ void PlaybackSendScheduler::run() {
         } else if (ph < 0) {
             wake_tp = now_tp + std::chrono::milliseconds(20);
             if (hr_timer) { timeEndPeriod(1); hr_timer = false; }
-            // 空闲复位：Mapping 出区间语义（下次播放从当前帧重新触发）；
-            // Artnet 不复位（离开不清零——状态表保持末帧重发）
+            // 空闲复位：Mapping/Curve 出区间语义（下次播放从当前帧重新
+            // 触发）；Artnet 不复位（离开不清零——状态表保持末帧重发）
             for (auto& r : mruns) r.last_frame = -1;
+            for (auto& r : cruns) r.last_frame = -1;
         } else {
             if (!hr_timer) { timeBeginPeriod(1); hr_timer = true; }
             // 下一帧格边界（PAL 25fps：帧 k 占 [framesToUs(k), framesToUs(k+1))
@@ -434,9 +672,22 @@ void PlaybackSendScheduler::run() {
             }
             const size_t nm = current_ ? current_->mappings.size() : 0;
             const size_t na = current_ ? current_->artnets.size() : 0;
+            const size_t nc = current_ ? current_->curves.size() : 0;
             mruns.assign(nm, MappingRun{});
             aruns.assign(na, ArtnetRun{});
+            cruns.assign(nc, CurveRun{});
             if (current_) {
+                // Curve 样本表（快照采纳时一次构建——worker 私有；空
+                // points = 默认曲线，与模型镜像 fromJson→resetToDefault
+                // 同语义）
+                for (size_t i = 0; i < nc; ++i) {
+                    const auto& seq = current_->curves[i];
+                    std::vector<CurvePt> pts = seq.points;
+                    if (pts.empty()) pts = defaultCurvePoints();
+                    buildCurveSamples(pts, seq.closed, cruns[i].sample_pos,
+                                      cruns[i].sample_dist,
+                                      cruns[i].arc_length);
+                }
                 for (size_t i = 0; i < na; ++i) {
                     const auto& seq = current_->artnets[i];
                     if (seq.file.isEmpty()) continue;
@@ -470,8 +721,8 @@ void PlaybackSendScheduler::run() {
             if (schedDbg()) {
                 std::fprintf(stderr,
                              "sched-dbg: snapshot adopt mappings=%zu "
-                             "artnets=%zu\n",
-                             nm, na);
+                             "artnets=%zu curves=%zu\n",
+                             nm, na, nc);
                 std::fflush(stderr);
             }
         }
@@ -500,6 +751,9 @@ void PlaybackSendScheduler::run() {
         const size_t na = std::min(aruns.size(), current_->artnets.size());
         for (size_t i = 0; i < na; ++i)
             tickArtnetSeq(current_->artnets[i], aruns[i], now_us);
+        const size_t nc = std::min(cruns.size(), current_->curves.size());
+        for (size_t i = 0; i < nc; ++i)
+            tickCurveSeq(current_->curves[i], cruns[i], now_us);
         lk.lock();
     }
     // 高分辨率时钟归还兜底（正常路径在空闲分支已归还）
