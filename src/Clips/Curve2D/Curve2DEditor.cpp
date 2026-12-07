@@ -533,9 +533,14 @@ void Curve2DEditor::mouseMoveEvent(QMouseEvent* event)
         event->accept();
         return;
     }
-    m_hoverIndex = pickPoint(event->pos());
-    setCursor(m_hoverIndex >= 0 ? Qt::CrossCursor : Qt::ArrowCursor);
-    update();
+    const int hover = pickPoint(event->pos());
+    if (hover != m_hoverIndex) {
+        // 【2026-12-07 审计 PERF-C2】悬停点变化才重绘（对齐 CurveViewport 谓词）：
+        // 无条件 update 让鼠标移动 125Hz 全量重绘，静止悬停重绘归零。
+        m_hoverIndex = hover;
+        update();
+    }
+    setCursor(hover >= 0 ? Qt::CrossCursor : Qt::ArrowCursor);
     event->ignore();
 }
 

@@ -78,8 +78,7 @@ Curve1DClipSection::Curve1DClipSection(const ClipSectionContext& ctx,
 
     editor_ = new Curve1DEditor(curve_box);
     editor_->setObjectName("curveEditor");
-    editor_->setPaths({&path_});
-    editor_->setActiveIndex(0);
+    editor_->setPaths({&path_}); // setPaths 自动选中首条（审计 STD-10，无需 setActiveIndex）
     editor_->setPercentX(true); // X 轴刻度 0~100（百分比进度，对齐 2D/3D 数值轴风格）
     editor_->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     lay->addWidget(editor_, 1);

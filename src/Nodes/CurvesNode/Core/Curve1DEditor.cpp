@@ -98,8 +98,8 @@ void Curve1DEditor::setPaths(const QList<CurvePath*>& paths)
         connect(path, &CurvePath::curveChanged, this, qOverload<>(&QWidget::update));
         connect(path, &CurvePath::selectionChanged, this, qOverload<>(&QWidget::update));
     }
-    if (m_activeIndex >= m_paths.size()) {
-        m_activeIndex = m_paths.size() - 1;
+    if (m_activeIndex >= m_paths.size() || (m_activeIndex < 0 && !m_paths.isEmpty())) {
+        m_activeIndex = m_paths.isEmpty() ? -1 : 0; // 自动选中首条（对齐 Curve2DEditor，审计 STD-10）
     }
     m_hoverIndex = -1;
     update();
@@ -498,9 +498,14 @@ void Curve1DEditor::mouseMoveEvent(QMouseEvent* event)
         event->accept();
         return;
     }
-    m_hoverIndex = pickPoint(event->pos());
-    setCursor(m_hoverIndex >= 0 ? Qt::CrossCursor : Qt::ArrowCursor);
-    update();
+    const int hover = pickPoint(event->pos());
+    if (hover != m_hoverIndex) {
+        // 【2026-12-07 审计 PERF-C2】悬停点变化才重绘（对齐 CurveViewport 谓词）：
+        // 无条件 update 让鼠标移动 125Hz 全量重绘，静止悬停重绘归零。
+        m_hoverIndex = hover;
+        update();
+    }
+    setCursor(hover >= 0 ? Qt::CrossCursor : Qt::ArrowCursor);
     event->ignore();
 }
 
