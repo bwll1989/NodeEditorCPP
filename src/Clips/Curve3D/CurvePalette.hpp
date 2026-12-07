@@ -3,7 +3,7 @@
 // ─── 副本同步哨兵（2026-12-07 审计 RED-1；曲线三维分化五份同源）──────
 // 本文件是有意副本（五份：src/Clips/Curve3D/（权威）/ src/Clips/Curve2D/
 // / src/Clips/Curve1D/ / src/Nodes/CurvesNode/Core/ / src/Nodes/TimeLineNode/）。
-// 权威版本 V1，同步日期 2026-12-07。
+// 权威版本 V2（幽灵色 int 截断改 qRound，审计 STD-12），同步日期 2026-12-07。
 // ⚠ 改任一份必须五份同步（逐位）；校验：
 // python tools/audit/check_curve_copies.py（漂移即非零退出）。
 #include <QColor>
@@ -33,5 +33,8 @@ inline QColor curvePaletteColor(int index)
 inline QColor curveGhostColor(int index)
 {
     const QColor base = curvePaletteColor(index);
-    return QColor(int(base.red() * 0.45), int(base.green() * 0.45), int(base.blue() * 0.45));
+    // qRound 四舍五入（V2，审计 STD-12）：int 截断恒向下偏暗，round 后与设计值一致
+    return QColor(qRound(base.red() * 0.45),
+                  qRound(base.green() * 0.45),
+                  qRound(base.blue() * 0.45));
 }

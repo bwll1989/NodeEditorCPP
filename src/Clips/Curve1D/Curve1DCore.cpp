@@ -31,6 +31,9 @@ namespace
             c.ys.append(double(p.y()));
         }
         c.ms.resize(n);
+        if (n == 0) {
+            return c; // 【2026-12-07 审计 STD-11】空表早退：防下方 c.ms[0]/delta.at(0) 越界
+        }
         if (n == 1) {
             c.ms[0] = 0.0;
             return c;
