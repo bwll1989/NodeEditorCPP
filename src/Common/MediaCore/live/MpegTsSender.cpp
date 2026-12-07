@@ -45,6 +45,7 @@ struct MpegTsSender::Av {
     /// 变化致 D3D 设备移除）或编码器内部状态损坏；runInner 据此累计
     /// nvenc 失败连击，连续 2 次即本会话降级 libx264
     bool                       enc_fatal  = false;
+    std::int64_t               last_idr_us = 0; ///< 上次强制 IDR 时刻（us）
 };
 
 // ---------------------------------------------------------------------------
@@ -288,19 +289,41 @@ bool MpegTsSender::setupEncoder(int w, int h) {
 bool MpegTsSender::encodeAndSend(const LiveFrame& frame) {
     Av* a = av_.get();
 
-    // PTS = 应显时刻戳换算到编码时基（首帧锚定——同戳同延迟多端一致）。
-    // pts_us==0（异常帧）回退本地时钟作戳——与排程端语义一致。
+    // PTS = 发送节拍本地时钟（【2026-12-07 恒定节拍】PTS 反映发送节拍，
+    // 收端 jitter buffer 以 PTS 差值排程——恒定节拍下 PTS 差恒 33ms 完美
+    // 平滑；不再使用 WGC/源时间戳，其时间戳域跳变问题源头消除。PTS 与
+    // 收端排程的基准 = 首帧锚定，语义与此前一致仅常数偏移不同）。
     if (first_pts_us_ == 0)
-        first_pts_us_ = frame.pts_us != 0 ? frame.pts_us : av_gettime();
-    const std::int64_t stamp =
-        frame.pts_us != 0 ? frame.pts_us : av_gettime();
-    // 【L6 负 PTS 防御】stamp 早于首帧锚（时钟回拨/乱序历史帧）→ 差为负，
-    // 编码器拒收负 PTS（send_frame 报错）。钳 0 破坏单调性（重复 0 同样
-    // 报错），直接丢帧——live 恒最新帧语义，丢历史帧无害。
-    const std::int64_t delta_us = stamp - first_pts_us_;
-    if (delta_us < 0) return true;
+        first_pts_us_ = av_gettime();
+    const std::int64_t stamp = av_gettime();
+    // 【L6 负 PTS 防御 → 跳变收敛 2026-12-07】PPT 放映切换走 DirectFlip
+    // 平面，可致 WGC 捕获会话时间戳基准跳变（前跳/回拨）。旧逻辑：负
+    // delta 直接丢帧（翻页后永久冻结），正跳则帧全排到未来（display 十
+    // 几秒无画面）。改为锚随跳变收敛：输出 PTS 恒单调、间隔合理。
+    std::int64_t delta_us = stamp - first_pts_us_;
+    if (delta_us < last_delta_us_) { // 回拨：锚后移，PTS 延续上次值
+        first_pts_us_ = stamp - last_delta_us_;
+        delta_us      = last_delta_us_;
+    } else if (delta_us - last_delta_us_ > 2'000'000) { // 前跳 >2s：锚前移
+        first_pts_us_ = stamp - last_delta_us_ - 33333; // 推进 ≈1 帧间隔
+        delta_us      = last_delta_us_ + 33333;
+        std::fprintf(stderr,
+                     "mcast: PTS 锚前跳收敛（WGC 时间戳域跳变），排程不断\n");
+        std::fflush(stderr);
+    }
+    if (delta_us == last_delta_us_) delta_us += 1; // 防重复 PTS（非单调拒收）
+    last_delta_us_ = delta_us;
     a->pts = av_rescale_q(delta_us,
                           AVRational{1, 1000000}, a->enc->time_base);
+
+    // 【2026-12-07 每秒强制 IDR】gop_size=60 按编码帧计数——PPT 静止期
+    // WGC 零帧 → 1fps 保活 → IDR 间隔 60s；翻页大 I 帧组播突刺丢包后
+    // display 解码冻结在旧画面，要等下一个 IDR 才能恢复（用户实测
+    // "静止十几秒才有画面"吻合）。恒每 1s 强制 IDR：静止帧 IDR 增量
+    // 极小，display 丢包恢复从最坏 60s → 1s。
+    const std::int64_t now_idr = av_gettime();
+    const bool force_idr = (now_idr - a->last_idr_us) >= 1'000'000;
+    if (force_idr) a->last_idr_us = now_idr;
 
     if (a->nvenc_rgba) {
         // RGBA 直喂：包装帧指向源像素（send_frame 同步拷入 GPU——
@@ -311,6 +334,8 @@ bool MpegTsSender::encodeAndSend(const LiveFrame& frame) {
         a->in->data[0]     = const_cast<std::uint8_t*>(frame.rgba.data());
         a->in->linesize[0] = frame.w * 4;
         a->in->pts         = a->pts;
+        a->in->pict_type   = force_idr ? AV_PICTURE_TYPE_I
+                                       : AV_PICTURE_TYPE_NONE;
         if (avcodec_send_frame(a->enc, a->in) < 0) {
             a->enc_fatal = true; // 编码侧死刑（网络无涉）——runInner 计数降级
             std::fprintf(stderr,
@@ -328,6 +353,8 @@ bool MpegTsSender::encodeAndSend(const LiveFrame& frame) {
         sws_scale(a->sws, src_slice, src_stride, 0, frame.h,
                   a->yuv->data, a->yuv->linesize);
         a->yuv->pts = a->pts;
+        a->yuv->pict_type = force_idr ? AV_PICTURE_TYPE_I
+                                      : AV_PICTURE_TYPE_NONE;
         if (avcodec_send_frame(a->enc, a->yuv) < 0) {
             a->enc_fatal = true;
             std::fprintf(stderr, "mcast: %s send_frame 失败\n", a->codec->name);
@@ -358,10 +385,15 @@ bool MpegTsSender::encodeAndSend(const LiveFrame& frame) {
                 a->pace_tokens = kPaceBurstBytes;
             a->pace_last_us = now;
             a->pace_tokens -= a->pkt->size;
-            if (a->pace_tokens < 0) { // 赤字 → 睡到补平（恒速出包；单帧
-                // 最大等待 ≈ 帧尺寸/速率，1080p60 ≈ 5~10ms 量级）
-                const std::int64_t wait_us = -a->pace_tokens *
+            if (a->pace_tokens < 0) { // 赤字 → 睡到补平（恒速出包）
+                // 【2026-12-07 单帧等待 clamp 50ms】PPT 全屏翻页：4K 大
+                // I 帧 ~500KB，按 3MB/s 速率赤字睡眠可达 167ms——编码
+                // 线程被 pacing 拖死（后续帧排队丢帧），display 端卡顿。
+                // clamp 后单帧最多睡 50ms，帧率下限 20fps，剩余赤字
+                // 由桶复位平滑（突发交给 burst+网卡缓冲）。
+                std::int64_t wait_us = -a->pace_tokens *
                     1'000'000 / a->pace_rate_bps;
+                if (wait_us > 50'000) wait_us = 50'000;
                 std::this_thread::sleep_for(
                     std::chrono::microseconds(wait_us));
                 a->pace_tokens  = 0;
@@ -406,32 +438,53 @@ void MpegTsSender::runInner() {
     std::uint64_t total_skip = 0;
     std::int64_t  idle_ms    = 0; // 空闲心跳限频（0 = 发帧中）
 
+    // 【2026-12-07 混合驱动（用户追问定案）】按源特性分治：
+    //   * 有新帧 → 立即转发（事件驱动全帧率：NDI/Spout 摄像机/引擎源
+    //     帧率恒定，60fps 零降采样）；
+    //   * 无新帧超 33ms → 补发 latest() 缓存帧（30fps 保活）——WGC 按内
+    //     容变化产帧，静止窗口天然零帧率，保活流让收端排程/IDR 节奏恒定。
+    // 重复内容 nvenc P 帧仅几 KB、编码 <1ms，保活代价可忽略。
+    // PTS 恒用发送本地时钟（见 encodeAndSend）——两种模式下收端排程均平滑。
+    constexpr std::int64_t kTickUs = 33333; // 静止保活节拍：30fps（us）
+    std::int64_t next_tick_us = 0;
+
     while (running_.load(std::memory_order_acquire)) {
         feed = feed_.lock();
         if (!feed) break; // Hub 条目已亡：线程自退
 
         const std::uint64_t v = feed->version();
-        if (v == last_version_) { // 无新帧：5ms 一拍（2026-11-23 自 20ms
-                                  // 收紧——帧节拍量化抖动降到 1 帧@200fps
-                                  // 轮询上限；空转原子读代价可忽略）
-            // 【2026-11-26 空闲心跳】收端 "I/O error" 实锤 = 等不到首包
-            // （FFmpeg rw_timeout 耗尽，socket/join 均成功）——发送端在
-            // 编辑器关闭/源停帧时全部静默，必须可见：5s 一条。
-            const std::int64_t now = av_gettime();
-            if (now - idle_ms >= 5'000'000) {
-                idle_ms = now;
+        const bool has_new = (v != last_version_);
+
+        // 门闩：有新帧立即过（全帧率）；无新帧按 33ms 节拍补帧。2ms 轮询
+        // 粒度，PTS 用发送本地时钟打戳，收端 jitter buffer 吸收残差。
+        const std::int64_t now_gate = av_gettime();
+        if (!has_new && now_gate < next_tick_us) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+            continue;
+        }
+        if (next_tick_us == 0 || now_gate - next_tick_us > 500'000) {
+            next_tick_us = now_gate + kTickUs; // 首拍/线程被饿 >0.5s 后重置
+        } else {
+            next_tick_us = now_gate + kTickUs; // 补帧/新帧后重置计时
+        }
+
+        if (!has_new) {
+            // 【2026-11-26 空闲心跳】源停帧/静止可见性：5s 一条。混合驱动
+            // 下转发不停（保活重发 latest），仅日志提示源状态。
+            if (now_gate - idle_ms >= 5'000'000) {
+                idle_ms = now_gate;
                 std::fprintf(stderr, "mcast: %s %s\n", url_.c_str(),
                              (av_ != nullptr && av_ok_)
-                                 ? "帧流中断（源停帧，组播停发）"
+                                 ? "源静止（保活转发中）"
                                  : "等待首帧（源未出帧，组播未开始发送）");
                 std::fflush(stderr);
             }
-            std::this_thread::sleep_for(std::chrono::milliseconds(5));
-            continue;
+        } else {
+            idle_ms = 0;
         }
-        idle_ms = 0; // 恢复发帧：心跳复位
-        const std::uint64_t new_frames = v - last_version_; // ≥1
         const LiveFramePtr frame = feed->latest();
+        const std::uint64_t new_frames =
+            has_new ? (v - last_version_) : 0; // 仅取证用（跳帧计数）
         last_version_ = v;
         if (!frame || frame->w <= 0 || frame->h <= 0) continue;
 
