@@ -8,9 +8,75 @@
 
 #include <cstdio>
 
+extern "C" {
+#include <libavutil/pixfmt.h>
+#include <libswscale/swscale.h>
+}
+
+#include "live/LiveFramePool.hpp" // 输出帧池（WorkScaler 缩放帧分配）
 #include "live/MpegTsSender.hpp" // 组播发送器完整定义（Entry 析构需要）
 
 namespace ms {
+
+// ---------------------------------------------------------------------------
+// WorkScaler —— publish 前统一缩放到链路工作分辨率（2026-12-07 用户定案
+// 「以效果尺寸为准，素材缩放到效果尺寸」）
+//
+// 线程模型：目标尺寸 = 原子量（ensureAsset/调度线程写，回调线程读）；
+// sws 上下文仅回调线程触碰（每素材一条 ingest 线程——无并发）。源尺寸
+// 变化才重建 sws（窗口拖拽期源端每帧变尺寸也只重建微秒级 sws，不触发
+// 下游编码会话/display 纹理——本特性的存在意义）。
+// ---------------------------------------------------------------------------
+struct WorkScaler {
+    std::atomic<std::int32_t> dst_w{0}; ///< 目标宽（<=0 = 直通）
+    std::atomic<std::int32_t> dst_h{0}; ///< 目标高
+
+    LiveFramePool::Ptr       pool = LiveFramePool::create(4); ///< 输出帧池
+    SwsContext*              sws = nullptr;                    ///< 缓存上下文
+    int                      sws_src_w = 0, sws_src_h = 0;
+    int                      sws_dst_w = 0, sws_dst_h = 0;
+
+    ~WorkScaler() {
+        if (sws) sws_freeContext(sws);
+    }
+
+    /// ingest 回调入口：返回可能被替换的新帧（目标 <=0 / 尺寸已符 /
+    /// sws 建失败 = 原帧直通，永不丢帧）
+    LiveFramePtr process(LiveFramePtr frame) {
+        if (!frame) return frame;
+        const std::int32_t dw = dst_w.load(std::memory_order_relaxed);
+        const std::int32_t dh = dst_h.load(std::memory_order_relaxed);
+        if (dw <= 0 || dh <= 0) return frame; // 直通（旧文件/未解算）
+        if (frame->w == dw && frame->h == dh) return frame;
+
+        if (sws == nullptr || sws_src_w != frame->w || sws_src_h != frame->h ||
+            sws_dst_w != dw || sws_dst_h != dh) {
+            SwsContext* ctx = sws_getContext(
+                frame->w, frame->h, AV_PIX_FMT_RGBA, dw, dh, AV_PIX_FMT_RGBA,
+                SWS_BILINEAR, nullptr, nullptr, nullptr);
+            if (ctx == nullptr) return frame; // 建失败 → 直通兜底
+            if (sws) sws_freeContext(sws);
+            sws       = ctx;
+            sws_src_w = frame->w;
+            sws_src_h = frame->h;
+            sws_dst_w = dw;
+            sws_dst_h = dh;
+        }
+
+        auto out  = pool->acquire();
+        out->w    = dw;
+        out->h    = dh;
+        out->pts_us = frame->pts_us;
+        out->rgba.resize(static_cast<std::size_t>(dw) * dh * 4);
+        const uint8_t* src[4]  = {frame->rgba.data(), nullptr, nullptr, nullptr};
+        int            sstr[4] = {frame->w * 4, 0, 0, 0};
+        uint8_t*       dst[4]  = {out->rgba.data(), nullptr, nullptr, nullptr};
+        int            dstr[4] = {dw * 4, 0, 0, 0};
+        if (sws_scale(sws, src, sstr, 0, frame->h, dst, dstr) != dh)
+            return frame; // 缩放异常 → 原帧直通（不丢帧，宁大勿黑）
+        return out;
+    }
+};
 
 // ---------------------------------------------------------------------------
 // 单例与静态探针
@@ -48,6 +114,14 @@ void LiveHub::ensureAsset(const Asset& asset) {
 
     // ---- Feed：预览出口（探针句柄；每素材唯一）----
     if (entry->feed == nullptr) entry->feed = std::make_shared<Feed>();
+
+    // ---- 工作分辨率目标（2026-12-07）：每次 ensure 都刷新原子量——
+    // 窗口缩放/取景改动的下发随到随生效（回调逐帧自适应，零重建）。
+    // 0 = 直通（素材未上时间轴/旧文件）。
+    if (entry->scaler == nullptr)
+        entry->scaler = std::make_shared<WorkScaler>();
+    entry->scaler->dst_w.store(asset.live_work_w, std::memory_order_relaxed);
+    entry->scaler->dst_h.store(asset.live_work_h, std::memory_order_relaxed);
 
     // ---- 启用闸（2026-11-23 用户定案「启用才捕获下发」）-----------------
     // 未启用 = 停止采集 + 停止组播下发（收端/发送器拆净，Entry/Feed 保留
@@ -111,8 +185,16 @@ void LiveHub::ensureAsset(const Asset& asset) {
                 // 点回放；组播转发由 MpegTsSender 锚 TS PTS 下发）
                 asset.live_target_latency_us > 0 ? asset.live_target_latency_us
                                                  : 120'000,
-                [weak_feed](LiveFramePtr frame) {
-                    if (auto feed = weak_feed.lock()) feed->publish(std::move(frame));
+                [weak_feed,
+                 weak_scaler = std::weak_ptr<WorkScaler>(entry->scaler)](
+                    LiveFramePtr frame) {
+                    // 工作分辨率缩放（2026-12-07）：目标 >0 且尺寸不符时
+                    // 换缩放帧——预览与组播同源同尺寸（链路恒定，编码
+                    // 会话不再因源尺寸变化重建）。scaler 消亡 = 直通。
+                    if (auto sc = weak_scaler.lock())
+                        frame = sc->process(std::move(frame));
+                    if (auto feed = weak_feed.lock())
+                        feed->publish(std::move(frame));
                 });
             // 【2026-12-07 修复"停止后无法再启用"】start 失败 → 实例整体
             // 丢弃 + 指纹不记——旧版实例残留且指纹照记，后续 ensureAsset

@@ -363,6 +363,17 @@ struct Asset {
     /// 枚举本机网卡显式指定。空 = 自动探测（默认）。仅 editor 发送端
     /// 消费；display 接收按 Editor 对端 IP 自动同网段推断（不走此字段）。
     std::string live_bind_ip;
+
+    /// 链路工作分辨率（2026-12-07 用户定案「以效果尺寸为准」）：live 片段
+    /// 在画布上的效果矩形尺寸——editor Hub 收端 publish 前把源帧统一缩放
+    /// 到该尺寸（允许上采样），Feed/组播编码/display 流尺寸恒定。窗口
+    /// 缩放、源分辨率变化不再触发编码会话/display 纹理重建（窗口拖拽
+    /// 三级连锁重建卡顿的根治）。0 = 跟随源直通（旧文件兼容；编辑端
+    /// 下发时由 prepareLiveForDisplay 自动解算回填——引用本素材的 Live
+    /// 片段中画布矩形面积最大者，transform.w/h<=0 回退素材原始尺寸）。
+    /// proto3 普通标量：缺席 = 0 = 直通，业务默认恰为 0，无 has_ 陷阱。
+    std::int32_t live_work_w = 0;
+    std::int32_t live_work_h = 0;
 };
 
 /// 实时源采集器类型（与 proto LivePayload.ingest 一一对应；
@@ -389,7 +400,8 @@ inline bool operator==(const Asset& a, const Asset& b) {
            a.live_ingest == b.live_ingest && a.live_latency == b.live_latency &&
            a.live_target_latency_us == b.live_target_latency_us &&
            a.live_enabled == b.live_enabled &&
-           a.live_bind_ip == b.live_bind_ip;
+           a.live_bind_ip == b.live_bind_ip &&
+           a.live_work_w == b.live_work_w && a.live_work_h == b.live_work_h;
 }
 
 // ---------------------------------------------------------------------------

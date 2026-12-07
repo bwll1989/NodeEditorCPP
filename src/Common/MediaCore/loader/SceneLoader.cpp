@@ -360,6 +360,9 @@ ms_proto::Asset SceneLoader::toProtoAsset(const Asset& a) {
         lv->set_target_latency_us(a.live_target_latency_us);
         lv->set_enabled(a.live_enabled); // 启用闸（2026-11-23）随场景分发
         lv->set_bind_ip(a.live_bind_ip); // 发送网卡（2026-11-26 下拉指定）
+        // 工作分辨率（2026-12-07）：0 = 跟随源直通（旧文件/未解算兼容）
+        lv->set_work_w(a.live_work_w);
+        lv->set_work_h(a.live_work_h);
     }
     return pa;
 }
@@ -409,6 +412,10 @@ Asset SceneLoader::fromProtoAsset(const ms_proto::Asset& pa) {
         a.live_enabled = pa.live().enabled();
         // 发送网卡（2026-11-26）：空 = 自动探测（存量工程缺省行为不变）
         a.live_bind_ip = pa.live().bind_ip();
+        // 工作分辨率（2026-12-07）：缺席 = 0 = 跟随源直通（proto3 普通
+        // 标量，业务默认恰为 0，无需 has_ 收口）
+        a.live_work_w = pa.live().work_w();
+        a.live_work_h = pa.live().work_h();
     }
     return a;
 }

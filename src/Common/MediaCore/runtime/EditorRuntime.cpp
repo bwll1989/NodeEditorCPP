@@ -1139,6 +1139,46 @@ void prepareLiveForDisplay(Scene& snap) {
         a.live_latency = 1;
         if (a.live_target_latency_us <= 0)
             a.live_target_latency_us = 80'000;
+        // 【2026-12-07 链路工作分辨率】快照上自动解算（用户定案「以效果
+        // 尺寸为准，素材缩放到效果尺寸」）：扫描引用本素材的 Live 片段，
+        // 取画布效果矩形面积最大者为主 clip——transform.w/h（<=0 = 沿用
+        // 素材原始尺寸）解算出链路工作分辨率，Hub publish 前统一缩放。
+        // 恒覆盖写入（权威场景的 0 值不动，仅快照生效）：窗口缩放/取景
+        // 改动随下一次下发自动跟随，编码会话只在"效果尺寸真变了"时
+        // 重建（低频），源端任何尺寸变化都不再触发。
+        {
+            double best_area = 0.0;
+            double bw = 0.0, bh = 0.0;
+            for (const auto& tr : snap.timeline.tracks)
+                for (const auto& c : tr.clips) {
+                    if (c.type != "Live" || c.asset_id != a.id) continue;
+                    const double w = c.transform.w > 0
+                                         ? c.transform.w
+                                         : static_cast<double>(a.width);
+                    const double h = c.transform.h > 0
+                                         ? c.transform.h
+                                         : static_cast<double>(a.height);
+                    if (w <= 0 || h <= 0) continue;
+                    const double area = w * h;
+                    if (area > best_area) {
+                        best_area = area;
+                        bw = w;
+                        bh = h;
+                    }
+                }
+            // 主 clip 存在 → 取整到偶数（H.264 编码要求，与
+            // MpegTsSender setupEncoder 的对齐纪律一致）；无引用片段 /
+            // 全 0 → 直通（0,0），行为与旧版一致
+            if (best_area > 0.0) {
+                a.live_work_w = static_cast<std::int32_t>(bw) & ~1;
+                a.live_work_h = static_cast<std::int32_t>(bh) & ~1;
+                if (a.live_work_w < 2) a.live_work_w   = 2;
+                if (a.live_work_h < 2) a.live_work_h   = 2;
+            } else {
+                a.live_work_w = 0;
+                a.live_work_h = 0;
+            }
+        }
         hub.ensureAsset(a); // 收端/组播发送器统一由 editor Hub 持有
     }
 }

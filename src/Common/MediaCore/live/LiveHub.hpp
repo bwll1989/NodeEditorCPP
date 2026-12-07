@@ -14,8 +14,12 @@
 //      NDI 直收路径已随分发退役删除（NDI 源必须经编辑端组播转发）
 //
 //  质量五原则落点：
-//    * Hub 零加工：不缩放、不转码——收到的 RGBA 快照原样上抛；
-//      组播编码由 MpegTsSender 独立承担（帧接收戳锚定 PTS）；
+//    * Hub 收端唯一加工 = 工作分辨率缩放（2026-12-07 用户定案「以效果
+//      尺寸为准」）：live_work_w/h > 0 时 ingest 回调把源帧统一缩放到
+//      工作分辨率再 publish（RGBA→sws，允许上采样）——Feed/组播编码/
+//      display 流尺寸恒定，窗口缩放/源分辨率变化不再触发编码会话与
+//      display 纹理重建。0 = 直通（旧文件兼容）。组播编码仍由
+//      MpegTsSender 独立承担（帧接收戳锚定 PTS）；
 //    * 流畅度：发送端按 Feed 最新帧节拍直发，不插帧、不缓冲。
 //
 //  生命周期（最小闭环）：Hub = editor 进程单例；ensureAsset 惰性建
@@ -46,6 +50,11 @@ namespace ms {
 class MpegTsSender; // 组播发送器（前向声明——Entry 持 unique_ptr，析构
                     // 在 cpp 实例化；本头不 include 它：MpegTsSender.hpp
                     // 反向 include 本头取 Feed 嵌套类型，防循环包含）
+
+/// 工作分辨率缩放器（2026-12-07，cpp 内定义——sws 句柄不进头）：
+/// ensureAsset（调度线程）经原子量写目标尺寸；ingest 回调（单线程）
+/// 读目标并缓存 sws 上下文（源尺寸变化才重建——微秒级热路径）。
+struct WorkScaler;
 
 class LiveHub {
 public:
@@ -172,6 +181,12 @@ private:
         std::string  ingest_source;           ///< ingest 装配时的源标识
         int          ingest_latency = -1;     ///< -1 = 未装配
         std::int32_t ingest_kind    = -1;     ///< LiveIngest proto 值
+        // ---- 工作分辨率缩放（2026-12-07）----
+        // ensureAsset 每次 ensure 都把 asset.live_work_w/h 写进 scaler
+        // 的原子目标（变化零重建——回调逐帧自适应）；ingest lambda 弱引用
+        // 捕获，缩放发生在 publish 前（预览与组播同源同尺寸）。Entry 析构
+        // 时 scaler 随之消亡，lambda 弱引用兜底不悬垂。
+        std::shared_ptr<WorkScaler> scaler;
     };
 
     void stopEntry(Entry& entry); ///< 停组播线程（持锁外调用）
