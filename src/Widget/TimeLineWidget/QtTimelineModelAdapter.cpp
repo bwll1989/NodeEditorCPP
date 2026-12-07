@@ -1390,7 +1390,11 @@ void QtTimelineModelAdapter::rebuildSendSnapshot() {
         for (AbstractClipModel* clip : td->clips) {
             if (!clip) continue;
             const QString type = clip->type();
-            if (type != "Mapping" && type != "Artnet" && type != "Curve")
+            // 曲线三维分化（2026-12-07）：Curve1D/2D/3D 三插件 + 旧 "Curve"
+            //（SceneLoader 载入已归一 Curve3D，此处兜底防御）
+            const bool is_curve = type == "Curve3D" || type == "Curve2D" ||
+                                  type == "Curve1D" || type == "Curve";
+            if (type != "Mapping" && type != "Artnet" && !is_curve)
                 continue;
             Clip* c = locateWorkClip(clip->clipAnchor());
             if (!c) continue; // 模型在、工作副本已删（删除中）：跳过
@@ -1403,10 +1407,12 @@ void QtTimelineModelAdapter::rebuildSendSnapshot() {
                     QJsonDocument::fromJson(c->clip_data.c_str());
                 parseMessageEntries(doc, seq.entries);
                 snap->mappings.push_back(std::move(seq));
-            } else if (type == "Curve") {
-                // 曲线片段（2026-12-07 移植）：控制点 + closed + messages
-                //（曲线求值在调度线程——弧长样本表由 worker 从控制点构建）
+            } else if (is_curve) {
+                // 曲线片段（2026-12-07 移植；三维分化 dim 1/2/3）：控制点 +
+                // closed + messages（曲线求值在调度线程——弧长样本表由
+                // worker 从控制点构建；1D 走 Fritsch-Carlson 单调插值）
                 PlaybackSendScheduler::CurveSeq seq;
+                seq.dim = (type == "Curve1D") ? 1 : (type == "Curve2D") ? 2 : 3;
                 seq.start_us = clip->start();
                 seq.end_us   = clip->end();
                 const QJsonDocument doc =
@@ -1533,8 +1539,11 @@ inline bool isHostMediaType(const QString& type) {
     return type == "Video" || type == "Image" ||
            type == "Text"  || type == "Audio" || type == "Live" ||
            type == "Control" || type == "Artnet" || type == "Mapping" ||
-           type == "Curve" || // 曲线片段（2026-12-07 移植）：无媒体/无画布，
-                              // 三维曲线逐帧发 OSC（数据存 Clip.clip_data）
+           type == "Curve" || // 曲线片段旧类型串（2026-12-07 改名 Curve3D
+                              // 前的存档防御；SceneLoader 载入即归一）
+           type == "Curve3D" || type == "Curve2D" || type == "Curve1D" ||
+                              // 曲线片段三维分化（2026-12-07 用户定案）：
+                              // 无媒体/无画布，逐帧发 OSC（数据存 Clip.clip_data）
            type == "Minimal"; // SDK 示例类型（2026-11-27）：无媒体/无画布，
                               // 纯时间轴片段——与 Control 同口径放行，
                               // 供 sdk/templates/MinimalClip 验收加载链

@@ -1,5 +1,11 @@
 #pragma once
 
+// ─── 副本同步哨兵（2026-12-07 审计 RED-1；曲线三维分化五份同源）──────
+// 本文件是有意副本（五份：src/Clips/Curve3D/（权威）/ src/Clips/Curve2D/
+// / src/Clips/Curve1D/ / src/Nodes/CurvesNode/Core/ / src/Nodes/TimeLineNode/）。
+// 权威版本 V1，同步日期 2026-12-07。
+// ⚠ 改任一份必须五份同步（逐位）；校验：
+// python tools/audit/check_curve_copies.py（漂移即非零退出）。
 #include <QColor>
 
 /**

@@ -671,6 +671,10 @@ Track SceneLoader::fromProtoTrack(const ms_proto::Track& pt) {
         // 片段插件类型（2026-11-15 轨道去类型化）：空串 = 旧文件（类型由
         // 轨道 kind 推断，装载侧回退兼容）
         c.type = pc.type();
+        // 【2026-12-07 曲线三维分化】旧存档类型归一："Curve"（三维曲线片段
+        // 原名）→ "Curve3D"（插件改名后类型表键）——载入即迁移，保存后
+        // 存档随新类型持久化；旧类型串不再出现在运行态。
+        if (c.type == "Curve") c.type = "Curve3D";
         // 片段备注名（2026-11-15）：空串 = 未起名（显示回退 clip id）
         c.note = pc.note();
         // 类型专属业务数据（2026-11-15 片段移植）：JSON 原文直读（空串 =
@@ -1006,12 +1010,15 @@ bool SceneLoader::validateScene(const Scene& scene, std::string& err) {
             // 【2026-11-15 扩展】Artnet/Mapping 同为无素材片段（业务数据在
             // clip_data，非 asset 域）——同口径豁免。
             // 【2026-12-07 扩展】Curve（曲线片段移植）业务数据（控制点/
-            // closed/OSC 表）全在 clip_data——同口径豁免。
+            // closed/OSC 表）全在 clip_data——同口径豁免。【曲线三维分化
+            // 2026-12-07】Curve3D/Curve2D/Curve1D 三插件同口径；"Curve" 为
+            // 改名前旧串（L677 载入已归一 Curve3D，此处防御保留）。
             const bool no_media_clip =
                 t.kind == AssetKind::Control || c.type == "Control" ||
                 t.kind == AssetKind::Artnet  || c.type == "Artnet"  ||
                 t.kind == AssetKind::Mapping || c.type == "Mapping" ||
-                c.type == "Curve";
+                c.type == "Curve"  || c.type == "Curve3D" ||
+                c.type == "Curve2D" || c.type == "Curve1D";
             if (no_media_clip) {
                 if (!c.asset_id.empty()) {
                     err = "R2: 无媒体片段 '" + c.id + "' (type=" + c.type +

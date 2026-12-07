@@ -1,5 +1,5 @@
 # ============================================================================
-#  Curve 片段插件（curve.plugin）——结构对齐节点插件基准（每插件独立
+#  Curve3D 曲线片段插件（curve3d.plugin，原 Curve 改名 2026-12-07）——结构对齐节点插件基准（每插件独立
 #  CMakeLists，2026-11-15 用户定案「片段实现与节点同构」）。
 #  构建/输出/链接约定详见 ../Video/CMakeLists.txt 头注释（六片段同款）。
 #  专属编辑区依赖（Curve）：MediaCore（ClipSectionContext）+
@@ -12,7 +12,7 @@
 # ============================================================================
 cmake_minimum_required(VERSION 3.10)
 
-set(Module_Name "plugin_curve")
+set(Module_Name "plugin_curve3d")
 
 project(${Module_Name})
 
@@ -30,7 +30,7 @@ add_library(${Module_Name} MODULE
 
 set_target_properties(${Module_Name} PROPERTIES
         PREFIX ""
-        OUTPUT_NAME "curve"
+        OUTPUT_NAME "curve3d"
         SUFFIX ".plugin"
         CXX_STANDARD 20
         CXX_STANDARD_REQUIRED ON

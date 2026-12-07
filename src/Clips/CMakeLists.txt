@@ -45,10 +45,18 @@
 # ——无媒体文件、无画布呈现，仅时间轴存在；消息列表存 Clip.control_messages
 #（片段域）。Artnet/Mapping（2026-11-15）：自节点体系移植的灯光/映射
 # 片段（业务数据存 Clip.clip_data 片段域，field 13）。
-# Curve（2026-12）：自节点体系 TimeLineNode/curveclipmodel.hpp 移植的
-# 曲线片段——轨迹点 CurvePath + OSC 表达式发送（数据存 Clip.clip_data）。
-set(MS_PLUGIN_TYPES Video Image Text Audio Live Control Artnet Mapping Curve)
+# Curve3D/Curve2D/Curve1D（2026-12）：自节点体系 TimeLineNode/curveclipmodel.hpp 移植的
+# 曲线片段三维分化（用户定案）：Curve3D=三维轨迹（原 Curve 改名）；
+# Curve2D=XY 平面曲线（输出 [x,y]）；Curve1D=一维函数 y=f(progress)（Fritsch-Carlson
+# 单调插值，输出单值）——三插件各自独立目录（目录名=clipType 约定）。
+set(MS_PLUGIN_TYPES Video Image Text Audio Live Control Artnet Mapping Curve3D Curve2D Curve1D)
 
+# 【2026-12-07 存在性守卫】清单允许先登记规划中的类型（Curve2D/Curve1D
+# 目录未建期间 configure 不再阻塞全链构建）——目录建好后自动收编。
 foreach(_t IN LISTS MS_PLUGIN_TYPES)
-    add_subdirectory(${_t})
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${_t}/CMakeLists.txt")
+        add_subdirectory(${_t})
+    else()
+        message(STATUS "Clips: ${_t} 目录未建（规划中），跳过")
+    endif()
 endforeach()
