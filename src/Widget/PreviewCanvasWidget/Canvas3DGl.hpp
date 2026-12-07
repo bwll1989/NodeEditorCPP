@@ -157,9 +157,8 @@ public:
     }
 
 private:
-    /// 4 点单应解算（单位方 (0,0)(1,0)(1,1)(0,1) → dst 八元组）：
-    /// 8×8 线性系统 + 部分主元消元；dst 退化（共线/重复点）返回 false
-    static bool solveHomography(const double dst[8], double h[8]);
+    /// 4 点单应解算已下沉 ms::canvas_geometry::solveHomography（审计 RED-3
+    /// ——CanvasGeometry.hpp 唯一真相；本类调用点透传 h9→h8）
 
     /// 单应贴图提交（drawClipFace 共用尾段；bilinear=false 路径）：
     /// 解算单位方→四角单应、构造透视 w 顶点、幂等重配状态并绘制。

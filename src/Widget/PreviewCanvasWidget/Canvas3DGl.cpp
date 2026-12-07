@@ -11,6 +11,9 @@
 #include <cstring>
 
 #include "GlLoader.hpp"
+#include "model/CanvasGeometry.hpp" // ms::canvas_geometry::solveHomography：
+                                    // 单应解算唯一真相（审计 RED-3——本文件
+                                    // 45 行副本已删，调用点透传 h9→h8）
 
 namespace ms {
 
@@ -403,10 +406,16 @@ bool Canvas3DGl::submitFace(unsigned int tex, const double sx[4],
     gl::glBindTexture(gl::GL_TEXTURE_2D, tex); // 幂等绑定（调用方免预绑定）
 
     // ---- 单应解算：单位方 → 屏幕四角（TL TR BR BL ↔ uv 同序）--------------
-    double h[8] = {};
+    // 【审计 RED-3】唯一真相 ms::canvas_geometry::solveHomography（MediaCore
+    // 头，ScreenMapper/SoftRenderer/GlRenderer 同源消费）；本类原 h[8] 副本
+    // 已删（对拍程序 tools/audit/homography_parity.cpp 10000 组逐位相等）。
+    // h9 与 h 前 8 项同序同义（h9[8]=1 为显式齐次分量，等价旧 h8 隐含 1）。
+    double h9[9] = {};
     const double dst[8] = {sx[0], sy[0], sx[1], sy[1],
                            sx[2], sy[2], sx[3], sy[3]};
-    if (!solveHomography(dst, h)) return false; // 退化四边形 → 占位
+    if (!ms::canvas_geometry::solveHomography(dst, h9)) return false;
+    const double h[8] = {h9[0], h9[1], h9[2], h9[3],
+                         h9[4], h9[5], h9[6], h9[7]};
 
     float verts[6 * 5]; // 6 顶点 × {Nx, Ny, W, u, v}
     static constexpr int    kIdx[6] = {0, 1, 2, 0, 2, 3}; // TL TR BR / TL BR BL
@@ -613,57 +622,6 @@ bool Canvas3DGl::submitFaceBilinear(unsigned int tex, const double sx[4],
     gl::glBindVertexArray(0);
     gl::glBindTexture(gl::GL_TEXTURE_2D, 0);
     gl::glUseProgram(0);
-    return true;
-}
-
-// ---------------------------------------------------------------------------
-// solveHomography —— 4 点 DLT：单位方 (0,0)(1,0)(1,1)(0,1) → dst 四角。
-// x = (h0·u + h1·v + h2) / (h6·u + h7·v + 1)，y 同理。8 未知数 8 方程，
-// 部分主元高斯消元；dst 退化（共线/重复）时主元消失 → false。
-// ---------------------------------------------------------------------------
-bool Canvas3DGl::solveHomography(const double dst[8], double h[8]) {
-    double A[8][9] = {};
-    static constexpr double kUv[4][2] = {{0, 0}, {1, 0}, {1, 1}, {0, 1}};
-    for (int i = 0; i < 4; ++i) {
-        const double u = kUv[i][0], v = kUv[i][1];
-        const double x = dst[i * 2 + 0], y = dst[i * 2 + 1];
-        // x·(h6·u + h7·v + 1) = h0·u + h1·v + h2
-        double* r1   = A[i * 2 + 0];
-        r1[0] = u;     r1[1] = v;     r1[2] = 1.0;
-        r1[6] = -x * u; r1[7] = -x * v; r1[8] = x;
-        // y·(h6·u + h7·v + 1) = h3·u + h4·v + h5
-        double* r2   = A[i * 2 + 1];
-        r2[3] = u;     r2[4] = v;     r2[5] = 1.0;
-        r2[6] = -y * u; r2[7] = -y * v; r2[8] = y;
-    }
-    // 前向消元（部分主元）
-    for (int col = 0; col < 8; ++col) {
-        int    piv  = col;
-        double best = std::fabs(A[col][col]);
-        for (int r = col + 1; r < 8; ++r) {
-            const double a = std::fabs(A[r][col]);
-            if (a > best) {
-                best = a;
-                piv  = r;
-            }
-        }
-        if (best < 1e-12) return false; // 奇异 = 退化四边形
-        if (piv != col) {
-            for (int c = col; c <= 8; ++c) std::swap(A[col][c], A[piv][c]);
-        }
-        for (int r = col + 1; r < 8; ++r) {
-            const double f = A[r][col] / A[col][col];
-            if (f == 0.0) continue;
-            for (int c = col; c <= 8; ++c) A[r][c] -= f * A[col][c];
-        }
-    }
-    // 回代
-    for (int r = 7; r >= 0; --r) {
-        double s = A[r][8];
-        for (int c = r + 1; c < 8; ++c) s -= A[r][c] * h[c];
-        h[r] = s / A[r][r];
-        if (!std::isfinite(h[r])) return false;
-    }
     return true;
 }
 
