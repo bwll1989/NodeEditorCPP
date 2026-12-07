@@ -43,6 +43,7 @@
 
 #include <cstdint>
 #include <array>
+#include <atomic>
 #include <condition_variable>
 #include <functional>
 #include <memory>
@@ -132,8 +133,15 @@ public:
     /// 同语义），播放态作下一拍提示。
     void onSeek(std::int64_t us);
 
+    /// 诊断：worker 线程存活旗标（run() 首行置位、任何退出路径复位——
+    /// 异常终止时 DMX/OSC 静默停摆的面子问题（审计 CONC-2），排查时先看它）
+    bool workerAlive() const {
+        return alive_.load(std::memory_order_acquire);
+    }
+
 private:
-    void run(); // 线程主循环
+    void run();        // 线程入口：兜底壳（异常永不穿出线程函数）
+    void runGuarded(); // 线程主循环（原 run() 体——审计 CONC-1 壳化拆分）
 
     // ---- worker 私有运行态（仅 run() 线程触碰；快照经 mutex 交接）--------
     struct MappingRun {
@@ -180,6 +188,8 @@ private:
     std::shared_ptr<const Snapshot> pending_;   ///< 待采纳快照（锁内交接）
     std::shared_ptr<const Snapshot> current_;   ///< 生效快照（worker 只读）
     ClockFn clock_;                     ///< 时钟源（构造注入，只读）
+    std::atomic<bool> alive_{false};    ///< worker 存活旗标（run 首行置位/
+                                        ///  退出复位；诊断用非同步原语）
 
     std::thread worker_;    ///< 调度线程（最后声明：构造完毕再启动）
 };

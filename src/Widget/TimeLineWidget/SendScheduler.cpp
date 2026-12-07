@@ -404,6 +404,29 @@ void PlaybackSendScheduler::DmxDecoder::extractDmx() {
 // 线程主循环
 // ===========================================================================
 void PlaybackSendScheduler::run() {
+    // 【兜底壳（2026-12-07 审计 CONC-1）】本类线程函数原实现全文件 0 个
+    // try/catch——任何异常穿出线程函数 = std::terminate 全进程崩溃（WER
+    // c0000409 同款形态；同库 MpegTsSender/IngestBase 均有兜底壳，唯此处
+    // 缺席）。壳化后：正常/异常退出都置 alive_=false（CONC-2 静默失效面
+    // 可诊断），主循环常见异常源另有锁外执行段内层网（不杀线程）。
+    alive_.store(true, std::memory_order_release);
+    try {
+        runGuarded();
+    } catch (const std::exception& e) {
+        std::fprintf(stderr,
+                     "send-scheduler: worker thread EXITED on exception: %s\n",
+                     e.what());
+        std::fflush(stderr);
+    } catch (...) {
+        std::fprintf(stderr,
+                     "send-scheduler: worker thread EXITED on unknown "
+                     "exception\n");
+        std::fflush(stderr);
+    }
+    alive_.store(false, std::memory_order_release);
+}
+
+void PlaybackSendScheduler::runGuarded() {
     // ---- worker 线程私有 QJSEngine（QObject 亲和当前线程；PI/E 全局一次
     // ——MappingClipModel ctor 同源；多序列顺序求值共享；快照换血不重建）----
     QJSEngine engine;
@@ -744,16 +767,33 @@ void PlaybackSendScheduler::run() {
         if (now_us < 0 || !current_) continue; // 空闲拍 / 无快照
 
         // ---- 执行（锁外：求值/解码/发送都是慢活，不挡 GUI 快照交接）-------
+        // 【内层异常网（审计 CONC-1）】本段是主要异常源（parseOSC/JS 求值/
+        // FFmpeg 解码/网络发送/bad_alloc）——单条异常只跳过本拍剩余序列并
+        // 限频记日志，线程存活下一拍继续（run() 外层壳是最后防线）。
         lk.unlock();
-        const size_t nm = std::min(mruns.size(), current_->mappings.size());
-        for (size_t i = 0; i < nm; ++i)
-            tickMappingSeq(current_->mappings[i], mruns[i], now_us);
-        const size_t na = std::min(aruns.size(), current_->artnets.size());
-        for (size_t i = 0; i < na; ++i)
-            tickArtnetSeq(current_->artnets[i], aruns[i], now_us);
-        const size_t nc = std::min(cruns.size(), current_->curves.size());
-        for (size_t i = 0; i < nc; ++i)
-            tickCurveSeq(current_->curves[i], cruns[i], now_us);
+        try {
+            const size_t nm = std::min(mruns.size(), current_->mappings.size());
+            for (size_t i = 0; i < nm; ++i)
+                tickMappingSeq(current_->mappings[i], mruns[i], now_us);
+            const size_t na = std::min(aruns.size(), current_->artnets.size());
+            for (size_t i = 0; i < na; ++i)
+                tickArtnetSeq(current_->artnets[i], aruns[i], now_us);
+            const size_t nc = std::min(cruns.size(), current_->curves.size());
+            for (size_t i = 0; i < nc; ++i)
+                tickCurveSeq(current_->curves[i], cruns[i], now_us);
+        } catch (const std::exception& e) {
+            static thread_local int burst = 0; // 限频：前 10 条全记，后百分之一
+            if (++burst <= 10 || burst % 100 == 0)
+                std::fprintf(stderr,
+                             "send-scheduler: tick exception #%d: %s\n",
+                             burst, e.what());
+        } catch (...) {
+            static thread_local int burst = 0;
+            if (++burst <= 10 || burst % 100 == 0)
+                std::fprintf(stderr,
+                             "send-scheduler: tick unknown exception #%d\n",
+                             burst);
+        }
         lk.lock();
     }
     // 高分辨率时钟归还兜底（正常路径在空闲分支已归还）
