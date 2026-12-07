@@ -8,9 +8,9 @@ Curve1D 一维曲线片段（时间轴片段类型，type = `"Curve1D"`）——
 - **曲线数据**：`ms::Clip.clip_data` 存 `{"points":[[x,y,0],...],"closed":false,"messages":[...]}`——与 Curve3D/Curve2D 三态同构（x=进度 0~1、y=值、z 恒 0；closed 键保留但恒 false，函数曲线无闭合语义）；载入后 `normalizeCurve1D` 归一（X 升序 + 钳制 0~1 + 强制开放）。
 - **算法** `Curve1DCore`：Fritsch-Carlson 单调三次插值——关键点之间严格单调、不过冲、不回弯（参数化 Catmull-Rom 的 X 分量在长短段相邻时会过冲回弯成"钩子"，不适合包络）；`curve1DValueAt(path, progress)` 端外 hold、X 重合段=垂直跳变取后值；`curve1DSamplePolyline` 与求值同一实现（绘制与输出严格一致）。
 - **模型** `Curve1DClipModel`：纯时间轴块（蓝 #3a86ff + 标题，可拖拽调长）——包络形状与实时播放位置全在属性面板 Curve1DClipSection/Curve1DEditor 查看。
-- **专属编辑区** `Curve1DClipSection`：一维函数曲线组（添加点/删除点/适应视图=fitY + Curve1DEditor 函数图视口（图例/双轴刻度按 进度×周期 显示秒/绿色播放头）+ FloatDragValueWidget X（0~1）/Y 坐标 + 单值读出）+ 输出消息组（$value/$percent/$frame 注入；空表达式 = List [value]）+ 测试发送（50% 进度求值一帧）。
+- **专属编辑区** `Curve1DClipSection`：一维函数曲线组（添加点/删除点/适应视图=fitY + Curve1DEditor 函数图视口（X 轴百分比刻度 0~100（`setPercentX(true)`，片段侧专用；节点侧默认秒刻度）、Y 刻度画在绘图区右缘外侧、无图例（单击曲线切换目标））+ FloatDragValueWidget X（0~100，显示层百分比，读写 ×100/÷100 换算）/Y（值，±1e9 实际无限制）+ 测试发送）+ 输出消息组（$value/$percent/$frame 注入；空表达式 = List [value]）。
 - **编辑回写**：800ms 轮询 diff `currentJson()`，变更经 `ctx.on_edited` → 宿主落定 + 广播（diff 相同跳过，无回环）。
-- **播放头回显**：`refreshPlayhead(qint64)` 经 `panel_refs_` 按名鸭子分派（插件边界），25ms 节流 + fraction 短路 + 单发补尾帧（CPU 治理同 Curve3D）；编辑器周期随片段时长同步（`setPeriod(du/1e6)`，X 轴刻度换算基准）。
+- **播放头回显**：`refreshPlayhead(qint64)` 经 `panel_refs_` 按名鸭子分派（插件边界），25ms 节流 + fraction 短路 + 单发补尾帧（CPU 治理同 Curve3D）；X 轴恒为百分比刻度（0~100），不随片段时长变化。
 
 ## 结构（对齐 Curve2D/Curve3D 插件同构）
 

@@ -80,18 +80,19 @@ Curve1DClipSection::Curve1DClipSection(const ClipSectionContext& ctx,
     editor_->setObjectName("curveEditor");
     editor_->setPaths({&path_});
     editor_->setActiveIndex(0);
+    editor_->setPercentX(true); // X 轴刻度 0~100（百分比进度，对齐 2D/3D 数值轴风格）
     editor_->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     lay->addWidget(editor_, 1);
 
     auto* point_row = new QHBoxLayout();
-    // X = 进度，恒 0~1（函数语义）；Y = 值（自由）
+    // X = 进度 0~100（显示层百分比；数据层 0~1，读写 ×100/÷100 换算）
     x_edit_ = new FloatDragValueWidget(this);
-    x_edit_->setRange(0.0, 1.0);
-    x_edit_->setDecimals(3);
-    x_edit_->setSingleStep(0.01);
+    x_edit_->setRange(0.0, 100.0);
+    x_edit_->setDecimals(1);
+    x_edit_->setSingleStep(1.0);
     x_edit_->setSuffix(QStringLiteral("X"));
     y_edit_ = new FloatDragValueWidget(this);
-    y_edit_->setRange(-10000.0, 10000.0);
+    y_edit_->setRange(-1.0e9, 1.0e9); // 值无实际限制（有限大范围保进度条着色正常）
     y_edit_->setDecimals(3);
     y_edit_->setSingleStep(0.01);
     y_edit_->setSuffix(QStringLiteral("Y"));
@@ -133,7 +134,6 @@ Curve1DClipSection::Curve1DClipSection(const ClipSectionContext& ctx,
 
     // ---- 预填（片段域 clip_data → 曲线 + 消息表）----------------------------
     if (const Clip* c = boundClip()) refreshFrom(c->clip_data);
-    syncPeriod();
 
     // ---- 信号连接 ------------------------------------------------------------
     connect(add_btn, &QPushButton::clicked, this, [this] {
@@ -195,7 +195,6 @@ void Curve1DClipSection::hideEvent(QHideEvent* e) {
 // ---------------------------------------------------------------------------
 void Curve1DClipSection::refreshFromClip(const ms::Clip* clip) {
     if (!clip) return; // 签名已类型化（P3-B），无需 static_cast 还原
-    syncPeriod(); // 时长可能被拖拽修改：X 轴刻度换算基准随之刷新
     refreshFrom(clip->clip_data);
 }
 
@@ -265,19 +264,6 @@ void Curve1DClipSection::onEdited() {
 }
 
 // ---------------------------------------------------------------------------
-// 编辑器周期同步（X 轴时间刻度 = 进度 × 周期）
-// ---------------------------------------------------------------------------
-void Curve1DClipSection::syncPeriod() {
-    if (!editor_) return;
-    double seconds = 5.0; // 兜底：与 Curve1DEditor 默认周期一致
-    if (const Clip* c = boundClip()) {
-        const qint64 du = qint64(c->duration_us);
-        if (du > 0) seconds = double(du) / 1.0e6;
-    }
-    editor_->setPeriod(seconds);
-}
-
-// ---------------------------------------------------------------------------
 // 轴编辑器/选中点 UI 同步（曲线编辑与点选切换共用）
 // ---------------------------------------------------------------------------
 void Curve1DClipSection::syncEditors() {
@@ -290,7 +276,7 @@ void Curve1DClipSection::syncEditors() {
     const QVector3D point = path_.points().at(index);
     const QSignalBlocker block_x(x_edit_);
     const QSignalBlocker block_y(y_edit_);
-    x_edit_->setValue(double(point.x()));
+    x_edit_->setValue(double(point.x()) * 100.0); // 数据 0~1 → 显示 0~100
     y_edit_->setValue(double(point.y()));
 }
 
@@ -298,7 +284,7 @@ void Curve1DClipSection::onAxisEdited() {
     const int index = path_.selectedIndex();
     if (index < 0 || index >= path_.points().size()) return;
     const QVector3D point = path_.points().at(index);
-    path_.setPoint(index, QVector3D(float(x_edit_->value()),
+    path_.setPoint(index, QVector3D(float(x_edit_->value() / 100.0), // 显示 0~100 → 数据 0~1
                                     float(y_edit_->value()),
                                     0.0f)); // z 恒 0（1D 语义）
     normalizeCurve1D(&path_); // X 升序 + 钳 0~1（数值输入越过相邻点时保序）

@@ -89,9 +89,6 @@ private:
     /// on_edited 落定（宿主 sceneEdited + 自动下发 + 广播灌值——广播
     /// 回到本区时 diff 相同跳过，无回环）
     void onEdited();
-    /// 编辑器周期同步：片段时长（秒）→ Curve1DEditor::setPeriod
-    ///（X 轴时间刻度换算基准；duration 变更经宿主广播到达时刷新）
-    void syncPeriod();
     /// 【2026-11-15 悬垂修复同源】工作副本片段现查：clip 存于
     /// vector<Clip>，片段增删会搬移元素——优先走宿主注入的 clip_lookup
     /// 实时定位，无 lookup 时兜底工厂时刻指针。

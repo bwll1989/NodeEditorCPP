@@ -52,9 +52,9 @@ Curve1DEditor::Curve1DEditor(QWidget* parent)
     setFocusPolicy(Qt::ClickFocus);
     setMinimumHeight(240);
     setToolTip(tr(
-        "左键拖动控制点（横轴=周期内时间，限制在相邻点之间）；单击曲线或图例切换编辑目标；"
+        "左键拖动控制点（横轴=进度，限制在相邻点之间）；单击曲线切换编辑目标；"
         "双击插入点；中键或右键上下平移，滚轮缩放（仅 Y 轴）；Delete 删除选中点。"
-        "横轴显示完整周期（在工具行修改周期后自动刷新刻度）"));
+        "横轴显示完整进度范围"));
 }
 
 void Curve1DEditor::setPeriod(double seconds)
@@ -64,7 +64,16 @@ void Curve1DEditor::setPeriod(double seconds)
         return;
     }
     m_period = seconds;
-    update();   // X 轴时间刻度随周期换算，立即重绘
+    update();   // 秒模式 X 轴刻度随周期换算，立即重绘
+}
+
+void Curve1DEditor::setPercentX(bool on)
+{
+    if (m_percentX == on) {
+        return;
+    }
+    m_percentX = on;
+    update();   // X 刻度在 0~100 百分比与秒之间切换
 }
 
 CurvePath* Curve1DEditor::activePath() const
@@ -152,9 +161,9 @@ void Curve1DEditor::fitY()
 
 QRectF Curve1DEditor::plotRect() const
 {
-    // 左侧留 Y 轴刻度、底部留 X 轴刻度
-    return QRectF(54.0, 10.0,
-                  std::max(20.0, double(width()) - 54.0 - 14.0),
+    // 左侧只留边距（Y 轴刻度画在右缘外侧），底部留 X 轴刻度
+    return QRectF(8.0, 10.0,
+                  std::max(20.0, double(width()) - 8.0 - 54.0),
                   std::max(20.0, double(height()) - 10.0 - 28.0));
 }
 
@@ -238,12 +247,13 @@ void Curve1DEditor::drawGridAndAxes(QPainter* painter) const
     const QRectF r = plotRect();
     painter->setBrush(Qt::NoBrush);
 
-    // ---- Y 轴（值）：1-2-5 步长，目标约 50px 一格 ----
+    // ---- Y 轴（值）：1-2-5 步长，目标约 50px 一格；刻度画在右缘外侧 ----
     const double valueSpan = std::max(1.0e-9, m_valueMax - m_valueMin);
     const int yTargetLines = std::max(2, int(r.height() / 50.0));
     const double yStep = niceStep(valueSpan / double(yTargetLines));
     const int yDecimals = decimalsFor(yStep);
     const double yStart = std::ceil(m_valueMin / yStep) * yStep;
+    const QFontMetrics yFm(painter->fontMetrics());
     for (double v = yStart; v <= m_valueMax + 1.0e-9; v += yStep) {
         const double y = valueToScreen(0.0, v).y();
         if (y < r.top() - 0.5 || y > r.bottom() + 0.5) {
@@ -253,96 +263,81 @@ void Curve1DEditor::drawGridAndAxes(QPainter* painter) const
         gridPen.setWidth(1);
         painter->setPen(gridPen);
         painter->drawLine(QPointF(r.left(), y), QPointF(r.right(), y));
-        // 轴上小刻度 + 左侧标签
+        // 轴上小刻度 + 右缘外侧标签（左侧不留刻度带）
         QPen tickPen(rgb(255, 255, 255, 46));
         painter->setPen(tickPen);
-        painter->drawLine(QPointF(r.left() - 4.0, y), QPointF(r.left(), y));
+        painter->drawLine(QPointF(r.right(), y), QPointF(r.right() + 4.0, y));
         painter->setPen(rgb(190, 196, 206));
-        const QFontMetrics fm(painter->fontMetrics());
         const QString label = QString::number(v, 'f', yDecimals);
-        painter->drawText(QPointF(r.left() - 8.0 - fm.horizontalAdvance(label),
-                                  y + fm.ascent() * 0.5 - 1.0), label);
+        painter->drawText(QPointF(r.right() + 8.0,
+                                  y + yFm.ascent() * 0.5 - 1.0), label);
     }
 
-    // ---- X 轴（时间 = 进度 × 周期，单位秒）：1-2-5 步长，目标约 80px 一格 ----
-    // 索引驱动防浮点累加漂移，保证末端 t=周期 的刻度必画
-    const double period = std::max(0.1, m_period);
-    const double xStep = niceStep(period / std::max(1.0, std::floor(r.width() / 80.0)));
-    const int xDecimals = decimalsFor(xStep);
-    const double minorStep = xStep / 5.0;
-    const int minorCount = int(std::ceil(period / minorStep));
-    for (int i = 0; i <= minorCount; ++i) {
-        const double t = std::min(double(i) * minorStep, period);
-        const double x = valueToScreen(t / period, 0.0).x();
-        const bool major = std::abs(std::round(t / xStep) * xStep - t) < 1.0e-6;
-        QPen tickPen(rgb(255, 255, 255, major ? 46 : 26));
-        painter->setPen(tickPen);
-        painter->drawLine(QPointF(x, r.bottom()), QPointF(x, r.bottom() + (major ? 6.0 : 3.0)));
-        if (major) {
-            QPen gridPen(rgb(255, 255, 255, 16));
-            painter->setPen(gridPen);
-            painter->drawLine(QPointF(x, r.top()), QPointF(x, r.bottom()));
-            painter->setPen(rgb(190, 196, 206));
-            const QFontMetrics fm(painter->fontMetrics());
-            const QString label = QString::number(t, 'f', xDecimals);
-            painter->drawText(QPointF(x - fm.horizontalAdvance(label) * 0.5,
-                                      r.bottom() + 8.0 + fm.ascent()), label);
+    // ---- X 轴刻度：百分比模式（0~100，片段侧）/ 秒模式（进度×周期，节点侧）
+    if (m_percentX) {
+        // 0~100 百分比：1-2-5 步长，目标约 80px 一格（索引驱动防浮点漂移）
+        const double span = 100.0;
+        const double xStep = niceStep(span / std::max(1.0, std::floor(r.width() / 80.0)));
+        const int xDecimals = decimalsFor(xStep);
+        const double minorStep = xStep / 5.0;
+        const int minorCount = int(std::ceil(span / minorStep));
+        for (int i = 0; i <= minorCount; ++i) {
+            const double p = std::min(double(i) * minorStep, span);
+            const double x = valueToScreen(p / span, 0.0).x();
+            const bool major = std::abs(std::round(p / xStep) * xStep - p) < 1.0e-6;
+            QPen tickPen(rgb(255, 255, 255, major ? 46 : 26));
+            painter->setPen(tickPen);
+            painter->drawLine(QPointF(x, r.bottom()), QPointF(x, r.bottom() + (major ? 6.0 : 3.0)));
+            if (major) {
+                QPen gridPen(rgb(255, 255, 255, 16));
+                painter->setPen(gridPen);
+                painter->drawLine(QPointF(x, r.top()), QPointF(x, r.bottom()));
+                painter->setPen(rgb(190, 196, 206));
+                const QFontMetrics fm(painter->fontMetrics());
+                const QString label = QString::number(p, 'f', xDecimals);
+                painter->drawText(QPointF(x - fm.horizontalAdvance(label) * 0.5,
+                                          r.bottom() + 8.0 + fm.ascent()), label);
+            }
         }
+    } else {
+        // 秒模式：X 轴（时间 = 进度 × 周期，单位秒）
+        // 索引驱动防浮点累加漂移，保证末端 t=周期 的刻度必画
+        const double period = std::max(0.1, m_period);
+        const double xStep = niceStep(period / std::max(1.0, std::floor(r.width() / 80.0)));
+        const int xDecimals = decimalsFor(xStep);
+        const double minorStep = xStep / 5.0;
+        const int minorCount = int(std::ceil(period / minorStep));
+        for (int i = 0; i <= minorCount; ++i) {
+            const double t = std::min(double(i) * minorStep, period);
+            const double x = valueToScreen(t / period, 0.0).x();
+            const bool major = std::abs(std::round(t / xStep) * xStep - t) < 1.0e-6;
+            QPen tickPen(rgb(255, 255, 255, major ? 46 : 26));
+            painter->setPen(tickPen);
+            painter->drawLine(QPointF(x, r.bottom()), QPointF(x, r.bottom() + (major ? 6.0 : 3.0)));
+            if (major) {
+                QPen gridPen(rgb(255, 255, 255, 16));
+                painter->setPen(gridPen);
+                painter->drawLine(QPointF(x, r.top()), QPointF(x, r.bottom()));
+                painter->setPen(rgb(190, 196, 206));
+                const QFontMetrics fm(painter->fontMetrics());
+                const QString label = QString::number(t, 'f', xDecimals);
+                painter->drawText(QPointF(x - fm.horizontalAdvance(label) * 0.5,
+                                          r.bottom() + 8.0 + fm.ascent()), label);
+            }
+        }
+        // X 轴单位标记（秒，仅秒模式）
+        painter->setPen(rgb(150, 156, 166));
+        const QFontMetrics unitFm(painter->fontMetrics());
+        painter->drawText(QPointF(r.right() - unitFm.horizontalAdvance(QStringLiteral("s")),
+                                  r.bottom() + 8.0 + unitFm.ascent()), QStringLiteral("s"));
     }
-    // X 轴单位标记（秒）
-    painter->setPen(rgb(150, 156, 166));
-    const QFontMetrics unitFm(painter->fontMetrics());
-    painter->drawText(QPointF(r.right() - unitFm.horizontalAdvance(QStringLiteral("s")),
-                              r.bottom() + 8.0 + unitFm.ascent()), QStringLiteral("s"));
 
-    // 坐标轴边线
+    // 坐标轴边线（左/下/右三边——右缘即 Y 刻度轴线）
     QPen axisPen(rgb(255, 255, 255, 40));
     painter->setPen(axisPen);
     painter->drawLine(QPointF(r.left(), r.top()), QPointF(r.left(), r.bottom()));
     painter->drawLine(QPointF(r.left(), r.bottom()), QPointF(r.right(), r.bottom()));
-}
-
-void Curve1DEditor::drawLegend(QPainter* painter)
-{
-    m_legendRects.clear();
-    if (m_paths.isEmpty()) {
-        return;
-    }
-    QFont font = painter->font();
-    font.setPointSizeF(8.5);
-    painter->setFont(font);
-    const QFontMetrics fm(painter->fontMetrics());
-
-    const QRectF r = plotRect();
-    int y = int(r.top()) + 8;
-    for (int i = 0; i < m_paths.size(); ++i) {
-        CurvePath* path = m_paths.at(i).data();
-        if (!path) {
-            m_legendRects.append(QRect());
-            continue;
-        }
-        const bool active = (i == m_activeIndex);
-        const QColor color = curveColor(i);
-        const QString name = QStringLiteral("曲线 %1").arg(i + 1);
-        const QString valueText = QString::number(curve1DValueAt(path, m_fraction), 'f', 3);
-        const int nameW = fm.horizontalAdvance(name);
-        const int rowH = fm.height() + 6;
-        const int rowW = 4 + 6 + nameW + 6 + fm.horizontalAdvance(valueText) + 8;
-        QRect rowRect(int(r.left()) + 10, y, rowW, rowH);
-
-        if (active) {
-            painter->fillRect(rowRect, QColor(255, 255, 255, 24));
-        }
-        painter->fillRect(QRect(rowRect.left(), rowRect.top() + 3, 4, rowH - 6), color);
-        painter->setPen(active ? rgb(238, 241, 247) : rgb(178, 184, 196));
-        painter->drawText(QPoint(rowRect.left() + 10, rowRect.top() + fm.ascent() + 3), name);
-        painter->setPen(rgb(color.red(), color.green(), color.blue(), active ? 235 : 170));
-        painter->drawText(QPoint(rowRect.left() + 10 + nameW + 6,
-                                 rowRect.top() + fm.ascent() + 3), valueText);
-
-        m_legendRects.append(rowRect);
-        y += rowH + 2;
-    }
+    painter->drawLine(QPointF(r.right(), r.top()), QPointF(r.right(), r.bottom()));
 }
 
 QColor Curve1DEditor::curveColor(int index)
@@ -430,8 +425,6 @@ void Curve1DEditor::paintEvent(QPaintEvent* event)
             }
         }
     }
-
-    drawLegend(&painter);
 }
 
 void Curve1DEditor::mousePressEvent(QMouseEvent* event)
@@ -444,14 +437,6 @@ void Curve1DEditor::mousePressEvent(QMouseEvent* event)
         return;
     }
     if (event->button() == Qt::LeftButton) {
-        // 图例行点击 → 切换编辑目标曲线
-        for (int i = 0; i < m_legendRects.size() && i < m_paths.size(); ++i) {
-            if (m_legendRects.at(i).contains(event->pos()) && m_paths.at(i)) {
-                setActiveIndex(i);
-                event->accept();
-                return;
-            }
-        }
         const int pointIndex = pickPoint(event->pos());
         if (pointIndex >= 0) {
             if (CurvePath* path = activePath()) {
