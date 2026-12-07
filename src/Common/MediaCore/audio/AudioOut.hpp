@@ -35,6 +35,13 @@ struct PaStreamCallbackTimeInfo; // 前向声明：thunk 签名须与 PaStreamCa
 
 namespace ms {
 
+/// 【线程契约（审计 CONC-3，2026-12-07 立契）】
+///   * close() 必须发生在全部 write() 生产者静默（join）之后——现状两处
+///     调用方（RenderThread stop / display 音源池）均满足该序；ring_ 在
+///     close 中不释放（析构才释放），故 close 与在途 write 无 UAF，但
+///     "先静默后 close"是安全性前提，新增调用点必须维持；
+///   * write()/flush()/setVolume() 可与 PA 回调线程并发（open_ 原子读、
+///     环锁/原子音量各自防护——paCallback 零阻塞零抛出纪律见 cpp）。
 class AudioOut final : public IAudioOutput {
 public:
     /// \param device_name 空 = 默认播放设备；非空 = 设备名包含匹配

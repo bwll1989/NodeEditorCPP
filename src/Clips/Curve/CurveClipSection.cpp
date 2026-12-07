@@ -34,7 +34,6 @@
 #include "OscListWidget/OSCMessageListWidget.hpp"        // OscListWidget 库
 #include "Common/Devices/StatusContainer/StatusContainer.h" // parseOSC 发送入口
 #include "Common/AppConfig/OSCMessage.h"         // OSCMessage 载荷（parseOSC 入参）
-#include "CurvePalette.hpp"
 
 namespace ms {
 

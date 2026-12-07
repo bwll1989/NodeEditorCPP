@@ -50,14 +50,8 @@ public:
     long getLong(const std::string& section, const std::string& key,
                  long fallback = 0) const;
 
-    /// 64 位整数值（时长/间隔类，单位见键名后缀 ms/us）
-    std::int64_t getI64(const std::string& section, const std::string& key,
-                        std::int64_t fallback = 0) const;
-
-    /// 布尔值：1/true/yes/on（大小写不敏感）为真；0/false/no/off 为假；
-    /// 其余回落 fallback
-    bool getBool(const std::string& section, const std::string& key,
-                 bool fallback = false) const;
+    // 【审计 RED-5】getI64/getBool 已删——全工程零调用（消费方全用
+    // getStr/getLong 系）；如需可从 git 历史寻回本文件。
 
 private:
     /// 存储：section -> (key -> value)（均为 trim 后的 UTF-8 字节）

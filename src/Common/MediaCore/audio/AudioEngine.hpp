@@ -72,6 +72,14 @@ struct AudioVoice {
 
 // ---------------------------------------------------------------------------
 // AudioEngine —— 混音器（无时钟无线程；mix 由外部节拍驱动）
+//
+// 【线程契约（审计 CONC-4，2026-12-07 立契）】engine 实例归属单一线程
+//（现状两处：RenderThread 渲染线程 / TimelineAudioBusHost 自有线程——
+// 构造期装配、mixFrames/flushOutput/attach/start/stop 全在属主线程；
+// RenderThread 的 stop 在 join 渲染线程之后，2026-11-10 铁律在案）。
+// running_/spec_/mixbuf_/tmpbuf_/out_ 均无内部同步——第三处调用点若需
+// 跨线程触碰 engine，先立同步再动，勿默认安全。仅两个例外可跨线程：
+// level()（atomic 读）与输出实现的 setVolume（实现内部原子）。
 // ---------------------------------------------------------------------------
 class AudioEngine {
 public:

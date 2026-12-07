@@ -134,35 +134,7 @@ long IniConfig::getLong(const std::string& section, const std::string& key,
     return parsed;
 }
 
-std::int64_t IniConfig::getI64(const std::string& section,
-                               const std::string& key,
-                               std::int64_t fallback) const {
-    const std::string v = getStr(section, key);
-    if (v.empty()) return fallback;
-    char* end = nullptr;
-    errno = 0;
-    const std::int64_t parsed = std::strtoll(v.c_str(), &end, 10);
-    if (end == v.c_str()) return fallback; // 非数字开头（解析零位）
-    if (errno == ERANGE) return fallback;  // 溢出（返回极值）不可信
-    while (end < v.c_str() + v.size() &&
-           std::isspace(static_cast<unsigned char>(*end)))
-        ++end; // 容许尾随空白（值已 trim，防御性）
-    if (end != v.c_str() + v.size()) return fallback; // 尾部垃圾
-    return parsed;
-}
-
-bool IniConfig::getBool(const std::string& section, const std::string& key,
-                        bool fallback) const {
-    std::string v = getStr(section, key);
-    if (v.empty()) return fallback;
-    // 全体转小写（含数字：'0'/'1' 是合法布尔字面量，不能用 isalpha 过滤）
-    for (char& c : v) {
-        c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-    }
-    if (v == "1" || v == "true" || v == "yes" || v == "on") return true;
-    if (v == "0" || v == "false" || v == "no" || v == "off") return false;
-    return fallback;
-}
+// 【审计 RED-5】getI64/getBool 实现已删——全工程零调用（声明侧同步）。
 
 std::string findConfigFile(const std::vector<std::string>& candidates) {
     for (const std::string& p : candidates) {
