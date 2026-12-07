@@ -62,6 +62,22 @@ bool SoftRenderer::draw(const DrawItem& di, const FrameView& frame) {
     const double* const gain_ptr = color_active ? di.rgb_gain : nullptr;
     const double gamma_v = std::clamp(di.gamma, 0.1, 4.0);
 
+    // 抠像（2026-12-06 片段级）：启用才组装参数（栈上小结构零堆分配），
+    // blendPixel 指针判空直通——默认零开销，历史行为逐位一致
+    KeyPx key_px;
+    const KeyPx* key_ptr = nullptr;
+    if (di.key_mode != 0) {
+        key_px.mode = std::clamp(di.key_mode, 1, 2);
+        for (int i = 0; i < 3; ++i)
+            key_px.color[i] = std::clamp(di.key_color[i], 0.0, 1.0);
+        key_px.min = std::clamp(di.key_min, 0.0, 1.0);
+        key_px.max = std::clamp(di.key_max, key_px.min, 1.0);
+        key_px.spill = di.key_spill;
+        key_px.view_mask = di.key_view_mask;
+        key_px.invert = di.key_invert;
+        key_ptr = &key_px;
+    }
+
     // 整体不透明度的 0~255 整数因子（+0.5 四舍五入）
     const std::uint32_t clip_a =
         static_cast<std::uint32_t>(opacity * 255.0 + 0.5);
@@ -94,7 +110,7 @@ bool SoftRenderer::draw(const DrawItem& di, const FrameView& frame) {
                 int sx = static_cast<int>(fu0 + (px + 0.5 - di.x) * su);
                 sx = std::clamp(sx, 0, frame.width - 1);
                 const std::uint8_t* s = src_row + static_cast<std::size_t>(sx) * 4;
-                blendPixel(dst_row, px, s, clip_a, gain_ptr, gamma_v);
+                blendPixel(dst_row, px, s, clip_a, gain_ptr, gamma_v, key_ptr);
             }
         }
         return true;
@@ -119,7 +135,7 @@ bool SoftRenderer::draw(const DrawItem& di, const FrameView& frame) {
     // 比；pose3d 补分流修复"无角位移姿态漏透视"缺口）；全 0 → 原单仿射
     // 路径（历史行为逐位不变）。
     if (di.cornerActive() || di.pose3d || di.screen_posed) {
-        drawQuadSampling(di, frame, x0, y0, x1, y1, clip_a);
+        drawQuadSampling(di, frame, x0, y0, x1, y1, clip_a, key_ptr);
         return true;
     }
 
@@ -182,7 +198,7 @@ bool SoftRenderer::draw(const DrawItem& di, const FrameView& frame) {
             const std::uint8_t* s = frame.rgba +
                 static_cast<std::size_t>(sy) * frame.stride +
                 static_cast<std::size_t>(sx) * 4;
-            blendPixel(dst_row, px, s, clip_a, gain_ptr, gamma_v);
+            blendPixel(dst_row, px, s, clip_a, gain_ptr, gamma_v, key_ptr);
         }
     }
     return true;
@@ -212,7 +228,8 @@ bool SoftRenderer::draw(const DrawItem& di, const FrameView& frame) {
 // ---------------------------------------------------------------------------
 void SoftRenderer::drawQuadSampling(const DrawItem& di, const FrameView& frame,
                                     int x0, int y0, int x1, int y1,
-                                    std::uint32_t clip_a) {
+                                    std::uint32_t clip_a,
+                                    const KeyPx* key) {
     // output→canvas 逆仿射（ScreenMapper 提供；防御已在 draw 入口完成）
     const double ia = di.inv_map[0], ib = di.inv_map[1],
                  ic = di.inv_map[2], id = di.inv_map[3],
@@ -325,7 +342,7 @@ void SoftRenderer::drawQuadSampling(const DrawItem& di, const FrameView& frame,
                                   di.rgb_gain[2] != 1.0 || di.gamma != 1.0;
                 blendPixel(dst_row, px, s, clip_a,
                            cact ? di.rgb_gain : nullptr,
-                           std::clamp(di.gamma, 0.1, 4.0));
+                           std::clamp(di.gamma, 0.1, 4.0), key);
             }
         }
     }
@@ -338,12 +355,90 @@ void SoftRenderer::blendPixel(std::uint8_t* dst_row, int px,
                               const std::uint8_t* s,
                               std::uint32_t clip_a,
                               const double* rgb_gain,
-                              double gamma) noexcept {
+                              double gamma,
+                              const KeyPx* key) noexcept {
     std::uint8_t* d = dst_row + static_cast<std::size_t>(px) * 4;
+    std::uint8_t r = s[0], g = s[1], b = s[2];
+    // 抠像（2026-12-06 片段级，可选）：在【原始采样色】上算与目标色的
+    // 距离 → alpha 因子（≤min 全透 / ≥max 全不透 / 之间线性羽化）。
+    // 判据在增益前——目标色按素材原色取（增益/溢色是用户后调，不应
+    // 影响选区稳定性）。未激活零开销直通。
+    double kf = 1.0;
+    if (key != nullptr) {
+        const double sr = static_cast<double>(s[0]) / 255.0;
+        const double sg = static_cast<double>(s[1]) / 255.0;
+        const double sb = static_cast<double>(s[2]) / 255.0;
+        double dist;
+        if (key->mode == 2) {
+            // 色度抠像：归一化色度 (r,g,b)/(r+g+b) 欧氏距离——色度坐标
+            // 与亮度无关（同色相/饱和度比在任意亮度下恒同——绿幕光照
+            // 不均不破选区）。近黑像素（max<0.04 或 sum≈0）与黑目标色
+            // 无色度意义：判远不抠（前景暗部细节保全）。
+            const double sum = sr + sg + sb;
+            const double mx =
+                (std::max)(sr, (std::max)(sg, sb));
+            const double tsum =
+                key->color[0] + key->color[1] + key->color[2];
+            if (mx < 0.04 || sum <= 1e-6 || tsum <= 1e-6) {
+                dist = 2.0; // 必 > max（≤1）→ 外圈全不透
+            } else {
+                const double inv = 1.0 / sum;
+                const double dr = sr * inv - key->color[0] / tsum;
+                const double dg = sg * inv - key->color[1] / tsum;
+                const double db = sb * inv - key->color[2] / tsum;
+                dist = std::sqrt(dr * dr + dg * dg + db * db);
+            }
+        } else {
+            // 选择性抠色：全 RGB 空间欧氏距离，/√3 归一到 [0,1]
+            const double dr = sr - key->color[0];
+            const double dg = sg - key->color[1];
+            const double db = sb - key->color[2];
+            dist = std::sqrt((dr * dr + dg * dg + db * db) / 3.0);
+        }
+        if (dist <= key->min) {
+            kf = 0.0;                       // 内圈：全透
+        } else if (dist < key->max) {
+            kf = (dist - key->min) / (key->max - key->min); // 羽化带
+        }
+        // 反选（invert）：选区翻转——保留目标色近邻、抠除其余；羽化带
+        // 同步反向（kf=0→1、kf=1→0）。近黑地板 dist=2 同样被翻转 =
+        // 近黑像素变全透（反选黑目标时符合"保留选中色"语义）。
+        if (key->invert) kf = 1.0 - kf;
+        // 溢色抑制（仅色度模式、残存像素）：把采样色度沿目标色度方向的
+        // 分量去除（向亮度收敛）——绿幕抠像边缘绿边的主要手段。溢色改
+        // 的是混合用颜色，不影响上面已定的选区（kf）。
+        if (key->spill && key->mode == 2 && kf > 0.0) {
+            const double ys = 0.299 * sr + 0.587 * sg + 0.114 * sb;
+            const double yt = 0.299 * key->color[0] +
+                              0.587 * key->color[1] +
+                              0.114 * key->color[2];
+            const double tu = key->color[2] - yt;
+            const double tv = key->color[0] - yt;
+            const double su = sb - ys, sv = sr - ys;
+            const double t2 = tu * tu + tv * tv;
+            if (t2 > 1e-12) {
+                const double dot = su * tu + sv * tv;
+                if (dot > 0.0) {
+                    const double k = dot / t2;
+                    const double nu = su - k * tu; // 去目标色度分量
+                    const double nv = sv - k * tv;
+                    const double nr = ys + nv;
+                    const double nb = ys + nu;
+                    const double ng =
+                        (ys - 0.299 * nr - 0.114 * nb) / 0.587;
+                    r = static_cast<std::uint8_t>(
+                        std::clamp(nr * 255.0 + 0.5, 0.0, 255.0));
+                    g = static_cast<std::uint8_t>(
+                        std::clamp(ng * 255.0 + 0.5, 0.0, 255.0));
+                    b = static_cast<std::uint8_t>(
+                        std::clamp(nb * 255.0 + 0.5, 0.0, 255.0));
+                }
+            }
+        }
+    }
     // 色彩合成（2026-11-20 片段级，可选）：采样 RGB 先逐通道乘线性增益
     //（[0,2]），gamma≠1.0 时再 pow(c, 1/γ)；全程钳 [0,1]→[0,255]。
     // 未激活（rgb_gain==nullptr）零开销直通——历史行为逐位一致。
-    std::uint8_t r = s[0], g = s[1], b = s[2];
     if (rgb_gain != nullptr) {
         auto adj = [&](std::uint8_t v, double gain) -> std::uint8_t {
             double x = (static_cast<double>(v) / 255.0) * gain;
@@ -354,15 +449,21 @@ void SoftRenderer::blendPixel(std::uint8_t* dst_row, int px,
             return static_cast<std::uint8_t>(
                 std::clamp(x * 255.0 + 0.5, 0.0, 255.0));
         };
-        r = adj(s[0], rgb_gain[0]);
-        g = adj(s[1], rgb_gain[1]);
-        b = adj(s[2], rgb_gain[2]);
+        // 增益消费【当前值】（spill 开时 = 溢色抑制后的颜色——溢色属 key
+        // 域先于增益；spill 关时 r==s[0]，与历史路径逐位一致）
+        r = adj(r, rgb_gain[0]);
+        g = adj(g, rgb_gain[1]);
+        b = adj(b, rgb_gain[2]);
     }
+    // 遮罩预览（调阈值用）：输出白 × key alpha——选区形状一目了然
+    if (key != nullptr && key->view_mask) { r = 255; g = 255; b = 255; }
     // alpha = 像素 alpha × clip opacity（精确 ÷255 四舍五入；
     // 不能用 >>8 近似——255*255>>8=254，全不透明像素误入混合
     // 分支造成每帧 1/255 亮度衰减，纯色帧合成会肉眼可见变暗）
-    const std::uint32_t a =
+    std::uint32_t a =
         (static_cast<std::uint32_t>(s[3]) * clip_a + 127) / 255;
+    // key 因子（2026-12-06）：选区内压 alpha——内圈全透 / 羽化带线性
+    if (kf < 1.0) a = static_cast<std::uint32_t>(a * kf + 0.5);
     if (a == 0)   return;              // 全透明：保持目标像素
     if (a >= 255) {                    // 不透明：直接覆盖
         d[0] = r; d[1] = g; d[2] = b; d[3] = 255;

@@ -33,6 +33,20 @@
 
 namespace ms {
 
+/// 抠像逐 DrawItem 参数（2026-12-06；ScreenMapper 已钳制，此处直消费）。
+/// 距离口径：mode=1 全 RGB 欧氏距离 /√3 归一 [0,1]；mode=2 归一化色度
+///（(r,g,b)/(r+g+b) 欧氏距离，亮度无关）+ 近黑地板。≤min 全透 /
+/// ≥max 全不透 / 之间线性羽化。
+struct KeyPx {
+    int    mode = 1;
+    double color[3] = {0.0, 1.0, 0.0};
+    double min = 0.4;
+    double max = 0.5;
+    bool   spill = false;
+    bool   view_mask = false;
+    bool   invert = false;
+};
+
 class SoftRenderer {
 public:
     /// 帧开始：绑定输出尺寸并按清屏色填充画布（复用缓冲，零逐帧分配）
@@ -94,16 +108,21 @@ private:
     /// 色彩合成（2026-11-20 片段级可选调整）：rgb_gain 非空时采样值先
     /// 逐通道乘增益（[0,2] 线性）再按 gamma pow(c, 1/γ)（≠1.0 时），
     /// 结果钳 [0,255]；nullptr 时零开销直通（历史行为逐位一致）。
+    /// 抠像（2026-12-06 片段级可选）：key 非空时先在原始采样色上算色距
+    /// → alpha 因子（≤min 全透/≥max 全不透/之间线性），再走增益/混合；
+    /// nullptr 时零开销直通。
     void blendPixel(std::uint8_t* dst_row, int px,
                     const std::uint8_t* s, std::uint32_t clip_a,
                     const double* rgb_gain = nullptr,
-                    double gamma = 1.0) noexcept;
+                    double gamma = 1.0,
+                    const KeyPx* key = nullptr) noexcept;
 
     /// 四边形两三角形仿射采样（corner pin 变形路径内核，见 .cpp 注释）——
     /// 三角分解与 GL drawQuad 条带同构，对拍逐像素可比
     void drawQuadSampling(const DrawItem& di, const FrameView& frame,
                           int x0, int y0, int x1, int y1,
-                          std::uint32_t clip_a);
+                          std::uint32_t clip_a,
+                          const KeyPx* key = nullptr);
 };
 
 } // namespace ms

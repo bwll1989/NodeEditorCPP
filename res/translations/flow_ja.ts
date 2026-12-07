@@ -1515,7 +1515,7 @@
         <source>重启打开失败：无法启动新进程</source>
         <translation>再オープンに失敗しました：新しいプロセスを起動できません</translation>
     </message>
-</context>
+<message><source>%1</source><translation>%1</translation></message></context>
 <context>
     <name>MediaLibrary</name>
     <message>
@@ -11576,7 +11576,7 @@ LTP：最も新しく更新されたソースが全体を引き継ぎます。�
         <source>动画</source>
         <translation>アニメーション</translation>
     </message>
-</context>
+<message><source>效果</source><translation>エフェクト</translation></message></context>
 <context>
     <name>ms::SceneCanvasWidget</name>
     <message>
@@ -12395,7 +12395,9 @@ LTP：最も新しく更新されたソースが全体を引き継ぎます。�
         <source>不透明度 [0,1]（与素材自身 alpha 相乘）；RGB 增益 [0,2]（R/G/B 线性增益，1.0=不变）；Gamma [0.1,4]（1.0=不校正，pow(c,1/γ)）；音频增益 [0,2]（线性，1.0=不衰减，0=静音）——点击标题展开</source>
         <translation>不透明度 [0,1]（素材自身のアルファと乗算）。RGB ゲイン [0,2]（R/G/B 線形ゲイン、1.0 = 変更なし）。Gamma [0.1,4]（1.0 = 補正なし、pow(c,1/γ)）。オーディオゲイン [0,2]（線形、1.0 = 減衰なし、0 = ミュート）——タイトルをクリックで展開</translation>
     </message>
-</context>
+<message><source>合成（不透明度 / 颜色 / 抠像 / 音频增益）</source><translation>合成（不透明度 / カラー / キーイング / 音声ゲイン）</translation></message><message><source>不透明度 [0,1]（与素材自身 alpha 相乘）；RGB 增益 [0,2]（R/G/B 线性增益，1.0=不变）；Gamma [0.1,4]（1.0=不校正，pow(c,1/γ)）；抠像（目标色→alpha，可选反选）；音频增益 [0,2]（线性，1.0=不衰减，0=静音）——点击标题展开</source><translation>不透明度 [0,1]（素材自身のアルファと乗算）；RGBゲイン [0,2]（R/G/B 線形ゲイン、1.0=変更なし）；ガンマ [0.1,4]（1.0=補正なし、pow(c,1/γ)）；キーイング（ターゲット色→アルファ、反転対応）；音声ゲイン [0,2]（線形、1.0=減衰なし、0=ミュート）——タイトルをクリックで展開</translation></message><message><source>关</source><translation>オフ</translation></message><message><source>选色</source><translation>選色</translation></message><message><source>反选</source><translation>反転</translation></message><message><source>抠像：与目标色距离 ≤ 容差的像素变透明（容差边缘自动羽化）；
+反选：保留目标色近邻、抠除其余——如目标色取黑色后选反选 = 抠除黑色以外的全部颜色</source><translation>キーイング：ターゲット色との距離が許容差以下のピクセルを透明化（縁は自動フェザー）；
+反転：ターゲット色に近い色を残し、それ以外を削除——例：黒をターゲットにして反転を選ぶと黒以外をすべて削除</translation></message><message><source>恢复默认抠像（关 + 纯绿目标 + 容差 0.5）——静态属性无动画通道，直接写回静态基准</source><translation>キーイングをデフォルトに戻す（オフ + 純緑ターゲット + 許容差 0.5）——静的属性にアニメーションチャンネルはなく、静的基準に直接書き戻します</translation></message><message><source>目标色：点色块打开取色器（色轮/HSV/Hex/屏幕拾色）——建议拾取背景大面积纯色而非边缘（边缘混色会扩大羽化带）</source><translation>ターゲット色：スウォッチをクリックでカラーピッカーを開く（カラーホイール/HSV/Hex/画面スポイト）——縁ではなく背景の広い平坦な領域を拾うことを推奨（縁の混色はフェザー帯を広げます）</translation></message><message><source>选择抠像目标色</source><translation>キーイングのターゲット色を選択</translation></message><message><source>容差：与目标色的距离 ≤ 容差的像素变透明（默认 0.5）——调大 = 抠除范围扩大；容差边缘 15% 自动羽化，边缘平滑过渡</source><translation>許容差：ターゲット色との距離が許容差以下のピクセルが透明になります（既定 0.5）——大きくすると削除範囲が広がります；許容差の外側 15% は自動フェザーで滑らかな縁になります</translation></message><message><source>抠像</source><translation>キーイング</translation></message></context>
 <context>
     <name>showStoreGBxInterface</name>
     <message>

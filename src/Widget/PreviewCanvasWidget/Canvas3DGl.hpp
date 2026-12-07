@@ -61,6 +61,13 @@ class QPointF;
 
 namespace ms {
 
+/// 3D 视口贴图抠像参数（2026-12-06；Transform key 字段预处理后的渲染端
+/// 形态——与 GlRenderer uploadKeyUniforms 消费的 DrawItem 字段同义）。
+/// 判据与三渲染端同式同序：mode=1 全 RGB 距离/√3、2=归一化色度距离
+/// （亮度无关）+ 近黑地板；≤min 全透 / ≥max 全不透 / 之间线性羽化；
+/// flags bit0=溢色抑制（仅 mode=2）bit1=遮罩预览（白×alpha）
+/// bit2=反选（kf→1-kf，2026-12-06）。
+
 class Canvas3DGl {
 public:
     /// 纹理载荷（DeliverItem 三形态域之二；CUDA native 域编辑器 3D 不消费
@@ -78,6 +85,14 @@ public:
         /// 指针生命周期须覆盖本次调用（DeliverItem::content_key 满足）。
         const char*  ck_asset = nullptr;
         std::int64_t ck_pts   = -1;
+    };
+
+    struct FaceKey {
+        int    mode  = 0;              ///< 0=关 1=选择性 2=色度
+        double color[3] = {0.0, 1.0, 0.0};
+        double min = 0.4;
+        double max = 0.5;
+        int    flags = 0;              ///< bit0=溢色 bit1=遮罩预览 bit2=反选
     };
 
     Canvas3DGl() = default;
@@ -124,7 +139,8 @@ public:
                       float u0 = 0.0f, float v0 = 0.0f,
                       float u1 = 1.0f, float v1 = 1.0f,
                       const double rgb_gain[3] = nullptr,
-                      double gamma = 1.0, bool bilinear = false);
+                      double gamma = 1.0, bool bilinear = false,
+                      const FaceKey& fk = FaceKey{});
 
     /// 显式释放全部 GL 资源（owner 析构中 makeCurrent 后调用；幂等）
     void shutdown();
@@ -151,7 +167,8 @@ private:
     /// rgb_gain/gamma 片段级调色；nullptr = 默认直通。
     bool submitFace(unsigned int tex, const double sx[4], const double sy[4],
                     float opacity, float u0, float v0, float u1, float v1,
-                    const double rgb_gain[3] = nullptr, double gamma = 1.0);
+                    const double rgb_gain[3] = nullptr, double gamma = 1.0,
+                    const FaceKey& fk = FaceKey{});
 
     /// 双线性细分贴图提交（drawClipFace 共用尾段；bilinear=true 路径）：
     /// 四角细分 N×N 蛇形条带（pos=四角双线性、W=1、uv=窗内线性），
@@ -160,7 +177,8 @@ private:
     bool submitFaceBilinear(unsigned int tex, const double sx[4],
                             const double sy[4], float opacity,
                             float u0, float v0, float u1, float v1,
-                            const double rgb_gain[3], double gamma);
+                            const double rgb_gain[3], double gamma,
+                            const FaceKey& fk = FaceKey{});
 
     /// 双线性细分密度（与 display 端 GlRenderer::kMeshSubN 同值——
     /// 预览=输出铁律，两端折痕残差一致；N=32 时极端拖角 <0.08px）
@@ -188,6 +206,10 @@ private:
     int loc_opacity_ = -1;      ///< u_opacity
     int loc_gain_ = -1;         ///< u_rgb_gain（片段级调色；链接后缓存）
     int loc_gamma_ = -1;        ///< u_gamma（片段级调色；链接后缓存）
+    int loc_key_mode_ = -1;     ///< u_key_mode（片段级抠像 2026-12-06）
+    int loc_key_color_ = -1;    ///< u_key_color
+    int loc_key_range_ = -1;    ///< u_key_range（x=min y=max）
+    int loc_key_flags_ = -1;    ///< u_key_flags（bit0 溢色 bit1 遮罩预览）
     int lw_ = 0, lh_ = 0;       ///< 本帧逻辑尺寸（frame 注入）
     float dpr_ = 1.0f;
     bool  inited_ = false;      ///< ensure 完成（程序/VAO/VBO 就绪）

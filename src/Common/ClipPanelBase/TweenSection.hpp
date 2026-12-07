@@ -63,6 +63,8 @@
 
 #include <QString>
 #include <QWidget>
+#include <QColor>
+#include <QComboBox>
 
 #include "model/SceneModel.hpp"
 
@@ -72,6 +74,7 @@ class FloatDragValueWidget; // 全局命名空间（GUI/Elements；深度 Z 行�
 
 class QComboBox;
 class QToolButton;
+class QPushButton;
 class FloatDragValueWidget; // 全局命名空间类（GUIElements）——前向声明必须在 namespace 外
 class IntDragValueWidget;   // 全局命名空间类（GUIElements；层级行值框，2026-11-18）
 struct ClipTweenExposure;   // 全局命名空间类（BaseClass 动画页暴露面 schema，
@@ -179,6 +182,8 @@ private:
     /// 且通道不存在时返回 null
     TweenChannel*       findChannel(TweenProp prop);
     const TweenChannel* findChannel(TweenProp prop) const;
+    /// 抠像目标色色块钮样式刷新（背景 = 当前编辑色；key_color_val_ 变更后调）
+    void updateKeySwatch();
     /// 定位"播放头处"关键帧下标：精确命中，或最近且 ±20ms 内（帧量化
     /// 编辑容差）；无命中返回 -1
     int keyIndexAtPlayhead(const TweenChannel& ch) const;
@@ -270,6 +275,23 @@ private:
     /// WO7 Stacking 对标；TimelineEngine 排序键消费）
     QComboBox*  stacking_combo_ = nullptr;       ///< tweenStacking
     int         stacking_val_ = 0;
+
+    // ---- 抠像（2026-12-06 追加区静态属性；key → alpha）----
+    /// 简化模型（2026-12-06 用户拍板"选中色 + 范围 → 该色变透明"）：
+    /// UI 单行 = 抠像 label + 模式下拉（关/选色/反选）+ 目标色色块 +
+    /// 容差滑条 + ⟲（2026-12-07 布局终态）。
+    /// 写盘映射：选色/反选恒 key_mode=1（全 RGB 距离，黑底/纯色底通吃），
+    /// 反选另置 key_invert=true（kf → 1-kf）；key_max = 容差、
+    /// key_min = 容差×0.85（自动 15% 羽化带）；key_spill/key_view_mask
+    /// 恒 false。色度(mode2)/溢色/遮罩后端判据保留但无写入方（休眠
+    /// 代码）。脏位 kSKey = 整块合并（applyTo 全字段从成员写回——
+    /// 编辑任一项写全部，幂等）。
+    QComboBox* key_combo_ = nullptr;            ///< tweenKeyMode：关/抠像/反选
+    QPushButton* key_color_btn_ = nullptr;      ///< tweenKeyColor：目标色色块钮
+    QColor key_color_val_{0, 255, 0};           ///< 目标色编辑值（默认纯绿）
+    FloatDragValueWidget* key_tol_spin_ = nullptr; ///< tweenKeyTolerance：容差
+    double key_min_val_ = 0.4;                  ///< 内圈阈值（= 容差×0.85）
+    double key_max_val_ = 0.5;                  ///< 外圈阈值（= 容差）
 };
 
 } // namespace ms

@@ -31,11 +31,15 @@
 #include <QCoreApplication>
 #include <QComboBox>
 #include <QDebug> // qWarning 流式（暴露面未知 key 漂移告警）
+#include <QDialog>
+#include <QDialogButtonBox>
 #include <QFontMetrics>
 #include <QGridLayout>
 #include <QHash> // resetGlyphIcon 按 dpr 缓存（UI 单线程，无锁）
+#include <QHBoxLayout>
 #include <QLabel>
 #include <QPainter>
+#include <QPushButton>
 #include <QSignalBlocker>
 #include <QToolButton>
 #include <QVBoxLayout>
@@ -43,6 +47,7 @@
 
 #include "Elements/FloatDragValueWidget/FloatDragValueWidget.hpp"
 #include "Elements/IntDragValueWidget/IntDragValueWidget.hpp"
+#include "Elements/ColorEditorWidget/ColorEditorWidget.hpp" // 取色器（抠像目标色；2026-12-06 复用）
 #include "engine/TweenEngine.hpp"
 #include "ClipSchema.h"    // P4-D：声明性数据唯一事实源（ms::kTweenSchema）
 #include "TweenPalette.h" // tweenPropColor（行指示色与曲线同源；经 BaseClass include 根解析）
@@ -133,6 +138,9 @@ constexpr std::uint32_t kSAnchor = 1u << 26;
 constexpr std::uint32_t kSPosZ = 1u << 27;
 /// 遮挡次序（2026-11-17 阶段③追加区静态属性）脏位
 constexpr std::uint32_t kSStacking = 1u << 28;
+/// 抠像块（2026-12-06 追加区静态属性）脏位——模式/目标色/阈值/旗标整块
+/// 合并（applyTo 全字段从成员写回，编辑任一项写全部——自洽幂等）
+constexpr std::uint32_t kSKey = 1u << 29;
 
 /// 重置默认值（v3 ⟲ 语义）：位置 (0,0,0)、旋转三轴 0、裁切 0、
 /// 角点 0、不透明度 1（DaVinci「恢复默认值」；锚点=中心在重置钮单独
@@ -800,12 +808,14 @@ TweenSection::TweenSection(const Clip& clip, const ClipTweenExposure& expo,
 
     // ---- 组 4「合成」：不透明度 + 音频增益（行 12）+ 颜色合成（行 13/14，
     //      2026-11-20 追加 RGB 增益/Gamma——schema/写回/读回同轮就绪，
-    //      组装配漏 buildRow 导致用户"合成组看不到颜色设置"，补上）----
+    //      组装配漏 buildRow 导致用户"合成组看不到颜色设置"，补上）
+    //      + 抠像（2026-12-06 追加区静态属性行；12-07 简化模型 ×1 行）----
     grp_btn_[4] = makeGroupHeader(
-        "tweenGroupComp", tr("合成（不透明度 / 颜色 / 音频增益）"),
+        "tweenGroupComp", tr("合成（不透明度 / 颜色 / 抠像 / 音频增益）"),
         tr("不透明度 [0,1]（与素材自身 alpha 相乘）；RGB 增益 [0,2]（R/G/B "
            "线性增益，1.0=不变）；Gamma [0.1,4]（1.0=不校正，pow(c,1/γ)）；"
-           "音频增益 [0,2]（线性，1.0=不衰减，0=静音）——点击标题展开"),
+           "抠像（目标色→alpha，可选反选）；音频增益 [0,2]（线"
+           "性，1.0=不衰减，0=静音）——点击标题展开"),
         false);
     lay->addWidget(grp_btn_[4]);
     {
@@ -815,6 +825,157 @@ TweenSection::TweenSection(const Clip& clip, const ClipTweenExposure& expo,
         if (buildRow(12, g4, gr)) ++gr;
         if (buildRow(13, g4, gr)) ++gr; // RGB 增益（三维 R/G/B 打包打键）
         if (buildRow(14, g4, gr)) ++gr; // Gamma 伽马校正（标量打键）
+
+        // ---- 抠像（2026-12-06 追加区静态属性行；锚点/层级行同款纪律：
+        //      列 4 空无菱形、⟲ 列 5 右端对齐；门控随颜色域同进退——
+        //      Audio 片段（仅音频增益暴露）不生成）------------------------
+        const bool key_has =
+            row_exposed_[11] || row_exposed_[13] || row_exposed_[14];
+        if (key_has) {
+            // 预填在 connect 之前（构造灌值；refreshFrom 持续校准）
+            key_color_val_ = QColor(
+                std::clamp(int(clip.transform.key_color[0] * 255.0 + 0.5), 0, 255),
+                std::clamp(int(clip.transform.key_color[1] * 255.0 + 0.5), 0, 255),
+                std::clamp(int(clip.transform.key_color[2] * 255.0 + 0.5), 0, 255));
+            key_min_val_ = std::clamp(clip.transform.key_min, 0.0, 1.0);
+            key_max_val_ = std::clamp(clip.transform.key_max, 0.0, 1.0);
+            if (key_max_val_ < key_min_val_) key_max_val_ = key_min_val_;
+
+            // 模式下拉（关/选色/反选——启用与反选合一，
+            // 2026-12-06 23:54 用户定案）+ ⟲ 重置。选色 = 全 RGB 距离
+            //（黑底/纯色底通吃）；反选 = 保留目标色近邻、抠除其余
+            //（kf → 1-kf，羽化带同步反向）
+            key_combo_ = new QComboBox(box);
+            key_combo_->setObjectName(QStringLiteral("tweenKeyMode"));
+            key_combo_->addItem(tr("关"));    // 0
+            key_combo_->addItem(tr("选色"));  // 1 → mode=1（选中色抠除）
+            key_combo_->addItem(tr("反选"));  // 2 → mode=1 + invert
+            key_combo_->setCurrentIndex(
+                clip.transform.key_mode == 0 ? 0
+                : clip.transform.key_invert ? 2 : 1);
+            key_combo_->setToolTip(
+                tr("抠像：与目标色距离 ≤ 容差的像素变透明（容差边缘"
+                   "自动羽化）；\n反选：保留目标色近邻、抠除其余——"
+                   "如目标色取黑色后选反选 = 抠除黑色以外的全部颜色"));
+            connect(key_combo_,
+                    QOverload<int>::of(&QComboBox::currentIndexChanged),
+                    this, [this](int idx) {
+                        if (idx != 0 && key_max_val_ <= 0.0) {
+                            // 无历史阈值（proto3 缺席=0）→ 落默认容差
+                            // 0.5，避免"开了却啥都抠不掉"
+                            key_max_val_ = 0.5;
+                            key_min_val_ = key_max_val_ * 0.85;
+                            if (key_tol_spin_) {
+                                const QSignalBlocker b(key_tol_spin_);
+                                key_tol_spin_->setValue(key_max_val_);
+                            }
+                        }
+                        static_dirty_ |= kSKey;
+                        if (applier_) applier_();
+                    });
+            auto* krst = new QToolButton(box);
+            krst->setObjectName(QStringLiteral("tweenResetKey"));
+            krst->setFixedSize(kTailBtnPx, kTailBtnPx);
+            krst->setIconSize(QSize(kTailIconPx, kTailIconPx));
+            krst->setIcon(resetGlyphIcon(krst->devicePixelRatioF()));
+            krst->setToolTip(tr("恢复默认抠像（关 + 纯绿目标 + 容差 "
+                                "0.5）——静态属性无动画通道，直接"
+                                "写回静态基准"));
+            krst->setStyleSheet(tailBtnQss);
+            connect(krst, &QToolButton::clicked, this, [this] {
+                {
+                    const QSignalBlocker b(key_combo_);
+                    key_combo_->setCurrentIndex(0);
+                }
+                key_color_val_ = QColor(0, 255, 0);
+                key_min_val_ = 0.5 * 0.85;
+                key_max_val_ = 0.5;
+                updateKeySwatch();
+                {
+                    const QSignalBlocker b1(key_tol_spin_);
+                    if (key_tol_spin_) key_tol_spin_->setValue(0.5);
+                }
+                static_dirty_ |= kSKey;
+                if (applier_) applier_();
+            });
+            // 目标色（色块钮 → ColorEditorWidget 对话框；屏幕
+            // 拾色/HSV/Hex 全套由复用控件自带）
+            key_color_btn_ = new QPushButton(box);
+            key_color_btn_->setObjectName(QStringLiteral("tweenKeyColor"));
+            key_color_btn_->setFixedHeight(20);
+            key_color_btn_->setFlat(true);
+            key_color_btn_->setToolTip(
+                tr("目标色：点色块打开取色器（色轮/HSV/Hex/屏幕拾色）"
+                   "——建议拾取背景大面积纯色而非边缘（边缘混色会扩大"
+                   "羽化带）"));
+            updateKeySwatch();
+            connect(key_color_btn_, &QPushButton::clicked, this, [this] {
+                QDialog dlg(this);
+                dlg.setWindowTitle(tr("选择抠像目标色"));
+                auto* v = new QVBoxLayout(&dlg);
+                auto* ed = new ColorEditorWidget(&dlg);
+                ed->setAlphaEnabled(false); // 目标色不含 alpha
+                ed->setColor(key_color_val_);
+                const QColor orig = key_color_val_;
+                // 实时预览：颜色变化即写回（取消则恢复原色）
+                connect(ed, &ColorEditorWidget::colorChanged, this,
+                        [this](const QColor& col) {
+                            key_color_val_ = col;
+                            updateKeySwatch();
+                            static_dirty_ |= kSKey;
+                            if (applier_) applier_();
+                        });
+                v->addWidget(ed);
+                auto* bb = new QDialogButtonBox(
+                    QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
+                connect(bb, &QDialogButtonBox::accepted, &dlg,
+                        &QDialog::accept);
+                connect(bb, &QDialogButtonBox::rejected, &dlg,
+                        &QDialog::reject);
+                v->addWidget(bb);
+                if (dlg.exec() != QDialog::Accepted) {
+                    key_color_val_ = orig; // 取消：恢复进入时颜色
+                    updateKeySwatch();
+                    static_dirty_ |= kSKey;
+                    if (applier_) applier_();
+                }
+            });
+            // 容差单滑条（简化模型 2026-12-06"选中色 + 范围"）：
+            // key_max = 容差、key_min = 容差×0.85（自动 15% 羽化带）
+            key_tol_spin_ = new FloatDragValueWidget(box);
+            key_tol_spin_->setObjectName(QStringLiteral("tweenKeyTolerance"));
+            key_tol_spin_->setRange(0.05, 1.0);
+            key_tol_spin_->setDecimals(2);
+            key_tol_spin_->setSingleStep(0.01);
+            key_tol_spin_->setValue(std::max(key_max_val_, 0.05));
+            key_tol_spin_->setToolTip(
+                tr("容差：与目标色的距离 ≤ 容差的像素变透明（默认 0.5）"
+                   "——调大 = 抠除范围扩大；容差边缘 15% 自动羽化，"
+                   "边缘平滑过渡"));
+            connect(key_tol_spin_, &FloatDragValueWidget::valueChanged,
+                    this, [this](double val) {
+                        key_max_val_ = val;
+                        key_min_val_ = val * 0.85; // 自动羽化带
+                        static_dirty_ |= kSKey;
+                        if (applier_) applier_();
+                    });
+            // 单行布局（2026-12-07 00:05 定案）：抠像 label + 模式下拉
+            // + 色块 + 容差 + ⟲ 同排。值区三控件等宽 1:1:1（各自铺满
+            // 等 stretch 列，色块不再定宽）；AlignVCenter 消除下拉
+            // "位置偏高"（行高由最高控件决定，小控件垂直居中）
+            auto* klbl = new QLabel(tr("抠像"), box);
+            klbl->setToolTip(key_combo_->toolTip());
+            g4->addWidget(klbl, gr, 0);
+            g4->addWidget(key_combo_, gr, kColVal,
+                          Qt::AlignVCenter);
+            g4->addWidget(key_color_btn_, gr, kColVal + 1,
+                          Qt::AlignVCenter);
+            g4->addWidget(key_tol_spin_, gr, kColVal + 2,
+                          Qt::AlignVCenter);
+            g4->addWidget(krst, gr, kColReset, Qt::AlignVCenter);
+            ++gr;
+        }
+
         finishGroup(4, g4);
         hideGroupIfEmpty(4, gr);
     }
@@ -860,6 +1021,18 @@ FloatDragValueWidget* TweenSection::valueSpin(int i, int component) const {
 }
 QToolButton* TweenSection::enableWidget(int i) const {
     return (i >= 0 && i < (int)rows_.size()) ? rows_[i].enable : nullptr;
+}
+
+// ---------------------------------------------------------------------------
+// 抠像目标色色块钮样式刷新（背景 = 当前编辑色；色块即按钮视觉本体）
+// ---------------------------------------------------------------------------
+void TweenSection::updateKeySwatch() {
+    if (!key_color_btn_) return;
+    key_color_btn_->setStyleSheet(
+        QStringLiteral("QPushButton{background:%1;"
+                       "border:1px solid #777;border-radius:3px;}"
+                       "QPushButton:hover{border:1px solid #aaa;}")
+            .arg(key_color_val_.name()));
 }
 
 // ---------------------------------------------------------------------------
@@ -1149,6 +1322,26 @@ void TweenSection::applyTo(Clip& c) const {
     if (static_dirty_ & kSStacking)
         c.stacking = stacking_val_ == 1 ? kStackingPositionZ
                                         : kStackingRenderOrder;
+    // 抠像（2026-12-06 追加区：整块从成员直写 transform——选区语义
+    // 非 tween；阈值先后约束（max≥min）在 UI setValue 已保证，此处
+    // 防御性再收口一次）
+    if (static_dirty_ & kSKey) {
+        // 简化模型（2026-12-06）：勾选恒写 mode=1（全 RGB 距离，黑底/
+        // 纯色底通吃）；色度口径后端保留但 UI 不再产生
+        c.transform.key_mode =
+            key_combo_ && key_combo_->currentIndex() != 0 ? 1 : 0;
+        c.transform.key_color[0] = key_color_val_.redF();
+        c.transform.key_color[1] = key_color_val_.greenF();
+        c.transform.key_color[2] = key_color_val_.blueF();
+        c.transform.key_min = std::clamp(key_min_val_, 0.0, 1.0);
+        c.transform.key_max =
+            std::clamp(key_max_val_, c.transform.key_min, 1.0);
+        // 溢色/遮罩旗标无 UI（不考虑兼容）：写盘恒 false
+        c.transform.key_spill     = false;
+        c.transform.key_view_mask = false;
+        c.transform.key_invert =
+            key_combo_ && key_combo_->currentIndex() == 2;
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -1274,6 +1467,29 @@ void TweenSection::refreshFrom(const Clip& c) {
         const QSignalBlocker b(stacking_combo_);
         stacking_val_ = c.stacking == kStackingPositionZ ? 1 : 0;
         stacking_combo_->setCurrentIndex(stacking_val_);
+    }
+
+    // ---- 抠像灌值（2026-12-06 追加区；静态基准直读——key 不进 tween，
+    //      shown 恒等于静态基准）--------------------------------------------
+    if (key_combo_) {
+        const QSignalBlocker b(key_combo_);
+        key_combo_->setCurrentIndex(
+            c.transform.key_mode == 0 ? 0
+            : c.transform.key_invert ? 2 : 1);
+    }
+    if (key_color_btn_) {
+        key_color_val_ = QColor(
+            std::clamp(int(c.transform.key_color[0] * 255.0 + 0.5), 0, 255),
+            std::clamp(int(c.transform.key_color[1] * 255.0 + 0.5), 0, 255),
+            std::clamp(int(c.transform.key_color[2] * 255.0 + 0.5), 0, 255));
+        updateKeySwatch();
+    }
+    key_min_val_ = std::clamp(c.transform.key_min, 0.0, 1.0);
+    key_max_val_ = std::clamp(c.transform.key_max, 0.0, 1.0);
+    if (key_max_val_ < key_min_val_) key_max_val_ = key_min_val_;
+    if (key_tol_spin_) {
+        const QSignalBlocker b(key_tol_spin_);
+        key_tol_spin_->setValue(std::max(key_max_val_, 0.05));
     }
 }
 

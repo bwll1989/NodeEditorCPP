@@ -63,3 +63,16 @@ src/Widget/ExternalControl/dashboard/node_modules/
 
 # 根目录编译探针副产物（AudioMediaSource.obj / probe_*.obj 等）
 /*.obj
+
+# 翻译构建产物（.ts 源入库，.qm 构建时 lrelease 生成）
+/res/translations/*.qm
+
+# 根目录临时实验产物
+/Temp_gradle_fap.log
+/cpu_sim_out.txt
+/fap_ext_probe_o2.exe
+
+# cl 直编测试工具产物
+/tools/JitterBufferSelfTest/*.exe
+/tools/JitterBufferSelfTest/*.obj
+/tools/KeyRenderTest/*.exe

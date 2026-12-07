@@ -587,7 +587,7 @@ QWidget* QtTimelineModelAdapter::makeClipPropertyPanel(
                     locateWorkClip(QString::fromStdString(clip_id));
                 if (!cc) return; // 帧间被删（防御）
                 auto* tsec = new TweenSection(*cc, expo, panel_guard.data());
-                panel_guard->appendSection(tsec, tr("动画"));
+                panel_guard->appendSection(tsec, tr("效果"));
                 panel_refs_[clip_id].push_back({tsec, PanelRef::Kind::Tween});
                 QPointer<TweenSection> wguard(tsec);
                 // 【守卫补齐 2026-11-20】回调捕适配器 QPointer——适配器先亡
@@ -755,6 +755,23 @@ void QtTimelineModelAdapter::applyClipTweenEdit(const std::string& clip_id,
     if (!c) return; // 片段已被删：后续编辑静默忽略（其他区块同语义）
 
     section->applyTo(*c); // 控件态 → clip.tweens（tween 域唯一写者）
+
+    // 【诊断 MS_KEY_DBG=<文件路径>】抠像参数写回落点（2026-12-06 预览
+    // 不生效排查）——每条开合追加写，不依赖进程 stderr 管道存活）
+    if (const char* dbg = std::getenv("MS_KEY_DBG")) {
+        if (FILE* f = fopen(dbg, "a")) {
+            std::fprintf(f,
+                         "apply clip=%.8s mode=%d color=(%.2f,%.2f,%.2f)"
+                         " min=%.2f max=%.2f spill=%d mask=%d inv=%d\n",
+                         clip_id.c_str(), c->transform.key_mode,
+                         c->transform.key_color[0], c->transform.key_color[1],
+                         c->transform.key_color[2], c->transform.key_min,
+                         c->transform.key_max, c->transform.key_spill ? 1 : 0,
+                         c->transform.key_view_mask ? 1 : 0,
+                         c->transform.key_invert ? 1 : 0);
+            fclose(f);
+        }
+    }
 
     // 模型镜像同步：通道增删/关键帧增删改后，时间轴菱形随之重绘
     //（appearanceChanged → dataChanged → updateClipGeometry 局部刷新）

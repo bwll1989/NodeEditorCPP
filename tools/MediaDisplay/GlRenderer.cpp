@@ -64,7 +64,44 @@ uniform vec2 u_frameSize;
 uniform float u_opacity;
 uniform vec3 u_rgb_gain;   // R/G/B 线性增益（2026-11-20 片段级；默认 1,1,1）
 uniform float u_gamma;     // 伽马指数（默认 1.0 = 不校正零开销）
+// 抠像（2026-12-06 片段级；与 SoftRenderer::blendPixel 同式同序）：
+// u_key_mode 0=关 1=选择性（全 RGB 距离/√3）2=色度（归一化色度距离）；
+// u_key_range.x=min（≤全透）.y=max（≥全不透，之间线性羽化）；
+// u_key_flags bit0=溢色抑制（仅色度模式）bit1=遮罩预览（白×alpha）
+//             bit2=反选（保留目标色近邻、抠除其余；kf→1-kf）。
+uniform int  u_key_mode;
+uniform vec3 u_key_color;
+uniform vec2 u_key_range;
+uniform int  u_key_flags;
 out vec4 fragColor;
+float keyDist(vec3 rgb) {
+    if (u_key_mode == 2) {
+        // 归一化色度 (r,g,b)/(r+g+b) 欧氏距离——色度坐标与亮度无关（同
+        // 色相/饱和度比在任意亮度下恒同，绿幕光照不均不破选区）。
+        // 近黑像素与黑目标色无色度意义：判远不抠（前景暗部细节保全）。
+        float sum = rgb.r + rgb.g + rgb.b;
+        float mx = max(rgb.r, max(rgb.g, rgb.b));
+        float tsum = u_key_color.r + u_key_color.g + u_key_color.b;
+        if (mx < 0.04 || sum <= 1e-6 || tsum <= 1e-6) return 2.0;
+        return length(rgb / sum - u_key_color / tsum);
+    }
+    return length(rgb - u_key_color) * 0.57735; // /√3 归一到 [0,1]
+}
+vec3 spillFix(vec3 rgb) { // 去目标色度方向分量，向亮度收敛
+    float ys = dot(rgb, vec3(0.299, 0.587, 0.114));
+    float yt = dot(u_key_color, vec3(0.299, 0.587, 0.114));
+    vec2 t = vec2(u_key_color.b - yt, u_key_color.r - yt);
+    vec2 s = vec2(rgb.b - ys, rgb.r - ys);
+    float t2 = dot(t, t);
+    if (t2 > 1e-12 && dot(s, t) > 0.0) {
+        vec2 n = s - (dot(s, t) / t2) * t;
+        float r = ys + n.y;
+        float b = ys + n.x;
+        float g = (ys - 0.299 * r - 0.114 * b) / 0.587;
+        return clamp(vec3(r, g, b), 0.0, 1.0);
+    }
+    return rgb;
+}
 void main() {
     // 透视校正采样（阶段②）：顶点传 (uv·q, q)，屏幕空间线性插值后
     // uv/v_q = Σλᵢ·uvᵢ·qᵢ / Σλᵢ·qᵢ —— 精确复现平面单应的有理插值；
@@ -75,11 +112,23 @@ void main() {
         px.x > u_frameSize.x + 0.5 || px.y > u_frameSize.y + 0.5)
         discard;                       // 旋转角区域：露画布底色
     vec4 c = texture(u_tex, uv);
+    // 抠像（增益前——与 SoftRenderer 同序：选区/溢色按素材原色判定）
+    float kf = 1.0;
+    if (u_key_mode != 0) {
+        kf = keyDist(c.rgb) <= u_key_range.x ? 0.0
+           : keyDist(c.rgb) >= u_key_range.y ? 1.0
+           : (keyDist(c.rgb) - u_key_range.x) /
+             (u_key_range.y - u_key_range.x);
+        if ((u_key_flags & 1) != 0 && u_key_mode == 2 && kf > 0.0)
+            c.rgb = spillFix(c.rgb);
+        if ((u_key_flags & 4) != 0) kf = 1.0 - kf; // 反选（羽化带同步反向）
+    }
     vec3 rgb = c.rgb * u_rgb_gain;     // 增益：1,1,1 时逐位还原历史路径
     // Gamma 仅在偏离 1.0 时切 pow 路径（uniform 分支全片元统一，无发散）
     if (abs(u_gamma - 1.0) > 1e-4)
         rgb = pow(clamp(rgb, 0.0, 1.0), vec3(1.0 / u_gamma));
-    fragColor = vec4(rgb * v_alpha, c.a * u_opacity);
+    if ((u_key_flags & 2) != 0) rgb = vec3(1.0); // 遮罩预览
+    fragColor = vec4(rgb * v_alpha, c.a * u_opacity * kf);
 }
 )";
 
@@ -104,7 +153,40 @@ uniform vec2 u_frameSize;
 uniform float u_opacity;
 uniform vec3 u_rgb_gain;     // RGB 增益（2026-11-20 片段级；默认 1,1,1）
 uniform float u_gamma;       // 伽马指数（默认 1.0 = 不校正）
+// 抠像（2026-12-06；uniform 语义与 RGBA FS 同——见 kFragmentShader 注释）
+uniform int  u_key_mode;
+uniform vec3 u_key_color;
+uniform vec2 u_key_range;
+uniform int  u_key_flags;
 out vec4 fragColor;
+float keyDist(vec3 rgb) {
+    if (u_key_mode == 2) {
+        // 归一化色度 (r,g,b)/(r+g+b) 欧氏距离——色度坐标与亮度无关（同
+        // 色相/饱和度比在任意亮度下恒同，绿幕光照不均不破选区）。
+        // 近黑像素与黑目标色无色度意义：判远不抠（前景暗部细节保全）。
+        float sum = rgb.r + rgb.g + rgb.b;
+        float mx = max(rgb.r, max(rgb.g, rgb.b));
+        float tsum = u_key_color.r + u_key_color.g + u_key_color.b;
+        if (mx < 0.04 || sum <= 1e-6 || tsum <= 1e-6) return 2.0;
+        return length(rgb / sum - u_key_color / tsum);
+    }
+    return length(rgb - u_key_color) * 0.57735;
+}
+vec3 spillFix(vec3 rgb) {
+    float ys = dot(rgb, vec3(0.299, 0.587, 0.114));
+    float yt = dot(u_key_color, vec3(0.299, 0.587, 0.114));
+    vec2 t = vec2(u_key_color.b - yt, u_key_color.r - yt);
+    vec2 s = vec2(rgb.b - ys, rgb.r - ys);
+    float t2 = dot(t, t);
+    if (t2 > 1e-12 && dot(s, t) > 0.0) {
+        vec2 n = s - (dot(s, t) / t2) * t;
+        float r = ys + n.y;
+        float b = ys + n.x;
+        float g = (ys - 0.299 * r - 0.114 * b) / 0.587;
+        return clamp(vec3(r, g, b), 0.0, 1.0);
+    }
+    return rgb;
+}
 void main() {
     // 透视校正采样（阶段②；同 RGBA FS——q≡1 逐位退化）
     vec2 uv = v_uv / v_q;
@@ -122,13 +204,67 @@ void main() {
     float b = 1.164 * yy + 2.018 * uu;
     vec3 rgb = vec3(clamp(r, 0.0, 1.0), clamp(g, 0.0, 1.0),
                     clamp(b, 0.0, 1.0));
+    // 抠像（增益前——与 SoftRenderer 同序；NV12 无 alpha，kf 只压 alpha）
+    float kf = 1.0;
+    if (u_key_mode != 0) {
+        kf = keyDist(rgb) <= u_key_range.x ? 0.0
+           : keyDist(rgb) >= u_key_range.y ? 1.0
+           : (keyDist(rgb) - u_key_range.x) /
+             (u_key_range.y - u_key_range.x);
+        if ((u_key_flags & 1) != 0 && u_key_mode == 2 && kf > 0.0)
+            rgb = spillFix(rgb);
+        if ((u_key_flags & 4) != 0) kf = 1.0 - kf; // 反选（羽化带同步反向）
+    }
     rgb *= u_rgb_gain;                 // 增益：1,1,1 时逐位还原历史路径
     if (abs(u_gamma - 1.0) > 1e-4)
         rgb = pow(clamp(rgb, 0.0, 1.0), vec3(1.0 / u_gamma));
+    if ((u_key_flags & 2) != 0) rgb = vec3(1.0); // 遮罩预览
     // v_alpha 恒 1（NV12 走 quad 直通路径，attrib2 常量——见 drawQuad）
-    fragColor = vec4(rgb * v_alpha, u_opacity);
+    fragColor = vec4(rgb * v_alpha, u_opacity * kf);
 }
 )";
+
+/// 抠像 uniform 上传（2026-12-06 片段级；di → 指定程序的四个 key 槽）。
+/// 关闭时显式写 mode=0——uniform 是 per-program 状态，前一启用项残留
+/// 会把后续项错误抠像（RGBA/DXT/NV12 三路径同式）。
+void uploadKeyUniforms(int loc_mode, int loc_color, int loc_range,
+                       int loc_flags, const DrawItem& di) {
+    // 【诊断 MS_KEY_DBG=<文件路径>】渲染端实际收到的 key 参数（限频
+    // 120 拍抽样；写文件不依赖 stderr 管道——排查预览不生效 2026-12-06）
+    if (const char* dbg = std::getenv("MS_KEY_DBG")) {
+        static int s_n = 0;
+        if (++s_n % 120 == 1) {
+            if (FILE* f = fopen(dbg, "a")) {
+                std::fprintf(f,
+                             "gl draw mode=%d color=(%.2f,%.2f,%.2f)"
+                             " min=%.2f max=%.2f loc=%d\n",
+                             di.key_mode, di.key_color[0], di.key_color[1],
+                             di.key_color[2], di.key_min, di.key_max,
+                             loc_mode);
+                fclose(f);
+            }
+        }
+    }
+    if (loc_mode < 0) return; // 程序构建旧版/未启用：静默跳过
+    if (di.key_mode != 0) {
+        gl::glUniform1i(loc_mode, di.key_mode);
+        gl::glUniform3f(loc_color,
+                        static_cast<float>(di.key_color[0]),
+                        static_cast<float>(di.key_color[1]),
+                        static_cast<float>(di.key_color[2]));
+        gl::glUniform2f(loc_range,
+                        static_cast<float>(di.key_min),
+                        static_cast<float>(di.key_max));
+        gl::glUniform1i(loc_flags, (di.key_spill ? 1 : 0) |
+                                       (di.key_view_mask ? 2 : 0) |
+                                       (di.key_invert ? 4 : 0));
+    } else {
+        // 关闭：mode 清零不够——flags 也是 per-program 状态，前一启用项
+        // 的遮罩预览位（bit1）会残留，把后续普通片段整幅刷白（实测实锤）
+        gl::glUniform1i(loc_mode, 0);
+        gl::glUniform1i(loc_flags, 0);
+    }
+}
 
 /// 着色器编译辅助（失败打 infoLog）
 bool compileShader(unsigned int type, const char* src, unsigned int& out) {
@@ -494,6 +630,15 @@ bool GlRenderer::buildProgram() {
     loc_opacity_    = gl::glGetUniformLocation(program_, "u_opacity");
     loc_rgb_gain_   = gl::glGetUniformLocation(program_, "u_rgb_gain");
     loc_gamma_      = gl::glGetUniformLocation(program_, "u_gamma");
+    // 抠像（2026-12-06）：location 缓存 + 默认关（历史行为）
+    loc_key_mode_   = gl::glGetUniformLocation(program_, "u_key_mode");
+    loc_key_color_  = gl::glGetUniformLocation(program_, "u_key_color");
+    loc_key_range_  = gl::glGetUniformLocation(program_, "u_key_range");
+    loc_key_flags_  = gl::glGetUniformLocation(program_, "u_key_flags");
+    gl::glUniform1i(loc_key_mode_, 0);
+    gl::glUniform3f(loc_key_color_, 0.0f, 1.0f, 0.0f);
+    gl::glUniform2f(loc_key_range_, 0.4f, 0.5f);
+    gl::glUniform1i(loc_key_flags_, 0);
     // 默认 uniform 写入（GL uniform 初始值 = 0：u_rgb_gain 若不初始化，
     // 任何未显式上传的绘制路径都会全黑——防御性一次写入）
     gl::glUniform3f(loc_rgb_gain_, 1.0f, 1.0f, 1.0f);
@@ -543,6 +688,15 @@ bool GlRenderer::ensureNv12Program() {
     loc_nv_opacity_    = gl::glGetUniformLocation(program_nv12_, "u_opacity");
     loc_nv_rgb_gain_   = gl::glGetUniformLocation(program_nv12_, "u_rgb_gain");
     loc_nv_gamma_      = gl::glGetUniformLocation(program_nv12_, "u_gamma");
+    // 抠像（2026-12-06）：同 buildProgram
+    loc_nv_key_mode_   = gl::glGetUniformLocation(program_nv12_, "u_key_mode");
+    loc_nv_key_color_  = gl::glGetUniformLocation(program_nv12_, "u_key_color");
+    loc_nv_key_range_  = gl::glGetUniformLocation(program_nv12_, "u_key_range");
+    loc_nv_key_flags_  = gl::glGetUniformLocation(program_nv12_, "u_key_flags");
+    gl::glUniform1i(loc_nv_key_mode_, 0);
+    gl::glUniform3f(loc_nv_key_color_, 0.0f, 1.0f, 0.0f);
+    gl::glUniform2f(loc_nv_key_range_, 0.4f, 0.5f);
+    gl::glUniform1i(loc_nv_key_flags_, 0);
     // 默认 uniform 写入（同 buildProgram——GL 初始值 0 全黑防御）
     gl::glUniform3f(loc_nv_rgb_gain_, 1.0f, 1.0f, 1.0f);
     gl::glUniform1f(loc_nv_gamma_, 1.0f);
@@ -1021,6 +1175,8 @@ bool GlRenderer::draw(const DrawItem& di, const FrameView& frame) {
                         static_cast<float>(di.rgb_gain[1]),
                         static_cast<float>(di.rgb_gain[2]));
         gl::glUniform1f(loc_nv_gamma_, static_cast<float>(di.gamma));
+        uploadKeyUniforms(loc_nv_key_mode_, loc_nv_key_color_,
+                          loc_nv_key_range_, loc_nv_key_flags_, di);
         drawQuad(verts, vtx_n);
         gl::glActiveTexture(gl::GL_TEXTURE0); // 活动单元复位（RGBA 路径约定 unit0）
         nv_parity_ ^= 1; // 组翻转：下一帧用另一组（双缓冲交替核心）
@@ -1153,6 +1309,8 @@ bool GlRenderer::draw(const DrawItem& di, const FrameView& frame) {
                         static_cast<float>(di.rgb_gain[1]),
                         static_cast<float>(di.rgb_gain[2]));
         gl::glUniform1f(loc_gamma_, static_cast<float>(di.gamma));
+        uploadKeyUniforms(loc_key_mode_, loc_key_color_,
+                          loc_key_range_, loc_key_flags_, di);
         drawQuad(verts, vtx_n);
         return true;
     }
@@ -1211,6 +1369,9 @@ bool GlRenderer::draw(const DrawItem& di, const FrameView& frame) {
                     static_cast<float>(di.rgb_gain[1]),
                     static_cast<float>(di.rgb_gain[2]));
     gl::glUniform1f(loc_gamma_, static_cast<float>(di.gamma));
+    // 抠像（2026-12-06 片段级）：mode=0 显式写 0 防上一启用项残留
+    uploadKeyUniforms(loc_key_mode_, loc_key_color_,
+                      loc_key_range_, loc_key_flags_, di);
 
     drawQuad(verts, vtx_n);
     return true;

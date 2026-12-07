@@ -103,6 +103,27 @@ message Transform {
   // 标量走 opacity 先例：optional + has_gamma()，读侧缺席回填 1.0——
   // 普通 proto3 标量缺席反序列化为 0.0 会把 pow(c, 1/0) 变成全白。
   optional double gamma = 18;
+  // ---- 抠像（2026-12-06，片段级 key → alpha，WATCHOUT 对标）----
+  // 嵌套 message 走 warp 先例：整体缺席 = has_key()==false = 不抠像
+  //（wire 兼容——旧读端未知字段自动忽略）。写端 mode!=0 才 set_key，
+  // 全部参数打包同写。message 内业务默认非 0 的标量（color/min/max）用
+  // optional：隐式标量缺席=0 会把 min 抹成 0（全画面抠光——2026-12-04
+  // "亮度不保存"同款陷阱）；读端 has() 收口逐字段防御钳制。
+  message KeyParams {
+    int32  mode = 1;           // 0=关 1=选择性抠色（全 RGB 距离）
+                               // 2=色度抠像（色度平面距离，亮度无关）
+    optional uint32 color = 2; // 目标色 0xRRGGBB（默认 0x00FF00 纯绿；
+                               // 0x000000 黑是合法目标色故必须 presence）
+    optional double min = 3;   // 内圈阈值：色距 ≤ min 的像素全透明（默认 0.4）
+    optional double max = 4;   // 外圈阈值：色距 ≥ max 全不透（默认 0.5；
+                               // min..max 线性羽化带）
+    bool   spill = 5;          // 溢色抑制（仅 mode=2：沿目标色度方向的
+                               // 分量去除，向亮度收敛）
+    bool   view_mask = 6;      // 遮罩预览（输出白 × key alpha，调阈值用）
+    bool   invert = 7;         // 反选（2026-12-06）：选区翻转——保留目标色
+                               // 近邻、抠除其余（kf → 1-kf，羽化带同步反向）
+  }
+  KeyParams key = 19;
 }
 
 // ---------------------------------------------------------------------------

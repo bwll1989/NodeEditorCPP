@@ -270,8 +270,19 @@ inline bool deliverFrameView(const PreviewRenderer::DeliverItem& d,
 /// 256 项 per-channel LUT 预解算（pow 每像素一次降为每帧 768 次）。
 /// 调用方已过滤全默认——本函数恒产出独占副本（快照 QImage 被贴图表/
 /// worker 共享，严禁原地改写）。
+/// 片段级调色（2026-11-20 预览对齐；QPainter 回退路径专用——GL 主路径
+/// 在 Canvas3DGl shader / 2D 路径 GlRenderer uniform 里消费）。
+/// 与 display 端 GlRenderer / SoftRenderer 同式：先逐通道乘线性增益
+/// [0,2]，γ≠1 再 pow(clamp(c,0,1), 1/γ)（>1 提亮中间调、<1 压暗）。
+/// 256 项 per-channel LUT 预解算（pow 每像素一次降为每帧 768 次）。
+/// 抠像（2026-12-06 预览对齐）：key 非空且 mode≠0 时在原始采样色上算
+/// 色距 → alpha 因子（≤min 全透/≥max 全不透/之间线性），mask 位输出白
+/// ——判据与三渲染端同式（逐像素算，无法进 per-channel LUT）。
+/// 调用方已过滤全默认——本函数恒产出独占副本（快照 QImage 被贴图表/
+/// worker 共享，严禁原地改写）。
 inline QImage applyFaceColor(const QImage& src, const double rgb_gain[3],
-                             double gamma) {
+                             double gamma,
+                             const Canvas3DGl::FaceKey* key = nullptr) {
     QImage out = src.format() == QImage::Format_RGBA8888
                      ? src
                      : src.convertToFormat(QImage::Format_RGBA8888);
@@ -286,12 +297,59 @@ inline QImage applyFaceColor(const QImage& src, const double rgb_gain[3],
             lut[c][v] = static_cast<std::uint8_t>(
                 std::clamp(x * 255.0 + 0.5, 0.0, 255.0));
         }
+    // 抠像常量预解算（目标色归一化色度 + 阈值；key 在增益前判据）
+    const double kc[3] = {key ? key->color[0] : 0.0,
+                          key ? key->color[1] : 0.0,
+                          key ? key->color[2] : 0.0};
+    const double tsum = kc[0] + kc[1] + kc[2];
     for (int y = 0; y < out.height(); ++y) {
         auto* row = out.scanLine(y); // RGBA8888 恒 4B/px
         for (int x = 0; x < out.width(); ++x, row += 4) {
+            // 抠像判据在【原始采样色】上（增益前——三渲染端同序：
+            // 选区按素材原色取，不受用户后调影响）
+            std::uint32_t kf8 = 255; // key alpha 因子（0..255）
+            if (key && key->mode != 0) {
+                const double sr = row[0] / 255.0,
+                             sg = row[1] / 255.0,
+                             sb = row[2] / 255.0;
+                double dist;
+                if (key->mode == 2) {
+                    const double sum = sr + sg + sb;
+                    const double mx =
+                        (std::max)(sr, (std::max)(sg, sb));
+                    if (mx < 0.04 || sum <= 1e-6 || tsum <= 1e-6) {
+                        dist = 2.0; // 近黑地板/黑目标色：判远不抠
+                    } else {
+                        const double inv = 1.0 / sum;
+                        const double dr = sr * inv - kc[0] / tsum;
+                        const double dg = sg * inv - kc[1] / tsum;
+                        const double db = sb * inv - kc[2] / tsum;
+                        dist = std::sqrt(dr * dr + dg * dg + db * db);
+                    }
+                } else {
+                    const double dr = sr - kc[0], dg = sg - kc[1],
+                                 db = sb - kc[2];
+                    dist = std::sqrt(dr * dr + dg * dg + db * db) * 0.57735;
+                }
+                const double kf =
+                    dist <= key->min
+                        ? 0.0
+                        : dist >= key->max
+                              ? 1.0
+                              : (dist - key->min) / (key->max - key->min);
+                // 反选（2026-12-06）：选区翻转，与三渲染端同式（flags bit2）
+                const double kfi =
+                    (key->flags & 4) != 0 ? 1.0 - kf : kf;
+                kf8 = static_cast<std::uint32_t>(kfi * 255.0 + 0.5);
+            }
             row[0] = lut[0][row[0]];
             row[1] = lut[1][row[1]];
             row[2] = lut[2][row[2]];
+            if (kf8 < 255)
+                row[3] = static_cast<std::uint8_t>(
+                    (row[3] * kf8 + 127) / 255);
+            if (key && (key->flags & 2) != 0) // 遮罩预览（增益后白，同 GL）
+                row[0] = row[1] = row[2] = 255;
         }
     }
     return out;
@@ -486,6 +544,19 @@ SceneCanvasWidget::SceneCanvasWidget(QWidget* parent) : QOpenGLWidget(parent) {
                 cur_conn.insert(r.id.toStdString());
         }
         setDisplayOnlineStates(states);
+        // 【黑屏三态（2026-12-07）】已连接行逐个查右键"黑屏"镜像
+        // （EditorRuntime 注册/重连重发自愈，displayBlack 即事实源），
+        // 组装快照 diff 重绘——名称/圆点由二态变三态（红/橙/绿）。
+        std::map<std::string, bool> blacks;
+        for (const auto& r : rows) {
+            if (r.enabled && r.connected)
+                blacks.emplace(r.id.toStdString(),
+                               runtime_->displayBlack(r.id));
+        }
+        if (blacks != display_black_) {
+            display_black_ = std::move(blacks);
+            update();
+        }
         bool newcomer = false;
         for (const auto& id : cur_conn)
             if (!last_connected_.count(id)) { newcomer = true; break; }
@@ -2343,13 +2414,20 @@ void SceneCanvasWidget::paintGL() {
     // 【只显当前】播放头不活跃的片段不进标注层（与 3D 视图 Prim/命中同口径）
     struct Order { int tr, cl; };
     std::vector<Order> order;
-    for (int tr = 0; tr < (int)scene_->timeline.tracks.size(); ++tr)
+    for (int tr = 0; tr < (int)scene_->timeline.tracks.size(); ++tr) {
+        // 【整轨屏蔽 2026-12-07】mute/solo 轨道不进标注层——合成帧内容
+        // 已被 evaluate 跳过，标注层若照画占位框则黑框遮挡他轨画面
+        //（与 3D 图元收集同日同修，判定 SceneModel 单源）。
+        if (ms::trackFiltered(ms::anySoloTrack(scene_->timeline),
+                              scene_->timeline.tracks[tr]))
+            continue;
         for (int cl = 0;
              cl < (int)scene_->timeline.tracks[tr].clips.size(); ++cl) {
             if (!clipActiveAtPlayhead(scene_->timeline.tracks[tr].clips[cl]))
                 continue;
             order.push_back({tr, cl});
         }
+    }
     std::stable_sort(order.begin(), order.end(),
                      [this](const Order& x, const Order& y) {
                          return scene_->timeline.tracks[x.tr].clips[x.cl]
@@ -2663,6 +2741,14 @@ void SceneCanvasWidget::paintGL3D(
         }
     }
     for (int tr = 0; tr < (int)scene_->timeline.tracks.size(); ++tr) {
+        // 【整轨屏蔽 2026-12-07】mute/solo 轨道片段不进 3D 图元——贴图
+        // 交付端（buildPreviewDrawList→evaluate）已跳过该轨，此处不滤
+        // 则画"无帧占位框"遮挡其他轨道（违背 mute 屏蔽语义）。判定与
+        // 引擎/音频/Artnet/Control 各消费点同源（SceneModel 单源）。
+        // 命中测试不受限：mute 片段仍可经时间线选中编辑/取消。
+        if (ms::trackFiltered(ms::anySoloTrack(scene_->timeline),
+                              scene_->timeline.tracks[tr]))
+            continue;
         const auto& clips = scene_->timeline.tracks[tr].clips;
         for (int cl = 0; cl < (int)clips.size(); ++cl) {
             const Clip&   c = clips[cl];
@@ -2910,13 +2996,28 @@ void SceneCanvasWidget::paintGL3D(
                     // 锚（平行四边形）= submitFace 单应退 W≡1 精确仿射
                     // （6 顶点，免 2112 细分）；3D 姿态压平 = 单应透视
                     // w 顶点（冻结路径，角位移已烘焙进 pr.quad）。
+                    // 抠像（2026-12-06 预览对齐）：Transform key 字段
+                    // 预处理成 FaceKey（渲染端形态；防御钳制同 ScreenMapper）
+                    Canvas3DGl::FaceKey fk;
+                    if (tf.keyActive()) {
+                        fk.mode = std::clamp(tf.key_mode, 1, 2);
+                        for (int i = 0; i < 3; ++i)
+                            fk.color[i] =
+                                std::clamp(tf.key_color[i], 0.0, 1.0);
+                        fk.min = std::clamp(tf.key_min, 0.0, 1.0);
+                        fk.max =
+                            std::clamp(tf.key_max, fk.min, 1.0);
+                        fk.flags = (tf.key_spill ? 1 : 0) |
+                                   (tf.key_view_mask ? 2 : 0) |
+                                   (tf.key_invert ? 4 : 0);
+                    }
                     gl_drawn = gl3d_->drawClipFace(
                         c.id, td, qx, qy,
                         (float)std::clamp(tf.opacity, 0.0, 1.0),
                         (float)pr.cuv[0], (float)pr.cuv[1],
                         (float)pr.cuv[2], (float)pr.cuv[3],
                         tf.rgb_gain, tf.gamma,
-                        tf.cornerActive() && !tf.pose3DActive());
+                        tf.cornerActive() && !tf.pose3DActive(), fk);
                     p.endNativePainting();
                 }
             }
@@ -2940,12 +3041,28 @@ void SceneCanvasWidget::paintGL3D(
             // ---- 片段级调色（QPainter 回退路径；GL 主路径 shader 已消费）--
             // 与 display 同式（增益→clamp→pow(1/γ)）；全默认零开销跳过，
             // 快照 QImage 共享不改写（副本进 face_tinted 持有）。
+            // 抠像（2026-12-06 预览对齐）：key 在增益前判据（applyFaceColor
+            // 内部先判距后应用增益 LUT——同三渲染端次序）。
+            Canvas3DGl::FaceKey fk;
+            bool key_on = false;
+            if (tf.keyActive()) {
+                key_on = true;
+                fk.mode = std::clamp(tf.key_mode, 1, 2);
+                for (int i = 0; i < 3; ++i)
+                    fk.color[i] = std::clamp(tf.key_color[i], 0.0, 1.0);
+                fk.min = std::clamp(tf.key_min, 0.0, 1.0);
+                fk.max = std::clamp(tf.key_max, fk.min, 1.0);
+                fk.flags = (tf.key_spill ? 1 : 0) |
+                           (tf.key_view_mask ? 2 : 0) |
+                           (tf.key_invert ? 4 : 0);
+            }
             QImage face_tinted;
             if (!gl_drawn && face_img &&
                 (tf.rgb_gain[0] != 1.0 || tf.rgb_gain[1] != 1.0 ||
-                 tf.rgb_gain[2] != 1.0 || tf.gamma != 1.0)) {
-                face_tinted =
-                    applyFaceColor(*face_img, tf.rgb_gain, tf.gamma);
+                 tf.rgb_gain[2] != 1.0 || tf.gamma != 1.0 || key_on)) {
+                face_tinted = applyFaceColor(*face_img, tf.rgb_gain,
+                                             tf.gamma,
+                                             key_on ? &fk : nullptr);
                 face_img = &face_tinted;
             }
             if (!gl_drawn &&
@@ -3102,12 +3219,17 @@ void SceneCanvasWidget::paintGL3D(
         // 在线圆点 + 标签（投影 TL 角旁，屏幕对齐可读）
         double lx = 6;
         bool online = false; // 中线名随连接状态变色（16:44 用户要求）
+        bool black = false;  // 已连接黑屏态（三态色，2026-12-07）
         if (!s.player_id.empty()) {
             online = display_online_.count(s.player_id) != 0 &&
                      display_online_.at(s.player_id);
+            auto bi = display_black_.find(s.player_id);
+            black = bi != display_black_.end() && bi->second;
+            const QColor dot = !online ? QColor(0xE0, 0x55, 0x55)
+                               : black ? QColor(0xFF, 0xA5, 0x00)
+                                       : QColor(0x33, 0xB2, 0x6E);
             p.setPen(Qt::NoPen);
-            p.setBrush(online ? QBrush(QColor(0x33, 0xB2, 0x6E))
-                              : QBrush(QColor(0xE0, 0x55, 0x55)));
+            p.setBrush(dot);
             p.drawEllipse(sq.second[0] + QPointF(9.0, 9.0), 3.0, 3.0);
             p.setBrush(Qt::NoBrush);
             p.setPen(QColor(0xC8, 0xC8, 0xC8));
@@ -3157,7 +3279,8 @@ void SceneCanvasWidget::paintGL3D(
 
             // 【2026-11-25 选中中线名】投影取景框中央加粗 display 名——
             // 与 drawScreen 选中分支同款（双路径统一入口 drawCenterName）
-            drawCenterName(p, sq.second.boundingRect(), s.player_id, online);
+            drawCenterName(p, sq.second.boundingRect(), s.player_id, online,
+                           black);
         }
     }
     p.setTransform(QTransform());
@@ -3385,12 +3508,17 @@ void SceneCanvasWidget::drawScreen(QPainter& p, int i, bool selected,
     p.setFont(f);
     int label_left = 6; // 标签左内边距（有圆点时右移让位）
     bool online = false; // 中线名随连接状态变色（16:44 用户要求）
+    bool black = false;  // 已连接黑屏态（三态色，2026-12-07）
     if (!s.player_id.empty()) {
         online = display_online_.count(s.player_id) != 0 &&
                  display_online_.at(s.player_id);
+        auto bi = display_black_.find(s.player_id);
+        black = bi != display_black_.end() && bi->second;
+        const QColor dot = !online ? QColor(0xE0, 0x55, 0x55)
+                           : black ? QColor(0xFF, 0xA5, 0x00)
+                                   : QColor(0x33, 0xB2, 0x6E);
         p.setPen(Qt::NoPen);
-        p.setBrush(online ? QBrush(QColor(0x33, 0xB2, 0x6E))
-                          : QBrush(QColor(0xE0, 0x55, 0x55)));
+        p.setBrush(dot);
         p.drawEllipse(QPointF(label_r.left() + 9.0, label_r.top() + 9.0),
                       3.0, 3.0);
         p.setPen(QColor(0xC8, 0xC8, 0xC8)); // 恢复标签文字色
@@ -3417,7 +3545,7 @@ void SceneCanvasWidget::drawScreen(QPainter& p, int i, bool selected,
 
         // 【2026-11-25 选中中线名】屏中央加粗名字——左上角小标签在多屏/
         // 远距时不够醒目，中线大字一眼确认选中了谁（统一入口 drawCenterName）
-        drawCenterName(p, label_r, s.player_id, online);
+        drawCenterName(p, label_r, s.player_id, online, black);
     } else {
         p.drawText(label_r.adjusted(label_left, 4, -6, 0),
                    Qt::AlignLeft | Qt::AlignTop, label);
@@ -3679,12 +3807,13 @@ void SceneCanvasWidget::drawRotateHandle(QPainter& p, const QRectF& r,
 // display 名。只显 player_id（"scr-N →" 取景窗内部 id 对识别 display 无
 // 意义，用户定案）；未绑定显 "(未绑定)"。上移 16px 错开中央移动 Gizmo
 //（gizmo 在 6c 段绘制恒压名上，只能挪名字）；柔和黑影保对比度（取景框
-// 无填充、下方是画面内容）；在线=绿 / 离线·未绑定=红（与在线圆点同
-// 事实源 display_online_）。容不下时 ElideMiddle 中部省略。
+// 无填充、下方是画面内容）；三态（2026-12-07 已连接拆正常/黑屏）：
+// 在线=绿 / 在线黑屏=橙 / 离线·未绑定=红（与在线圆点同事实源
+// display_online_，黑屏态事实源 display_black_）。容不下时 ElideMiddle。
 // ---------------------------------------------------------------------------
 void SceneCanvasWidget::drawCenterName(QPainter& p, const QRectF& box,
                                        const std::string& player_id,
-                                       bool online) const {
+                                       bool online, bool black) const {
     if (box.width() <= 0 || box.height() <= 0) return;
     QFont cf = p.font();
     cf.setPointSize(11);
@@ -3700,7 +3829,10 @@ void SceneCanvasWidget::drawCenterName(QPainter& p, const QRectF& box,
     const QRectF name_r = box.translated(0, -16.0); // 错开中央 Gizmo
     p.setPen(QPen(QColor(0, 0, 0, 150)));           // 柔和黑影
     p.drawText(name_r.translated(1.2, 1.2), Qt::AlignCenter, name);
-    p.setPen(QPen(online ? Qt::green : Qt::red));
+    // 三态（2026-12-07）：红=未连接 / 橙=已连接黑屏 / 绿=已连接正常
+    p.setPen(QPen(!online ? QColor(Qt::red)
+                          : black ? QColor(0xFF, 0xA5, 0x00)
+                                  : QColor(Qt::green)));
     p.drawText(name_r, Qt::AlignCenter, name);
 }
 
@@ -4713,8 +4845,12 @@ void SceneCanvasWidget::collectSnapReferences() {
     }
     // clips（排除被拖的 clip 自身；宽高取绘制矩形——与视觉一致）
     // 【只显当前】不活跃片段不上画布，也不作吸附参考（对不可见对象
-    // 吸附会凭空"吸住"——与绘制/命中同口径）
+    // 吸附会凭空"吸住"——与绘制/命中同口径）；【整轨屏蔽 2026-12-07】
+    // mute/solo 轨道同口径——画面已屏蔽，吸附源一并移除。
     for (int tr = 0; tr < (int)scene_->timeline.tracks.size(); ++tr) {
+        if (ms::trackFiltered(ms::anySoloTrack(scene_->timeline),
+                              scene_->timeline.tracks[tr]))
+            continue;
         const auto& clips = scene_->timeline.tracks[tr].clips;
         for (int cl = 0; cl < (int)clips.size(); ++cl) {
             if (sel_.kind == 4 && sel_.a == tr && sel_.b == cl) continue;

@@ -52,13 +52,57 @@ uniform sampler2D u_tex;
 uniform float u_opacity;
 uniform vec3 u_rgb_gain;
 uniform float u_gamma;
+// 抠像（2026-12-06 片段级；与 display GlRenderer / SoftRenderer 同式同序）
+uniform int  u_key_mode;   // 0=关 1=选择性（全 RGB 距离/√3）2=色度（归一化色度距离）
+uniform vec3 u_key_color;
+uniform vec2 u_key_range;  // x=min（≤全透） y=max（≥全不透，之间线性羽化）
+uniform int  u_key_flags;  // bit0=溢色抑制（仅色度） bit1=遮罩预览（白×alpha） bit2=反选
 out vec4 fragColor;
+float keyDist(vec3 rgb) {
+    if (u_key_mode == 2) {
+        // 归一化色度 (r,g,b)/(r+g+b) 欧氏距离——与亮度无关；
+        // 近黑像素与黑目标色判远不抠（前景暗部保全）
+        float sum = rgb.r + rgb.g + rgb.b;
+        float mx = max(rgb.r, max(rgb.g, rgb.b));
+        float tsum = u_key_color.r + u_key_color.g + u_key_color.b;
+        if (mx < 0.04 || sum <= 1e-6 || tsum <= 1e-6) return 2.0;
+        return length(rgb / sum - u_key_color / tsum);
+    }
+    return length(rgb - u_key_color) * 0.57735;
+}
+vec3 spillFix(vec3 rgb) {
+    float ys = dot(rgb, vec3(0.299, 0.587, 0.114));
+    float yt = dot(u_key_color, vec3(0.299, 0.587, 0.114));
+    vec2 t = vec2(u_key_color.b - yt, u_key_color.r - yt);
+    vec2 s = vec2(rgb.b - ys, rgb.r - ys);
+    float t2 = dot(t, t);
+    if (t2 > 1e-12 && dot(s, t) > 0.0) {
+        vec2 n = s - (dot(s, t) / t2) * t;
+        float r = ys + n.y;
+        float b = ys + n.x;
+        float g = (ys - 0.299 * r - 0.114 * b) / 0.587;
+        return clamp(vec3(r, g, b), 0.0, 1.0);
+    }
+    return rgb;
+}
 void main() {
     vec4 c = texture(u_tex, v_uv);
+    // 抠像（增益前——与 SoftRenderer 同序：选区/溢色按素材原色判定）
+    float kf = 1.0;
+    if (u_key_mode != 0) {
+        kf = keyDist(c.rgb) <= u_key_range.x ? 0.0
+           : keyDist(c.rgb) >= u_key_range.y ? 1.0
+           : (keyDist(c.rgb) - u_key_range.x) /
+             (u_key_range.y - u_key_range.x);
+        if ((u_key_flags & 1) != 0 && u_key_mode == 2 && kf > 0.0)
+            c.rgb = spillFix(c.rgb);
+        if ((u_key_flags & 4) != 0) kf = 1.0 - kf; // 反选（羽化带同步反向）
+    }
     vec3 rgb = c.rgb * u_rgb_gain;
     if (abs(u_gamma - 1.0) > 1e-4)
         rgb = pow(clamp(rgb, 0.0, 1.0), vec3(1.0 / u_gamma));
-    fragColor = vec4(rgb, c.a * u_opacity);
+    if ((u_key_flags & 2) != 0) rgb = vec3(1.0); // 遮罩预览
+    fragColor = vec4(rgb, c.a * u_opacity * kf);
 }
 )";
 
@@ -136,8 +180,15 @@ bool Canvas3DGl::ensure() {
     const int loc_tex = gl::glGetUniformLocation(program_, "u_tex");
     loc_gain_     = gl::glGetUniformLocation(program_, "u_rgb_gain");
     loc_gamma_    = gl::glGetUniformLocation(program_, "u_gamma");
+    loc_key_mode_  = gl::glGetUniformLocation(program_, "u_key_mode");
+    loc_key_color_ = gl::glGetUniformLocation(program_, "u_key_color");
+    loc_key_range_ = gl::glGetUniformLocation(program_, "u_key_range");
+    loc_key_flags_ = gl::glGetUniformLocation(program_, "u_key_flags");
     gl::glUseProgram(program_);
     gl::glUniform1i(loc_tex, 0); // 采样器绑定单元 0（一次性）
+    // 抠像默认关（GL uniform 初始值 0；flags 显式清——残留坑同桌面端）
+    gl::glUniform1i(loc_key_mode_, 0);
+    gl::glUniform1i(loc_key_flags_, 0);
     gl::glUseProgram(0);
 
     // ---- VAO/VBO ------------------------------------------------------------
@@ -158,7 +209,7 @@ bool Canvas3DGl::drawClipFace(const std::string& key, const TexData& d,
                               float opacity, float u0, float v0,
                               float u1, float v1,
                               const double rgb_gain[3], double gamma,
-                              bool bilinear) {
+                              bool bilinear, const FaceKey& fk) {
     if (failed_ || !ensure()) return false;
     if (lw_ <= 0 || lh_ <= 0) return false;
     if (d.width <= 0 || d.height <= 0) return false;
@@ -274,9 +325,9 @@ bool Canvas3DGl::drawClipFace(const std::string& key, const TexData& d,
         // 键命中：纹理内容已就位，零上传（直接进贴图提交）
         return bilinear
                    ? submitFaceBilinear(tex, sx, sy, opacity, u0, v0, u1, v1,
-                                        rgb_gain, gamma)
+                                        rgb_gain, gamma, fk)
                    : submitFace(tex, sx, sy, opacity, u0, v0, u1, v1,
-                                rgb_gain, gamma);
+                                rgb_gain, gamma, fk);
     }
     if (!(rebuilt && is_dxt)) { // DXT 重建帧已随 TexImage2D 带数据
         gl::glActiveTexture(gl::GL_TEXTURE0);
@@ -331,8 +382,9 @@ bool Canvas3DGl::drawClipFace(const std::string& key, const TexData& d,
     // 压平路径 + 未变形矩形历史路径）。
     if (bilinear)
         return submitFaceBilinear(tex, sx, sy, opacity,
-                                  u0, v0, u1, v1, rgb_gain, gamma);
-    return submitFace(tex, sx, sy, opacity, u0, v0, u1, v1, rgb_gain, gamma);
+                                  u0, v0, u1, v1, rgb_gain, gamma, fk);
+    return submitFace(tex, sx, sy, opacity, u0, v0, u1, v1, rgb_gain, gamma,
+                      fk);
 }
 
 // ---------------------------------------------------------------------------
@@ -342,7 +394,8 @@ bool Canvas3DGl::drawClipFace(const std::string& key, const TexData& d,
 bool Canvas3DGl::submitFace(unsigned int tex, const double sx[4],
                             const double sy[4], float opacity,
                             float u0, float v0, float u1, float v1,
-                            const double rgb_gain[3], double gamma) {
+                            const double rgb_gain[3], double gamma,
+                            const FaceKey& fk) {
     if (failed_ || !ensure()) return false;
     if (lw_ <= 0 || lh_ <= 0) return false;
     if (tex == 0) return false;
@@ -421,6 +474,24 @@ bool Canvas3DGl::submitFace(unsigned int tex, const double sx[4],
         if (loc_gamma_ >= 0)
             gl::glUniform1f(loc_gamma_, 1.0f);
     }
+    // 抠像（2026-12-06 片段级；关闭时 flags 同步清零——per-program
+    // uniform 残留会把遮罩预览位带给后续普通片段，桌面端实测）
+    if (loc_key_mode_ >= 0) {
+        if (fk.mode != 0) {
+            gl::glUniform1i(loc_key_mode_, fk.mode);
+            if (loc_key_color_ >= 0)
+                gl::glUniform3f(loc_key_color_, (float)fk.color[0],
+                                (float)fk.color[1], (float)fk.color[2]);
+            if (loc_key_range_ >= 0)
+                gl::glUniform2f(loc_key_range_, (float)fk.min,
+                                (float)fk.max);
+            if (loc_key_flags_ >= 0)
+                gl::glUniform1i(loc_key_flags_, fk.flags);
+        } else {
+            gl::glUniform1i(loc_key_mode_, 0);
+            if (loc_key_flags_ >= 0) gl::glUniform1i(loc_key_flags_, 0);
+        }
+    }
     gl::glDrawArrays(gl::GL_TRIANGLES, 0, 6);
     // 解绑（QPainter 接管落在缺省 VAO——attrib 改写不触及本类对象）
     gl::glBindVertexArray(0);
@@ -440,7 +511,8 @@ bool Canvas3DGl::submitFace(unsigned int tex, const double sx[4],
 bool Canvas3DGl::submitFaceBilinear(unsigned int tex, const double sx[4],
                                     const double sy[4], float opacity,
                                     float u0, float v0, float u1, float v1,
-                                    const double rgb_gain[3], double gamma) {
+                                    const double rgb_gain[3], double gamma,
+                                    const FaceKey& fk) {
     if (failed_ || !ensure()) return false;
     if (lw_ <= 0 || lh_ <= 0) return false;
     if (tex == 0) return false;
@@ -519,6 +591,23 @@ bool Canvas3DGl::submitFaceBilinear(unsigned int tex, const double sx[4],
             gl::glUniform3f(loc_gain_, 1.0f, 1.0f, 1.0f);
         if (loc_gamma_ >= 0)
             gl::glUniform1f(loc_gamma_, 1.0f);
+    }
+    // 抠像（同 submitFace；关闭时 flags 同步清零防残留）
+    if (loc_key_mode_ >= 0) {
+        if (fk.mode != 0) {
+            gl::glUniform1i(loc_key_mode_, fk.mode);
+            if (loc_key_color_ >= 0)
+                gl::glUniform3f(loc_key_color_, (float)fk.color[0],
+                                (float)fk.color[1], (float)fk.color[2]);
+            if (loc_key_range_ >= 0)
+                gl::glUniform2f(loc_key_range_, (float)fk.min,
+                                (float)fk.max);
+            if (loc_key_flags_ >= 0)
+                gl::glUniform1i(loc_key_flags_, fk.flags);
+        } else {
+            gl::glUniform1i(loc_key_mode_, 0);
+            if (loc_key_flags_ >= 0) gl::glUniform1i(loc_key_flags_, 0);
+        }
     }
     gl::glDrawArrays(gl::GL_TRIANGLE_STRIP, 0, vi);
     gl::glBindVertexArray(0);

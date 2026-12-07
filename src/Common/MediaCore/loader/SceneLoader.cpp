@@ -588,6 +588,25 @@ ms_proto::Track SceneLoader::toProtoTrack(const Track& t) {
                 tr->add_rgb_gain(c.transform.rgb_gain[i]);
         }
         if (c.transform.gamma != 1.0) tr->set_gamma(c.transform.gamma);
+        // 抠像（2026-12-06 片段级）：启用才写——未启用 clip 的 wire 格式
+        // 与旧版本完全一致（message 缺席 = has_key()==false）。全参数打包
+        // 同写；mode 已在 UI/读端钳 [1,2]，此处原样透传。
+        if (c.transform.key_mode != 0) {
+            auto* pk = tr->mutable_key();
+            pk->set_mode(c.transform.key_mode);
+            const auto ch8 = [](double v) -> std::uint32_t {
+                return static_cast<std::uint32_t>(
+                    std::clamp(static_cast<int>(v * 255.0 + 0.5), 0, 255));
+            };
+            pk->set_color((ch8(c.transform.key_color[0]) << 16) |
+                          (ch8(c.transform.key_color[1]) << 8) |
+                          ch8(c.transform.key_color[2]));
+            pk->set_min(c.transform.key_min);
+            pk->set_max(c.transform.key_max);
+            if (c.transform.key_spill) pk->set_spill(true);
+            if (c.transform.key_view_mask) pk->set_view_mask(true);
+            if (c.transform.key_invert) pk->set_invert(true);
+        }
         // ---- Tween 通道（2026-11-05 建立；2026-11-09 v4 打包属性）----
         // v4 格式版本号恒写 4（读端 <2 清空；==2 迁移 Z；≤3 迁移姿态三通道）
         pc->set_tween_ver(kTweenVersion);
@@ -706,6 +725,42 @@ Track SceneLoader::fromProtoTrack(const ms_proto::Track& pt) {
                                     std::isfinite(pc.transform().gamma())
                                 ? pc.transform().gamma()
                                 : 1.0;
+        // 抠像（2026-12-06 片段级）：message presence 收口——缺席（旧文件/
+        // 未启用）= 全关历史行为。mode 非 1/2 视作数据损坏整体丢弃（宁不
+        // 抠像勿乱抠）；color/min/max 走 optional has() 默认回填 + 防御钳
+        // 制（NaN/Inf→默认；max<min 收口到 min——羽化带退化硬边而非负宽）。
+        c.transform.key_mode = 0;
+        if (pc.transform().has_key()) {
+            const auto& pk = pc.transform().key();
+            const int m = pk.mode();
+            if (m == 1 || m == 2) {
+                c.transform.key_mode = m;
+                if (pk.has_color()) {
+                    const std::uint32_t c32 = pk.color();
+                    c.transform.key_color[0] =
+                        static_cast<double>((c32 >> 16) & 0xFF) / 255.0;
+                    c.transform.key_color[1] =
+                        static_cast<double>((c32 >> 8) & 0xFF) / 255.0;
+                    c.transform.key_color[2] =
+                        static_cast<double>(c32 & 0xFF) / 255.0;
+                } else {
+                    c.transform.key_color[0] = 0.0;
+                    c.transform.key_color[1] = 1.0; // 默认纯绿（绿幕惯例）
+                    c.transform.key_color[2] = 0.0;
+                }
+                c.transform.key_min =
+                    pk.has_min() && std::isfinite(pk.min())
+                        ? std::clamp(pk.min(), 0.0, 1.0) : 0.4;
+                c.transform.key_max =
+                    pk.has_max() && std::isfinite(pk.max())
+                        ? std::clamp(pk.max(), 0.0, 1.0) : 0.5;
+                if (c.transform.key_max < c.transform.key_min)
+                    c.transform.key_max = c.transform.key_min;
+                c.transform.key_spill    = pk.spill();
+                c.transform.key_view_mask = pk.view_mask();
+                c.transform.key_invert   = pk.invert();
+            }
+        }
         // ---- Tween 通道（2026-11-05 建立；2026-11-09 v3 打包属性重构）----
         // 升序不变量（TweenEngine 二分定位的前置条件）在加载期统一建立：
         // 稳定排序宽容手工场景/旧数据的乱序关键帧；排序后 validateScene

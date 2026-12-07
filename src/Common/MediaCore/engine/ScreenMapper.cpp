@@ -82,6 +82,18 @@ static void buildDrawItemsForScreen(const Scene& scene, const EvalResult& eval,
         for (int i = 0; i < 3; ++i)
             di.rgb_gain[i] = judge.rgb_gain[i] * scr.rgb_gain[i] * bright;
         di.gamma    = judge.gamma * scr.gamma;
+        // 抠像（2026-12-06 片段级）：静态 Transform 直传（不参与 tween）。
+        // 读端已钳制，此处防御性再钳一遍（trust boundary 收口同色增益）。
+        if (judge.keyActive()) {
+            di.key_mode = std::clamp(judge.key_mode, 1, 2);
+            for (int i = 0; i < 3; ++i)
+                di.key_color[i] = std::clamp(judge.key_color[i], 0.0, 1.0);
+            di.key_min = std::clamp(judge.key_min, 0.0, 1.0);
+            di.key_max = std::clamp(judge.key_max, di.key_min, 1.0);
+            di.key_spill    = judge.key_spill;
+            di.key_view_mask = judge.key_view_mask;
+            di.key_invert   = judge.key_invert;
+        }
         di.z        = judge.z;
         // 锚点 + 四角位移透传（2026-11-09；corner 全 0 时渲染端走原快速路径）
         di.anchor   = judge.anchor;

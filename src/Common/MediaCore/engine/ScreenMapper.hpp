@@ -225,6 +225,19 @@ struct DrawItem {
     double rgb_gain[3] = {1.0, 1.0, 1.0}; ///< R/G/B 线性增益
     double gamma       = 1.0;             ///< 伽马指数（1.0=不校正）
 
+    // ---- 抠像（2026-12-06，片段级 key → alpha）---------------------------
+    // 采样色与目标色的距离 ≤ min 全透、≥ max 全不透、之间线性羽化；
+    // mode=1 全 RGB 距离（/√3 归一）、2=归一化色度距离（(r,g,b)/sum，
+    // 亮度无关）。key 在原始采样色上判据（增益前——目标色按素材原色
+    // 取）。全关（mode=0）时渲染端零开销直通（历史行为逐位一致）。
+    int    key_mode = 0;                    ///< 0=关 1=选择性 2=色度
+    double key_color[3] = {0.0, 1.0, 0.0};  ///< 目标色 [0,1]
+    double key_min = 0.4;                   ///< 内圈阈值
+    double key_max = 0.5;                   ///< 外圈阈值（min..max 羽化）
+    bool   key_spill = false;               ///< 溢色抑制（仅色度模式）
+    bool   key_view_mask = false;           ///< 遮罩预览（白 × key alpha）
+    bool   key_invert = false;              ///< 反选（保留目标色、抠掉其余）
+
     // ---- 旋转渲染路径（ScreenMapper 提供几何，SoftRenderer 按帧尺寸合成）----
     // affine=false：轴对齐快速路径——x/y/w/h 即目标矩形，按 (px-左上)×比例
     //   直接采样（与历史实现逐像素一致，rotation 必为 0）；

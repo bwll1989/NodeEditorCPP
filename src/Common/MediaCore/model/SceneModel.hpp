@@ -117,6 +117,25 @@ struct Transform {
     // 偏离 1.0 时才切 pow 路径（默认逐位退化）。
     double gamma = 1.0;
 
+    // ---- 抠像（2026-12-06，片段级 key → alpha，WATCHOUT 对标）----------
+    // key 产生 alpha：采样色与目标色的距离 ≤ min 全透、≥ max 全不透、
+    // 之间线性羽化。距离口径随 mode：1=选择性抠色（全 RGB 空间欧氏距离
+    // /√3 归一到 [0,1]——黑底/纯色底通用）；2=色度抠像（色度平面距离，
+    // 亮度无关——抗光照不均的绿幕/蓝幕）。静态属性（非 tween；目标色/
+    // 阈值是"选区"语义，打关键帧动画无意义）。
+    // 全关（mode=0）= 历史行为逐位不变（渲染端快速路径判定）。
+    int32_t key_mode = 0;                 ///< 0=关 1=选择性 2=色度
+    double key_color[3] = {0.0, 1.0, 0.0}; ///< 目标色 [0,1]（默认纯绿——绿幕惯例）
+    double key_min = 0.4;                 ///< 内圈阈值（≤min 全透）
+    double key_max = 0.5;                 ///< 外圈阈值（≥max 全不透；羽化带）
+    bool key_spill = false;      ///< 溢色抑制（仅色度模式：目标色度方向分量去除）
+    bool key_view_mask = false;  ///< 遮罩预览（输出白 × key alpha，调阈值用）
+    bool key_invert = false;     ///< 反选（2026-12-06）：选区翻转——保留目标色
+                                 ///  近邻、抠除其余（kf → 1-kf，羽化带同步反向）
+
+    /// 抠像启用（渲染端快速路径判定；mode 非 0 即启用——非法值读端已钳）
+    bool keyActive() const noexcept { return key_mode != 0; }
+
     /// 锚点局部比例（u/v ∈ {0,0.5,1}，画布域锚点 = (x+u·w, y+v·h)）。
     /// \param a 锚点索引 [0,4]（越界取 0=中心——数据损坏安全兜底）
     /// \return 通过 out 返回 (u, v)
@@ -201,7 +220,12 @@ inline bool operator==(const Transform& a, const Transform& b) {
                       std::begin(b.crop)) &&
            std::equal(std::begin(a.rgb_gain), std::end(a.rgb_gain),
                       std::begin(b.rgb_gain)) &&
-           a.gamma == b.gamma;
+           a.gamma == b.gamma && a.key_mode == b.key_mode &&
+           std::equal(std::begin(a.key_color), std::end(a.key_color),
+                      std::begin(b.key_color)) &&
+           a.key_min == b.key_min && a.key_max == b.key_max &&
+           a.key_spill == b.key_spill && a.key_view_mask == b.key_view_mask &&
+           a.key_invert == b.key_invert;
 }
 
 // ---------------------------------------------------------------------------

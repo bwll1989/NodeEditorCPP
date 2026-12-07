@@ -1515,7 +1515,7 @@ Erreur : %2</translation>
         <source>重启打开失败：无法启动新进程</source>
         <translation>Échec de la réouverture : impossible de démarrer un nouveau processus</translation>
     </message>
-</context>
+<message><source>%1</source><translation>%1</translation></message></context>
 <context>
     <name>MediaLibrary</name>
     <message>
@@ -11576,7 +11576,7 @@ sur une machine multi-cartes, si les afficheurs ne reçoivent pas le flux, indiq
         <source>动画</source>
         <translation>Animation</translation>
     </message>
-</context>
+<message><source>效果</source><translation>Effets</translation></message></context>
 <context>
     <name>ms::SceneCanvasWidget</name>
     <message>
@@ -12395,7 +12395,9 @@ Non nulle, le cadrage utilise une homographie en perspective (le contenu n'est p
         <source>不透明度 [0,1]（与素材自身 alpha 相乘）；RGB 增益 [0,2]（R/G/B 线性增益，1.0=不变）；Gamma [0.1,4]（1.0=不校正，pow(c,1/γ)）；音频增益 [0,2]（线性，1.0=不衰减，0=静音）——点击标题展开</source>
         <translation>Opacité [0,1] (multipliée par l'alpha du média lui-même) ; gain RVB [0,2] (gain linéaire R/V/B, 1.0 = inchangé) ; gamma [0.1,4] (1.0 = pas de correction, pow(c,1/γ)) ; gain audio [0,2] (linéaire, 1.0 = sans atténuation, 0 = muet) — cliquez sur l'en-tête pour déplier</translation>
     </message>
-</context>
+<message><source>合成（不透明度 / 颜色 / 抠像 / 音频增益）</source><translation>Composition (Opacité / Couleur / Incrustation / Gain audio)</translation></message><message><source>不透明度 [0,1]（与素材自身 alpha 相乘）；RGB 增益 [0,2]（R/G/B 线性增益，1.0=不变）；Gamma [0.1,4]（1.0=不校正，pow(c,1/γ)）；抠像（目标色→alpha，可选反选）；音频增益 [0,2]（线性，1.0=不衰减，0=静音）——点击标题展开</source><translation>Opacité [0,1] (multipliée avec l’alpha du média) ; gain RVB [0,2] (gain linéaire par canal, 1,0 = inchangé) ; gamma [0,1,4] (1,0 = aucune correction, pow(c,1/γ)) ; incrustation (couleur cible → alpha, inversion possible) ; gain audio [0,2] (linéaire, 1,0 = inchangé, 0 = muet) — cliquer le titre pour déplier</translation></message><message><source>关</source><translation>Désactivé</translation></message><message><source>选色</source><translation>Couleur clé</translation></message><message><source>反选</source><translation>Inversé</translation></message><message><source>抠像：与目标色距离 ≤ 容差的像素变透明（容差边缘自动羽化）；
+反选：保留目标色近邻、抠除其余——如目标色取黑色后选反选 = 抠除黑色以外的全部颜色</source><translation>Incrustation : les pixels à une distance ≤ la tolérance de la couleur cible deviennent transparents (bords adoucis automatiquement) ;
+Inversé : conserver les couleurs proches de la cible et supprimer le reste — p. ex. choisir le noir puis Inversé pour tout supprimer sauf le noir</translation></message><message><source>恢复默认抠像（关 + 纯绿目标 + 容差 0.5）——静态属性无动画通道，直接写回静态基准</source><translation>Réinitialiser l’incrustation (Désactivé + cible vert pur + tolérance 0,5) — les propriétés statiques n’ont pas de canal d’animation ; réécrit directement la base statique</translation></message><message><source>目标色：点色块打开取色器（色轮/HSV/Hex/屏幕拾色）——建议拾取背景大面积纯色而非边缘（边缘混色会扩大羽化带）</source><translation>Couleur cible : cliquer la pastille pour ouvrir le sélecteur (roue/TSV/Hex/pipette écran) — choisir une grande zone plate du fond plutôt qu’un bord (les mélanges de bord élargissent la bande de fondu)</translation></message><message><source>选择抠像目标色</source><translation>Choisir la couleur cible de l’incrustation</translation></message><message><source>容差：与目标色的距离 ≤ 容差的像素变透明（默认 0.5）——调大 = 抠除范围扩大；容差边缘 15% 自动羽化，边缘平滑过渡</source><translation>Tolérance : les pixels à une distance ≤ la tolérance de la couleur cible deviennent transparents (défaut 0,5) — plus grand = suppression plus large ; les 15 % extérieurs de la tolérance sont adoucis automatiquement pour des bords lisses</translation></message><message><source>抠像</source><translation>Incrustation</translation></message></context>
 <context>
     <name>showStoreGBxInterface</name>
     <message>

@@ -376,9 +376,11 @@ private:
     /// 一眼确认选中了谁。5b 投影循环与 drawScreen 两绘制路径共用（画布
     /// 双路径并存——只改一处=用户看不到的教训）。上移 16px 错开中央移动
     /// Gizmo；柔和黑影保对比度（取景框无填充、下方是画面内容）；
-    /// 在线=绿 / 离线·未绑定=红（与在线圆点同事实源 display_online_）。
+    /// 在线=绿 / 黑屏=橙 / 离线·未绑定=红（与在线圆点同事实源
+    /// display_online_；黑屏态事实源 display_black_，2026-12-07 三态拆分）。
     void drawCenterName(QPainter& p, const QRectF& box,
-                        const std::string& player_id, bool online) const;
+                        const std::string& player_id, bool online,
+                        bool black = false) const;
 
     // ---- 3D 视口（2026-11-05 画布 3D 化；MS_CANVAS_3D=0 回退 2D）------------
     /// 3D 换算：画布点 p（位于高度 h 平面）→ 控件点。
@@ -490,6 +492,10 @@ private:
     QtTimelineModelAdapter* adapter_ = nullptr; // 模型对外接口（不拥有；下发/同步委托目标）
     /// 显示端在线状态（player_id → TCP 在线；ui_timer_ 200ms 拍自拉刷新）
     std::map<std::string, bool> display_online_;
+    /// 显示端黑屏状态（player_id → 右键"黑屏"镜像；MsRuntimeBridge::
+    /// displayBlack 事实源，200ms 拍对 connected 行逐个查询组装，
+    /// 2026-12-07 名称/圆点三态拆分——已连接再分正常/黑屏两色）
+    std::map<std::string, bool> display_black_;
     /// 上一拍在线显示端集合（connected && enabled 口径）：与当拍对比检出
     /// "新上线"→ 自动追平下发场景（覆盖 display 晚于项目打开上线路径）
     std::set<std::string> last_connected_;

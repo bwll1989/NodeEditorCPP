@@ -23,6 +23,45 @@ EXTRA = {
     ('fr', 'SettingWidget', '浅色'): 'Clair',
     ('fr', 'SettingWidget', '深色'): 'Sombre',
     ('fr', 'SettingWidget', '界面主题，切换后重启生效'): "Thème de l'interface, appliqué après redémarrage",
+    # ---- 抠像/效果区（2026-12-07 简化模型终态 UI 词条）----
+    ('ja', '*', '%1'): '%1',
+    ('fr', '*', '%1'): '%1',
+    ('ja', 'ms::QtTimelineModelAdapter', '效果'): 'エフェクト',
+    ('ja', 'ms::TweenSection', '关'): 'オフ',
+    ('ja', 'ms::TweenSection', '选色'): '選色',
+    ('ja', 'ms::TweenSection', '反选'): '反転',
+    ('ja', 'ms::TweenSection', '抠像'): 'キーイング',
+    ('ja', 'ms::TweenSection', '选择抠像目标色'): 'キーイングのターゲット色を選択',
+    ('ja', 'ms::TweenSection', '合成（不透明度 / 颜色 / 抠像 / 音频增益）'):
+        '合成（不透明度 / カラー / キーイング / 音声ゲイン）',
+    ('ja', 'ms::TweenSection', '不透明度 [0,1]（与素材自身 alpha 相乘）；RGB 增益 [0,2]（R/G/B 线性增益，1.0=不变）；Gamma [0.1,4]（1.0=不校正，pow(c,1/γ)）；抠像（目标色→alpha，可选反选）；音频增益 [0,2]（线性，1.0=不衰减，0=静音）——点击标题展开'):
+        '不透明度 [0,1]（素材自身のアルファと乗算）；RGBゲイン [0,2]（R/G/B 線形ゲイン、1.0=変更なし）；ガンマ [0.1,4]（1.0=補正なし、pow(c,1/γ)）；キーイング（ターゲット色→アルファ、反転対応）；音声ゲイン [0,2]（線形、1.0=減衰なし、0=ミュート）——タイトルをクリックで展開',
+    ('ja', 'ms::TweenSection', '抠像：与目标色距离 ≤ 容差的像素变透明（容差边缘自动羽化）；\n反选：保留目标色近邻、抠除其余——如目标色取黑色后选反选 = 抠除黑色以外的全部颜色'):
+        'キーイング：ターゲット色との距離が許容差以下のピクセルを透明化（縁は自動フェザー）；\n反転：ターゲット色に近い色を残し、それ以外を削除——例：黒をターゲットにして反転を選ぶと黒以外をすべて削除',
+    ('ja', 'ms::TweenSection', '恢复默认抠像（关 + 纯绿目标 + 容差 0.5）——静态属性无动画通道，直接写回静态基准'):
+        'キーイングをデフォルトに戻す（オフ + 純緑ターゲット + 許容差 0.5）——静的属性にアニメーションチャンネルはなく、静的基準に直接書き戻します',
+    ('ja', 'ms::TweenSection', '目标色：点色块打开取色器（色轮/HSV/Hex/屏幕拾色）——建议拾取背景大面积纯色而非边缘（边缘混色会扩大羽化带）'):
+        'ターゲット色：スウォッチをクリックでカラーピッカーを開く（カラーホイール/HSV/Hex/画面スポイト）——縁ではなく背景の広い平坦な領域を拾うことを推奨（縁の混色はフェザー帯を広げます）',
+    ('ja', 'ms::TweenSection', '容差：与目标色的距离 ≤ 容差的像素变透明（默认 0.5）——调大 = 抠除范围扩大；容差边缘 15% 自动羽化，边缘平滑过渡'):
+        '許容差：ターゲット色との距離が許容差以下のピクセルが透明になります（既定 0.5）——大きくすると削除範囲が広がります；許容差の外側 15% は自動フェザーで滑らかな縁になります',
+    ('fr', 'ms::QtTimelineModelAdapter', '效果'): 'Effets',
+    ('fr', 'ms::TweenSection', '关'): 'Désactivé',
+    ('fr', 'ms::TweenSection', '选色'): 'Couleur clé',
+    ('fr', 'ms::TweenSection', '反选'): 'Inversé',
+    ('fr', 'ms::TweenSection', '抠像'): 'Incrustation',
+    ('fr', 'ms::TweenSection', '选择抠像目标色'): 'Choisir la couleur cible de l\u2019incrustation',
+    ('fr', 'ms::TweenSection', '合成（不透明度 / 颜色 / 抠像 / 音频增益）'):
+        'Composition (Opacité / Couleur / Incrustation / Gain audio)',
+    ('fr', 'ms::TweenSection', '不透明度 [0,1]（与素材自身 alpha 相乘）；RGB 增益 [0,2]（R/G/B 线性增益，1.0=不变）；Gamma [0.1,4]（1.0=不校正，pow(c,1/γ)）；抠像（目标色→alpha，可选反选）；音频增益 [0,2]（线性，1.0=不衰减，0=静音）——点击标题展开'):
+        'Opacité [0,1] (multipliée avec l\u2019alpha du média) ; gain RVB [0,2] (gain linéaire par canal, 1,0 = inchangé) ; gamma [0,1,4] (1,0 = aucune correction, pow(c,1/γ)) ; incrustation (couleur cible → alpha, inversion possible) ; gain audio [0,2] (linéaire, 1,0 = inchangé, 0 = muet) — cliquer le titre pour déplier',
+    ('fr', 'ms::TweenSection', '抠像：与目标色距离 ≤ 容差的像素变透明（容差边缘自动羽化）；\n反选：保留目标色近邻、抠除其余——如目标色取黑色后选反选 = 抠除黑色以外的全部颜色'):
+        'Incrustation : les pixels à une distance ≤ la tolérance de la couleur cible deviennent transparents (bords adoucis automatiquement) ;\nInversé : conserver les couleurs proches de la cible et supprimer le reste — p. ex. choisir le noir puis Inversé pour tout supprimer sauf le noir',
+    ('fr', 'ms::TweenSection', '恢复默认抠像（关 + 纯绿目标 + 容差 0.5）——静态属性无动画通道，直接写回静态基准'):
+        'Réinitialiser l\u2019incrustation (Désactivé + cible vert pur + tolérance 0,5) — les propriétés statiques n\u2019ont pas de canal d\u2019animation ; réécrit directement la base statique',
+    ('fr', 'ms::TweenSection', '目标色：点色块打开取色器（色轮/HSV/Hex/屏幕拾色）——建议拾取背景大面积纯色而非边缘（边缘混色会扩大羽化带）'):
+        'Couleur cible : cliquer la pastille pour ouvrir le sélecteur (roue/TSV/Hex/pipette écran) — choisir une grande zone plate du fond plutôt qu\u2019un bord (les mélanges de bord élargissent la bande de fondu)',
+    ('fr', 'ms::TweenSection', '容差：与目标色的距离 ≤ 容差的像素变透明（默认 0.5）——调大 = 抠除范围扩大；容差边缘 15% 自动羽化，边缘平滑过渡'):
+        'Tolérance : les pixels à une distance ≤ la tolérance de la couleur cible deviennent transparents (défaut 0,5) — plus grand = suppression plus large ; les 15 % extérieurs de la tolérance sont adoucis automatiquement pour des bords lisses',
 }
 
 def lookup(lang, ctx, src):
