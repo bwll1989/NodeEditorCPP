@@ -84,9 +84,14 @@ public:
     ///（2026-11-13 彻底解耦铁律），向心 Catmull-Rom 算法在 SendScheduler.cpp
     /// 内逐位同源复刻 src/Clips/Curve/CurvePath.cpp，改动两侧须同步）。
     /// points 空 = 默认曲线（fromJson → resetToDefault 同语义）。
+    /// 【2026-12-07 三维分化】dim：曲线输出维度（1=Curve1D 函数
+    /// y=f(progress) Fritsch-Carlson 单调插值，输出单值注入 $value；
+    /// 2=Curve2D XY 平面（z 恒 0）注入 $x/$y；3=Curve3D 三维轨迹现状）。
+    /// 三型数据同格式存储（points/closed/messages），仅求值投影不同。
     struct CurveSeq {
         std::int64_t start_us = 0;
         std::int64_t end_us   = 0;
+        int dim = 3;                              ///< 输出维度 1/2/3
         std::vector<std::array<float, 3>> points; ///< 控制点 [x,y,z]
         bool closed = false;                      ///< 闭合曲线
         std::vector<MappingEntry> entries;        ///< OSC 消息（$x/$y/$z 注入）
@@ -158,8 +163,22 @@ private:
         };
         std::vector<Compiled> compiled; ///< 与 seq.entries 下标对齐
     };
-    /// Curve 运行态：弧长样本表（快照采纳时从控制点一次性构建——算法复刻
-    /// CurvePath::rebuildSamples；worker 私有，非播放拍零开销）
+
+public:
+    /// Curve 运行态之单调插值切线表（复刻 CurvesNode/Core/Curve1DCore.cpp 的
+    /// MonoCurve：Fritsch–Carlson 限幅 Hermite——y=f(progress) 函数
+    /// 语义，严格单调不过冲；xs/ys/ms 三表等长）。改动两侧须同步。
+    /// 【2026-12-07 public 化】SendScheduler.cpp 匿名命名空间算法辅助函数
+    ///（buildCurveMono/curveMonoEval）签名直接引用本类型——嵌套 private
+    /// 拒绝 free 函数签名（C2248）；纯值载体公开不暴露可变运行态。
+    struct CurveMono {
+        /// 1D 单调插值切线表
+        std::vector<double> xs;   ///< 节点 X（升序，=进度 0~1 域）
+        std::vector<double> ys;   ///< 节点 Y（输出值）
+        std::vector<double> ms;   ///< 节点切线 dy/dx（Fritsch-Carlson 限幅后）
+    };
+
+private:
     struct CurveRun {
         std::int64_t last_frame = -1;        ///< 同 MappingRun 去重/复位语义
         std::vector<std::array<float, 3>> sample_pos; ///< 弧长样本位置
@@ -168,6 +187,9 @@ private:
         /// 【审计 PERF-1b】与 MappingRun::Compiled 同构（CurveSeq.entries
         /// 对齐；表达式空=List [x,y,z] 的条目不占编译——ok=false 直通）
         std::vector<MappingRun::Compiled> compiled;
+        /// 【三维分化 2026-12-07】dim==1 专用：单调插值切线表（快照采纳期
+        /// 一次构建；dim≠1 时空置不用——弧长样本表同样只服务 dim 2/3）
+        CurveMono mono;
     };
     /// DMX 视频解码器（ArtnetClipModel 解码栈移植；按绝对路径缓存跨快照
     /// 复用——懒打开/校验/定位解码/提取，全部 worker 线程私有状态）

@@ -233,6 +233,107 @@ std::vector<CurvePt> defaultCurvePoints() {
 
 } // namespace
 
+// ---------------------------------------------------------------------------
+// 1D 函数曲线（Curve1D 专用，2026-12-07 三维分化）：单调三次插值
+// （Fritsch–Carlson）逐位同源复刻 src/Nodes/CurvesNode/Core/Curve1DCore.cpp
+//（节点体系权威版；Clips/Curve1D 插件持同源副本）。与参数化 Catmull-Rom
+// 的本质差异：以 X 为参数轴（曲线即 y=f(progress)），关键点间严格单调、
+// 不过冲、不回弯（Catmull-Rom 的 X 分量在长短段相邻时会过冲回弯成"钩子"，
+// 不适合包络）。端点外 hold 端值。主程序禁含插件/节点目录源码（铁律），
+// 故本地复刻——**改动两侧须同步**（哨兵 tools/audit/check_curve_copies.py
+// 锚定特征；数值语义：float 控制点 → double 求值）。
+// ---------------------------------------------------------------------------
+namespace {
+
+/// 单调三次插值切线表（Curve1DCore::buildMonoCurve 逐位同源）。
+/// 输入点按 X 升序重排（normalizeCurve1D 语义兜底——X 重合段记 0 斜率）。
+void buildCurveMono(std::vector<CurvePt> points,
+                    PlaybackSendScheduler::CurveMono& out) {
+    std::sort(points.begin(), points.end(),
+              [](const CurvePt& a, const CurvePt& b) { return a[0] < b[0]; });
+    const int n = static_cast<int>(points.size());
+    out.xs.clear(); out.ys.clear(); out.ms.clear();
+    if (n == 0) return;
+    out.xs.reserve(n); out.ys.reserve(n); out.ms.resize(n);
+    for (const CurvePt& p : points) {
+        out.xs.push_back(double(p[0]));
+        out.ys.push_back(double(p[1]));
+    }
+    if (n == 1) { out.ms.push_back(0.0); return; }
+    // 各段平均斜率（X 重合段记 0 → 垂直跳变）
+    std::vector<double> delta(static_cast<size_t>(std::max(1, n - 1)), 0.0);
+    for (int i = 0; i + 1 < n; ++i) {
+        const double h = out.xs[static_cast<size_t>(i + 1)] -
+                         out.xs[static_cast<size_t>(i)];
+        delta[static_cast<size_t>(i)] =
+            h > 1.0e-9 ? (out.ys[static_cast<size_t>(i + 1)] -
+                          out.ys[static_cast<size_t>(i)]) / h : 0.0;
+    }
+    // 端点切线取最外侧段斜率；内点异号/零斜率 → 水平（局部极值），否则调和平均
+    out.ms[0] = delta.front();
+    out.ms[static_cast<size_t>(n - 1)] = delta[static_cast<size_t>(n - 2)];
+    for (int i = 1; i + 1 < n; ++i) {
+        const double d0 = delta[static_cast<size_t>(i - 1)];
+        const double d1 = delta[static_cast<size_t>(i)];
+        if (d0 * d1 <= 0.0) {
+            out.ms[static_cast<size_t>(i)] = 0.0;
+        } else {
+            const double h0 = out.xs[static_cast<size_t>(i)] -
+                              out.xs[static_cast<size_t>(i - 1)];
+            const double h1 = out.xs[static_cast<size_t>(i + 1)] -
+                              out.xs[static_cast<size_t>(i)];
+            const double w0 = 2.0 * h1 + h0;
+            const double w1 = h1 + 2.0 * h0;
+            out.ms[static_cast<size_t>(i)] =
+                (w0 + w1) / (w0 / d0 + w1 / d1);
+        }
+    }
+    // Fritsch–Carlson 限幅：每段两端切线 |m| ≤ 3|δ|，保证段内单调无过冲
+    for (int i = 0; i + 1 < n; ++i) {
+        const double limit = 3.0 * std::abs(delta[static_cast<size_t>(i)]);
+        out.ms[static_cast<size_t>(i)] =
+            std::clamp(out.ms[static_cast<size_t>(i)], -limit, limit);
+        out.ms[static_cast<size_t>(i + 1)] =
+            std::clamp(out.ms[static_cast<size_t>(i + 1)], -limit, limit);
+    }
+}
+
+/// Hermite 基函数求值（Curve1DCore::monoEval 逐位同源）：首末点之外 hold
+/// 端值；X 重合段取后值（垂直跳变）。
+double curveMonoEval(const PlaybackSendScheduler::CurveMono& c, double x) {
+    const int n = static_cast<int>(c.xs.size());
+    if (n == 0) return 0.0;
+    if (n == 1 || x <= c.xs.front()) return c.ys.front();
+    if (x >= c.xs.back())  return c.ys.back();
+    int lo = 0, hi = n - 1;
+    while (lo + 1 < hi) { // 二分找 xs[lo] <= x < xs[lo+1]
+        const int mid = (lo + hi) / 2;
+        if (c.xs[static_cast<size_t>(mid)] <= x) lo = mid; else hi = mid;
+    }
+    const double h = c.xs[static_cast<size_t>(lo + 1)] -
+                     c.xs[static_cast<size_t>(lo)];
+    if (h <= 1.0e-9) return c.ys[static_cast<size_t>(lo + 1)];
+    const double t = (x - c.xs[static_cast<size_t>(lo)]) / h;
+    const double t2 = t * t;
+    const double t3 = t2 * t;
+    const double h00 = 2.0 * t3 - 3.0 * t2 + 1.0;
+    const double h10 = t3 - 2.0 * t2 + t;
+    const double h01 = -2.0 * t3 + 3.0 * t2;
+    const double h11 = t3 - t2;
+    return h00 * c.ys[static_cast<size_t>(lo)]
+         + h10 * h * c.ms[static_cast<size_t>(lo)]
+         + h01 * c.ys[static_cast<size_t>(lo + 1)]
+         + h11 * h * c.ms[static_cast<size_t>(lo + 1)];
+}
+
+/// Curve1D 默认形状（节点侧 seedDefaultCurve 同款 0→1 线性斜坡——
+/// CurvePath 构造默认是自由曲线点，不合函数语义）。
+std::vector<CurvePt> defaultCurve1DPoints() {
+    return {{0.0f, 0.0f, 0.0f}, {1.0f, 1.0f, 0.0f}};
+}
+
+} // namespace
+
 // ===========================================================================
 // 构造 / 析构
 // ===========================================================================
@@ -604,8 +705,10 @@ void PlaybackSendScheduler::runGuarded() {
     };
 
     // ---- Curve 单帧求值 + 发送（节点侧 CurveClipModel::publishAt +
-    // Mapping 求值链同构）：fraction = 片段内进度 → 弧长样本表二分插值取
-    // 位置 → $percent/$frame/$x/$y/$z 注入 → 表达式空 = List [x,y,z]------
+    // Mapping 求值链同构）：fraction = 片段内进度 → 按维度求值（dim 2/3 =
+    // 弧长样本表二分插值取位置；dim 1 = 单调切线表 y=f(progress)）→ 维度
+    // 化变量注入（3=$x/$y/$z、2=$x/$y、1=$value）→ 表达式空 = List
+    // [x,y,z]/[x,y]/[value]（维度即输出载荷长度）------
     auto emitCurveFrame = [&](const CurveSeq& seq, CurveRun& run,
                               std::int64_t t_us) {
         const std::int64_t frame = QtTimeline::usToFrames(t_us);
@@ -617,14 +720,30 @@ void PlaybackSendScheduler::runGuarded() {
         const double fraction = len > 0 ? double(t_us - st) / double(len) : 0.0;
         const int rel_frame =
             static_cast<int>(QtTimeline::usToFrames(t_us - st));
-        const std::array<double, 3> pos = curvePositionAt(
-            run.sample_pos, run.sample_dist, run.arc_length, fraction);
+        // 维度化求值：1D = f(progress) 单调插值（值域 hold；x/y/z 三元组
+        // 仍按 (progress, value, 0) 填充——dim 1 的 $x/$y 不注入但 List
+        // 载荷直接取分量，语义见下）；2D = 弧长插值（z 恒 0）；3D = 现状
+        std::array<double, 3> pos{0.0, 0.0, 0.0};
+        if (seq.dim == 1) {
+            pos = {fraction, curveMonoEval(run.mono, fraction), 0.0};
+        } else {
+            pos = curvePositionAt(run.sample_pos, run.sample_dist,
+                                  run.arc_length, fraction);
+        }
 
         engine.globalObject().setProperty(QStringLiteral("$percent"), fraction);
         engine.globalObject().setProperty(QStringLiteral("$frame"), rel_frame);
-        engine.globalObject().setProperty(QStringLiteral("$x"), pos[0]);
-        engine.globalObject().setProperty(QStringLiteral("$y"), pos[1]);
-        engine.globalObject().setProperty(QStringLiteral("$z"), pos[2]);
+        if (seq.dim == 1) {
+            // 一维投影：X 轴即进度（0~1），输出 = 曲线在进度处的 Y 单值
+            //（节点体系 Curve1D outData 同语义）——$x/$y/$z 不注入（函数
+            // 语义无自由 x），单值经 $value 取用
+            engine.globalObject().setProperty(QStringLiteral("$value"), pos[1]);
+        } else {
+            engine.globalObject().setProperty(QStringLiteral("$x"), pos[0]);
+            engine.globalObject().setProperty(QStringLiteral("$y"), pos[1]);
+            if (seq.dim == 3)
+                engine.globalObject().setProperty(QStringLiteral("$z"), pos[2]);
+        }
 
         for (size_t ei = 0; ei < seq.entries.size(); ++ei) {
             const auto& e = seq.entries[ei];
@@ -632,9 +751,16 @@ void PlaybackSendScheduler::runGuarded() {
             m.address = e.address;
             const QString trimmed = e.expression.trimmed();
             if (trimmed.isEmpty()) {
-                // 表达式空 = List [x,y,z]（节点侧 publishAt 默认载荷）
+                // 表达式空 = List（维度即载荷：[value]/[x,y]/[x,y,z]——
+                // 节点侧 publishAt 默认载荷同族）
                 m.type  = QStringLiteral("List");
-                m.value = QVariantList{pos[0], pos[1], pos[2]};
+                if (seq.dim == 1) {
+                    m.value = QVariantList{pos[1]};
+                } else if (seq.dim == 2) {
+                    m.value = QVariantList{pos[0], pos[1]};
+                } else {
+                    m.value = QVariantList{pos[0], pos[1], pos[2]};
+                }
             } else {
                 const MappingRun::Compiled* pre =
                     (ei < run.compiled.size()) ? &run.compiled[ei] : nullptr;
@@ -822,14 +948,23 @@ void PlaybackSendScheduler::runGuarded() {
                 }
                 // Curve 样本表（快照采纳时一次构建——worker 私有；空
                 // points = 默认曲线，与模型镜像 fromJson→resetToDefault
-                // 同语义）
+                // 同语义）。【三维分化】dim==1（Curve1D）走单调切线表
+                //（y=f(progress)，无弧长样本表）；2/3 走弧长样本表。
                 for (size_t i = 0; i < nc; ++i) {
                     const auto& seq = current_->curves[i];
                     std::vector<CurvePt> pts = seq.points;
-                    if (pts.empty()) pts = defaultCurvePoints();
-                    buildCurveSamples(pts, seq.closed, cruns[i].sample_pos,
-                                      cruns[i].sample_dist,
-                                      cruns[i].arc_length);
+                    if (pts.empty()) {
+                        pts = (seq.dim == 1) ? defaultCurve1DPoints()
+                                             : defaultCurvePoints();
+                    }
+                    if (seq.dim == 1) {
+                        buildCurveMono(pts, cruns[i].mono);
+                    } else {
+                        buildCurveSamples(pts, seq.closed,
+                                          cruns[i].sample_pos,
+                                          cruns[i].sample_dist,
+                                          cruns[i].arc_length);
+                    }
                 }
                 for (size_t i = 0; i < na; ++i) {
                     const auto& seq = current_->artnets[i];
