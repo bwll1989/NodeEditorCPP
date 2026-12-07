@@ -234,6 +234,16 @@ void WgcIngest::recvLoop() {
                      source_ref_.c_str(), size.Width, size.Height);
         std::fflush(stderr);
 
+        // 【静态保活 2026-12-07】WGC 按内容变化产帧——静态窗口（记事本/
+        // 资源管理器）首帧后 ≈零帧率：MpegTsSender 的停发检测把组播
+        // 停了，display 中途入网/换端永远等不到关键帧 = "预览有
+        // display 无"（repro stderr 实锤：组播启动后立即"源停帧，
+        // 组播停发"循环）。以 1fps 重发最后已呈帧（相同内容编码开销
+        // ≈0，pts 单调递增不破时基）。
+        LiveFramePtr last_frame;          ///< 最后已呈帧快照（保活重发源）
+        std::int64_t  last_present_us = 0; ///< 上次呈帧时刻（aligned 域）
+        constexpr std::int64_t kStaticRepublishUs = 1'000'000; // 1 fps
+
         // ---- 拉帧循环（TryGetNextFrame 轮询；帧池容量 2 保新帧；
         //      单帧异常不终结会话——继续轮询）----
         while (running_.load(std::memory_order_acquire) &&
@@ -242,6 +252,17 @@ void WgcIngest::recvLoop() {
             try {
                 auto frame = pool.TryGetNextFrame();
                 if (!frame) { // 无新帧（winrt 投影引用类型判空）
+                    // 静态保活：超 1s 无新帧 → 重发最后已呈帧（浅拷贝
+                    // + 新 pts——Feed 不可变语义 + sender muxer 需单调
+                    // 时基；LiveFramePtr 出手后只读，必须副本）
+                    const std::int64_t now_us = processAlignedNowUs();
+                    if (last_frame != nullptr &&
+                        now_us - last_present_us >= kStaticRepublishUs) {
+                        auto repeat = std::make_shared<LiveFrame>(*last_frame);
+                        repeat->pts_us = now_us + schedule_delay_us_;
+                        last_present_us = now_us;
+                        presentFrame(std::move(repeat));
+                    }
                     Sleep(kPollIntervalMs);
                     continue;
                 }
@@ -272,6 +293,8 @@ void WgcIngest::recvLoop() {
                 continue;
             }
             if (f == nullptr) continue; // 预算已在 read() 内打戳（可变处）
+            last_frame     = f;         // 保活快照（shared_ptr 共享，零拷贝）
+            last_present_us = processAlignedNowUs();
             // 【2026-11-25 帧率取证】采集端帧率（5s 一条）——链路瓶颈段
             // 定位第一环：WGC 帧池按内容变化产帧，动态内容应 30-60fps。
             {
