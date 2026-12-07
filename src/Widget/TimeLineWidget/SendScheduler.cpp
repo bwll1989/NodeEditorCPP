@@ -462,13 +462,50 @@ void PlaybackSendScheduler::runGuarded() {
         perf_eval_ns += perf_timer.nsecsElapsed() - t0;
         return r;
     };
-    auto evalEntry = [&](const MappingEntry& e, OSCMessage& m) {
+
+    // ---- 表达式预编译（审计 PERF-1b）：快照采纳时把每条非空表达式一次
+    // 编译成 function(){ with(Math) { return (expr); } }，每帧只 call——
+    // 消除「同文逐帧 parse+compile」。编译形态与运行期 with(Math) 语义
+    // 一致（Math 属性被 with 供入作用域，globalObject 的 $percent/$frame/
+    // $x.. 不被遮蔽）。编译失败/字符串直发/空表达式 = ok=false，运行期走
+    // engine.evaluate 原路径（行为与旧实现逐位一致，含错误语义）。
+    // QJSValue 绑定 worker 私有 engine；缓存存 MappingRun/CurveRun 内随
+    // 快照换血 assign 重建——严禁跨 engine 存活（审计点名生命周期雷）。
+    auto compileEntry = [&](const MappingEntry& e,
+                            MappingRun::Compiled& c) {
+        const QString trimmed = e.expression.trimmed();
+        if (trimmed.isEmpty()) return;                 // Curve 空=List 直发
+        if (e.type == QLatin1String("String")) return; // 原文直发不编译
+        const QString body = trimmed.startsWith(QLatin1Char('['))
+                                 ? trimmed             // 列表：trim 同旧
+                                 : e.expression;       // 标量：未 trim 同旧
+        const QJSValue fn = engine.evaluate(
+            QStringLiteral("(function() { with(Math) { return (%1); } })")
+                .arg(body));
+        c.ok = fn.isCallable();
+        if (c.ok) c.fn = fn;
+    };
+    // pre = 该条目预编译函数（快照采纳时建；空/编译失败 → evaluate 路径）
+    auto jsEvalCompiled = [&](const MappingRun::Compiled* pre,
+                              const QString& fallback_code) -> QJSValue {
+        if (pre && pre->ok) {
+            ++perf_evals;
+            const qint64 t0 = perf_timer.nsecsElapsed();
+            QJSValue r = pre->fn.call();
+            perf_eval_ns += perf_timer.nsecsElapsed() - t0;
+            return r;
+        }
+        return jsEval(fallback_code);
+    };
+    auto evalEntry = [&](const MappingEntry& e,
+                         const MappingRun::Compiled* pre,
+                         OSCMessage& m) {
         const QString trimmed = e.expression.trimmed();
         if (trimmed.startsWith(QLatin1Char('['))) {
             // 列表：with(Math) 求值（报错/非数组回退 JSON 直解→空列表）
             m.type  = QStringLiteral("List");
-            const QJSValue result = jsEval(
-                QStringLiteral("with(Math) { (%1) }").arg(trimmed));
+            const QJSValue result = jsEvalCompiled(
+                pre, QStringLiteral("with(Math) { (%1) }").arg(trimmed));
             QVariantList list;
             if (!result.isError() && result.isArray()) {
                 const int n =
@@ -487,13 +524,13 @@ void PlaybackSendScheduler::runGuarded() {
             }
             m.value = list;
         } else if (e.type == QLatin1String("Int")) {
-            const QJSValue r = jsEval(
-                QStringLiteral("with(Math) { %1 }").arg(e.expression));
+            const QJSValue r = jsEvalCompiled(
+                pre, QStringLiteral("with(Math) { %1 }").arg(e.expression));
             m.type  = QStringLiteral("Int");
             m.value = r.isError() ? 0 : r.toInt();
         } else if (e.type == QLatin1String("Float")) {
-            const QJSValue r = jsEval(
-                QStringLiteral("with(Math) { %1 }").arg(e.expression));
+            const QJSValue r = jsEvalCompiled(
+                pre, QStringLiteral("with(Math) { %1 }").arg(e.expression));
             m.type  = QStringLiteral("Float");
             m.value = r.isError() ? 0.0 : r.toNumber();
         } else {
@@ -519,10 +556,15 @@ void PlaybackSendScheduler::runGuarded() {
         engine.globalObject().setProperty(QStringLiteral("$percent"), percent);
         engine.globalObject().setProperty(QStringLiteral("$frame"), rel_frame);
 
-        for (const auto& e : seq.entries) {
+        for (size_t ei = 0; ei < seq.entries.size(); ++ei) {
+            const auto& e = seq.entries[ei];
             OSCMessage m;
             m.address = e.address;
-            evalEntry(e, m);
+            // PERF-1b：下标对齐的预编译函数（compiled 与 entries 同长——
+            // 快照采纳时对齐构建；不等长防御一律走 evaluate 路径）
+            const MappingRun::Compiled* pre =
+                (ei < run.compiled.size()) ? &run.compiled[ei] : nullptr;
+            evalEntry(e, pre, m);
             StatusContainer::instance()->parseOSC(m);
         }
     };
@@ -550,7 +592,8 @@ void PlaybackSendScheduler::runGuarded() {
         engine.globalObject().setProperty(QStringLiteral("$y"), pos[1]);
         engine.globalObject().setProperty(QStringLiteral("$z"), pos[2]);
 
-        for (const auto& e : seq.entries) {
+        for (size_t ei = 0; ei < seq.entries.size(); ++ei) {
+            const auto& e = seq.entries[ei];
             OSCMessage m;
             m.address = e.address;
             const QString trimmed = e.expression.trimmed();
@@ -559,7 +602,9 @@ void PlaybackSendScheduler::runGuarded() {
                 m.type  = QStringLiteral("List");
                 m.value = QVariantList{pos[0], pos[1], pos[2]};
             } else {
-                evalEntry(e, m);
+                const MappingRun::Compiled* pre =
+                    (ei < run.compiled.size()) ? &run.compiled[ei] : nullptr;
+                evalEntry(e, pre, m);
             }
             StatusContainer::instance()->parseOSC(m);
         }
@@ -724,6 +769,23 @@ void PlaybackSendScheduler::runGuarded() {
             aruns.assign(na, ArtnetRun{});
             cruns.assign(nc, CurveRun{});
             if (current_) {
+                // 【审计 PERF-1b】表达式预编译（快照采纳时一次编译成
+                // function，每帧 call——与 entries 下标对齐；QJSValue 绑
+                // 定 worker 私有 engine，随 mruns/cruns assign 换血重建）
+                for (size_t i = 0; i < nm; ++i) {
+                    const auto& es = current_->mappings[i].entries;
+                    auto& comp = mruns[i].compiled;
+                    comp.assign(es.size(), {});
+                    for (size_t j = 0; j < comp.size(); ++j)
+                        compileEntry(es[j], comp[j]);
+                }
+                for (size_t i = 0; i < nc; ++i) {
+                    const auto& es = current_->curves[i].entries;
+                    auto& comp = cruns[i].compiled;
+                    comp.assign(es.size(), {});
+                    for (size_t j = 0; j < comp.size(); ++j)
+                        compileEntry(es[j], comp[j]);
+                }
                 // Curve 样本表（快照采纳时一次构建——worker 私有；空
                 // points = 默认曲线，与模型镜像 fromJson→resetToDefault
                 // 同语义）

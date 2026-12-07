@@ -53,6 +53,7 @@
 #include <vector>
 
 #include <QString>
+#include <QJSValue>
 
 extern "C" {
 #include <libavformat/avformat.h>
@@ -147,6 +148,15 @@ private:
     struct MappingRun {
         std::int64_t last_frame = -1; ///< 上次已发绝对帧号（usToFrames 域；
                                       ///  -1 = 未初始化只发当前帧；出区间复位）
+        /// 【审计 PERF-1b】快照采纳时预编译的求值函数（与快照同生共死：
+        /// QJSValue 绑定 worker 私有 QJSEngine，快照换血随 assign 重建，
+        /// 严禁跨 engine/跨快照存活）。ok=false（编译失败/字符串直发型）
+        /// 运行期走 engine.evaluate 原路径——行为与旧实现逐位一致。
+        struct Compiled {
+            bool ok = false;
+            QJSValue fn; ///< function(){ with(Math) { return (expr); } }
+        };
+        std::vector<Compiled> compiled; ///< 与 seq.entries 下标对齐
     };
     /// Curve 运行态：弧长样本表（快照采纳时从控制点一次性构建——算法复刻
     /// CurvePath::rebuildSamples；worker 私有，非播放拍零开销）
@@ -155,6 +165,9 @@ private:
         std::vector<std::array<float, 3>> sample_pos; ///< 弧长样本位置
         std::vector<double> sample_dist;     ///< 累积弧长（与 sample_pos 等长）
         double arc_length = 0.0;             ///< 总弧长（= sample_dist.back()）
+        /// 【审计 PERF-1b】与 MappingRun::Compiled 同构（CurveSeq.entries
+        /// 对齐；表达式空=List [x,y,z] 的条目不占编译——ok=false 直通）
+        std::vector<MappingRun::Compiled> compiled;
     };
     /// DMX 视频解码器（ArtnetClipModel 解码栈移植；按绝对路径缓存跨快照
     /// 复用——懒打开/校验/定位解码/提取，全部 worker 线程私有状态）
