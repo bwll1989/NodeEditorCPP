@@ -23,6 +23,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
+#include <unordered_set>
 
 #include "clock/ClockProvider.hpp"
 #include "live/LiveHub.hpp" // Live 分发归一化（display 收 Hub 再发布流）
@@ -1124,8 +1125,31 @@ void EditorRuntime::backfillAssetChecksums(const Scene& snap) {
 void prepareLiveForDisplay(Scene& snap) {
     LiveHub& hub = LiveHub::instance();
     if (!hub.enabled()) return;
+
+    // 【2026-12-07 片段驱动采集】先收集有片段引用的素材：孤儿 Live 素材
+    // （历史删除片段后残留、live_enabled 可能仍为 true）不再随下发自启
+    // 采集/组播。实锤：test3.flow 存 6 个 live 素材（live-1/3/4/5/6 共
+    // 5 个启用态、零 clip 引用，live-1 与 live-3 还是同一个 USB 摄像头）
+    // ——打开旧文件自动下发即 5 路采集+5 路编码齐开，同物理摄像头被
+    // 多次打开设备争用帧率塌方，新加 camera 源卡成幻灯片；新工程素材
+    // 表单元素独占设备反而流畅。重新绑定片段（UI 添加 live clip）后
+    // 引用恢复，下次下发自然重启采集。
+    std::unordered_set<std::string> referenced;
+    for (const auto& tr : snap.timeline.tracks)
+        for (const auto& c : tr.clips)
+            if (!c.asset_id.empty()) referenced.insert(c.asset_id);
+
     for (auto& a : snap.assets) {
         if (a.kind != AssetKind::Live) continue;
+        if (referenced.find(a.id) == referenced.end()) {
+            // 孤儿素材：以"未启用"态过一遍 ensureAsset——复用启用闸的
+            // 拆装路径（幂等）：Hub 里残留的收端/组播（上一会话启用过、
+            // 或刚删片段）被停净，Feed 占位保留。不直接改权威字段。
+            Asset orphan = a;
+            orphan.live_enabled = false;
+            hub.ensureAsset(orphan);
+            continue;
+        }
         // 【2026-11-23 必须同步 + 组播恒启用】下发前对快照归一化（权威
         // 场景不动，编辑端预览/.show 持久化仍按原始值；下次 UI applyTo
         // 会把权威值也写对）：
