@@ -68,12 +68,8 @@ std::int64_t ClockProvider::alignedNowUs() const noexcept {
 }
 
 // ---------------------------------------------------------------------------
-// 原始墙钟（诊断用：与 alignedNow 的差值应约等于 -offset + 漂移）
-// ---------------------------------------------------------------------------
-std::int64_t ClockProvider::wallNowUs() const noexcept {
-    return wallNowRawUs();
-}
-
+// 【审计 RED-6】wallNowUs 已删——全工程零调用（诊断对比可用
+// wallNowRawUs 静态内部或调试器直查）。
 // ---------------------------------------------------------------------------
 // 进程级权威对齐时钟（帧同步戳域）
 //   * authoritative_：PlayerRuntime 构造时注册（持有 SNTP offset 的实例）；

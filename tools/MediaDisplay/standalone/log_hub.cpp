@@ -342,10 +342,6 @@ void snapshot(std::uint64_t since, std::vector<Line>& out,
     dropped = st.dropped;
 }
 
-std::uint64_t lastSeq() {
-    auto& st = state();
-    std::lock_guard<std::mutex> lk(st.mtx);
-    return st.last_seq;
-}
+// 【审计 RED-6】lastSeq 已删——全工程零调用（snapshot 已含 last_seq）。
 
 }  // namespace media_api::log_hub

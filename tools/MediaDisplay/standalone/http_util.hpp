@@ -27,9 +27,7 @@ bool read_file(const std::string& path, std::string& out);
 /** 按扩展名猜 MIME（web 静态资源白名单，兜底 octet-stream）。 */
 std::string mime_for(const std::string& path);
 
-/** 字节数人性化（"12.3 MB"，库列表展示用）。 */
-std::string format_size(long long bytes);
-
+// 【审计 RED-6】format_size 声明已删——零调用（cpp 侧同步）。
 /** 读完整个请求体（Content-Length 小请求；大文件上传走流式，不经此）。 */
 std::string read_body(Poco::Net::HTTPServerRequest& req);
 

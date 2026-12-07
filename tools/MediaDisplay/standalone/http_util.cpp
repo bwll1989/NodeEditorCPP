@@ -73,23 +73,7 @@ std::string mime_for(const std::string& path) {
     return "application/octet-stream";
 }
 
-std::string format_size(long long bytes) {
-    const char* units[] = {"B", "KB", "MB", "GB"};
-    double v = static_cast<double>(bytes);
-    int u = 0;
-    while (v >= 1024.0 && u < 3) {
-        v /= 1024.0;
-        ++u;
-    }
-    char buf[64];
-    if (u == 0) {
-        std::snprintf(buf, sizeof(buf), "%lld %s", static_cast<long long>(bytes), units[u]);
-    } else {
-        std::snprintf(buf, sizeof(buf), "%.1f %s", v, units[u]);
-    }
-    return buf;
-}
-
+// 【审计 RED-6】format_size 已删——全工程零调用。
 std::string read_body(Poco::Net::HTTPServerRequest& req) {
     std::stringstream ss;
     Poco::StreamCopier::copyStream(req.stream(), ss);

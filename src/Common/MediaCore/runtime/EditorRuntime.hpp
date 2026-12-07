@@ -231,25 +231,14 @@ public:
     std::map<std::string, AssetSyncView> assetSyncSnapshot() const;
     /// 在线显示端数（状态栏摘要）
     std::size_t displays_online() const { return displays_.connected_count(); }
-    /// 全量场景重发到全部在线显示端（新项目加载后调用——场景 id/画布
-    /// 变更不可增量，走 MsgScene 整体切换）。\return 送达的显示端数
-    std::size_t resendSceneToDisplays();
+    // 【审计 RED-4】resendSceneToDisplays 已删——全工程零调用（如需"新
+    // 项目加载后全量重发"，从 git 历史寻回后挂上调用点再启用）。
 
     // ---- 状态观测 -----------------------------------------------------------
 
-    /// 单个 Player 的观测快照（status 面板 / 测试断言）
-    struct PlayerView {
-        std::string  player_id;
-        std::uint64_t conn_id = 0;       ///< TCP 连接号（0 = 已断开）
-        bool         has_udp = false;    ///< UDP 地址是否已知
-        bool         offline = false;    ///< 心跳超时标记（§7.1③）
-        PlayState    state = PlayState::Idle;   ///< 最近上报的播放状态
-        std::int64_t session_time_us = 0;///< 最近上报的播放头
-        std::int64_t delta_us = 0;       ///< 最近上报的纠偏偏差
-        std::uint32_t frame_index = 0;   ///< 最近上报的帧号
-        std::uint64_t reports = 0;       ///< 累计收到上报帧数
-        std::uint32_t reconnects = 0;    ///< 累计重连次数（Editor 观测）
-    };
+    // 【审计 RED-4】PlayerView/playerView/player_ids 已删——全工程零调用
+    //（形似 standalone REST 预留查询面，但 standalone_api 未暴露；需要时
+    // 从 git 历史寻回）。
 
     /// Editor 侧会话状态
     PlayState   state() const;             ///< 当前播放状态（Idle/Playing/Paused）
@@ -261,14 +250,8 @@ public:
     std::size_t  registered_count() const; ///< 已注册 Player 数
     std::size_t  offline_count() const;    ///< 心跳超时的在线 Player 数（诊断）
 
-    /// 按 player_id 查询观测快照（不存在返回 false）
-    bool playerView(const std::string& player_id, PlayerView& out) const;
-
     /// 当前权威场景版本（空 = 无场景；status 面板 / 补丁测试断言用）
     std::string scene_version() const;
-
-    /// 全部已注册 player_id（观测表 UI 遍历用；含已断开条目）
-    std::vector<std::string> player_ids() const;
 
 private:
     // ---- 网络回调（recv 线程上下文）----------------------------------------

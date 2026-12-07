@@ -95,9 +95,7 @@ public:
     /// \return false = 连接不存在或已断开
     bool close(std::uint64_t conn_id);
 
-    // ---- 连接管理 / 元数据 ----
-    std::size_t connection_count() const;
-
+    // 【审计 RED-6】connection_count 声明已删——零调用（cpp 侧同步）。
     /// 按 player_id 查连接（0 = 不存在/未注册）
     std::uint64_t find_by_player_id(const std::string& player_id) const;
 

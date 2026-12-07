@@ -406,17 +406,8 @@ std::size_t ControlServer::broadcast(const ms_proto::Envelope& env) {
     return sent_ok;
 }
 
-// ---------------------------------------------------------------------------
-// 连接元数据
-// ---------------------------------------------------------------------------
-std::size_t ControlServer::connection_count() const {
-    std::size_t n = 0;
-    std::lock_guard<std::mutex> lock(conn_mutex_);
-    for (const auto& [id, conn] : conns_)
-        if (conn->alive.load()) ++n;
-    return n;
-}
-
+// 【审计 RED-6】connection_count 已删——全工程零调用（如需连接计数
+// 摘要，从 git 历史寻回）。
 std::uint64_t ControlServer::find_by_player_id(const std::string& player_id) const {
     std::lock_guard<std::mutex> lock(conn_mutex_);
     for (const auto& [id, conn] : conns_)

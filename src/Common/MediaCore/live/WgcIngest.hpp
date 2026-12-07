@@ -63,9 +63,7 @@ private:
     Kind kind_; ///< 捕获目标类别（定位后缀 hwnd/hmon 解析与 Create 分派）
 };
 
-/// WGC 系统支持探测（GraphicsCaptureSession::IsSupported 包装——单测/
-/// UI 门控用；老系统无此 API 返回 false）
-bool wgcProbeSupported();
+// 【审计 RED-7】wgcProbeSupported 声明已删——tests/ 零引用（cpp 侧同步）。
 
 /// 窗口/显示器枚举（注册表 list 包装；即时返回，wait_ms 兼容签名）
 std::vector<IngestSource> listWgcWindowSources(std::uint32_t wait_ms);

@@ -71,7 +71,9 @@ public:
     /// Asset.text_* → TextStyle（两端装配唯一入口，避免字段遗漏）
     static TextStyle styleFromAsset(const Asset& a);
 
-    /// 字体显示名 → 字体文件解析是否可用（编辑器下拉构建/诊断用）
+    /// 字体显示名 → 字体文件解析是否可用（编辑器下拉构建/诊断用）。
+    /// 【审计 RED-6 保留】当前全工程零调用——疑似字体验证流程预留入口；
+    /// TODO：2 个迭代内仍无消费者则删（2026-12-07 审计裁决）。
     static bool fontAvailable(const std::string& display_name);
 
     /// 字体下拉目录（映射表全部显示名，按表序返回；2026-11-05 文本片段

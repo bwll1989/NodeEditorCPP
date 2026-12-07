@@ -46,9 +46,7 @@ public:
     /// 等价于"NTP 校准后的墙钟"，但由单调钟平滑推进，抗 step 跳变。
     std::int64_t alignedNowUs() const noexcept;
 
-    /// 原始系统墙钟（us）——仅诊断对比用，播放头计算禁止直接使用
-    std::int64_t wallNowUs() const noexcept;
-
+    // 【审计 RED-6】wallNowUs 声明已删——零调用（cpp 侧同步）。
     // ---- 播放头公式（全场统一，§4.4）---------------------------------------
 
     /// session_time = aligned_now - session_start（全场同式，天然一致）

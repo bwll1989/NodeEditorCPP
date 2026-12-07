@@ -52,7 +52,6 @@ void install(bool tee_console);
 void snapshot(std::uint64_t since, std::vector<Line>& out,
               std::uint64_t& last_seq, std::uint64_t& dropped);
 
-/// 当前最大 seq（未安装时 0）。
-std::uint64_t lastSeq();
+// 【审计 RED-6】lastSeq 声明已删——零调用（snapshot 已含 last_seq）。
 
 }  // namespace media_api::log_hub

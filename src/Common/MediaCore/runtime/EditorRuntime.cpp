@@ -335,34 +335,7 @@ std::vector<DisplayEntry> EditorRuntime::displayEntries() const {
     return out;
 }
 
-/// 全量场景重发（第五迭代）：对全部在线显示端重发当前权威场景
-/// （一次广播入队——快照 1 份、serialize 1 次，投递逐台在线槽位）。
-/// 用途：新项目加载/新建后（场景 id 或画布变更，不可增量）让已接入的
-/// 显示端整体切换到新项目内容，无需等显示端重新注册。
-std::size_t EditorRuntime::resendSceneToDisplays() {
-    std::size_t online = 0;
-    for (const auto& e : displays_.snapshot())
-        if (e.connected && e.enabled) ++online;
-    if (online == 0) return 0;
-    // 【与 GUI 分离 2026-11-04】【广播合一 2026-11-04】一次入队广播
-    // ScenePrepare（display_id 空）：快照深拷贝 1 份、serialize 1 次，
-    // 投递由 displays_.broadcast 内部快照在线槽位逐台发送。原先逐台
-    // 入队等价于 N 份全场景深拷贝 + N 次 serialize，纯浪费（ScenePrepare
-    // 入队不会失败，返回值语义与逐台版一致：online 台全部已提交）。
-    Scene snap;
-    {
-        std::lock_guard<std::mutex> lock(state_mutex_);
-        if (!scene_) return 0; // 无场景：无事可做
-        snap = *scene_;
-    }
-    SendTask t;
-    t.kind = SendTask::Kind::ScenePrepare; // display_id 空 = 广播在线槽位
-    t.scene = std::move(snap);
-    enqueueSend(std::move(t));
-    std::printf("editor: 全量场景重发 → 已提交 %zu 个在线显示端"
-                "（发送线程异步投递）\n", online);
-    return online;
-}
+// 【审计 RED-4】resendSceneToDisplays 已删——全工程零调用（hpp 侧同步）。
 
 // ---------------------------------------------------------------------------
 // 显示端入站（DisplayConnector recv/看门狗线程上下文）
@@ -1763,36 +1736,11 @@ std::size_t EditorRuntime::offline_count() const {
     return n;
 }
 
-bool EditorRuntime::playerView(const std::string& player_id,
-                               PlayerView& out) const {
-    std::lock_guard<std::mutex> lock(state_mutex_);
-    const auto it = players_.find(player_id);
-    if (it == players_.end()) return false;
-    const auto& e = it->second;
-    out.player_id      = player_id;
-    out.conn_id        = e.conn_id;
-    out.has_udp        = e.udp_port != 0 && !e.udp_host.empty();
-    out.offline        = e.offline;
-    out.state          = e.state;
-    out.session_time_us = e.session_time_us;
-    out.delta_us       = e.delta_us;
-    out.frame_index    = e.frame_index;
-    out.reports        = e.reports;
-    out.reconnects     = e.reconnects;
-    return true;
-}
+// 【审计 RED-4】playerView / player_ids 已删——全工程零调用（hpp 侧同步）。
 
 std::string EditorRuntime::scene_version() const {
     std::lock_guard<std::mutex> lock(state_mutex_);
     return scene_ ? scene_->version : std::string();
-}
-
-std::vector<std::string> EditorRuntime::player_ids() const {
-    std::lock_guard<std::mutex> lock(state_mutex_);
-    std::vector<std::string> ids;
-    ids.reserve(players_.size());
-    for (const auto& [pid, e] : players_) ids.push_back(pid);
-    return ids;
 }
 
 } // namespace ms
