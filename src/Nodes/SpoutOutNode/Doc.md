@@ -48,9 +48,13 @@
 ## 5. 行为细节
 
 - **端口语义**：输入 0（IMAGE）仅缓存 ImageData 共享指针并重置去重时间戳；输入 1（ENABLE）布尔值统一走 `setSendingEnabled`（`true` 启动发送线程并立即尝试推一帧，`false` 停止）。
-- **帧时钟驱动发送（与 NDI Out 同模式）**：节点就绪后连接全局 `TimestampGenerator` 的 `frameCountUpdated` 信号，每个系统 tick 检查一次——正在发送且输入环形缓冲有**比上次已发更新的帧**（按时间戳去重）时，才读回最新帧交给发送线程，静止画面不重复发送。
-- **发送线程**：独立 `SpoutSenderThread`——主线程创建离屏表面（QOffscreenSurface，CompatibilityProfile），工作线程自建 OpenGL 上下文并 makeCurrent，经 SpoutLibrary 发送；循环以约 16ms 间隔轮询，收到新帧时合并（只留最新）。
-- **格式转换**：发送前统一转为 BGRA（3 通道 BGR→BGRA、4 通道转 CV_8UC4、单通道灰度→BGRA），`SendImage(GL_BGRA)`。
+- **帧时钟驱动发送（与 NDI Out 同模式）**：节点就绪后连接全局 `TimestampGenerator` 的 `frameCountUpdated` 信号，每个系统 tick 检查一次——正在发送且输入环形缓冲有**比上次已发更新的帧**（按时间戳去重）时，才把最新**整帧浅共享**（纹理 RAII + Mat 引用计数，零像素拷贝）交给发送线程，静止画面不重复发送。
+- **发送线程**：独立 `SpoutSenderThread`——主线程创建离屏表面（QOffscreenSurface，**格式对齐共享组锚上下文**），工作线程创建 OpenGL 上下文并**显式 `setShareContext(globalShareContext)`** 加入共享组（格式不一致时 wglShareLists 静默失败 → 直通黑帧）；**事件驱动（QWaitCondition）**——无新帧时深度休眠，`updateFrame`/停止/改名时唤醒，不轮询。
+- **GPU 纹理直通**：输入帧带有效纹理时直接 `SendTexture(textureId, GL_TEXTURE_2D, w, h, bInvert=false)`（2026-12-07 实测 false 与旧 CPU 链方向一致），Spout 内部 GPU 拷到跨进程共享纹理，**全程无 CPU 像素路径**；纹理经 `GpuTextureHandle` RAII 浅共享，Spout 用完前上游不会删除。
+- **静止画面零上传**：发送线程只在收到**新帧**时发送，发过一帧后若无新帧不会重复上传（避免持续 GPU 上传带宽与 CPU 占用；Spout 纹理在接收端持续可读，晚加入的接收端仍能取到最后一帧）。
+- **CPU 兜底路径**：纯 CPU 帧（无纹理）走 `SendImage(GL_BGRA)`——统一转 BGRA（3 通道 BGR→BGRA、已是 CV_8UC4 零拷贝、灰度→BGRA），转换在发送线程做，不占 GUI 线程。
+- **保底开关**：环境变量 `FLOW_SPOUT_FORCE_CPU=1` 强制全部走 CPU 路径（纯纹理帧经共享上下文读回），用于诊断对照。
+- **诊断**：发送线程启动打一行 `[SpoutOut]`（share 上下文/版本/profile/开关状态）；每次 `SendTexture` 前排空 GL 错误栈、调用后 `glGetError` 检查——Spout 的 SendTexture 内部失败也恒返回 true，必须查 GL 错误码。日志走 Flow LogHandler。
 - **运行中改名**：发送线程检测到名称变更后 `ReleaseSender` 再以新名重建发送器；空名回落默认名 `NodeEditor Spout`。
 - **停止与析构**：停止时线程循环退出并释放 Spout 发送器；析构等待线程退出最多 3 秒，防止残留。
 - **持久化**：`save()` 使用**顶层键** `senderName`（发送名）、`isSending`（是否发送），无 `values` 包裹、不调用基类 save；`load()` 恢复发送名（转发给线程）并按 `isSending` 恢复启停状态。

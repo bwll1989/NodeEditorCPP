@@ -16,17 +16,14 @@
 #include "NodeDataList.hpp"
 #include <QtNodes/NodeDelegateModel>
 #include <QtCore/QObject>
-#include <QtCore/QTimer>
 #include <QtCore/QMutex>
+#include <QtCore/QWaitCondition>
 #include <QtCore/QThread>
-#include <QtCore/QStringList>
-#include <QtWidgets/QComboBox>
 #include <QJsonObject>
 #include <QJsonValue>
 #include <QtGui/QOpenGLContext>
 #include <QtGui/QOffscreenSurface>
 #include <QtGui/QSurfaceFormat>
-#include <QtCore/QMetaType>
 #include <QDebug>
 #include "Common/BaseClass/AbstractDelegateModel.h"
 #include "Common/DataTypes/ImageGpuUpload.h"
@@ -49,11 +46,8 @@
 #include "SpoutOutInterface.hpp"
 #include <QPointer>
 #include <atomic>
-#include <iostream>
-#include <vector>
 #include <memory>
 
-using QtNodes::ConnectionPolicy;
 using QtNodes::NodeData;
 using QtNodes::NodeDelegateModel;
 using QtNodes::PortIndex;
@@ -62,15 +56,8 @@ using namespace NodeDataTypes;
 
 namespace
 {
-/** 从 ImageData ring buffer 取最新 Mat（须在 GUI 线程） */
-inline cv::Mat readLatestMatForSend(const std::shared_ptr<ImageData>& input)
-{
-    ImageFrame frame;
-    if (!input || !getLatestImageFrame(input, frame) || frame.empty()) {
-        return {};
-    }
-    return ImageReadback::matFromFrame(frame);
-}
+/** 保底开关：设置 FLOW_SPOUT_FORCE_CPU=1 强制走 SendImage CPU 路径（诊断对照用） */
+const bool kSpoutForceCpu = qEnvironmentVariableIsSet("FLOW_SPOUT_FORCE_CPU");
 } // namespace
 
 namespace Nodes
@@ -98,6 +85,37 @@ void destroyGlContextInWorkerThread(QOpenGLContext*& context)
     delete context;
     context = nullptr;
 }
+
+/** 统一转为 BGRA8（在发送线程调用，避免占用 GUI 线程） */
+cv::Mat toBgraMat(const cv::Mat& src)
+{
+    if (src.empty()) {
+        return {};
+    }
+    switch (src.channels()) {
+    case 4:
+        if (src.type() == CV_8UC4) {
+            return src; // 已是 BGRA8，零拷贝
+        }
+        {
+            cv::Mat out;
+            src.convertTo(out, CV_8UC4);
+            return out;
+        }
+    case 3: {
+        cv::Mat out;
+        cv::cvtColor(src, out, cv::COLOR_BGR2BGRA);
+        return out;
+    }
+    case 1: {
+        cv::Mat out;
+        cv::cvtColor(src, out, cv::COLOR_GRAY2BGRA);
+        return out;
+    }
+    default:
+        return {};
+    }
+}
 } // namespace
 
     /**
@@ -123,10 +141,17 @@ void destroyGlContextInWorkerThread(QOpenGLContext*& context)
             , m_nameChanged(false)
             , m_newFrameAvailable(false)
         {
-            // 在主线程中创建 OffscreenSurface
+            // 在主线程中创建 OffscreenSurface。
+            // format 必须对齐共享组主 context（globalShareContext）的 profile/版本：
+            // 强制 CompatibilityProfile 而主组是 Core 时 wglShareLists 静默失败，
+            // 跨组 bind 上游纹理 ID 无效 → SendTexture 拷出全黑。
             QSurfaceFormat format = QSurfaceFormat::defaultFormat();
-            format.setProfile(QSurfaceFormat::CompatibilityProfile);
-            
+            if (QOpenGLContext* share = QOpenGLContext::globalShareContext()) {
+                const QSurfaceFormat sf = share->format();
+                format.setVersion(sf.majorVersion(), sf.minorVersion());
+                format.setProfile(sf.profile());
+            }
+
             m_surface = new QOffscreenSurface();
             m_surface->setFormat(format);
             m_surface->create();
@@ -152,18 +177,25 @@ void destroyGlContextInWorkerThread(QOpenGLContext*& context)
          * @brief 开始发送Spout数据
          */
         void startSending() {
-            QMutexLocker locker(&m_mutex);
-            m_running.store(true, std::memory_order_release);
+            {
+                QMutexLocker locker(&m_mutex);
+                m_running.store(true, std::memory_order_release);
+            }
             if (!isRunning()) {
                 start();
             }
+            m_frameCond.wakeAll();
         }
 
         /**
          * @brief 停止发送Spout数据
          */
         void stopSending() {
-            m_running.store(false, std::memory_order_release);
+            {
+                QMutexLocker locker(&m_mutex);
+                m_running.store(false, std::memory_order_release);
+            }
+            m_frameCond.wakeAll();
         }
 
         /**
@@ -171,38 +203,30 @@ void destroyGlContextInWorkerThread(QOpenGLContext*& context)
          * @param senderName 发送器名称
          */
         void setSenderName(const QString& senderName) {
-            QMutexLocker locker(&m_mutex);
-            if (m_senderName != senderName) {
-                m_senderName = senderName;
-                m_nameChanged = true;
+            {
+                QMutexLocker locker(&m_mutex);
+                if (m_senderName != senderName) {
+                    m_senderName = senderName;
+                    m_nameChanged = true;
+                }
             }
+            m_frameCond.wakeAll();
         }
 
         /**
-         * @brief 更新要发送的帧
-         * @param frame OpenCV图像帧
+         * @brief 更新要发送的帧（整帧浅共享：GPU 纹理 RAII + Mat 引用计数，零像素拷贝；
+         *        格式转换只在 CPU 兜底路径的发送线程做）
+         * @param frame 输入环形缓冲的最新帧
          */
-        void updateFrame(const cv::Mat& frame) {
+        void updateFrame(const ImageFrame& frame) {
             if (frame.empty()) return;
-            
-            QMutexLocker locker(&m_mutex);
-            cv::Mat converted;
-            if (frame.channels() == 3) {
-                cv::cvtColor(frame, converted, cv::COLOR_BGR2BGRA);
-            } else if (frame.channels() == 4) {
-                if (frame.type() == CV_8UC4) {
-                    converted = frame;
-                } else {
-                    frame.convertTo(converted, CV_8UC4);
-                }
-            } else if (frame.channels() == 1) {
-                cv::cvtColor(frame, converted, cv::COLOR_GRAY2BGRA);
-            } else {
-                return;
-            }
 
-            m_nextFrame = converted.clone();
-            m_newFrameAvailable = true;
+            {
+                QMutexLocker locker(&m_mutex);
+                m_nextFrame = frame; // 纹理 lifetime shared_ptr +1，Spout 用完前不会被上游删除
+                m_newFrameAvailable = true;
+            }
+            m_frameCond.wakeAll();
         }
 
     signals:
@@ -211,9 +235,18 @@ void destroyGlContextInWorkerThread(QOpenGLContext*& context)
     protected:
         /**
          * @brief 线程主循环
+         *
+         * 事件驱动：无新帧时休眠等待（不轮询），收到新帧才发送；
+         * GPU 纹理直通（共享组纹理 SendTexture，零 CPU 像素路径），
+         * 仅纯 CPU 帧才走 SendImage 兜底。静止画面不重复发送。
          */
         void run() override {
             m_context = new QOpenGLContext();
+            // 显式加入全局共享组：直通路径要跨 context bind 上游纹理（SendTexture），
+            // 不在共享组 = 纹理 ID 无效 = 黑帧。format 用 surface 实际生效格式（构造时已对齐主组）。
+            if (QOpenGLContext* share = QOpenGLContext::globalShareContext()) {
+                m_context->setShareContext(share);
+            }
             m_context->setFormat(m_surface->format());
             if (!m_context->create()) {
                 qDebug() << "SpoutSenderThread: Failed to create OpenGL context";
@@ -221,6 +254,16 @@ void destroyGlContextInWorkerThread(QOpenGLContext*& context)
                 m_context = nullptr;
                 return;
             }
+            if (!m_context->shareContext()) {
+                qDebug() << "SpoutSenderThread: WARNING - context not shared, SendTexture path unavailable";
+            }
+            // 一次性诊断：share 组关系与格式（黑帧排查关键证据）
+            qDebug() << "[SpoutOut] senderCtx=" << m_context
+                     << "shareCtx=" << m_context->shareContext()
+                     << "globalShareCtx=" << QOpenGLContext::globalShareContext()
+                     << "ver=" << m_context->format().majorVersion() << "." << m_context->format().minorVersion()
+                     << "profile=" << static_cast<int>(m_context->format().profile())
+                     << "forceCpu=" << kSpoutForceCpu;
 
             if (!m_context->makeCurrent(m_surface)) {
                 qDebug() << "SpoutSenderThread: Failed to make OpenGL context current";
@@ -242,11 +285,23 @@ void destroyGlContextInWorkerThread(QOpenGLContext*& context)
 
             emit connectionStatusChanged(true);
 
-            cv::Mat currentFrame;
+            ImageFrame currentFrame;
 
             while (m_running.load(std::memory_order_acquire)) {
+                bool hasNew = false;
                 {
                     QMutexLocker locker(&m_mutex);
+                    // 无新帧/无改名/未停止时深度休眠，直到 updateFrame/stop 唤醒
+                    //（Qt 6 QWaitCondition 无谓词重载，手动循环防虚假唤醒）
+                    while (m_newFrameAvailable != true
+                           && m_nameChanged != true
+                           && m_running.load(std::memory_order_acquire) == true) {
+                        m_frameCond.wait(&m_mutex);
+                    }
+                    if (!m_running.load(std::memory_order_acquire)) {
+                        break;
+                    }
+
                     if (m_nameChanged) {
                         m_spout->ReleaseSender();
                         setSpoutSenderName(m_spout, m_senderName);
@@ -255,21 +310,53 @@ void destroyGlContextInWorkerThread(QOpenGLContext*& context)
                     }
 
                     if (m_newFrameAvailable) {
-                        m_nextFrame.copyTo(currentFrame);
+                        std::swap(m_nextFrame, currentFrame); // 零拷贝交接（纹理 RAII 引用随行）
                         m_newFrameAvailable = false;
+                        hasNew = true;
                     }
                 }
 
-                if (!currentFrame.empty()) {
-                    m_spout->SendImage(
-                        currentFrame.data,
-                        currentFrame.cols,
-                        currentFrame.rows,
-                        GL_BGRA,
-                        false);
+                if (hasNew && !currentFrame.empty()) {
+                    // SendTexture 内部失败也恒返回 true（WriteGLDXtexture 不回传错误），
+                    // 必须以 glGetError 为准；报错即打日志（走 Flow 日志文件）
+                    if (!kSpoutForceCpu && currentFrame.texture.valid()) {
+                        // GPU 直通：共享组纹理可直接 bind（AA_ShareOpenGLContexts），
+                        // Spout 内部拷到跨进程共享纹理，全程无 CPU 像素路径。
+                        // bInvert=false：2026-12-07 实测与旧 CPU 链（readback flipY=true +
+                        // SendImage false）方向一致；true 时上下颠倒。
+                        while (glGetError() != GL_NO_ERROR) {} // 排空旧错误，保证下方检测的是本次调用
+                        m_spout->SendTexture(
+                            currentFrame.texture.textureId,
+                            GL_TEXTURE_2D,
+                            static_cast<unsigned int>(currentFrame.texture.width),
+                            static_cast<unsigned int>(currentFrame.texture.height),
+                            false);
+                        const GLenum glErr = glGetError();
+                        if (glErr != GL_NO_ERROR) {
+                            qDebug() << "[SpoutOut] SendTexture GL error 0x" << Qt::hex << glErr << Qt::dec
+                                     << "texId=" << currentFrame.texture.textureId
+                                     << "size=" << currentFrame.texture.width << "x" << currentFrame.texture.height;
+                        }
+                    } else {
+                        // CPU 兜底：格式转换在发送线程，SendImage 上传。
+                        // 纯纹理帧（无 CPU 缓存）在此路径经共享上下文读回（保底开关用）。
+                        cv::Mat src = currentFrame.image;
+                        if (src.empty() && currentFrame.texture.valid()) {
+                            src = ImageReadback::matFromFrame(currentFrame);
+                        }
+                        if (!src.empty()) {
+                            cv::Mat bgra = toBgraMat(src);
+                            if (!bgra.empty()) {
+                                m_spout->SendImage(
+                                    bgra.data,
+                                    static_cast<unsigned int>(bgra.cols),
+                                    static_cast<unsigned int>(bgra.rows),
+                                    GL_BGRA,
+                                    false);
+                            }
+                        }
+                    }
                 }
-
-                msleep(16);
             }
 
             if (m_spout) {
@@ -285,11 +372,12 @@ void destroyGlContextInWorkerThread(QOpenGLContext*& context)
     private:
         std::atomic<bool> m_running{false};
         QMutex m_mutex;
+        QWaitCondition m_frameCond;
         
         QString m_senderName;
         bool m_nameChanged;
         
-        cv::Mat m_nextFrame;
+        ImageFrame m_nextFrame;           ///< 最新待发帧（GPU 纹理优先，CPU 缓存兜底，整帧浅共享）
         bool m_newFrameAvailable;
         
         // SpoutLibrary 接口
@@ -494,10 +582,6 @@ void destroyGlContextInWorkerThread(QOpenGLContext*& context)
                 m_sendThread->setSenderName(name);
             }
         }
-        
-        void onThreadStatusChanged(bool sending) {
-             // 可以用来同步实际状态到UI
-        }
 
     private:
         /**
@@ -531,7 +615,7 @@ void destroyGlContextInWorkerThread(QOpenGLContext*& context)
             }
         }
 
-        /** 系统 tick：有新输入帧且正在发送时，读 Mat 并交给 Spout 发送线程 */
+        /** 系统 tick：有新输入帧且正在发送时，整帧浅共享交给 Spout 发送线程（GPU 纹理直通） */
         void trySendLatestFrame()
         {
             if (m_shuttingDown.load() || !m_isSending || !m_sendThread || !m_inImage0
@@ -547,19 +631,12 @@ void destroyGlContextInWorkerThread(QOpenGLContext*& context)
                 return;
             }
 
-            cv::Mat mat = readLatestMatForSend(m_inImage0);
-            if (mat.empty()) {
-                return;
-            }
-
             m_lastSeenInputTimestamp = peek.timestamp;
-            m_sendThread->updateFrame(mat);
+            m_sendThread->updateFrame(peek); // 整帧浅共享：纹理 RAII + Mat 引用计数，零像素拷贝
         }
 
         void initializeSender() {
             m_sendThread = new SpoutSenderThread(this);
-            connect(m_sendThread, &SpoutSenderThread::connectionStatusChanged,
-                    this, &SpoutOutDataModel::onThreadStatusChanged, Qt::QueuedConnection);
 
             m_senderName = "NodeEditor Spout";
             m_sendThread->setSenderName(m_senderName);
