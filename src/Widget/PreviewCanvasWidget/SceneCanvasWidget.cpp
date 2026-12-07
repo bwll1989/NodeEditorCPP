@@ -55,6 +55,7 @@
 #include <QDebug>
 #include <QDialog>
 #include <QDialogButtonBox>
+#include <QElapsedTimer> // [draw-probe] 逐项上传+绘制耗时（审计 PERF-3）
 #include <QFormLayout>
 #include <QLabel>
 #include <QMenu>
@@ -3415,8 +3416,19 @@ bool SceneCanvasWidget::composeGpuFrame(
     // 恒用 comp 尺寸当视口，dom 映射矩形 ≠ comp 尺寸时内容被压缩偏移）
     gl_->setExternalViewport(vx, vy, vw, vh);
     gl_->beginFrame(comp_w, comp_h); // 清屏 + 帧状态（视口=子矩形）
+    // 【PERF-3 探针 2026-12-07 审计】[draw-probe] 逐项 draw（含纹理上传段
+    // glTexSubImage2D/DXT 直传/CUDA interop）耗时——纯测量零风险，仅
+    // MS_CANVAS_DBG=1 激活（非调试路径零开销），与下方 compose 状态流同拍
+    // 30 帧限频打印。字节为估算：CPU RGBA 4B/px、GPU NV12 1.5B/px、DXT 按
+    // dxt_stride×块行数——用于裁决「上传字节率 >500MB/s 才立项上传优化」。
+    static const bool s_dbg = std::getenv("MS_CANVAS_DBG") != nullptr;
+    std::vector<double> probe_ms;        // 逐项 draw 毫秒
+    std::uint64_t probe_bytes = 0;       // 本帧估算上传字节
+    QElapsedTimer probe_timer;
+    if (s_dbg) probe_ms.reserve(items.size());
     for (const auto& it : items) {
         if (it.frame.isNull() && !it.native && !it.dxt) continue; // 三形态域防御
+        if (s_dbg) probe_timer.start();
         FrameView fv;
         if (it.native) {
             // ---- GPU 域（③阶段 cuda 硬解 0 拷贝；2026-11-05 第三步）----
@@ -3433,14 +3445,24 @@ bool SceneCanvasWidget::composeGpuFrame(
             continue; // 帧空且无压缩块（防御，理论不可达）
         }
         gl_->draw(it.item, fv);
+        if (s_dbg) {
+            probe_ms.push_back(probe_timer.nsecsElapsed() / 1.0e6);
+            if (it.native)
+                probe_bytes += std::uint64_t(it.gpu_w) * std::uint64_t(it.gpu_h) * 3 / 2;
+            else if (it.dxt)
+                probe_bytes += std::uint64_t(it.dxt_stride) *
+                               std::uint64_t((it.gpu_h + 3) / 4);
+            else if (!it.frame.isNull())
+                probe_bytes += std::uint64_t(it.frame.width()) *
+                               std::uint64_t(it.frame.height()) * 4;
+        }
     }
     {
-        // 【诊断 MS_CANVAS_DBG=1】compose 状态流（限频；GL 错误位由
-        // GlRenderer::endFrame 内部检查——本 TU 不碰 GL 头）
-        static const bool s_dbg = std::getenv("MS_CANVAS_DBG") != nullptr;
+        // 【诊断 MS_CANVAS_DBG=1】compose 状态流 + [draw-probe]（限频；GL
+        // 错误位由 GlRenderer::endFrame 内部检查——本 TU 不碰 GL 头）
         if (s_dbg) {
             static int s_cnt = 0;
-            if (++s_cnt % 30 == 1)
+            if (++s_cnt % 30 == 1) {
                 std::fprintf(stderr,
                              "canvas-dbg: compose#%d items=%zu "
                              "vp=(%d,%d %dx%d) comp=%dx%d fbo=%dx%d "
@@ -3449,6 +3471,27 @@ bool SceneCanvasWidget::composeGpuFrame(
                              comp_w, comp_h, fbo_w, fbo_h, dpr,
                              domain.x(), domain.y(),
                              domain.width(), domain.height());
+                if (!probe_ms.empty()) {
+                    double total = 0.0;
+                    for (double v : probe_ms) total += v;
+                    const double rate = total > 0.0
+                        ? (double(probe_bytes) / 1048576.0) / (total / 1000.0)
+                        : 0.0;
+                    std::fprintf(stderr,
+                                 "canvas-dbg: [draw-probe] #%d items=%zu "
+                                 "total=%.3fms bytes=%.2fMB rate=%.0fMB/s "
+                                 "per-item:",
+                                 s_cnt, probe_ms.size(), total,
+                                 double(probe_bytes) / 1048576.0, rate);
+                    const size_t n = std::min<size_t>(probe_ms.size(), 8);
+                    for (size_t pi = 0; pi < n; ++pi)
+                        std::fprintf(stderr, " %.3f", probe_ms[pi]);
+                    if (probe_ms.size() > n)
+                        std::fprintf(stderr, " ...(+%zu)",
+                                     probe_ms.size() - n);
+                    std::fprintf(stderr, "\n");
+                }
+            }
             std::fflush(stderr);
         }
     }
