@@ -81,6 +81,10 @@ private:
     ///（crash-*.txt 实锤栈：avutil abort ← avcodec send_frame ← 本线程）
     int enc_w_ = 0;
     int enc_h_ = 0;
+    /// 【2026-12-07 全屏 CUDA 死亡自愈】nvenc 运行期编码失败连击——连续
+    /// 2 次（重建会话也救不回）→ nvenc_banned_，本 sender 降级 libx264
+    int  nvenc_fail_streak_ = 0;
+    bool nvenc_banned_      = false;
 };
 
 /// 组播 URL 确定性分配（editor/display 同算无需存储）：FNV-1a(asset_id)

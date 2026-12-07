@@ -40,6 +40,11 @@ struct MpegTsSender::Av {
     std::int64_t               pace_tokens   = 0; ///< 桶内令牌（字节）
     std::int64_t               pace_last_us  = 0; ///< 上次补桶时刻
     bool                       nvenc_rgba = false; ///< true = RGBA 直喂（跳过 sws）
+    /// 【2026-12-07 全屏 CUDA 死亡自愈】true = 本会话 send_frame 编码失败
+    ///（区别于 write_frame 网络失败）——CUDA context 死亡（全屏显示模式
+    /// 变化致 D3D 设备移除）或编码器内部状态损坏；runInner 据此累计
+    /// nvenc 失败连击，连续 2 次即本会话降级 libx264
+    bool                       enc_fatal  = false;
 };
 
 // ---------------------------------------------------------------------------
@@ -130,13 +135,21 @@ bool MpegTsSender::setupEncoder(int w, int h) {
     a->pace_rate_bps = bitrate / 8 * 3 / 2;
 
     // ---- 编码器探测：nvenc 打开成功才用；否则回退 libx264 ----
+    // 【2026-12-07 运行期降级】nvenc 会话运行中 CUDA context 死亡（全屏
+    // 切换/显示器热插拔致 D3D 设备移除）→ 连续 2 次重建后仍编码失败 =
+    // 驱动层不可恢复，本 sender 生命周期内直接跳过 nvenc 候选，x264 兜底
+    // 保 display 出画（慢一点好过黑屏）。
+    const char* candidates[] = {
+        nvenc_banned_ ? "libx264" : "h264_nvenc", "libx264"};
     // 【2026-11-23 性能修复】nvenc 成功路径直接喂 RGBA（enc->pix_fmt=
     // AV_PIX_FMT_RGBA，内部 GPU 转换）——跳过 CPU sws RGBA→YUV420P
     //（1080p60 曾恒占约半核）。约束：源尺寸须无裁剪（奇数宽高被偶数
     // 对齐裁边时回退 yuv 路径走 sws）。色彩域显式 BT.601：与 display
     // 收端 sws 默认（SWS_CS_DEFAULT=601）闭环一致，颜色不漂移。
-    const char* candidates[] = {"h264_nvenc", "libx264"};
+    const char* prev_name = nullptr; // banned 后两候选同名——跳过重复探测
     for (const char* name : candidates) {
+        if (prev_name != nullptr && std::strcmp(name, prev_name) == 0) continue;
+        prev_name = name;
         a->codec = avcodec_find_encoder_by_name(name);
         if (a->codec == nullptr) continue;
         a->enc = avcodec_alloc_context3(a->codec);
@@ -298,7 +311,16 @@ bool MpegTsSender::encodeAndSend(const LiveFrame& frame) {
         a->in->data[0]     = const_cast<std::uint8_t*>(frame.rgba.data());
         a->in->linesize[0] = frame.w * 4;
         a->in->pts         = a->pts;
-        if (avcodec_send_frame(a->enc, a->in) < 0) return false;
+        if (avcodec_send_frame(a->enc, a->in) < 0) {
+            a->enc_fatal = true; // 编码侧死刑（网络无涉）——runInner 计数降级
+            std::fprintf(stderr,
+                         "mcast: %s send_frame 失败（%s）\n",
+                         a->codec->name,
+                         a->nvenc_rgba ? "CUDA context 失效（显示模式变化？）"
+                                       : "编码器内部错误");
+            std::fflush(stderr);
+            return false;
+        }
     } else {
         // RGBA → YUV420P（源 stride = w*4）
         const uint8_t* src_slice[1] = {frame.rgba.data()};
@@ -306,7 +328,12 @@ bool MpegTsSender::encodeAndSend(const LiveFrame& frame) {
         sws_scale(a->sws, src_slice, src_stride, 0, frame.h,
                   a->yuv->data, a->yuv->linesize);
         a->yuv->pts = a->pts;
-        if (avcodec_send_frame(a->enc, a->yuv) < 0) return false;
+        if (avcodec_send_frame(a->enc, a->yuv) < 0) {
+            a->enc_fatal = true;
+            std::fprintf(stderr, "mcast: %s send_frame 失败\n", a->codec->name);
+            std::fflush(stderr);
+            return false;
+        }
     }
 
     bool ok = true;
@@ -455,7 +482,26 @@ void MpegTsSender::runInner() {
                 win_sent = 0;
             }
         } else {
-            // 写包失败（网络异常）：拆链重装配（下次帧到达重试）
+            // 写包失败（网络异常）或编码失败：拆链重装配（下次帧到达重试）。
+            // 【2026-12-07 全屏 CUDA 死亡自愈】编码侧失败（enc_fatal）连续
+            // 2 次 = 重建 CUDA context 也救不回（显示模式变化后驱动死亡）
+            // → 本会话 ban 掉 nvenc，下一轮 setupEncoder 直接 x264 兜底——
+            // display 出画（软编）好过黑屏（硬编复活失败）。
+            const bool enc_dead =
+                av_ ? av_->enc_fatal : false; // teardown 前取（Av 随重建换新）
+            if (enc_dead) {
+                ++nvenc_fail_streak_;
+                if (nvenc_fail_streak_ >= 2 && !nvenc_banned_) {
+                    nvenc_banned_ = true;
+                    std::fprintf(stderr,
+                                 "mcast: nvenc 运行期连续失效（CUDA context "
+                                 "死亡），本次会话降级 libx264\n");
+                    std::fflush(stderr);
+                }
+            } else {
+                nvenc_fail_streak_ = 0; // 网络成功 ≠ 编码复活，但链路活着——
+                                        // 编码连击独立计数即可
+            }
             std::fprintf(stderr, "mcast: 发送失败，重装配 %s\n", url_.c_str());
             std::fflush(stderr);
             teardown();
