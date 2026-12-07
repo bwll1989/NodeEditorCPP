@@ -6,6 +6,7 @@
 
 #include <QtGui/QOffscreenSurface>
 #include <QtGui/QSurfaceFormat>
+#include <QDateTime>
 
 namespace
 {
@@ -99,6 +100,9 @@ void SpoutReceiverWorker::run()
         return;
     }
 
+    // 文件式诊断日志（闪屏排查；在 context 就绪后开启）
+    diagOpen();
+
     // 2. 初始化 Spout
     initializeSpout();
 
@@ -156,6 +160,9 @@ void SpoutReceiverWorker::run()
         // 更新连接状态
         if (hasFrame != m_isConnected) {
             m_isConnected = hasFrame;
+            diagPrintf("%s sender=\"%s\"",
+                       hasFrame ? "connected" : "disconnected",
+                       m_senderName.toLocal8Bit().constData());
             emit connectionStatusChanged(m_isConnected);
         }
 
@@ -170,6 +177,7 @@ void SpoutReceiverWorker::run()
     }
     // 4. 清理
     cleanup();
+    diagClose();
 
     if (m_context) {
         m_context->doneCurrent();
@@ -243,11 +251,15 @@ bool SpoutReceiverWorker::receiveFrame()
         if (glErr != GL_NO_ERROR) {
             noteGpuFailure(QStringLiteral("ReceiveTexture GL error 0x%1")
                                .arg(glErr, 4, 16, QLatin1Char('0')));
+            diagPrintf("ReceiveTexture glErr=0x%04x", glErr);
             return true; // 拷贝失败 ≠ 断连：本拍不出帧，连接状态保持
         }
         if (m_spout->IsUpdated()) {
             // 连接/换源/重建 interop 的这一拍 Spout 提前返回、未拷贝，
             // scratch 仍是旧内容 → 禁发（直接发布会把重建期垃圾帧推给下游）
+            ++m_dbgSkipFrames;
+            diagPrintf("IsUpdated skip (rebuild frame) size=%ux%u newFrames=%lld",
+                       m_width, m_height, m_dbgNewFrames);
             return true;
         }
         if (!m_spout->IsFrameNew()) {
@@ -255,6 +267,15 @@ bool SpoutReceiverWorker::receiveFrame()
         }
 
         // 新帧已拷入 scratch → blit 到独立输出纹理发布（不翻转，方向与 CPU 路径一致）
+        ++m_dbgNewFrames;
+        if (m_dbgNewFrames % 120 == 1) {
+            // 心跳：发送端帧计数/FPS 对照，判读接收侧是否丢帧
+            diagPrintf("hb newFrames=%lld senderFrame=%ld senderFps=%.1f size=%ux%u",
+                       m_dbgNewFrames,
+                       static_cast<long>(m_spout->GetSenderFrame()),
+                       m_spout->GetSenderFps(),
+                       m_width, m_height);
+        }
         GLuint texId = 0;
         glGenTextures(1, &texId);
         if (texId != 0) {
@@ -366,5 +387,46 @@ void SpoutReceiverWorker::noteGpuFailure(const QString& reason)
         m_gpuDisabled = true;
         qWarning() << "[SpoutIn] GPU 直通连续失败" << m_gpuFailStreak
                    << "次，本会话熔断转 CPU 路径";
+    }
+}
+
+// ── 文件式诊断日志（FLOW_SPOUTIN_DBG=<路径>；闪屏排查，低频事件）──
+
+void SpoutReceiverWorker::diagOpen()
+{
+    const QString path = qEnvironmentVariable("FLOW_SPOUTIN_DBG");
+    if (path.isEmpty()) {
+        return;
+    }
+    m_dbgLog = fopen(path.toLocal8Bit().constData(), "a");
+    if (m_dbgLog) {
+        const qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
+        fprintf(m_dbgLog, "==== SpoutIn diag open %lld ms ==== ctx=%p\n",
+                nowMs, static_cast<void*>(m_context));
+        fflush(m_dbgLog);
+    }
+}
+
+void SpoutReceiverWorker::diagPrintf(const char* fmt, ...)
+{
+    if (!m_dbgLog) {
+        return;
+    }
+    va_list args;
+    va_start(args, fmt);
+    fprintf(m_dbgLog, "%lld ms ", QDateTime::currentMSecsSinceEpoch());
+    vfprintf(m_dbgLog, fmt, args);
+    va_end(args);
+    fputc('\n', m_dbgLog);
+    fflush(m_dbgLog);
+}
+
+void SpoutReceiverWorker::diagClose()
+{
+    if (m_dbgLog) {
+        fprintf(m_dbgLog, "==== SpoutIn diag close：newFrames=%lld skip=%lld ====\n",
+                m_dbgNewFrames, m_dbgSkipFrames);
+        fclose(m_dbgLog);
+        m_dbgLog = nullptr;
     }
 }

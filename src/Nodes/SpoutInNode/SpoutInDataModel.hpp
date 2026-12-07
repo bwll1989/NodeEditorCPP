@@ -89,6 +89,11 @@ namespace Nodes
             m_shuttingDown.store(true);
             GlobalEventBus::instance()->unsubscribe(this);
 
+            // 显式断开时钟订阅（getInstance 此时必然已存在；Qt 亦会随接收者析构自动断开）
+            if (m_tickConnected) {
+                disconnect(TimestampGenerator::getInstance(), nullptr, this, nullptr);
+            }
+
             setEnable(false);
 
             if (m_receiveThread) {
@@ -111,6 +116,12 @@ namespace Nodes
             auto bus = GlobalEventBus::instance();
             bus->subscribe(makeFullOscAddress("/source"), this, SLOT(onGlobalEvent(GlobalEvent)));
             bus->subscribe(makeFullOscAddress("/enable"), this, SLOT(onGlobalEvent(GlobalEvent)));
+            // 系统 tick 续推订阅（时钟线程发射 → 排队到本模型所在 GUI 线程）
+            connect(TimestampGenerator::getInstance(),
+                    &TimestampGenerator::frameCountUpdated,
+                    this, &SpoutInDataModel::onSystemFrameTick,
+                    Qt::QueuedConnection);
+            m_tickConnected = true;
         }
 
         /**
@@ -331,6 +342,7 @@ namespace Nodes
                 QMutexLocker locker(&m_pendingMutex);
                 m_pendingFrame = ImageFrame{};
             }
+            m_lastPublished = ImageFrame{}; // 续推留底一并清掉，重启后以新帧为准
             if (m_outputBuffer) {
                 m_outputBuffer->clear();
             }
@@ -367,7 +379,8 @@ namespace Nodes
             ImageFrame pending;
             {
                 QMutexLocker locker(&m_pendingMutex);
-                pending = std::move(m_pendingFrame);
+                pending = m_pendingFrame; // 浅拷贝（纹理句柄引用+1 / Mat 引用计数），不清空：
+                                          // onSystemFrameTick 每 tick 续推同一帧要用
             }
 
             if (!m_outputBuffer || pending.empty()) {
@@ -391,16 +404,31 @@ namespace Nodes
                 return;
             }
 
+            ImageFrame stored = out; // 先留底再移交（dedup push 走右值重载会吃掉帧）
             pushFrameToImageBufferDedup(m_outputBuffer, std::move(out), m_lastPushedTimestamp);
+            m_lastPublished = std::move(stored);
+        }
 
-            bool hasPending = false;
-            {
-                QMutexLocker locker(&m_pendingMutex);
-                hasPending = !m_pendingFrame.empty();
+        /**
+         * @brief 系统 tick 续推：对齐 Live ingest「每拍恒出帧」的显示契约
+         *
+         * Spout 发送端帧率与系统 tick 相位异步，仅按 IsFrameNew 事件发布时
+         * ring buffer 的 timestamp 序列存在空洞，下游 getFrameByTimestamp
+         * （纯精确匹配）在无发布 tick 上 miss。此处每 tick 用最近发布帧
+         * （纹理句柄浅共享，零像素拷贝）以新系统戳续推，使每个 tick 都有帧
+         * 可精确命中；与事件发布路径同 tick 撞戳时由 dedup 去重。
+         */
+        void onSystemFrameTick(qint64 frameCount)
+        {
+            if (m_shuttingDown.load() || !m_isReceiving || !m_outputBuffer) {
+                return;
             }
-            if (hasPending && !m_shuttingDown.load() && m_isReceiving) {
-                scheduleUploadIfNeeded();
+            if (!m_lastPublished.texture.valid()) {
+                return; // 从未成功发布过（GPU 上传失败/未连上），无可续推
             }
+            const qint64 timestamp = mediaOutputTimestamp(frameCount);
+            ImageFrame out = ImageFrame::fromTexture(m_lastPublished.texture, timestamp);
+            pushFrameToImageBufferDedup(m_outputBuffer, std::move(out), m_lastPushedTimestamp);
         }
 
         /**
@@ -439,6 +467,8 @@ namespace Nodes
         std::shared_ptr<ImageData> m_outputImageData;
         std::shared_ptr<ImageTimestampRingQueue> m_outputBuffer;
         qint64 m_lastPushedTimestamp = -1;
+        ImageFrame m_lastPublished;     ///< 最近成功发布帧（GUI 线程私有）：tick 续推数据源（texture 必有效）
+        bool m_tickConnected = false;   ///< 系统 tick 订阅标志（析构时安全断开用）
 
         QMutex m_pendingMutex;
         ImageFrame m_pendingFrame;      ///< 待发布帧：texture 有效=GPU 直通，否则 image=CPU 兜底（BGRA）

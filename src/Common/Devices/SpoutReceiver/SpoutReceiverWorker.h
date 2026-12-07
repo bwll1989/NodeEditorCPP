@@ -20,6 +20,8 @@
 #include <QSize>
 #include <QDebug>
 
+#include <cstdio>
+
 #include "SpoutLibrary.h"
 
 // 再次确保没有 min/max 宏定义
@@ -114,6 +116,16 @@ private:
     void noteGpuFailure(const QString& reason);
 
     /**
+     * @brief 文件式诊断日志（闪屏排查用）
+     *
+     * 环境变量 FLOW_SPOUTIN_DBG=<文件路径> 开启；stderr 随后台 shell 退出即丢，
+     * 故走文件。仅记录低频事件（连接切换/重建跳帧/GL 错误/每 120 新帧心跳）。
+     */
+    void diagOpen();
+    void diagPrintf(const char* fmt, ...);
+    void diagClose();
+
+    /**
      * @brief 清理资源
      */
     void cleanup();
@@ -147,4 +159,9 @@ private:
     unsigned int m_scratchHeight = 0;
     int m_gpuFailStreak = 0;      ///< GPU 拷贝连续失败计数（≥30 熔断转 CPU）
     bool m_gpuDisabled = false;   ///< 本会话 GPU 直通熔断标志
+
+    // 诊断日志（仅工作线程访问）
+    FILE* m_dbgLog = nullptr;         ///< FLOW_SPOUTIN_DBG 指定的日志文件（null=未开启）
+    long long m_dbgNewFrames = 0;     ///< 已接收新帧计数（心跳用）
+    long long m_dbgSkipFrames = 0;    ///< IsUpdated/无新帧轮询拍计数（诊断节流）
 };
