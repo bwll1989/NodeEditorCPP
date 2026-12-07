@@ -39,21 +39,17 @@ namespace ms {
 
 // ---------------------------------------------------------------------------
 // 【2026-11-15 悬垂修复】工作副本片段现查（ControlClipSection 同源）：
-// 优先宿主注入的 clip_lookup（按 clip_id 实时定位，vector 搬移安全），
-// 无 lookup 兜底工厂时刻指针（旧宿主场景）。
+// lookup 已注入即以现查结果为唯一真值——落空(nullptr)=片段已删，调用方
+// 空守卫安全跳过；无 lookup 兜底工厂时刻指针（旧宿主场景）。
+// 【2026-12-07 审计 ARC-1】旧写法 lookup 落空时穿透到工厂指针，片段删后
+// poll/回显路径读写悬垂（堆破坏），与 ClipSectionContext 契约不符。
 // ---------------------------------------------------------------------------
 Clip* CurveClipSection::boundClip() {
-    if (ctx_.clip_lookup) {
-        if (Clip* c = ctx_.clip_lookup()) return c;
-    }
-    return ctx_.clip;
+    return ctx_.clip_lookup ? ctx_.clip_lookup() : ctx_.clip;
 }
 
 const Clip* CurveClipSection::boundClip() const {
-    if (ctx_.clip_lookup) {
-        if (Clip* c = ctx_.clip_lookup()) return c;
-    }
-    return ctx_.clip;
+    return ctx_.clip_lookup ? ctx_.clip_lookup() : ctx_.clip;
 }
 
 // ---------------------------------------------------------------------------
