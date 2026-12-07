@@ -351,6 +351,8 @@ PlaybackSendScheduler::~PlaybackSendScheduler() {
     if (worker_.joinable()) worker_.join();
     // join 后撤销本调度器名下全部 Artnet 状态表桶（最后快照的 owner 令牌
     // ——50Hz 发送泵还在跑，残留桶会持续广播已停止片段的末帧）
+    // 【审计 CONC-4 锁序】此处不持 mutex_（worker 已 join，无竞争）；
+    // 锁序约定见采纳段 releaseOwner 注释。
     if (current_) {
         for (const auto& s : current_->artnets)
             if (s.owner)
@@ -917,6 +919,9 @@ void PlaybackSendScheduler::runGuarded() {
             current_ = pending_;
             pending_.reset();
             if (old) {
+                // 【审计 CONC-4 锁序】此处持 mutex_ 调 releaseOwner（内部触
+                // ArtnetService 锁）——锁序恒为 mutex_ → Artnet 内部锁，单向
+                // 无反向获取，无死锁环；析构路径（join 后）则不持锁调用。
                 for (const auto& s : old->artnets)
                     if (s.owner)
                         ArtnetService::getInstance()->releaseOwner(

@@ -225,6 +225,9 @@ private:
     std::int64_t seek_us_     = -1;     ///< 待消费 poke（-1 = 无）
     std::shared_ptr<const Snapshot> pending_;   ///< 待采纳快照（锁内交接）
     std::shared_ptr<const Snapshot> current_;   ///< 生效快照（worker 只读）
+    // 【审计 CONC-2 锁序存档】clock_ 只读但调用有约束：仅 worker 线程调用
+    // （GUI 侧从不触）；锁内锁外皆可——lambda 自身只持 runtime/preview
+    // 内部锁，与本 mutex_ 无环（锁内读时钟处注释同源）。
     ClockFn clock_;                     ///< 时钟源（构造注入，只读）
     std::atomic<bool> alive_{false};    ///< worker 存活旗标（run 首行置位/
                                         ///  退出复位；诊断用非同步原语）

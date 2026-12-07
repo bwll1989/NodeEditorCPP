@@ -27,6 +27,7 @@
 #include <QJsonObject>
 #include <QJsonDocument> // OSC drag → Control：control_messages JSON 构造
 #include <QMetaMethod>   // Curve 播放回显：panel_refs_ 区块按名 invoke（插件边界）
+#include <QThread>       // CONC-3：DirectConnection 槽的 GUI 线程断言
 #include <QDebug>
 
 #include "SendScheduler.hpp" // ms::PlaybackSendScheduler（时敏发送快照构建）
@@ -922,6 +923,10 @@ void QtTimelineModelAdapter::refreshTweenPanelsPlayhead() {
 // ---------------------------------------------------------------------------
 void QtTimelineModelAdapter::refreshCurvePanelsPlayhead(
         std::int64_t now_us) {
+    // 【审计 CONC-3】下方 invoke 用 Qt::DirectConnection 直连同栈——
+    // 本函数只在 GUI 线程被调（播放 tick/拖播放头），断言守住该前提
+    //（debug 生效，release 零成本）。
+    Q_ASSERT(QThread::currentThread() == thread());
     if (panel_refs_.empty() || now_us < 0) return; // 常态零开销
     for (auto& kv : panel_refs_) {
         for (const PanelRef& e : kv.second) {
