@@ -100,7 +100,8 @@ bool MpegTsSender::start() {
 }
 
 void MpegTsSender::stop() {
-    if (!running_.load(std::memory_order_acquire)) return;
+    // 【2026-12-07 根治】join 与 running_ 解耦（同 IngestBase::stop——
+    // 析构 joinable thread = terminate = abort 的 WER 实锤防线）
     running_.store(false, std::memory_order_release);
     if (worker_.joinable()) worker_.join();
     teardown();
@@ -347,8 +348,23 @@ bool MpegTsSender::encodeAndSend(const LiveFrame& frame) {
 
 // ---------------------------------------------------------------------------
 // run：Feed version 轮询 → 编码发送（与原 LiveHub NDI 转发线程同款节拍）
+// 【线程异常兜底壳 2026-12-07】任何漏接异常（分配/包装层）都不允许击穿
+// std::thread——未捕获异常 = std::terminate = abort（WER 实锤 c0000409
+// data=7，换源高频崩溃指纹吻合）。捕获后线程自退，stop 的 join 正常返回。
 // ---------------------------------------------------------------------------
 void MpegTsSender::run() {
+    try {
+        runInner();
+    } catch (const std::exception& e) {
+        std::fprintf(stderr, "mcast: 转发线程异常退出：%s\n", e.what());
+        std::fflush(stderr);
+    } catch (...) {
+        std::fprintf(stderr, "mcast: 转发线程异常退出（未知异常）\n");
+        std::fflush(stderr);
+    }
+}
+
+void MpegTsSender::runInner() {
     std::shared_ptr<LiveHub::Feed> feed;
     bool setup_tried = false;
     std::int64_t last_try = 0; // 装配失败限频（线程栈变量——本线程独占）

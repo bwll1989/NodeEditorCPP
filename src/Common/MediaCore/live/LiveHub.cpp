@@ -114,11 +114,23 @@ void LiveHub::ensureAsset(const Asset& asset) {
                 [weak_feed](LiveFramePtr frame) {
                     if (auto feed = weak_feed.lock()) feed->publish(std::move(frame));
                 });
-            entry->ingest->start(); // 失败仅告警：重试语义与源离线占位一致
-            // 记录装配指纹（下次 ensureAsset 变化检测）
-            entry->ingest_source  = asset.live_source_name;
-            entry->ingest_latency = asset.live_latency;
-            entry->ingest_kind    = asset.live_ingest;
+            // 【2026-12-07 修复"停止后无法再启用"】start 失败 → 实例整体
+            // 丢弃 + 指纹不记——旧版实例残留且指纹照记，后续 ensureAsset
+            // 恒命中"已装配"分支永不重建 = 采集永久瘫痪（NDI 运行时初始
+            // 化失败/线程创建失败后，再点启用毫无反应的根因）。丢弃后下
+            // 次下发重试装配（重试语义与源离线占位一致）。
+            if (!entry->ingest->start()) {
+                entry->ingest.reset();
+                std::fprintf(stderr,
+                             "live-hub: %s: 收端启动失败，已丢弃待重试\n",
+                             asset.id.c_str());
+                std::fflush(stderr);
+            } else {
+                // 记录装配指纹（下次 ensureAsset 变化检测）——仅成功时
+                entry->ingest_source  = asset.live_source_name;
+                entry->ingest_latency = asset.live_latency;
+                entry->ingest_kind    = asset.live_ingest;
+            }
         }
     }
 

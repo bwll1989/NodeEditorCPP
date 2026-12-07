@@ -51,8 +51,11 @@ public:
     void stop();
 
 private:
-    /// 转发线程主体（Feed version 轮询 → 编码 → TS 打包发送）
+    /// 转发线程主体（Feed version 轮询 → 编码 → TS 打包发送）——异常
+    /// 兜底壳（2026-12-07）：漏接异常不击穿 std::thread（否则 terminate
+    /// = abort，换源崩溃 WER 实锤指纹）；实现体在 runInner
     void run();
+    void runInner();
     /// 编码器 + TS muxer 装配（首帧到达时按实际分辨率惰性建；false = 致命）
     bool setupEncoder(int w, int h);
     /// 单帧编码 + 交织写入 muxer（RGBA 帧入口）

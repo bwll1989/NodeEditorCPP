@@ -42,10 +42,13 @@ bool IngestBase::start() {
 }
 
 void IngestBase::stop() {
-    if (running_.load(std::memory_order_acquire)) {
-        running_.store(false, std::memory_order_release);
-        if (worker_.joinable()) worker_.join();
-    }
+    // 【2026-12-07 根治】join 与 running_ 解耦：任何路径（含 start 失败/
+    // 异常兜底后 running_ 已 false）都保证 joinable 线程被 join——否则
+    // 析构 joinable std::thread = std::terminate = abort（WER 实锤
+    // c0000409 data=7）。running_ 置 false 对未启动实例无害；onCleanup/
+    // ring clear 幂等。
+    running_.store(false, std::memory_order_release);
+    if (worker_.joinable()) worker_.join();
     onCleanup(); // 子类资源销毁（join 后调用——无并发；必须幂等）
     connected_.store(false, std::memory_order_release);
     if (ring_) ring_->clear(); // 丢掉未放行的蓄水帧（live 恒最新帧语义）
