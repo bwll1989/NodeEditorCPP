@@ -23,6 +23,7 @@
 #include <QSignalBlocker>
 #include <QTimer>
 #include <QVBoxLayout>
+#include <algorithm> // std::clamp/std::max/std::min（轴编辑邻域钳制）
 #include <cmath> // std::abs（fraction 短路）
 
 #include "Curve1DEditor.hpp"                     // 同目录：一维函数图编辑器
@@ -296,11 +297,20 @@ void Curve1DClipSection::syncEditors() {
 void Curve1DClipSection::onAxisEdited() {
     const int index = path_.selectedIndex();
     if (index < 0 || index >= path_.points().size()) return;
-    const QVector3D point = path_.points().at(index);
-    path_.setPoint(index, QVector3D(float(x_edit_->value() / 100.0), // 显示 0~100 → 数据 0~1
-                                    float(y_edit_->value()),
+    // 【2026-12-07 审计 ARC-4】邻域钳制对齐编辑器拖拽语义（Curve1DEditor 同款）：
+    // 先钳 X 再 setPoint，不走 normalizeCurve1D 全量排序——排序会让
+    // selectedIndex 身份漂移（数值输入越过相邻点时编辑框瞬移到别的点），
+    // 且 std::sort 不稳定在等值 X 时次序抖动。载入路径 normalize 不变。
+    const auto pts = path_.points();
+    float x = float(x_edit_->value() / 100.0); // 显示 0~100 → 数据 0~1
+    const float eps = 0.001f;
+    if (index > 0)
+        x = std::max(x, pts.at(index - 1).x() + eps);
+    if (index < pts.size() - 1)
+        x = std::min(x, pts.at(index + 1).x() - eps);
+    x = std::clamp(x, 0.0f, 1.0f);
+    path_.setPoint(index, QVector3D(x, float(y_edit_->value()),
                                     0.0f)); // z 恒 0（1D 语义）
-    normalizeCurve1D(&path_); // X 升序 + 钳 0~1（数值输入越过相邻点时保序）
 }
 
 // ---------------------------------------------------------------------------
