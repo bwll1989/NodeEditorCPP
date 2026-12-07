@@ -20,96 +20,265 @@
 #include <windows.h>
 #include <dbghelp.h>
 
+#include <atomic>
+#include <csignal>
+#include <cstdarg>
+#include <crtdbg.h> // _set_invalid_parameter_handler / _set_purecall_handler
 #include <exception>
 #include <cstdlib>
 
 namespace {
 
-LONG WINAPI crashDumpFilter(EXCEPTION_POINTERS* pep) {
-    // MiniDumpWriteDump 动态定位：安装时已预加载 dbghelp.dll（见
-    // installCrashDump），此处 GetModuleHandle 零加载零分配——崩溃若发生
-    // 在 loader lock 内（DllMain 链上），LoadLibrary 会死锁丢 dump；预载
-    // 失败的极端情形兜底再试一次 LoadLibrary。
+// ---------------------------------------------------------------------------
+// 【2026-12-07 证据合并】一次崩溃只写一份文本+dmp（terminate→abort 会链式
+// 触发 SIGABRT handler；SEH/terminate/SIGABRT 三钩子串行时后者跳过）
+// ---------------------------------------------------------------------------
+std::atomic<bool> g_captured{false};
+
+/// invalid_parameter / purecall handler 留下的原因留言（SIGABRT 写证据时并入）
+char g_pending_reason[512] = {0};
+
+// ---------------------------------------------------------------------------
+// 文本证据：crash-<时间戳>.txt（致命原因 + 调用栈 module!RVA）+ stderr。
+// 只用 Win32 文件 API + 静态缓冲（崩溃路径不碰堆，磁盘满时小文件仍可写）。
+// ---------------------------------------------------------------------------
+void logBacktraceText(char* buf, size_t cap, size_t& off) {
+    void* frames[64] = {};
+    // 跳过前 3 帧（本函数/包装层/handler 自身——栈顶是证据写入者）
+    const USHORT n = ::CaptureStackBackTrace(3, 64, frames, nullptr);
+    auto put = [&](const char* s) {
+        while (*s && off < cap - 1) buf[off++] = *s++;
+    };
+    put("backtrace (module!RVA——用同版本 exe/pdb 对照偏移定位函数):\n");
+    for (USHORT i = 0; i < n; ++i) {
+        put("  #");
+        char num[16];
+        std::snprintf(num, sizeof(num), "%u ", static_cast<unsigned>(i));
+        put(num);
+        HMODULE mod = nullptr;
+        char mline[512];
+        if (::GetModuleHandleExW(
+                GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS |
+                    GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                reinterpret_cast<LPCWSTR>(frames[i]), &mod) &&
+            mod != nullptr) {
+            wchar_t mpath[MAX_PATH] = {};
+            if (::GetModuleFileNameW(mod, mpath, MAX_PATH) > 0) {
+                // 只取文件名（路径太长挤爆缓冲）
+                const wchar_t* slash = mpath;
+                for (const wchar_t* p = mpath; *p; ++p)
+                    if (*p == L'\\' || *p == L'/') slash = p + 1;
+                char mname[192] = {};
+                const int mn = ::WideCharToMultiByte(
+                    CP_ACP, 0, slash, -1, mname, sizeof(mname), nullptr, nullptr);
+                const uintptr_t base = reinterpret_cast<uintptr_t>(mod);
+                std::snprintf(mline, sizeof(mline), "%s!%llx", mname,
+                              static_cast<unsigned long long>(
+                                  reinterpret_cast<uintptr_t>(frames[i]) - base));
+                put(mline);
+            } else {
+                put("?");
+            }
+        } else {
+            std::snprintf(mline, sizeof(mline), "%llx",
+                          static_cast<unsigned long long>(
+                              reinterpret_cast<uintptr_t>(frames[i])));
+            put(mline);
+        }
+        put("\n");
+    }
+}
+
+void writeTextEvidence(const char* kind, const char* detail) {
+    static char buf[8192];
+    size_t off = 0;
+    auto put = [&](const char* s) {
+        while (*s && off < sizeof(buf) - 1) buf[off++] = *s++;
+    };
+    SYSTEMTIME st = {};
+    ::GetLocalTime(&st);
+    std::snprintf(buf + off, sizeof(buf) - off,
+                  "[%04u-%02u-%02u %02u:%02u:%02u] pid=%lu tid=%lu\n"
+                  "kind: %s\ndetail: %s\n",
+                  st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute,
+                  st.wSecond, ::GetCurrentProcessId(), ::GetCurrentThreadId(),
+                  kind, detail ? detail : "");
+    off = std::strlen(buf);
+    if (g_pending_reason[0]) {
+        put("pending-reason: ");
+        put(g_pending_reason);
+        put("\n");
+        g_pending_reason[0] = 0;
+    }
+    logBacktraceText(buf, sizeof(buf), off);
+    buf[off] = '\0';
+
+    // ---- 落盘：exe 旁 crash 子目录（与 dmp 同位）----
+    wchar_t exe_path[MAX_PATH] = {};
+    ::GetModuleFileNameW(nullptr, exe_path, MAX_PATH);
+    std::wstring dir(exe_path);
+    const size_t slash = dir.find_last_of(L"\\/");
+    std::wstring dirpath =
+        (slash == std::wstring::npos) ? L"." : dir.substr(0, slash);
+    const size_t exeDirLen = dirpath.size();
+    dirpath += L"\\crash";
+    ::CreateDirectoryW(dirpath.c_str(), nullptr);
+    if (::GetFileAttributesW(dirpath.c_str()) == INVALID_FILE_ATTRIBUTES)
+        dirpath.resize(exeDirLen); // 目录没建成 → 平铺回退
+    wchar_t path[MAX_PATH] = {};
+    ::swprintf(path, MAX_PATH, L"%s\\crash-%04u%02u%02u-%02u%02u%02u.txt",
+               dirpath.c_str(), st.wYear, st.wMonth, st.wDay, st.wHour,
+               st.wMinute, st.wSecond);
+    HANDLE f = ::CreateFileW(path, GENERIC_WRITE, 0, nullptr,
+                             CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (f != INVALID_HANDLE_VALUE) {
+        DWORD written = 0;
+        ::WriteFile(f, buf, static_cast<DWORD>(off), &written, nullptr);
+        ::CloseHandle(f);
+    }
+    std::fprintf(stderr,
+                 "\n[crash] %s\n%s\n证据： %ls\n", kind,
+                 detail ? detail : "", path);
+    std::fflush(stderr);
+}
+
+// ---------------------------------------------------------------------------
+// 小型转储（原 crashDumpFilter 主体——dmp 失败不影响文本证据）
+// ---------------------------------------------------------------------------
+void writeMinidump(EXCEPTION_POINTERS* pep) {
     using MiniDumpWriteDump_t = BOOL(WINAPI*)(
         HANDLE, DWORD, HANDLE, MINIDUMP_TYPE,
         CONST PMINIDUMP_EXCEPTION_INFORMATION,
         CONST PMINIDUMP_USER_STREAM_INFORMATION,
         CONST PMINIDUMP_CALLBACK_INFORMATION);
     HMODULE dbg = ::GetModuleHandleW(L"dbghelp.dll");
-    if (!dbg) dbg = LoadLibraryW(L"dbghelp.dll");
-    if (!dbg) return EXCEPTION_CONTINUE_SEARCH;
+    if (!dbg) dbg = ::LoadLibraryW(L"dbghelp.dll");
+    if (!dbg) return;
     auto dump = reinterpret_cast<MiniDumpWriteDump_t>(
-        reinterpret_cast<void*>(GetProcAddress(dbg, "MiniDumpWriteDump")));
-    if (!dump) return EXCEPTION_CONTINUE_SEARCH;
+        reinterpret_cast<void*>(::GetProcAddress(dbg, "MiniDumpWriteDump")));
+    if (!dump) return;
 
-    // 文件名：crash\crash-YYYYMMDD-HHMMSS.dmp（exe 旁 crash 子目录，
-    // 2026-11-16 由 exe 平铺改为归入子目录——崩溃文件与 exe 目录其他
-    // 产物隔离，清理/收集不误伤）。子目录创建失败（路径被同名文件占用/
-    // 权限）→ 预检目录属性，失败退回 exe 同目录平铺兜底——崩溃瞬间
-    // 宁可留证不追求归置。
     wchar_t exe_path[MAX_PATH] = {};
-    GetModuleFileNameW(nullptr, exe_path, MAX_PATH);
+    ::GetModuleFileNameW(nullptr, exe_path, MAX_PATH);
     std::wstring dir(exe_path);
-    const std::size_t slash = dir.find_last_of(L"\\/");
+    const size_t slash = dir.find_last_of(L"\\/");
     std::wstring dirpath =
         (slash == std::wstring::npos) ? L"." : dir.substr(0, slash);
-    const std::size_t exeDirLen = dirpath.size();
+    const size_t exeDirLen = dirpath.size();
     dirpath += L"\\crash";
-    CreateDirectoryW(dirpath.c_str(), nullptr); // 已存在（ERROR_ALREADY_EXISTS）视同成功
-    if (GetFileAttributesW(dirpath.c_str()) == INVALID_FILE_ATTRIBUTES)
-        dirpath.resize(exeDirLen); // 目录没建成 → 平铺回退
-
+    ::CreateDirectoryW(dirpath.c_str(), nullptr);
+    if (::GetFileAttributesW(dirpath.c_str()) == INVALID_FILE_ATTRIBUTES)
+        dirpath.resize(exeDirLen);
     SYSTEMTIME st = {};
-    GetLocalTime(&st);
+    ::GetLocalTime(&st);
     wchar_t path[MAX_PATH] = {};
-    swprintf(path, MAX_PATH,
-             L"%s\\crash-%04u%02u%02u-%02u%02u%02u.dmp",
-             dirpath.c_str(), st.wYear, st.wMonth, st.wDay,
-             st.wHour, st.wMinute, st.wSecond);
-
-    HANDLE f = CreateFileW(path, GENERIC_WRITE, 0, nullptr,
-                           CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
-    if (f == INVALID_HANDLE_VALUE) return EXCEPTION_CONTINUE_SEARCH;
-
+    ::swprintf(path, MAX_PATH, L"%s\\crash-%04u%02u%02u-%02u%02u%02u.dmp",
+               dirpath.c_str(), st.wYear, st.wMonth, st.wDay, st.wHour,
+               st.wMinute, st.wSecond);
+    HANDLE f = ::CreateFileW(path, GENERIC_WRITE, 0, nullptr,
+                             CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (f == INVALID_HANDLE_VALUE) return;
     MINIDUMP_EXCEPTION_INFORMATION mei = {};
-    mei.ThreadId          = GetCurrentThreadId();
+    mei.ThreadId          = ::GetCurrentThreadId();
     mei.ExceptionPointers = pep;
     mei.ClientPointers    = FALSE;
-    const BOOL ok = dump(GetCurrentProcess(), GetCurrentProcessId(), f,
-                         MiniDumpNormal, pep ? &mei : nullptr,
-                         nullptr, nullptr);
-    CloseHandle(f);
+    dump(::GetCurrentProcess(), ::GetCurrentProcessId(), f, MiniDumpNormal,
+         pep ? &mei : nullptr, nullptr, nullptr);
+    ::CloseHandle(f);
+}
 
-    // stderr 留痕（GUI 从终端启动可见；无终端时 dump 文件本身就是证据）
-    std::fprintf(stderr,
-                 "\n[crash] 未处理异常！现场已写入 %ls（%s）\n"
-                 "        请把该 .dmp 文件发给开发者定位崩溃原因。\n",
-                 path, ok ? "成功" : "写入失败");
-    std::fflush(stderr);
+// ---------------------------------------------------------------------------
+// 统一入口：写文本 + dmp（g_captured 合并——terminate→abort 链只写一次）
+// ---------------------------------------------------------------------------
+void captureAbortEvidence(const char* kind, const char* detail,
+                          EXCEPTION_POINTERS* pep) {
+    bool expect = false;
+    if (!g_captured.compare_exchange_strong(expect, true)) return;
+    writeTextEvidence(kind, detail);
+    writeMinidump(pep);
+}
+
+LONG WINAPI crashDumpFilter(EXCEPTION_POINTERS* pep) {
+    char code[64] = {};
+    if (pep && pep->ExceptionRecord)
+        std::snprintf(code, sizeof(code), "code=0x%08lX addr=%p",
+                      pep->ExceptionRecord->ExceptionCode,
+                      pep->ExceptionRecord->ExceptionAddress);
+    captureAbortEvidence("unhandled-exception (SEH)", code, pep);
     return EXCEPTION_CONTINUE_SEARCH; // 交还系统（WER 对话框照常出现）
+}
+
+// ---------------------------------------------------------------------------
+// abort 家族拦截（2026-12-07）：qFatal/CRT invalid_parameter/purecall 在
+// MSVC 上直呼 __fastfail(FAST_FAIL_FATAL_APP_EXIT)=c0000409 data=7，
+// 绕过 std::terminate 与 SEH——这仨 handler 是仅存的拦截点
+// ---------------------------------------------------------------------------
+
+/// CRT 参数非法（release 版无位置信息——原因留言后走 abort→SIGABRT）
+void __cdecl invalidParamHandler(const wchar_t*, const wchar_t*,
+                                 const wchar_t*, unsigned int, uintptr_t) {
+    std::snprintf(g_pending_reason, sizeof(g_pending_reason),
+                  "CRT invalid_parameter（release 无位置信息）");
+    std::abort(); // 语义不变（原默认也 abort）——仅先留证据
+}
+
+/// 纯虚调用（析构竞态高发形态）
+void __cdecl pureCallHandler() {
+    std::snprintf(g_pending_reason, sizeof(g_pending_reason),
+                  "pure virtual function call (R6025)——典型析构竞态");
+    std::abort();
+}
+
+/// abort() 首站（MSVC abort 先 raise(SIGABRT)——这里拿最后的机会写证据）
+void sigabrtHandler(int) {
+    captureAbortEvidence("abort()",
+                         g_pending_reason[0] ? g_pending_reason
+                                             : "（无前置原因——qAbort/assert 类）",
+                         nullptr);
+    // 返回后 abort 继续 → __fastfail(7)（证据已落盘）
 }
 
 } // namespace
 
+void captureFatalMessage(const char* utf8_text) {
+    captureAbortEvidence("fatal-message", utf8_text, nullptr);
+}
+
 void installCrashDump() {
-    // 【只注册一次】头文件契约：重复调用安全——SetUnhandledExceptionFilter
-    // 语义是"覆盖"，加守卫保证首次安装不被后调覆盖（2026-11-06 补）。
+    // 【一次性初装】terminate/SIGABRT/invalid_parameter/purecall 四钩子
+    // （这些没有"被后装覆盖"问题——进程级单槽但无人抢）。
     static const bool installed = [] {
         // 【预加载 dbghelp 2026-11-16】崩溃过滤器内只做 GetModuleHandle
         // ——崩溃发生在 loader lock 内时 LoadLibrary 死锁、堆损坏时加载
         // 易失败；正常期预载（不释放，进程存活期持有）把风险移出崩溃路径。
-        LoadLibraryW(L"dbghelp.dll");
-        SetUnhandledExceptionFilter(&crashDumpFilter);
-        // 【terminate 也留证 2026-11-11】未捕获 C++ 异常/bad_alloc 等走
-        // std::terminate——SEH 过滤器抓不到（症状：无 dmp、无 WER 对话框
-        // 的瞬时闪退）。主动生成同款 dump 后 abort。
+        ::LoadLibraryW(L"dbghelp.dll");
         std::set_terminate([] {
-            crashDumpFilter(nullptr);
-            std::abort();
+            char what[512] = "（无活动异常——直呼 abort/断言类）";
+            try {
+                if (auto ep = std::current_exception())
+                    std::rethrow_exception(ep);
+            } catch (const std::exception& e) {
+                std::snprintf(what, sizeof(what),
+                              "uncaught exception: %s", e.what());
+            } catch (...) {
+                std::snprintf(what, sizeof(what),
+                              "uncaught exception: 非标准类型");
+            }
+            captureAbortEvidence("std::terminate", what, nullptr);
+            std::abort(); // → SIGABRT handler（已合并，不再重复写）→ fastfail
         });
+        // 【2026-12-07 abort 家族】SIGABRT / CRT invalid_parameter / purecall
+        ::signal(SIGABRT, &sigabrtHandler);
+        _set_invalid_parameter_handler(&invalidParamHandler);
+        _set_purecall_handler(&pureCallHandler);
         return true;
     }();
     (void)installed;
+    // 【SEH 过滤器每次重挂 2026-12-07】SetUnhandledExceptionFilter 语义 =
+    // 覆盖——CEF/crashpad 等在启动后期会抢注自己的过滤器（08:35 那次
+    // c0000005 零 dmp 实证：我们的首装被覆盖）。本函数在 main 早期与
+    // 事件循环前各调一次，后者保证我们的过滤器是最终生效者。
+    ::SetUnhandledExceptionFilter(&crashDumpFilter);
 }
 
 void setCrashDumpDir(const char*) {} // Windows dump 落 exe 旁；目录注入不用

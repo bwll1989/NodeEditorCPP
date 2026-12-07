@@ -24,6 +24,7 @@
 #include "../../Common/AppConfig/ConfigManager.h"
 #include "../../Common/AppConfig/ConstantDefines.h"
 #include "../../Common/Log/LogRingBuffer.hpp"
+#include "platform/CrashDump.hpp" // 【2026-12-07】qFatal 唯一拦截点（见下）
 
 namespace {
 
@@ -172,6 +173,14 @@ void LogHandler::customMessageHandler(QtMsgType type,
                                       const QMessageLogContext &context,
                                       const QString &msg)
 {
+    // 【2026-12-07 abort 家族拦截】qFatal 在 Qt6/MSVC 走 qAbort → __fastfail
+    // (FAST_FAIL_FATAL_APP_EXIT = c0000409 data=7)，绕过 terminate/SEH/
+    // SIGABRT——消息 handler 是唯一拦截点。先把消息文本 + 栈落 crash
+    // 证据（crash-*.txt + .dmp），再走常规日志（Qt 在 handler 返回后 abort）。
+    if (type == QtFatalMsg) {
+        captureFatalMessage(qPrintable(msg));
+    }
+
     static std::mutex log_mutex;
     std::lock_guard<std::mutex> lock(log_mutex);
 

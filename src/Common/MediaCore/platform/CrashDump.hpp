@@ -20,3 +20,13 @@ void installCrashDump();
 /// hdc 读 logcat/tombstone，证据必须自带降落伞）。须在 installCrashDump
 /// 之后、主循环开始前调用。Windows/其余平台空实现。
 void setCrashDumpDir(const char* utf8_dir);
+
+/// 【2026-12-07 abort 家族拦截】主动上报致命事件（调用方自行 abort）。
+/// 背景：c0000409 data=7（FAST_FAIL_FATAL_APP_EXIT）的三大来源里，
+/// qFatal（Qt6 qAbort 直呼 __fastfail）与 CRT invalid_parameter/purecall
+/// 都**不经过 std::terminate / SEH 过滤器 / SIGABRT 可拦范围之外的字段**
+/// ——2026-12-07 live 窗口捕获崩溃（两次 abort、零 dmp、零日志）实证。
+/// 本函数写 crash-<时间戳>.txt（致命原因 + 调用栈 module!RVA）+
+/// crash-<时间戳>.dmp 后返回，调用方自行决定 abort。文本仅几 KB——
+/// 磁盘满时 dmp 可能失败，文本仍是最后证据。
+void captureFatalMessage(const char* utf8_text);

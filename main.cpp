@@ -227,6 +227,11 @@ int main(int argc, char *argv[])
 
     closeSplashSafely(splashScreen, mainWindow);
 
+    // 【2026-12-07 SEH 过滤器终挂】CEF/crashpad 等启动后期会覆盖首装的
+    // 未处理异常过滤器（症状：c0000005 类崩溃零 dmp）——事件循环前重挂
+    // 一次，保证我们的过滤器最终生效（installCrashDump 重入安全）。
+    installCrashDump();
+
     // 启动应用程序事件循环
     int result = app.exec();
 
