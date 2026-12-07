@@ -75,6 +75,12 @@ private:
     bool               av_ok_  = false; ///< setupEncoder 成功旗标
     std::uint64_t      last_version_ = 0;
     std::int64_t       first_pts_us_ = 0; ///< 首帧接收戳（PTS 锚）
+    /// 【2026-12-07 换源 abort 根治】当前编码会话装配时的源尺寸——帧尺寸
+    /// 变化（换源/窗口 resize）必须拆会话重建：nvenc 收到尺寸不符的帧 =
+    /// 内部 av_assert0 → abort → fastfail(c0000409 data=7)，进程即崩
+    ///（crash-*.txt 实锤栈：avutil abort ← avcodec send_frame ← 本线程）
+    int enc_w_ = 0;
+    int enc_h_ = 0;
 };
 
 /// 组播 URL 确定性分配（editor/display 同算无需存储）：FNV-1a(asset_id)

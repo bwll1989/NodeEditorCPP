@@ -258,6 +258,8 @@ bool MpegTsSender::setupEncoder(int w, int h) {
         return false;
     }
     av_ok_ = true;
+    enc_w_ = w; // 记录装配尺寸（runInner 帧尺寸变化检测用）
+    enc_h_ = h;
     // 编码器名用 a->codec->name（探测成功即有效——启动诊断）
     std::fprintf(stderr, "mcast: 组播启动 %s（%s %dx%d %.1fMbps%s）\n",
                  open_url.c_str(), a->codec->name, ew, eh,
@@ -406,6 +408,19 @@ void MpegTsSender::runInner() {
         last_version_ = v;
         if (!frame || frame->w <= 0 || frame->h <= 0) continue;
 
+        // 【2026-12-07 换源 abort 根治】编码会话按首帧尺寸装配后恒不重建
+        // ——换源/窗口 resize 后 Feed 新帧尺寸 ≠ 编码器尺寸，nvenc 内部
+        // av_assert0 直接 abort（crash-*.txt 实锤栈：avutil abort ←
+        // avcodec send_frame ← 本线程；"换源必崩"的真根因）。尺寸变化 →
+        // 拆会话，下方惰性装配按新尺寸重建（拆重建 <100ms，换源低频）。
+        if (av_ != nullptr && av_ok_ &&
+            (frame->w != enc_w_ || frame->h != enc_h_)) {
+            std::fprintf(stderr, "mcast: 源尺寸变化 %dx%d → %dx%d，重建编码会话\n",
+                         enc_w_, enc_h_, frame->w, frame->h);
+            std::fflush(stderr);
+            teardown(); // av_ok_=false → 下方装配分支按新帧重建
+        }
+
         // 惰性装配（首帧按实际分辨率；失败后按 2s 限频重试——设备可能
         // 被其他进程占用后释放）
         if (av_ == nullptr || !av_ok_) {
@@ -469,6 +484,8 @@ void MpegTsSender::teardown() {
     if (a->enc != nullptr) avcodec_free_context(&a->enc);
     av_.reset(); // delete Av（unique_ptr 管理）
     av_ok_ = false;
+    enc_w_ = 0; // 会话已拆——尺寸指纹一并失效
+    enc_h_ = 0;
     first_pts_us_ = 0;
 }
 
