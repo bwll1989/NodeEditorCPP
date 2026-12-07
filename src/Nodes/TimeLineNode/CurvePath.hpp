@@ -1,5 +1,11 @@
 #pragma once
 
+// ─── 副本同步哨兵（2026-12-07 审计 RED-1）────────────────────────────
+// 本文件是有意副本（三份：src/Clips/Curve/（权威）/ src/Nodes/CurvesNode/Core/
+// / src/Nodes/TimeLineNode/）。权威版本 V1，同步日期 2026-12-07。
+// ⚠ 改任一份必须三份同步（CurveViewport.cpp 允许 i18n 差异，其余逐位）；
+// 校验：python tools/audit/check_curve_copies.py（漂移即非零退出）。
+
 #include <QJsonArray>
 #include <QList>
 #include <QObject>
