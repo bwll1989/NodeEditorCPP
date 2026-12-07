@@ -13,8 +13,9 @@
 //      编码延迟 <20ms，与 display 帧同步排程（pts + target_latency）兼容；
 //    * 码率：按分辨率/帧率缩放（1080p60 ≈ 16Mbps 基准，clamp 4~40M）。
 //
-//  线程契约：单转发线程（构造后 start 启动；持 weak_ptr<Feed> 轮询
-//  version——与原 LiveHub NDI 转发线程同款模式）；stop join 后线程绝迹。
+//  线程契约：单转发线程（构造后 start 启动；持 weak_ptr<Feed>，混合驱动
+//  ——有新帧立即转发，无新帧 33ms 补发 latest 保活；静止源也有恒定流）
+//  stop join 后线程绝迹。
 //  FFmpeg 网络层需进程内 avformat_network_init 一次（本类惰性调用）。
 // ============================================================================
 
@@ -81,9 +82,8 @@ private:
     ///（crash-*.txt 实锤栈：avutil abort ← avcodec send_frame ← 本线程）
     int enc_w_ = 0;
     int enc_h_ = 0;
-    /// 【2026-12-07 PTS 跳变收敛】上一帧锚内偏移（us）——PPT 放映切换走
-    /// DirectFlip 平面可致 WGC 会话时间戳基准前跳/回拨，锚不动则帧全被
-    /// 排到未来（display 十几秒无画面）或被负 delta 丢弃（永久冻结）
+    /// 【2026-12-07 PTS 锚收敛】上一帧锚内偏移（us）——PTS 基准是发送
+    /// 本地墙钟，NTP 校时回拨/休眠唤醒后锚随跳变收敛，输出 PTS 恒单调
     std::int64_t last_delta_us_ = 0;
     /// 【2026-12-07 全屏 CUDA 死亡自愈】nvenc 运行期编码失败连击——连续
     /// 2 次（重建会话也救不回）→ nvenc_banned_，本 sender 降级 libx264

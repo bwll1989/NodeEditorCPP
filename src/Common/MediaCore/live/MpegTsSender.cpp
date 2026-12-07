@@ -289,26 +289,29 @@ bool MpegTsSender::setupEncoder(int w, int h) {
 bool MpegTsSender::encodeAndSend(const LiveFrame& frame) {
     Av* a = av_.get();
 
-    // PTS = 发送节拍本地时钟（【2026-12-07 恒定节拍】PTS 反映发送节拍，
-    // 收端 jitter buffer 以 PTS 差值排程——恒定节拍下 PTS 差恒 33ms 完美
-    // 平滑；不再使用 WGC/源时间戳，其时间戳域跳变问题源头消除。PTS 与
-    // 收端排程的基准 = 首帧锚定，语义与此前一致仅常数偏移不同）。
+    // PTS = 发送端本地时钟（首帧锚定，此后恒单调递增）。
+    // 【2026-12-07 混合驱动】收端 jitter buffer 以 PTS 差值排程——新帧
+    // 全帧率/静止 30fps 保活两种节拍下 PTS 间隔均随实际发送节奏平滑，
+    // 且不再读源时间戳（WGC 时间戳域跳变问题源头消除）。PTS 与收端
+    // 排程的基准 = 首帧锚定，语义与此前一致仅常数偏移不同。
     if (first_pts_us_ == 0)
         first_pts_us_ = av_gettime();
     const std::int64_t stamp = av_gettime();
-    // 【L6 负 PTS 防御 → 跳变收敛 2026-12-07】PPT 放映切换走 DirectFlip
-    // 平面，可致 WGC 捕获会话时间戳基准跳变（前跳/回拨）。旧逻辑：负
-    // delta 直接丢帧（翻页后永久冻结），正跳则帧全排到未来（display 十
-    // 几秒无画面）。改为锚随跳变收敛：输出 PTS 恒单调、间隔合理。
+    // 【墙钟回拨/跳变收敛】PTS 基准是 av_gettime 墙钟（UTC 微秒）——
+    // NTP 校时回拨或系统休眠唤醒后 stamp 可能回跳（负 delta，编码器
+    // 拒收）或大幅前跳（帧全排到未来，display 长时间无画面）。锚随
+    // 跳变收敛：输出 PTS 恒单调、间隔合理。
     std::int64_t delta_us = stamp - first_pts_us_;
     if (delta_us < last_delta_us_) { // 回拨：锚后移，PTS 延续上次值
         first_pts_us_ = stamp - last_delta_us_;
         delta_us      = last_delta_us_;
+        std::fprintf(stderr, "mcast: PTS 锚回拨收敛（墙钟回拨/休眠唤醒），排程不断\n");
+        std::fflush(stderr);
     } else if (delta_us - last_delta_us_ > 2'000'000) { // 前跳 >2s：锚前移
         first_pts_us_ = stamp - last_delta_us_ - 33333; // 推进 ≈1 帧间隔
         delta_us      = last_delta_us_ + 33333;
         std::fprintf(stderr,
-                     "mcast: PTS 锚前跳收敛（WGC 时间戳域跳变），排程不断\n");
+                     "mcast: PTS 锚前跳收敛（墙钟前跳），排程不断\n");
         std::fflush(stderr);
     }
     if (delta_us == last_delta_us_) delta_us += 1; // 防重复 PTS（非单调拒收）
@@ -408,7 +411,8 @@ bool MpegTsSender::encodeAndSend(const LiveFrame& frame) {
 }
 
 // ---------------------------------------------------------------------------
-// run：Feed version 轮询 → 编码发送（与原 LiveHub NDI 转发线程同款节拍）
+// run：混合驱动转发——有新帧立即编码发送（NDI/Spout 全帧率），无新帧超
+// 33ms 补发 latest（WGC 静止 30fps 保活）
 // 【线程异常兜底壳 2026-12-07】任何漏接异常（分配/包装层）都不允许击穿
 // std::thread——未捕获异常 = std::terminate = abort（WER 实锤 c0000409
 // data=7，换源高频崩溃指纹吻合）。捕获后线程自退，stop 的 join 正常返回。

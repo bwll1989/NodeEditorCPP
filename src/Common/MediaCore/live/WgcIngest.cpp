@@ -235,11 +235,10 @@ void WgcIngest::recvLoop() {
         std::fflush(stderr);
 
         // 【静态保活 2026-12-07】WGC 按内容变化产帧——静态窗口（记事本/
-        // 资源管理器）首帧后 ≈零帧率：MpegTsSender 的停发检测把组播
-        // 停了，display 中途入网/换端永远等不到关键帧 = "预览有
-        // display 无"（repro stderr 实锤：组播启动后立即"源停帧，
-        // 组播停发"循环）。以 1fps 重发最后已呈帧（相同内容编码开销
-        // ≈0，pts 单调递增不破时基）。
+        // 资源管理器）首帧后 ≈零帧率。以 1fps 重发最后已呈帧维持 Feed
+        // version 活性（sender"源静止"心跳诊断 + 全链路活性信号）；
+        // sender 端另有 33ms 补帧兜底，两层分工：本保活=Feed 活性信号
+        // （1fps 低频），sender 补帧=编码节拍（30fps，直接重用 latest）。
         LiveFramePtr last_frame;          ///< 最后已呈帧快照（保活重发源）
         std::int64_t  last_present_us = 0; ///< 上次呈帧时刻（aligned 域）
         constexpr std::int64_t kStaticRepublishUs = 1'000'000; // 1 fps
@@ -252,9 +251,9 @@ void WgcIngest::recvLoop() {
             try {
                 auto frame = pool.TryGetNextFrame();
                 if (!frame) { // 无新帧（winrt 投影引用类型判空）
-                    // 静态保活：超 1s 无新帧 → 重发最后已呈帧（浅拷贝
-                    // + 新 pts——Feed 不可变语义 + sender muxer 需单调
-                    // 时基；LiveFramePtr 出手后只读，必须副本）
+                    // 静态保活：超 1s 无新帧 → 重发最后已呈帧（深拷贝
+                    // 副本——Feed 帧不可变契约，出手对象不改字段；1fps
+                    // 频率下拷贝成本可忽略）
                     const std::int64_t now_us = processAlignedNowUs();
                     if (last_frame != nullptr &&
                         now_us - last_present_us >= kStaticRepublishUs) {
