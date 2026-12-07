@@ -8,13 +8,11 @@
 #include <QtCore/QMutex>
 #include <QtCore/QThread>
 #include <QtCore/QStringList>
-#include <QtWidgets/QComboBox>
 #include <QJsonObject>
 #include <QJsonValue>
 #include <QtGui/QOpenGLContext>
 #include <QtGui/QOffscreenSurface>
 #include <QtGui/QSurfaceFormat>
-#include <QtCore/QMetaType>
 #include "SpoutReceiver/SpoutReceiver.h"
 // 使用 SpoutLibrary API 而不是 SpoutReceiver
 #include "SpoutLibrary.h"
@@ -23,8 +21,6 @@
 #include <opencv2/opencv.hpp>
 
 #include "SpoutInInterface.hpp"
-#include <iostream>
-#include <vector>
 #include <memory>
 #include "Common/BaseClass/AbstractDelegateModel.h"
 #include "Common/DataTypes/ImageGpuUpload.h"
@@ -34,7 +30,6 @@
 #include <QSignalBlocker>
 #include <atomic>
 
-using QtNodes::ConnectionPolicy;
 using QtNodes::NodeData;
 using QtNodes::NodeDelegateModel;
 using QtNodes::PortIndex;
@@ -70,6 +65,7 @@ namespace Nodes
             Resizable = false;
             PortEditable = false;
             qRegisterMetaType<cv::Mat>("cv::Mat");
+            qRegisterMetaType<NodeDataTypes::GpuTextureHandle>("NodeDataTypes::GpuTextureHandle");
             ensureImageDataBuffer(m_outputImageData, m_outputBuffer);
             initializeReceiver();
             {
@@ -78,14 +74,12 @@ namespace Nodes
                 b.control=m_widget->m_senderComboBox;
                 AbstractDelegateModel::registerExternalBinding("/source", this, b);
             }
-            // AbstractDelegateModel::registerExternalControl("/source",m_widget->m_senderComboBox);
             {
                 NodeDelegateModel::ExternalBinding b;
                 b.member = "enable";
                 b.control=m_widget->m_startStopButton;
                 AbstractDelegateModel::registerExternalBinding("/enable", this, b);
             }
-            // AbstractDelegateModel::registerExternalControl("/enable",m_widget->m_startStopButton);
         }
 
         /**
@@ -107,7 +101,7 @@ namespace Nodes
             m_uploadScheduled.store(false);
             {
                 QMutexLocker locker(&m_pendingMutex);
-                m_pendingFrame.release();
+                m_pendingFrame = ImageFrame{};
             }
         }
 
@@ -205,20 +199,7 @@ namespace Nodes
         QWidget *embeddedWidget() override {
             if (!m_widget) {
                 m_widget = new SpoutInInterface();
-                // We should initialize widget signals here, but m_widget was initialized inline
-                // Re-connect if needed or assume existing initialization
             }
-            // However, inline init `m_widget=new SpoutInInterface()` happens before constructor body
-            // but we need to ensure connections are proper.
-            // Since we're refactoring, let's keep m_widget management consistent.
-            // Note: The previous code initialized m_widget inline.
-            // We'll keep using m_widget as is but ensure signals are connected to setters.
-            
-            // Re-connecting signals to use property setters instead of direct slots where applicable
-            // But we need to avoid duplicate connections if initializeReceiver did it.
-            // initializeReceiver connects widget signals to slots like startReceiving/selectSender.
-            // We should update those slots to use Setters or update the connections.
-            
             return m_widget;
         }
 
@@ -226,31 +207,14 @@ namespace Nodes
         QString getSource() const { return m_currentSender; }
         void setSource(const QString& value) {
             if (m_currentSender == value) return;
-            
-            // Logic from selectSender
+
             m_currentSender = value;
             if (m_receiveThread) {
+                // 线程内切换发送器（release 旧接收器 + SetReceiverName）；
+                // 启停由 enable 属性独立控制，setSource 不改变启停状态
                 m_receiveThread->setSenderName(value);
-                // If enabled but not receiving (maybe thread stopped or error), restart?
-                // Original logic: if (!m_isReceiving) startReceiving();
-                // We should probably respect 'enable' property. 
-                // If enabled, restart receiving with new sender.
-                if (m_isReceiving) {
-                    // Restart to apply new sender if needed, or just setSenderName is enough?
-                    // SpoutReceiver::setSenderName usually requires restart or it handles it?
-                    // Looking at original code: if (!m_isReceiving) startReceiving();
-                    // This implies if it IS receiving, it just changes name.
-                    // But if it is NOT receiving, it starts it? That seems like a side effect.
-                    // Let's stick to property semantics: setSource just sets source. 
-                    // But for immediate feedback, if we are enabled, we want to see the new source.
-                    // The original code started receiving if it wasn't. Let's keep behavior consistent or better.
-                    // Better: If enabled, it should be receiving from new source.
-                    if (!m_isReceiving && m_isReceiving) { // Check logic? m_isReceiving is bool
-                         startReceiving(); 
-                    }
-                }
             }
-            
+
             // Sync UI
             if (SpoutInInterface* widget = m_widget.data()) {
                 QSignalBlocker blocker(widget->m_senderComboBox);
@@ -298,7 +262,7 @@ namespace Nodes
 
     public slots:
         /**
-         * @brief 处理接收到的帧数据
+         * @brief 处理接收到的帧数据（CPU 兜底路径，BGRA）
          * @param frame 接收到的图像帧
          */
         void onFrameReceived(const cv::Mat& frame) {
@@ -307,11 +271,30 @@ namespace Nodes
             }
             {
                 QMutexLocker locker(&m_pendingMutex);
-                m_pendingFrame = frame;
+                ImageFrame pending;
+                pending.image = frame; // 裸 CPU 帧（BGRA），GPU 上传留到 GUI 线程
+                m_pendingFrame = std::move(pending);
             }
             scheduleUploadIfNeeded();
         }
-        
+
+        /**
+         * @brief 处理接收到的纹理帧（GPU 直通路径，RAII 句柄浅共享）
+         * @param handle 接收纹理句柄
+         */
+        void onFrameTextureReceived(const NodeDataTypes::GpuTextureHandle& handle) {
+            if (m_shuttingDown.load() || !m_isReceiving || !handle.valid()) {
+                return;
+            }
+            {
+                QMutexLocker locker(&m_pendingMutex);
+                ImageFrame pending;
+                pending.texture = handle; // RAII 引用 +1，publish 前不会被回收
+                m_pendingFrame = std::move(pending);
+            }
+            scheduleUploadIfNeeded();
+        }
+
         /**
          * @brief 处理连接状态变化
          * @param connected 连接状态
@@ -346,7 +329,7 @@ namespace Nodes
             m_uploadScheduled.store(false);
             {
                 QMutexLocker locker(&m_pendingMutex);
-                m_pendingFrame.release();
+                m_pendingFrame = ImageFrame{};
             }
             if (m_outputBuffer) {
                 m_outputBuffer->clear();
@@ -372,7 +355,7 @@ namespace Nodes
             }
         }
 
-        /** GUI 线程：Spout 帧 → GPU 纹理 + CPU 缓存 → 输出 ring buffer */
+        /** GUI 线程：Spout 帧 → GPU 纹理（或直通纹理浅共享）→ 输出 ring buffer */
         void publishPendingFrame()
         {
             m_uploadScheduled.store(false);
@@ -381,26 +364,34 @@ namespace Nodes
                 return;
             }
 
-            cv::Mat mat;
+            ImageFrame pending;
             {
                 QMutexLocker locker(&m_pendingMutex);
-                mat = std::move(m_pendingFrame);
+                pending = std::move(m_pendingFrame);
             }
 
-            if (!m_outputBuffer || mat.empty()) {
+            if (!m_outputBuffer || pending.empty()) {
                 return;
             }
 
             ensureImageDataBuffer(m_outputImageData, m_outputBuffer);
             const qint64 timestamp = mediaOutputTimestamp(
                 TimestampGenerator::getInstance()->getCurrentFrameCount());
-            ImageFrame imageFrame = ImageFrame::fromMat(std::move(mat), timestamp);
-            if (!imageFrame.texture.valid()) {
+
+            ImageFrame out;
+            if (pending.texture.valid()) {
+                // GPU 直通帧：纹理句柄浅共享（RAII 引用计数），零像素拷贝
+                out = ImageFrame::fromTexture(pending.texture, timestamp);
+            } else if (!pending.image.empty()) {
+                // CPU 兜底帧：BGRA8 快路径上传（worker 已直出 BGRA，跳过 BGR 转换）
+                out = ImageFrame::fromBgra8Mat(std::move(pending.image), timestamp);
+            }
+            if (!out.texture.valid()) {
                 qWarning() << "Spout In: GPU upload failed";
                 return;
             }
 
-            pushFrameToImageBufferDedup(m_outputBuffer, std::move(imageFrame), m_lastPushedTimestamp);
+            pushFrameToImageBufferDedup(m_outputBuffer, std::move(out), m_lastPushedTimestamp);
 
             bool hasPending = false;
             {
@@ -419,6 +410,8 @@ namespace Nodes
             m_receiveThread = new SpoutReceiver(this);
             connect(m_receiveThread, &SpoutReceiver::frameReceived,
                     this, &SpoutInDataModel::onFrameReceived, Qt::QueuedConnection);
+            connect(m_receiveThread, &SpoutReceiver::frameTextureReceived,
+                    this, &SpoutInDataModel::onFrameTextureReceived, Qt::QueuedConnection);
             connect(m_receiveThread, &SpoutReceiver::connectionStatusChanged,
                     this, &SpoutInDataModel::onConnectionStatusChanged, Qt::QueuedConnection);
 
@@ -448,7 +441,7 @@ namespace Nodes
         qint64 m_lastPushedTimestamp = -1;
 
         QMutex m_pendingMutex;
-        cv::Mat m_pendingFrame;
+        ImageFrame m_pendingFrame;      ///< 待发布帧：texture 有效=GPU 直通，否则 image=CPU 兜底（BGRA）
         std::atomic<bool> m_uploadScheduled{false};
         std::atomic<bool> m_shuttingDown{false};
 

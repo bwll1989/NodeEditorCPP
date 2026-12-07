@@ -7,20 +7,22 @@
 SpoutReceiver::SpoutReceiver(QObject *parent) : QObject(parent)
 {
     qRegisterMetaType<cv::Mat>("cv::Mat");
+    qRegisterMetaType<NodeDataTypes::GpuTextureHandle>("NodeDataTypes::GpuTextureHandle");
     m_worker = new SpoutReceiverWorker(this);
-    
+
     // 使用 QueuedConnection 确保跨线程信号安全传输
     connect(m_worker, &SpoutReceiverWorker::frameReceived, this, &SpoutReceiver::frameReceived, Qt::QueuedConnection);
+    connect(m_worker, &SpoutReceiverWorker::frameTextureReceived, this, &SpoutReceiver::frameTextureReceived, Qt::QueuedConnection);
     connect(m_worker, &SpoutReceiverWorker::connectionStatusChanged, this, &SpoutReceiver::connectionStatusChanged, Qt::QueuedConnection);
 }
 
 SpoutReceiver::~SpoutReceiver()
 {
     stop();
-    // 确保线程安全退出
+    // 确保线程安全退出（带超时，防 Spout 调用卡死拖挂析构）
     if (m_worker->isRunning()) {
         m_worker->stop();
-        m_worker->wait();
+        m_worker->wait(3000);
     }
 }
 

@@ -23,10 +23,12 @@ set(SpoutReceiver_sources
 add_library(SpoutReceiver SHARED ${SpoutReceiver_sources})
 
 target_link_libraries(SpoutReceiver PUBLIC
-    Qt${QT_VERSION_MAJOR}::Core 
+    Qt${QT_VERSION_MAJOR}::Core
     Qt${QT_VERSION_MAJOR}::Network
     Qt${QT_VERSION_MAJOR}::OpenGL
     ${OpenCV_LIBRARIES}
+    DataTypes # GpuTextureHandle（GPU 直通帧句柄）
+    opengl32  # 裸 GL 调用（glGenTextures/glTexImage2D/ReceiveTexture 纹理分配）
 )
 target_link_libraries(SpoutReceiver PRIVATE ${SpoutLibrary_LIBRARIES})
 

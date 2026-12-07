@@ -16,6 +16,7 @@
 #include <QObject>
 #include <QStringList>
 #include <opencv2/opencv.hpp>
+#include "Common/DataTypes/GpuTextureHandle.h"
 #include "SpoutReceiverWorker.h"
 #ifdef SPOUTRECEIVER_LIBRARY
 #define SPOUTRECEIVER_EXPORT Q_DECL_EXPORT
@@ -61,9 +62,14 @@ public:
 
 signals:
     /**
-     * @brief 收到新帧
+     * @brief 收到新帧（CPU 兜底路径，BGRA）
      */
     void frameReceived(cv::Mat frame);
+
+    /**
+     * @brief 收到新帧（GPU 直通路径，RAII 纹理句柄）
+     */
+    void frameTextureReceived(const NodeDataTypes::GpuTextureHandle& frame);
 
     /**
      * @brief 连接状态改变
