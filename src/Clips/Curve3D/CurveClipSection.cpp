@@ -15,6 +15,7 @@
 #include "CurveClipSection.hpp"
 
 #include <QCheckBox>
+#include <QDebug>
 #include <QElapsedTimer>                         // 播放头回显 25ms 节流闸
 #include <QGroupBox>
 #include <QHBoxLayout>
@@ -176,6 +177,10 @@ CurveClipSection::CurveClipSection(const ClipSectionContext& ctx,
 }
 
 CurveClipSection::~CurveClipSection() {
+    // 【2026-12-07 审计 ARC-3】销毁前冲刷未落定编辑（同 Curve1D/2D ClipSection）：
+    // ~QWidget 期派生类 hideEvent 不可达，析构体首行兜底；onEdited 自带
+    // boundClip 空守卫与 diff 幂等，与 hideEvent 双冲安全。
+    onEdited();
     if (viewport_) {
         viewport_->setPath(nullptr);
         viewport_->releaseResources();
@@ -237,15 +242,24 @@ QString CurveClipSection::currentJson() const {
 }
 
 // ---------------------------------------------------------------------------
-// clip_data → 曲线 + 消息表灌值（空串/解析失败 = 默认曲线 + 清空列表；
-// diff 快照更新）
+// clip_data → 曲线 + 消息表灌值（三态，【2026-12-07 审计 ARC-2】）：
+//   空串 = 新建片段默认初始化（正当路径，默认曲线 + 清空列表）；
+//   非空但解析失败 = 存档损坏——保 UI 现值 + 日志留证、不更新快照，
+//   轮询 diff 因此不触发写回（磁盘数据不被默认曲线静默覆写）；
+//   解析成功 = 正常灌值 + diff 快照更新（frameAll 适配视图）
 // ---------------------------------------------------------------------------
 void CurveClipSection::refreshFrom(const std::string& json) {
     const QString q = QString::fromStdString(json);
     if (q == last_json_) return; // 内容未变：不重灌（防回环 + 保编辑焦点）
-    last_json_ = q;
 
     const QJsonDocument doc = QJsonDocument::fromJson(q.toUtf8());
+    if (!q.isEmpty() && !doc.isObject()) { // 损坏存档：保现值不覆写
+        qWarning() << "[CurveClipSection] clip_data 解析失败，保留面板现值不覆写:"
+                   << q.left(120);
+        return;
+    }
+    last_json_ = q;
+
     const QJsonObject obj = doc.isObject() ? doc.object() : QJsonObject();
     {
         const QSignalBlocker block_path(&path_); // 防灌值信号回环（防御性）
