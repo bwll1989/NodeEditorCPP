@@ -51,6 +51,7 @@
 
 #include "model/ClipSectionContext.hpp" // 片段专属区工厂载荷（Clip/Scene/回调）
 #include "ControlMessages.hpp"          // Control 触发引擎（ms::fireControlMessages）
+#include "Common/Devices/StatusContainer/GlobalEventBus.hpp" // Gate 门控命令（/timeline/master/gate）
 
 // 场景下发/素材同步编排（publishScene/syncMedia，2026-11-16 收编）
 #include "MsRuntimeBridge.hpp"
@@ -190,7 +191,7 @@ QString QtTimelineModelAdapter::typeForKind(AssetKind kind) {
         case AssetKind::Text:  return "Text";
         case AssetKind::Audio: return "Audio";
         case AssetKind::Live:  return "Live";
-        case AssetKind::Control: return "Control";
+        case AssetKind::Control: return "Trigger"; // Control 更名 2026-12-07（旧轨 kind 提示映射新类型）
         case AssetKind::Artnet:  return "Artnet";
         case AssetKind::Mapping: return "Mapping";
         // 【2026-11-15 去类型化】无类型轨道返回空串（非 "Unknown"）——
@@ -332,6 +333,22 @@ void QtTimelineModelAdapter::loadSceneToModel(const Scene& scene) {
         }
     }
 
+    // ---- 标记点表（2026-12-07）：ms::Timeline.markers → 模型容器 ----------
+    // 装载灌值（setMarkers 不触发 onMarkersChanged 回写，无回环）；视图
+    // 旗标经 markersChanged 信号重绘。
+    {
+        QList<BaseTimeLineModel::TimelineMarker> mks;
+        mks.reserve(static_cast<int>(scene.timeline.markers.size()));
+        for (const auto& m : scene.timeline.markers) {
+            BaseTimeLineModel::TimelineMarker mk;
+            mk.id     = QString::fromStdString(m.id);
+            mk.name   = QString::fromStdString(m.name);
+            mk.timeUs = m.time_us;
+            mks.push_back(mk);
+        }
+        setMarkers(mks);
+    }
+
     rebuildIndex();           // clip 指针 → (trackRow, clipRow) 索引（基类）
     onUpdateTimeLineLength(); // 聚合总长（max end）并广播 S_LengthChanged
     endResetModel();
@@ -375,6 +392,24 @@ void QtTimelineModelAdapter::setClipAssetFromScene(
             return;
         }
     }
+}
+
+// ---------------------------------------------------------------------------
+// 标记点落定（2026-12-07）：标尺书签增删/移位 → 工作副本全量覆盖 +
+// sceneEdited（进下发/undo 链）。装载灌值路径（setMarkers）不进本钩子。
+// ---------------------------------------------------------------------------
+void QtTimelineModelAdapter::onMarkersChanged() {
+    if (!work_) return;
+    work_->timeline.markers.clear();
+    work_->timeline.markers.reserve(static_cast<size_t>(markers().size()));
+    for (const auto& mk : markers()) {
+        ms::Marker m;
+        m.id      = mk.id.toStdString();
+        m.name    = mk.name.toStdString();
+        m.time_us = mk.timeUs;
+        work_->timeline.markers.push_back(std::move(m));
+    }
+    emit sceneEdited();
 }
 
 // ---------------------------------------------------------------------------
@@ -649,6 +684,13 @@ QWidget* QtTimelineModelAdapter::makeClipPropertyPanel(
             return aguard
                 ? aguard->locateWorkClip(QString::fromStdString(clip_id))
                 : nullptr;
+        };
+        // 【标记点 2026-12-07】marker 表现查（Jump 面板下拉数据源）：
+        // 经适配器访问器现取工作副本（work_ 指针装载期可能被替换，
+        // 捕获者不得缓存旧指针）；值拷贝过界（跨 DLL 纯 C++ 结构体）。
+        ctx.marker_lookup = [aguard]() -> std::vector<ms::Marker> {
+            if (!aguard || !aguard->workScene()) return {};
+            return aguard->workScene()->timeline.markers;
         };
         if (QWidget* sec = factory->createPropertySection(&ctx, panel)) {
             // 页签 = 插件声明 clipDisplayName（P2-B 下放；未声明类型 =
@@ -1492,7 +1534,7 @@ void QtTimelineModelAdapter::updateControlTriggers(std::int64_t now_us) {
         // 类型，指令片段可与媒体片段同轨）
         for (AbstractClipModel* clip : td->clips) {
             if (!clip) continue;
-            if (clip->type() == "Control") {
+            if (clip->type() == "Control" || clip->type() == "Trigger") {
                 const qint64 st = clip->start();
                 if (prev < st && now_us >= st) { // 上升沿
                     Clip* c = locateWorkClip(clip->clipAnchor());
@@ -1507,12 +1549,91 @@ void QtTimelineModelAdapter::updateControlTriggers(std::int64_t now_us) {
                     }
                 }
             }
+            // 【2026-12-07 Gate→Wait/Jump 拆分】上升沿分派：Wait=暂停+武装
+            //（播放键/空格续行——handlePlay 武装态清武装，wait 即暂停）；
+            // Jump=不停留直接跳 marker（handleSeekTo）。（旧 Gate 串防御
+            // 保留——存档归一前的极端残留；fireWaitCommand/fireJumpCommand
+            // 共用 fireGateCommand 底座，按模式分派语义不变。）
+            else if (clip->type() == "Wait" || clip->type() == "Gate") {
+                const qint64 st = clip->start();
+                if (prev < st && now_us >= st) { // 上升沿（与 Trigger 同判定）
+                    if (Clip* c = locateWorkClip(clip->clipAnchor()))
+                        fireWaitCommand(*c, now_us - st);
+                }
+            }
+            else if (clip->type() == "Jump") {
+                const qint64 st = clip->start();
+                if (prev < st && now_us >= st) { // 上升沿（与 Trigger 同判定）
+                    if (Clip* c = locateWorkClip(clip->clipAnchor()))
+                        fireJumpCommand(*c, now_us - st);
+                }
+            }
             // 【2026-11-22 治本→2026-11-27 退役】clip->onPlayheadAdvanced(prev,
             // now_us) 已从 BaseClass 删除——Mapping/Artnet 逐帧播放逻辑在
             // PlaybackSendScheduler 独立线程（快照直读工作副本），本链只保
             // Control 触发检测语义。
         }
     }
+}
+
+// ---------------------------------------------------------------------------
+// 【2026-12-07 Wait/Jump】流控命令发射（原 Gate 单函数拆分，底座共用）：
+// 上升沿 → GlobalEventBus /timeline/master/gate（控制器订阅同一地址——
+// 与外部 OSC 命令同一入口，单源语义，不新增旁路）。
+// 步长护栏：上升沿步长 > 250ms = 循环回绕/大步 seek 拖拽越过片段，不触发
+//（演出容错取 fail-open——错过门控继续走，而非把演出冻在台上）；
+// 正常播放 33ms tick 步长恒在护栏内。业务配置取工作副本 clip_data（真相源，
+// 与各 Section 写回同域）；JSON 解析失败 = 保守默认。
+//   Wait: {mode:"wait", timeoutUs} —— 控制器 pause+武装，GO 原地续播
+//   Jump: {mode:"jump", targetUs}  —— 控制器 handleSeekTo 直跳 marker
+// ---------------------------------------------------------------------------
+namespace {
+/// 流控底座：护栏 + clip_data 解析 + 命令发射（Wait/Jump 共用）。
+/// jump_markers 非 null（Jump 专属）：【2026-12-08 活引用】targetName 按
+/// 名现查 marker 现值覆盖快照 targetUs——marker 拖拽移位后跳转跟随（用户
+/// 报告：拖拽后 jump 位置不更新）；匹配不到（marker 删除/改名）= 回退
+/// 快照 targetUs（引用失效兜底）。
+void fireFlowCommand(const Clip& c, std::int64_t step_us, const char* mode,
+                     const std::vector<ms::Marker>* jump_markers = nullptr) {
+    constexpr std::int64_t kFlowEdgeMaxStepUs = 250 * 1000; // 上升沿步长护栏
+    if (step_us > kFlowEdgeMaxStepUs) {
+        std::fprintf(stderr, "flow: 跳越（步长 %lld μs > 250ms）不触发 clip=%s\n",
+                     static_cast<long long>(step_us), c.id.c_str());
+        std::fflush(stderr);
+        return;
+    }
+    const QJsonDocument doc = QJsonDocument::fromJson(
+        QString::fromStdString(c.clip_data).toUtf8());
+    const QJsonObject o = doc.object();
+    qint64 target_us = static_cast<qint64>(o["targetUs"].toDouble(0.0));
+    if (jump_markers) {
+        const QString ref_name = o["targetName"].toString();
+        if (!ref_name.isEmpty()) {
+            for (const auto& m : *jump_markers) {
+                if (QString::fromStdString(m.name) == ref_name) {
+                    target_us = static_cast<qint64>(m.time_us);
+                    break; // 按名首匹配（与面板下拉恢复同口径）
+                }
+            }
+        }
+    }
+    QVariantMap cfg;
+    cfg["mode"]      = QLatin1String(mode);
+    cfg["targetUs"]  = target_us;
+    cfg["timeoutUs"] = static_cast<qint64>(o["timeoutUs"].toDouble(0.0));
+    GlobalEventBus::instance()->publishCommand(
+        QStringLiteral("/timeline/master/gate"), cfg);
+}
+} // namespace
+
+void QtTimelineModelAdapter::fireWaitCommand(const Clip& c, std::int64_t step_us) {
+    fireFlowCommand(c, step_us, "wait");
+}
+
+void QtTimelineModelAdapter::fireJumpCommand(const Clip& c, std::int64_t step_us) {
+    // 【2026-12-08 活引用】传 marker 表现查：marker 拖拽移位后跳转跟随现值
+    fireFlowCommand(c, step_us, "jump",
+                    work_ ? &work_->timeline.markers : nullptr);
 }
 
 // ===========================================================================
@@ -1549,6 +1670,13 @@ inline bool isHostMediaType(const QString& type) {
            type == "Curve3D" || type == "Curve2D" || type == "Curve1D" ||
                               // 曲线片段三维分化（2026-12-07 用户定案）：
                               // 无媒体/无画布，逐帧发 OSC（数据存 Clip.clip_data）
+           type == "Gate" || // 门控流控片段（2026-12-07 初版，同日拆分为
+                             // Wait/Jump；旧串防御保留）——无媒体/无画布，
+                             // 配置存 Clip.clip_data——与 Control 同口径放行
+           type == "Wait" || type == "Jump" || // Gate 拆分（2026-12-07）：
+                             // Wait=原地等待 GO；Jump=跳转 marker（用户定案）
+           type == "Trigger" || // Control 更名（2026-12-07 用户定案回归旧名；
+                             // 旧串 "Control" 载入即归一，此处防御保留）
            type == "Minimal"; // SDK 示例类型（2026-11-27）：无媒体/无画布，
                               // 纯时间轴片段——与 Control 同口径放行，
                               // 供 sdk/templates/MinimalClip 验收加载链
@@ -1687,7 +1815,8 @@ AssetKind QtTimelineModelAdapter::kindForType(const QString& type) {
     if (type == "Text")  return AssetKind::Text;
     if (type == "Audio") return AssetKind::Audio;
     if (type == "Live")  return AssetKind::Live; // 实时源（NDI/窗口/Spout/网络流）
-    if (type == "Control") return AssetKind::Control; // 指令片段（无媒体）
+    if (type == "Trigger") return AssetKind::Control; // 指令片段（无媒体；Control 更名 2026-12-07）
+    if (type == "Control") return AssetKind::Control; // 旧类型串防御（载入已归一）
     if (type == "Artnet")  return AssetKind::Artnet;  // 灯控片段（无媒体，2026-11-15 移植）
     if (type == "Mapping") return AssetKind::Mapping; // 映射片段（无媒体，2026-11-15 移植）
     return AssetKind::Unknown;
