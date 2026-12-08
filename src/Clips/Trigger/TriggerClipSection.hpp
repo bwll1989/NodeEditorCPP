@@ -1,5 +1,5 @@
 // ============================================================================
-//  ControlClipSection —— Control 片段专属编辑区（指令列表 + 测试发送）
+//  TriggerClipSection —— Control 片段专属编辑区（指令列表 + 测试发送）
 //
 //  定位（2026-11-13 Control 片段）：随 Control 片段插件走——宿主经
 //  ClipPlugInterface::createPropertySection 工厂加载（ctx =
@@ -24,7 +24,7 @@
 //  触发发送 = StatusContainer::instance()->parseOSC(msg)（与旧 Trigger
 //  的 trigger() 同一入口）：入状态容器 → statusUpdated → WS 8992 广播
 //  + GlobalEventBus 控件联动。测试发送按钮 = 手动执行同一动作。
-//  测试定位锚：objectName 前缀 control*（controlMessages/controlSend）。
+//  测试定位锚：objectName 前缀 control*（triggerMessages/triggerSend）。
 // ============================================================================
 
 #pragma once
@@ -48,14 +48,14 @@ namespace ms {
 ///（800ms 轮询 diff 写回内化 + on_edited 落定 + 测试发送）。
 /// 生命周期：作为 ClipPropertyPanel::appendSection 的子控件由 Qt 父子
 /// 关系管理（随面板销毁）；ctx 内指针由宿主保证覆盖本控件存活期。
-class ControlClipSection : public QWidget, public ClipSectionInterface {
+class TriggerClipSection : public QWidget, public ClipSectionInterface {
     Q_OBJECT
     Q_INTERFACES(ClipSectionInterface)
 public:
     /// \param ctx    编辑上下文（工作副本片段指针 + 编辑落定回调；
     ///               Control 无素材，scene 仅随载荷携带、本区块不用）
     /// \param parent Qt 父控件（= 承载面板 ClipPropertyPanel）
-    explicit ControlClipSection(const ClipSectionContext& ctx,
+    explicit TriggerClipSection(const ClipSectionContext& ctx,
                                 QWidget* parent = nullptr);
 
     /// 【ClipSectionInterface】宿主广播灌值（模型→面板向）：\p clip 为
@@ -91,8 +91,8 @@ private:
     const Clip* boundClip() const;
 
     // ---- 控件（objectName = 测试定位锚）--------------------------------------
-    OSCMessageListWidget* list_     = nullptr; ///< controlMessages：指令列表
-    QPushButton*          send_btn_ = nullptr; ///< controlSend：测试发送
+    OSCMessageListWidget* list_     = nullptr; ///< triggerMessages：指令列表
+    QPushButton*          send_btn_ = nullptr; ///< triggerSend：测试发送
     QLabel*               hint_     = nullptr; ///< 触发语义说明
 
     // ---- 状态 -----------------------------------------------------------------

@@ -49,7 +49,10 @@
 # 曲线片段三维分化（用户定案）：Curve3D=三维轨迹（原 Curve 改名）；
 # Curve2D=XY 平面曲线（输出 [x,y]）；Curve1D=一维函数 y=f(progress)（Fritsch-Carlson
 # 单调插值，输出单值）——三插件各自独立目录（目录名=clipType 约定）。
-set(MS_PLUGIN_TYPES Video Image Text Audio Live Control Artnet Mapping Curve3D Curve2D Curve1D)
+# Wait/Jump（2026-12-07）：演出流控片段（初版为 Gate 单插件 wait/waitJump/
+# jump 三模式，同日定案拆分）——Wait=原地暂停等续行；Jump=跳转 marker。
+# 无媒体无画布，业务数据存 clip_data。Control 同日更名 Trigger（回归旧名）。
+set(MS_PLUGIN_TYPES Video Image Text Audio Live Trigger Artnet Mapping Curve3D Curve2D Curve1D Wait Jump)
 
 # 【2026-12-07 存在性守卫】清单允许先登记规划中的类型（Curve2D/Curve1D
 # 目录未建期间 configure 不再阻塞全链构建）——目录建好后自动收编。

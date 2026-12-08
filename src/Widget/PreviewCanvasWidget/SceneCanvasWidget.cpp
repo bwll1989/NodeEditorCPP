@@ -120,12 +120,16 @@ QColor trackKindColor(AssetKind kind) {
 /// 【2026-11-15 片段类型感知】轨道去类型化后 track.kind 只是可选 hint
 ///（无类型轨恒 Unknown）——判定跟片段自身类型串走（kind 仅作旧文件兼容
 /// 兜底）；Artnet/Mapping 同为无图像片段（2026-11-15 移植）一并隐形。
+/// 【2026-12-07 Gate】门控流控片段同口径（无画布呈现，执行在宿主控制器）。
 inline bool trackInvisibleOnCanvas(AssetKind kind,
                                    const std::string& clip_type = {}) {
     return kind == AssetKind::Audio || kind == AssetKind::Control ||
            kind == AssetKind::Artnet || kind == AssetKind::Mapping ||
            clip_type == "Audio" || clip_type == "Control" ||
-           clip_type == "Artnet" || clip_type == "Mapping";
+           clip_type == "Trigger" || // Control 更名（2026-12-07；旧串防御保留）
+           clip_type == "Artnet" || clip_type == "Mapping" ||
+           clip_type == "Gate" || clip_type == "Wait" || clip_type == "Jump";
+           // Gate→Wait/Jump 拆分（2026-12-07）：Gate 串防旧存档/旧插件残留
 }
 /// 片段矩形变形感知命中（2026-11-09 锚点/角点改造；原 hitTest 内联 lambda
 /// 提升为文件级【2026-11-15 选中分工】——hitTest（screen-only）与"点击

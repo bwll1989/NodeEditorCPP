@@ -54,6 +54,9 @@ public:
     /// 页 3 页签名（原宿主 kindPageName 表漏本类型落兜底「属性」——
     /// 表漂移实证，P2-B 下放后由本声明纠回）
     QString clipDisplayName() const override { return tr("灯光"); }
+
+    /// 「添加片段」菜单分组（2026-12-07 三级目录）
+    QString clipCategory() const override { return tr("控制"); }
     /// 无媒体绑定语义：DMX 视频在专属页选择（媒体区隐藏 + 绑定行说明）
     bool hasMediaBinding() const override { return false; }
     QString bindingHint() const override {

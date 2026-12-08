@@ -1,5 +1,5 @@
 // ============================================================================
-//  ControlClipModel —— Control 指令片段模型（src/Clips/Control/）
+//  TriggerClipModel —— Control 指令片段模型（src/Clips/Control/）
 //
 //  【2026-11-15 结构对齐（用户定案「片段实现与节点同构」）】自
 //  ControlClipPlugin.hpp 单头拆出——文件结构对齐节点插件基准。
@@ -41,11 +41,11 @@
 
 #include "SceneClipModel.hpp"
 
-class ControlClipModel : public SceneClipModel {
+class TriggerClipModel : public SceneClipModel {
     Q_OBJECT
 public:
-    ControlClipModel(qint64 startUs, QObject* parent = nullptr)
-        : SceneClipModel(startUs, "Control", {}, parent) {
+    TriggerClipModel(qint64 startUs, QObject* parent = nullptr)
+        : SceneClipModel(startUs, "Trigger", {}, parent) {
         RESIZEABLE  = false; // 定长：合并前 Trigger 语义
         EMBEDWIDGET = false;
         SHOWBORDER  = false;

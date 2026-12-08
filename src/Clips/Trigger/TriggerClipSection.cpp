@@ -1,5 +1,5 @@
 // ============================================================================
-//  ControlClipSection 实现 —— Control 片段指令编辑区（列表 + 测试发送）
+//  TriggerClipSection 实现 —— Control 片段指令编辑区（列表 + 测试发送）
 //
 //  交互约定（与 TextClipSection 同源，写回目标为片段域）：
 //    * 写回 = 800ms 轮询 diff（可见时）+ 测试发送前强制落定——列表控件
@@ -10,7 +10,7 @@
 //      消息固定走本地状态容器（host/port 不入数据）。
 // ============================================================================
 
-#include "ControlClipSection.hpp"
+#include "TriggerClipSection.hpp"
 
 #include <QHBoxLayout>
 #include <QEvent>
@@ -34,14 +34,14 @@ namespace ms {
 //（按 clip_id 实时 locateWorkClip，vector 搬移安全），无 lookup 兜底
 // 工厂时刻指针（旧宿主场景）。
 // ---------------------------------------------------------------------------
-Clip* ControlClipSection::boundClip() {
+Clip* TriggerClipSection::boundClip() {
     if (ctx_.clip_lookup) {
         if (Clip* c = ctx_.clip_lookup()) return c;
     }
     return ctx_.clip;
 }
 
-const Clip* ControlClipSection::boundClip() const {
+const Clip* TriggerClipSection::boundClip() const {
     if (ctx_.clip_lookup) {
         if (Clip* c = ctx_.clip_lookup()) return c;
     }
@@ -51,7 +51,7 @@ const Clip* ControlClipSection::boundClip() const {
 // ---------------------------------------------------------------------------
 // 构造：控件树 + 预填 + 轮询启动（预填在轮询启动之前——首帧 diff 无变化）
 // ---------------------------------------------------------------------------
-ControlClipSection::ControlClipSection(const ClipSectionContext& ctx,
+TriggerClipSection::TriggerClipSection(const ClipSectionContext& ctx,
                                        QWidget* parent)
     : QWidget(parent), ctx_(ctx) {
     auto* root = new QVBoxLayout(this);
@@ -66,14 +66,14 @@ ControlClipSection::ControlClipSection(const ClipSectionContext& ctx,
     // ---- 触发语义说明 --------------------------------------------------------
     hint_ = new QLabel(
         tr("播放头进入片段时按顺序发送以下指令（上升沿触发一次）"), box);
-    hint_->setObjectName("controlHint");
+    hint_->setObjectName("triggerHint");
     hint_->setStyleSheet(QStringLiteral("color:#888;"));
     hint_->setWordWrap(true);
     lay->addWidget(hint_);
 
     // ---- 指令列表（OSCMessageListWidget：增删/编辑/右键菜单全内置）----------
     list_ = new OSCMessageListWidget(/*onlyInternal=*/true, box);
-    list_->setObjectName("controlMessages");
+    list_->setObjectName("triggerMessages");
     list_->setMinimumHeight(96);
     lay->addWidget(list_);
 
@@ -81,7 +81,7 @@ ControlClipSection::ControlClipSection(const ClipSectionContext& ctx,
     auto* btn_row = new QHBoxLayout();
     btn_row->addStretch(1);
     send_btn_ = new QPushButton(tr("测试发送"), box);
-    send_btn_->setObjectName("controlSend");
+    send_btn_->setObjectName("triggerSend");
     send_btn_->setToolTip(tr("立即发送当前列表中的全部指令"
                              "（与播放触发同一入口）"));
     btn_row->addWidget(send_btn_);
@@ -94,24 +94,24 @@ ControlClipSection::ControlClipSection(const ClipSectionContext& ctx,
 
     // ---- 信号连接 ------------------------------------------------------------
     connect(send_btn_, &QPushButton::clicked,
-            this, &ControlClipSection::onSendTest);
+            this, &TriggerClipSection::onSendTest);
 
     // ---- 轮询 diff 写回（仅可见时；800ms 对编辑落定足够即时）-----------------
     poll_ = new QTimer(this);
     poll_->setInterval(800);
-    connect(poll_, &QTimer::timeout, this, &ControlClipSection::onEdited);
+    connect(poll_, &QTimer::timeout, this, &TriggerClipSection::onEdited);
 }
 
 // ---------------------------------------------------------------------------
 // 可见性驱动轮询：面板显示启动（切到本页/选中即编辑态），隐藏即停——
 // 轮询只为「编辑落定」服务，不可见时无编辑可言。
 // ---------------------------------------------------------------------------
-void ControlClipSection::showEvent(QShowEvent* e) {
+void TriggerClipSection::showEvent(QShowEvent* e) {
     QWidget::showEvent(e);
     if (poll_) poll_->start();
 }
 
-void ControlClipSection::hideEvent(QHideEvent* e) {
+void TriggerClipSection::hideEvent(QHideEvent* e) {
     QWidget::hideEvent(e);
     if (poll_) poll_->stop();
     onEdited(); // 隐藏前把未落定的编辑冲掉（页签切走的瞬间兜底）
@@ -120,7 +120,7 @@ void ControlClipSection::hideEvent(QHideEvent* e) {
 // ---------------------------------------------------------------------------
 // 【ClipSectionInterface】宿主广播灌值（模型→面板向）
 // ---------------------------------------------------------------------------
-void ControlClipSection::refreshFromClip(const ms::Clip* clip) {
+void TriggerClipSection::refreshFromClip(const ms::Clip* clip) {
     if (!clip) return; // 签名已类型化（P3-B），无需 static_cast 还原
     refreshFrom(clip->control_messages);
 }
@@ -130,7 +130,7 @@ void ControlClipSection::refreshFromClip(const ms::Clip* clip) {
 // parseOSC——与播放触发的发送入口完全一致（ms::fireControlMessages，
 // StatusContainer → 广播链；解析逻辑与触发引擎同源）。
 // ---------------------------------------------------------------------------
-void ControlClipSection::onSendTest() {
+void TriggerClipSection::onSendTest() {
     Clip* c = boundClip();
     if (!c) return;
     const QString now = currentJson();
@@ -146,7 +146,7 @@ void ControlClipSection::onSendTest() {
 // ---------------------------------------------------------------------------
 // 列表当前值 → 紧凑 JSON 串（save() 结构 {"messages":[...]}）
 // ---------------------------------------------------------------------------
-QString ControlClipSection::currentJson() const {
+QString TriggerClipSection::currentJson() const {
     if (!list_) return QString();
     return QString::fromUtf8(
         QJsonDocument(list_->save()).toJson(QJsonDocument::Compact));
@@ -155,7 +155,7 @@ QString ControlClipSection::currentJson() const {
 // ---------------------------------------------------------------------------
 // 片段 control_messages → 列表灌值（空串/解析失败 = 清空；diff 快照更新）
 // ---------------------------------------------------------------------------
-void ControlClipSection::refreshFrom(const std::string& json) {
+void TriggerClipSection::refreshFrom(const std::string& json) {
     if (!list_) return;
     const QString q = QString::fromStdString(json);
     if (q == last_json_) return; // 内容未变：不重灌（防回环 + 保卡片焦点）
@@ -168,7 +168,7 @@ void ControlClipSection::refreshFrom(const std::string& json) {
 // ---------------------------------------------------------------------------
 // 轮询落点：列表 JSON ≠ 快照 → 直写片段域 + on_edited 落定
 // ---------------------------------------------------------------------------
-void ControlClipSection::onEdited() {
+void TriggerClipSection::onEdited() {
     Clip* c = boundClip();
     if (!c) return;
     const QString now = currentJson();

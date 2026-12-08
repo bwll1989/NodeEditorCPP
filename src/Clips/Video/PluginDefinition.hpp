@@ -47,4 +47,7 @@ public:
     // ---- 类型显示元数据（P2-B 下放 2026-11-17）----
     /// 页 3 页签名（原宿主 kindPageName 表下放）
     QString clipDisplayName() const override { return tr("视频"); }
+
+    /// 「添加片段」菜单分组（2026-12-07 三级目录）
+    QString clipCategory() const override { return tr("媒体"); }
 };

@@ -54,6 +54,9 @@ public:
     // ---- 类型显示元数据（P2-B 下放 2026-11-17）----
     /// 页 3 页签名（原宿主 kindPageName 表漏本类型落兜底「属性」——下放纠偏）
     QString clipDisplayName() const override { return tr("映射"); }
+
+    /// 「添加片段」菜单分组（2026-12-07 三级目录）
+    QString clipCategory() const override { return tr("控制"); }
     /// 无媒体绑定语义：消息表在专属页编辑（媒体区隐藏 + 绑定行说明文案）
     bool hasMediaBinding() const override { return false; }
     QString bindingHint() const override {

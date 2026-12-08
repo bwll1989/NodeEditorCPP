@@ -1,5 +1,5 @@
 # ============================================================================
-#  Control 片段插件（control.plugin）——结构对齐节点插件基准（每插件独立
+#  Control 片段插件（trigger.plugin）——结构对齐节点插件基准（每插件独立
 #  CMakeLists，2026-11-15 用户定案「片段实现与节点同构」）。
 #  构建/输出/链接约定详见 ../Video/CMakeLists.txt 头注释（六片段同款）。
 #  专属编辑区依赖（Control 现有）：MediaCore（ClipSectionContext）+
@@ -11,20 +11,20 @@
 # ============================================================================
 cmake_minimum_required(VERSION 3.10)
 
-set(Module_Name "plugin_control")
+set(Module_Name "plugin_trigger")
 
 project(${Module_Name})
 
 add_library(${Module_Name} MODULE
-        ControlClipModel.hpp
-        ControlClipSection.hpp
-        ControlClipSection.cpp
+        TriggerClipModel.hpp
+        TriggerClipSection.hpp
+        TriggerClipSection.cpp
         PluginDefinition.hpp
         PluginDefinition.cpp)
 
 set_target_properties(${Module_Name} PROPERTIES
         PREFIX ""
-        OUTPUT_NAME "control"
+        OUTPUT_NAME "trigger"
         SUFFIX ".plugin"
         CXX_STANDARD 20
         CXX_STANDARD_REQUIRED ON

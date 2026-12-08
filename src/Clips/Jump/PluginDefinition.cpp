@@ -1,12 +1,12 @@
 // ============================================================================
-//  PluginDefinition.cpp —— Control 指令片段插件实现（type = "Control"）
+//  PluginDefinition.cpp —— Jump 跳转片段插件实现（type = "Jump"）
 // ============================================================================
 
 #include "PluginDefinition.hpp"
 
-#include "ControlClipModel.hpp"
+#include "JumpClipModel.hpp"
 
-#include "ControlClipSection.hpp"       // 同目录：指令编辑区（UI 扩展点）
+#include "JumpClipSection.hpp"          // 同目录：目标配置区（UI 扩展点）
 #include "model/ClipSectionContext.hpp" // ms::ClipSectionContext（MediaCore）
 
 Plugin::Plugin() = default; // 无参：QPluginLoader 实例化（对齐节点构造签名）
@@ -14,11 +14,11 @@ Plugin::Plugin() = default; // 无参：QPluginLoader 实例化（对齐节点�
 QString Plugin::clipType() const { return CLIP_TYPE; }
 
 AbstractClipModel* Plugin::createModel(qint64 startUs) {
-    return new ControlClipModel(startUs);
+    return new JumpClipModel(startUs);
 }
 
 QWidget* Plugin::createPropertySection(ms::ClipSectionContext* ctx,
                                        QWidget* parent) {
-    if (!ctx || !ctx->clip) return nullptr; // ctx 已类型化（P3-B），直用成员
-    return new ms::ControlClipSection(*ctx, parent);
+    if (!ctx || !ctx->clip) return nullptr;
+    return new ms::JumpClipSection(*ctx, parent);
 }

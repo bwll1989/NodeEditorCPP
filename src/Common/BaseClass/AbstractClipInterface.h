@@ -107,6 +107,16 @@ public:
      * src/Clips 全量重编。】
      */
     virtual ClipTweenExposure tweenExposure() const { return {}; }
+
+    /**
+     * 片段分类（2026-12-07 添加片段菜单三级目录，可选虚）：本类型在时间轴
+     * 右键「添加片段」菜单中的分组名（如「媒体」「控制」）。返回经 tr()
+     * 翻译的显示串（同 clipDisplayName 口径）——同分类各插件返回串一致
+     * 才归并进同一子菜单；空 = 宿主归入「其他」兜底组（新插件未声明分类
+     * 也不丢创建入口，零宿主改动；类型知识跟片段走，同 P2-B 原则）。
+     * 【vtable 尾部追加——BaseClass 头变更铁律：src/Clips 全量重编。】
+     */
+    virtual QString clipCategory() const { return QString(); }
 };
 
 /**

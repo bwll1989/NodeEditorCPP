@@ -37,6 +37,9 @@ public:
     /// 暂不显示但声明齐备——插件声明面向未来页面）
     QString clipDisplayName() const override { return tr("音频"); }
 
+    /// 「添加片段」菜单分组（2026-12-07 三级目录）
+    QString clipCategory() const override { return tr("媒体"); }
+
     // ---- 动画页暴露面（P4-A schema 化 2026-11-17）----
     /// 音频片段动画页只暴露音频增益（用户定案：画布变换/合成域属性对纯
     /// 音频无意义，不生成）；key 词汇对齐 P4 终态 FieldDef.key

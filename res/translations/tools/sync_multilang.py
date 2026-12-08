@@ -26,6 +26,21 @@ EXTRA = {
     # ---- 抠像/效果区（2026-12-07 简化模型终态 UI 词条）----
     ('ja', '*', '%1'): '%1',
     ('fr', '*', '%1'): '%1',
+    # ---- 添加片段菜单三级目录（2026-12-07 分类词条）----
+    ('ja', 'Plugin', '媒体'): 'メディア',
+    ('ja', 'Plugin', '控制'): 'コントロール',
+    ('ja', 'BaseTimelineView', '其他'): 'その他',
+    ('fr', 'Plugin', '媒体'): 'Médias',
+    ('fr', 'Plugin', '控制'): 'Contrôle',
+    ('fr', 'BaseTimelineView', '其他'): 'Autres',
+    # ---- 分类细化回退（2026-12-08 用户拍板保留原两分类：媒体/控制）----
+    # ---- 标记点菜单（2026-12-07/08）----
+    ('ja', 'BaseTimelineView', '在此添加标记'): 'ここにマーカーを追加',
+    ('ja', 'BaseTimelineView', '跳转到标记 %1'): 'マーカー %1 へ移動',
+    ('ja', 'BaseTimelineView', '删除标记 %1'): 'マーカー %1 を削除',
+    ('fr', 'BaseTimelineView', '在此添加标记'): 'Ajouter un repère ici',
+    ('fr', 'BaseTimelineView', '跳转到标记 %1'): 'Aller au repère %1',
+    ('fr', 'BaseTimelineView', '删除标记 %1'): 'Supprimer le repère %1',
     ('ja', 'ms::QtTimelineModelAdapter', '效果'): 'エフェクト',
     ('ja', 'ms::TweenSection', '关'): 'オフ',
     ('ja', 'ms::TweenSection', '选色'): '選色',
