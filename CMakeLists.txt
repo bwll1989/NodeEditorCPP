@@ -378,6 +378,10 @@ set(CALC_SOURCE_FILES
         # 33ms tick 播放头回显 + OSC 地址树绑定/出站反馈状态机（依赖注入）
         src/Widget/TimeLineWidget/TimelinePlaybackController.cpp
         src/Widget/TimeLineWidget/TimelinePlaybackController.hpp
+        # 外部时钟跟随器（2026-12-08 Sync 跟随链）：LTC/MTC → SyncData →
+        # 节点 SYNC 入口 → Registry 外部源 → Chase 转译驱动时间轴走带
+        src/Widget/TimeLineWidget/TimelineSyncFollower.cpp
+        src/Widget/TimeLineWidget/TimelineSyncFollower.hpp
         # PreviewCanvas：预览画布 + 渲染器 + 屏幕 warp + 屏幕属性对话框
         src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp
         src/Widget/PreviewCanvasWidget/PreviewRenderer.cpp
