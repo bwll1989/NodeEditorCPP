@@ -156,6 +156,10 @@ signals:
      * 总长度是聚合值（由所有 clip 的 end 取 max 计算），不对应某一行的直接字段。
      */
     void S_LengthChanged(qint64 length);
+
+    /// 【标记点 2026-12-07】标记表变化（增删/移位/装载灌值后）——
+    /// 视图旗标重绘 + Jump 面板下拉刷新数据源
+    void markersChanged();
 public slots:
     //时间轴长度变化槽函数
     virtual qint64 onUpdateTimeLineLength();
@@ -182,7 +186,7 @@ public slots:
     virtual void onDropOscAddress(int trackIndex, qint64 startUs,
                                   const OSCMessage& msg) {
         Q_UNUSED(msg);
-        onAddClip(trackIndex, startUs, QStringLiteral("Control"));
+        onAddClip(trackIndex, startUs, QStringLiteral("Trigger"));
     }
     //删除片段槽函数
     virtual void onDeleteClip(QModelIndex clipIndex);
@@ -216,6 +220,29 @@ public slots:
     }
     /// 全部分组成员 id 并集（分组徽标绘制数据源，一次取全体避免逐片段查询）
     virtual QSet<QString> groupedClipIds() const { return {}; }
+
+public:
+    // ---- 时间轴标记点（2026-12-07）：标尺命名书签，Jump 片段目标源 ------
+    // 运行时容器在本模型；持久化 = ms::Timeline.markers（适配器经
+    // onMarkersChanged 钩子写回工作副本 + sceneEdited 进下发/undo 链）。
+    // 注：public 段（slots 区不容 struct/非槽成员——moc "Not a signal
+    // or slot declaration"）。
+    struct TimelineMarker {
+        QString id;         ///< 全局唯一 id
+        QString name;       ///< 显示名（默认 M+序号，可后续改名）
+        qint64  timeUs = 0; ///< 标记位置（μs，≥0）
+    };
+    /// 标记点表（只读；旗标渲染/Jump 面板下拉数据源）
+    const QList<TimelineMarker>& markers() const { return m_markers; }
+    /// 打点：自动 id + 默认名（M+序号防重）；返回新 marker id
+    QString addMarker(qint64 timeUs, const QString& name = QString());
+    /// 删除标记（按 id；查无 = no-op）
+    void removeMarker(const QString& id);
+    /// 移动标记（后续拖拽/数值编辑用；查无 = no-op）
+    void moveMarker(const QString& id, qint64 timeUs);
+    /// 装载灌值（loadSceneToModel 专用：整体替换、只发 markersChanged、
+    /// 不触发 onMarkersChanged 回写——数据源即工作副本，无回环）
+    void setMarkers(const QList<TimelineMarker>& list);
 
     // 拖拽期间只改片段几何，松手后再排序、重算长度并发出 dataChanged。
     // undoLabel（2026-11-26 拖拽真会话）：本次交互的撤销描述（"移动片段"
@@ -257,6 +284,10 @@ protected:
     // 新终点超过当前总长时直接更新。只有原来的最大终点变小才重扫。
     void applyLengthChange(qint64 oldEnd, qint64 newEnd);
     bool isTrackPointer(void* ptr) const;
+    /// 【标记点 2026-12-07】标记表变更宿主钩子（add/remove/move 后触发；
+    /// setMarkers 装载路径不触发）。适配器覆写：写回工作副本 ms::Timeline.
+    /// markers + sceneEdited（进下发/undo 链）。
+    virtual void onMarkersChanged() {}
 
     //插件加载器
     BasePluginLoader* m_pluginLoader; // 插件加载器
@@ -268,6 +299,10 @@ protected:
     // 修改前: QVector<std::unique_ptr<TrackData>> m_tracks;
     // 修改后: 使用 QList 替代 QVector
     QList<TrackData*> m_tracks;
+
+    // 【标记点 2026-12-07】标尺命名书签运行时容器（装载灌值/增删改见
+    // markers()/addMarker 等；持久化经适配器 onMarkersChanged 钩子）
+    QList<TimelineMarker> m_markers;
 
     /**
      * P4（timeline-draw-zoom-review）：行几何前缀和缓存（懒重建）。

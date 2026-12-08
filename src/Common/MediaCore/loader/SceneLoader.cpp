@@ -675,6 +675,10 @@ Track SceneLoader::fromProtoTrack(const ms_proto::Track& pt) {
         // 原名）→ "Curve3D"（插件改名后类型表键）——载入即迁移，保存后
         // 存档随新类型持久化；旧类型串不再出现在运行态。
         if (c.type == "Curve") c.type = "Curve3D";
+        // 【2026-12-07 Trigger 更名】"Control"（2026-11-13 定名）→ "Trigger"
+        //（用户定案回归旧 Trigger 名；与 Gate 拆分 Wait/Jump 同批）——
+        // 载入即迁移，同曲线归一口径；proto 字段 control_messages 名不动。
+        if (c.type == "Control") c.type = "Trigger";
         // 片段备注名（2026-11-15）：空串 = 未起名（显示回退 clip id）
         c.note = pc.note();
         // 类型专属业务数据（2026-11-15 片段移植）：JSON 原文直读（空串 =
@@ -859,6 +863,13 @@ ms_proto::Timeline SceneLoader::toProtoTimeline(const Timeline& tl) {
         pg->set_id(g.id);
         for (const auto& m : g.member_ids) pg->add_member_ids(m);
     }
+    // 标记点表（2026-12-07；空表省略=旧文件兼容）
+    for (const auto& m : tl.markers) {
+        ms_proto::Marker* pm = ptl.add_markers();
+        pm->set_id(m.id);
+        pm->set_name(m.name);
+        pm->set_time_us(m.time_us);
+    }
     return ptl;
 }
 
@@ -1013,12 +1024,17 @@ bool SceneLoader::validateScene(const Scene& scene, std::string& err) {
             // closed/OSC 表）全在 clip_data——同口径豁免。【曲线三维分化
             // 2026-12-07】Curve3D/Curve2D/Curve1D 三插件同口径；"Curve" 为
             // 改名前旧串（L677 载入已归一 Curve3D，此处防御保留）。
+            // 【2026-12-07 Gate】门控流控片段同口径（配置全在 clip_data，
+            // asset_id 恒空）。
             const bool no_media_clip =
                 t.kind == AssetKind::Control || c.type == "Control" ||
+                c.type == "Trigger" || // Control 更名（2026-12-07；载入已归一，防御保留）
                 t.kind == AssetKind::Artnet  || c.type == "Artnet"  ||
                 t.kind == AssetKind::Mapping || c.type == "Mapping" ||
                 c.type == "Curve"  || c.type == "Curve3D" ||
-                c.type == "Curve2D" || c.type == "Curve1D";
+                c.type == "Curve2D" || c.type == "Curve1D" ||
+                c.type == "Gate" || // Gate 拆分（2026-12-07）：原三模式片段
+                c.type == "Wait" || c.type == "Jump"; // 拆分后继（旧 Gate 串防残留）
             if (no_media_clip) {
                 if (!c.asset_id.empty()) {
                     err = "R2: 无媒体片段 '" + c.id + "' (type=" + c.type +
@@ -1126,6 +1142,21 @@ std::optional<Scene> SceneLoader::fromProto(const ms_proto::Scene& pb,
                 if (liveClipIds.count(m) > 0) g.member_ids.push_back(m);
             if (g.member_ids.size() >= 2)
                 scene.timeline.groups.push_back(std::move(g));
+        }
+    }
+
+    // 标记点表（2026-12-07）：id 空去重防御（同 id 后到者丢弃——与组同策）；
+    // time_us 负值钳 0（打点语义无负位）。
+    if (pb.timeline().markers_size() > 0) {
+        std::unordered_set<std::string> seenMarkerIds;
+        for (const auto& pm : pb.timeline().markers()) {
+            if (pm.id().empty()) continue;
+            if (!seenMarkerIds.insert(pm.id()).second) continue;
+            Marker m;
+            m.id = pm.id();
+            m.name = pm.name();
+            m.time_us = std::max<std::int64_t>(0, pm.time_us());
+            scene.timeline.markers.push_back(std::move(m));
         }
     }
 

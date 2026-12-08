@@ -412,13 +412,37 @@ protected:
 
     // ---- 磁性吸附（2026-11-09 用户需求：片段拖拽对齐）--------------------
     /// 收集吸附候选时刻（μs）：时间线原点 + 全部轨道所有片段的入/出点
-    /// （排除拖拽片段自身）。跨轨道同权——邻轨片段边缘同样吸附（用户需求）。
+    /// （排除拖拽片段自身）+ 标尺标记点（2026-12-07）。跨轨道
+    /// 同权——邻轨片段边缘同样吸附（用户需求）。
     QList<qint64> collectSnapCandidates(const AbstractClipModel* exclude) const;
     /// 最近吸附：desired 落入任一候选的像素阈值内则返回该候选时刻并写
     /// *snapLine = 候选时刻；否则原样返回 desired、*snapLine = -1。
     qint64 snapFrame(qint64 desired, const QList<qint64>& candidates, qint64* snapLine) const;
     /// 绘制对齐参考线（paintEvent 直绘层；琥珀色竖线，与播放头区分）
     void drawSnapLine(QPainter* painter) const;
+
+    // ---- 时间轴标记点（2026-12-07）：标尺书签实体 --------------------------
+    // 数据源 = 模型 markers()（BaseTimeLineModel 容器，唯一事实源；
+    // 持久化 = ms::Timeline.markers 经适配器落盘）。Jump 片段面板下拉
+    // 引用 marker（targetUs/targetName 快照）；旗标点击 = 播放头跳转、
+    // 标尺右键 = 打点/删点。
+    struct RulerMarker {
+        QString id;               ///< marker id（模型侧唯一键）
+        QString name;             ///< 显示名（默认 M+序号）
+        qint64  timeUs = 0;       ///< 标记位置（绝对 μs）
+    };
+    /// 收集当前标记点表（模型直读）
+    QList<RulerMarker> collectRulerMarkers() const;
+    /// 标尺下部旗标绘制（paintEvent 直绘层）：倒三角 + 名字 + 淡青虚参考线
+    void drawRulerMarkers(QPainter* painter) const;
+    /// 旗标命中测试（标尺下部；命中 = 播放头跳转该点，不启动 scrub）
+    RulerMarker rulerMarkerAt(const QPoint& pos) const;
+
+    // 旗标点击/拖拽状态（2026-12-07）：左键点击=跳转标记时刻；按住超
+    // 拖拽阈值=移位标记（与点击经 QApplication::startDragDistance 区分）
+    QString m_markerDragId;                    ///< 按下命中的标记 id（空=无）
+    QPoint  m_markerDragStart;                 ///< 按下起点（阈值判定）
+    bool    m_markerDragMoved = false;         ///< 已进入拖拽移位态
 
     // ---- 关键帧子元素拖拽（2026-11-05 Tween 集成；通用基础设施）------------
     // 视图不认识"关键帧"长什么样——命中与落点全部经

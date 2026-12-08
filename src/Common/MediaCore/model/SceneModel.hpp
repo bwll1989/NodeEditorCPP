@@ -508,17 +508,32 @@ inline bool operator==(const ClipGroup& a, const ClipGroup& b) {
 }
 
 // ---------------------------------------------------------------------------
+// 时间轴标记点（2026-12-07）：标尺命名书签，Jump 片段目标选择源。
+// 仅编辑器端消费（display/求值零感知）；id 全局唯一。
+// ---------------------------------------------------------------------------
+struct Marker {
+    std::string id;       // 全局唯一 ID
+    std::string name;     // 显示名（Jump 目标名快照来源）
+    std::int64_t time_us = 0; // 标记位置（μs，≥0）
+};
+
+inline bool operator==(const Marker& a, const Marker& b) {
+    return a.id == b.id && a.name == b.name && a.time_us == b.time_us;
+}
+
+// ---------------------------------------------------------------------------
 // 时间轴 —— evaluate(t) 的编排数据
 // ---------------------------------------------------------------------------
 struct Timeline {
     std::int64_t duration_us = 0; ///< 总时长（us；0 = 按片段自动推算）
     std::vector<Track> tracks;
     std::vector<ClipGroup> groups; ///< 片段分组表（REAPER 式关系，2026-11-27）
+    std::vector<Marker> markers;   ///< 标记点表（2026-12-07；Jump 目标源）
 };
 
 inline bool operator==(const Timeline& a, const Timeline& b) {
     return a.duration_us == b.duration_us && a.tracks == b.tracks &&
-           a.groups == b.groups;
+           a.groups == b.groups && a.markers == b.markers;
 }
 
 // ---------------------------------------------------------------------------

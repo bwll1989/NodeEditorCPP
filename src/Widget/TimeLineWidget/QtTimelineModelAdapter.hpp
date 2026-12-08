@@ -87,6 +87,9 @@ public:
     // ---- 工作副本挂接与装载 ---------------------------------------------------
     /// 挂接编辑工作副本（外部拥有；生命周期须覆盖本适配器）。回写目标。
     void attachWorkScene(Scene* work);
+    /// 工作副本现取访问器（2026-12-07 标记点 ctx.marker_lookup 用——
+    /// work_ 指针装载期可能被替换，捕获者不得缓存旧指针）
+    Scene* workScene() const { return work_; }
     /// 全量装载：清空模型 → 按 scene 重建轨道/片段 → 通知视图整体刷新。
     /// 属性面板/sync 等改变几何后也走这里？否——单 clip 变化请走
     /// setClipGeometryFromScene（增量、不重置视图缩放）。
@@ -274,6 +277,10 @@ public slots:
     /// 几何回写链 locateWorkClip 按全局 id 检索，与轨道归属无关。
     void onClipTrackChanged(AbstractClipModel* clip, int fromTrack,
                             int toTrack) override;
+    /// 【标记点 2026-12-07】标尺书签增删/移位落定 → 工作副本
+    /// ms::Timeline.markers 全量覆盖 + sceneEdited（进下发/undo 链）。
+    /// 装载灌值走 setMarkers（基类不触发本钩子），无回环。
+    void onMarkersChanged() override;
 
     // ---- 片段分组（2026-11-27 用户定案：REAPER 式轻量关系语义）----------
     // 事实源 = work_->timeline.groups（ms::ClipGroup{id, member_ids}）。
@@ -473,6 +480,14 @@ private:
     /// 独立线程（快照直读工作副本），虚钩子已从 BaseClass 删除，本链只保
     /// Control 触发检测语义。
     void updateControlTriggers(std::int64_t now_us);
+    /// 【2026-12-07 Wait/Jump】流控命令发射（原 fireGateCommand 拆分）：
+    /// 上升沿（步长护栏内）→ 解析片段域 clip_data → GlobalEventBus 发布
+    /// /timeline/master/gate 命令（队列分发——与外部 OSC 命令同一入口，
+    /// 控制器单源处理 pause/armed/seek）。
+    /// \param step_us 本次上升沿步长（now_us - start）；> 250ms 视为跳越
+    ///（循环回绕/拖拽大步 seek 越过多个片段）不触发——fail-open 容错。
+    void fireWaitCommand(const Clip& c, std::int64_t step_us);
+    void fireJumpCommand(const Clip& c, std::int64_t step_us);
     /// 上一拍播放头（μs；-1 = 未初始化——首拍只建立基线不触发）
     std::int64_t prev_playhead_us_ = -1;
 

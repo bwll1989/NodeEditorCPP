@@ -1,5 +1,7 @@
 #include "BaseTimeLineModel.h"
 #include <QTimer>
+#include <QUuid>
+#include <algorithm>
 
 
 BaseTimeLineModel::BaseTimeLineModel(QObject* parent) : QAbstractItemModel(parent), m_pluginLoader(nullptr)
@@ -871,6 +873,84 @@ BaseTimeLineModel::~BaseTimeLineModel()
 
     delete m_pluginLoader;
     m_pluginLoader = nullptr;
+}
+
+// ---------------------------------------------------------------------------
+// 时间轴标记点（2026-12-07）：标尺命名书签（Jump 片段目标选择源）。
+// 容器在本模型；增删改后 markersChanged（视图旗标重绘/面板下拉刷新）+
+// onMarkersChanged 宿主钩子（适配器写回工作副本 ms::Timeline.markers +
+// sceneEdited 进下发/undo 链）。setMarkers 为装载灌值路径（不触发钩子）。
+// ---------------------------------------------------------------------------
+QString BaseTimeLineModel::addMarker(qint64 timeUs, const QString& name)
+{
+    TimelineMarker m;
+    m.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    // 默认名 = M+序号（跳过已占用号，防删除中途号复用引起的名字跳变）
+    if (name.isEmpty()) {
+        QSet<int> used;
+        for (const auto& mk : m_markers) {
+            const QString n = mk.name;
+            if (n.startsWith(QLatin1Char('M'))) {
+                bool ok = false;
+                const int v = n.mid(1).toInt(&ok);
+                if (ok) used.insert(v);
+            }
+        }
+        int idx = 1;
+        while (used.contains(idx)) ++idx;
+        m.name = QStringLiteral("M%1").arg(idx);
+    } else {
+        m.name = name;
+    }
+    m.timeUs = std::max<qint64>(0, timeUs);
+    m_markers.push_back(m);
+    // 时间序稳定排序（旗标绘制/下拉列举从左到右自然阅读）
+    std::sort(m_markers.begin(), m_markers.end(),
+              [](const TimelineMarker& a, const TimelineMarker& b) {
+                  return a.timeUs < b.timeUs;
+              });
+    emit markersChanged();
+    onMarkersChanged();
+    return m.id;
+}
+
+void BaseTimeLineModel::removeMarker(const QString& id)
+{
+    for (int i = 0; i < m_markers.size(); ++i) {
+        if (m_markers[i].id == id) {
+            m_markers.removeAt(i);
+            emit markersChanged();
+            onMarkersChanged();
+            return;
+        }
+    }
+}
+
+void BaseTimeLineModel::moveMarker(const QString& id, qint64 timeUs)
+{
+    for (auto& mk : m_markers) {
+        if (mk.id != id) continue;
+        const qint64 clamped = std::max<qint64>(0, timeUs);
+        if (mk.timeUs == clamped) return; // 幂等
+        mk.timeUs = clamped;
+        std::sort(m_markers.begin(), m_markers.end(),
+                  [](const TimelineMarker& a, const TimelineMarker& b) {
+                      return a.timeUs < b.timeUs;
+                  });
+        emit markersChanged();
+        onMarkersChanged();
+        return;
+    }
+}
+
+void BaseTimeLineModel::setMarkers(const QList<TimelineMarker>& list)
+{
+    m_markers = list;
+    std::sort(m_markers.begin(), m_markers.end(),
+              [](const TimelineMarker& a, const TimelineMarker& b) {
+                  return a.timeUs < b.timeUs;
+              });
+    emit markersChanged(); // 仅视图刷新；装载路径不回写（无 onMarkersChanged）
 }
 
 

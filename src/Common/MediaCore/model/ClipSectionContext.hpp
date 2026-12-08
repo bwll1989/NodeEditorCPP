@@ -44,6 +44,10 @@ struct ClipSectionContext {
     std::function<void()> on_edited; ///< 编辑落定回调（宿主镜像+广播）
     /// 片段实时定位（vector 搬移安全）：每次写回/读取前现取当前指针
     std::function<Clip*()> clip_lookup;
+    /// 【标记点 2026-12-07 尾部追加——旧插件二进制安全】标记点表现查
+    /// （Jump 面板下拉数据源）：宿主现取工作副本 ms::Timeline.markers
+    /// 值拷贝过界（纯 C++ 结构体，跨 DLL 安全）。
+    std::function<std::vector<Marker>()> marker_lookup;
 };
 
 } // namespace ms

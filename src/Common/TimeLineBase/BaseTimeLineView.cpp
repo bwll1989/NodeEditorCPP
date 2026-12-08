@@ -1,6 +1,7 @@
 #include "BaseTimeLineView.h"
 #include <QMenu>
 #include <QAction>
+#include <QPainterPath>
 #include <QtMath>
 #include <QTimer>
 #include <QMimeData>
@@ -760,9 +761,43 @@ void BaseTimelineView::contextMenuEvent(QContextMenuEvent* event) {
     QModelIndex index = indexAt(event->pos());
     QMenu contextMenu(this);
 
+    // 【标记点 2026-12-07】标尺区右键：打点/跳转/删点（不与片段菜单混——
+    // 标尺无片段索引，命中判定 = y 在标尺条带内）
+    if (event->pos().y() <= rulerHeight + toolbarHeight) {
+        const RulerMarker hit = rulerMarkerAt(event->pos());
+        if (!hit.id.isEmpty()) {
+            QAction* goAct = contextMenu.addAction(
+                tr("跳转到标记 %1").arg(hit.name));
+            connect(goAct, &QAction::triggered, this,
+                    [this, us = hit.timeUs]() { movePlayheadToFrame(us); });
+            QAction* delAct = contextMenu.addAction(
+                tr("删除标记 %1").arg(hit.name));
+            delAct->setIcon(QIcon(":/icons/icons/trash.png"));
+            connect(delAct, &QAction::triggered, this, [this, id = hit.id]() {
+                getModel()->removeMarker(id);
+                viewport()->update();
+            });
+        } else {
+            QAction* addAct = contextMenu.addAction(tr("在此添加标记"));
+            addAct->setIcon(QIcon(":/icons/icons/add.png"));
+            connect(addAct, &QAction::triggered, this,
+                    [this, us = pointToFrame(event->pos().x() +
+                                             m_scrollOffset.x())]() {
+                getModel()->addMarker(us);
+                viewport()->update();
+            });
+        }
+        if (!contextMenu.isEmpty())
+            contextMenu.exec(event->globalPos());
+        QAbstractItemView::contextMenuEvent(event);
+        return;
+    }
+
     // 如果点击在轨道（无父）上，添加"Add Item"子菜单。【2026-11-15 轨道
     // 去类型化】片段类型不再由轨道决定——子菜单列出插件类型表，用户显式
-    // 选择要创建的片段类型（onAddClip 的 type 参数）。
+    // 选择要创建的片段类型（onAddClip 的 type 参数）。【2026-12-07 三级
+    // 目录】类型平铺（9+ 项）过长——按插件声明的 clipCategory() 归组建
+    // 二级子菜单（右键 → 添加片段 → 分类 → 类型）。
     if (index.isValid() && !index.parent().isValid()) {
         QMenu* addItemMenu = contextMenu.addMenu(tr("添加片段"));
         addItemMenu->setIcon(QIcon(":/icons/icons/add.png"));
@@ -777,11 +812,40 @@ void BaseTimelineView::contextMenuEvent(QContextMenuEvent* event) {
             QAction* disabled = addItemMenu->addAction(tr("（无可用片段插件）"));
             disabled->setEnabled(false);
         }
-        for (const QString& type : itemTypes) {
-            QAction* addItemAction = addItemMenu->addAction(tr("添加 %1 片段").arg(type));
+
+        // 分类归组：分类串 = 插件侧 clipCategory() 翻译后的显示名，同
+        // (context, source) 词条保证同分类各插件返回串一致才归并进同一
+        // 子菜单；未声明分类的类型统一落「其他」兜底组排尾（新插件零宿主
+        // 改动、不丢创建入口——类型知识跟片段走，同 P2-B 原则）。
+        const auto addTypeAction = [this, trackIndex, startFrame](QMenu* menu,
+                                                                  const QString& type) {
+            QAction* addItemAction = menu->addAction(tr("添加 %1 片段").arg(type));
             connect(addItemAction, &QAction::triggered, [this, trackIndex, startFrame, type]() {
                 getModel()->onAddClip(trackIndex, startFrame, type);
             });
+        };
+        QMap<QString, QStringList> grouped; // 已声明分类 → 类型串（QMap 迭代 = 按分类名排序）
+        QStringList uncategorized;          // 未声明分类（兜底组排尾）
+        for (const QString& type : itemTypes) {
+            ClipPlugInterface* plugin =
+                getModel()->getPluginLoader()
+                    ? getModel()->getPluginLoader()->getPluginByType(type)
+                    : nullptr;
+            const QString category = plugin ? plugin->clipCategory() : QString();
+            if (category.isEmpty())
+                uncategorized.append(type);
+            else
+                grouped[category].append(type);
+        }
+        for (auto it = grouped.constBegin(); it != grouped.constEnd(); ++it) {
+            QMenu* categoryMenu = addItemMenu->addMenu(it.key());
+            for (const QString& type : it.value())
+                addTypeAction(categoryMenu, type);
+        }
+        if (!uncategorized.isEmpty()) {
+            QMenu* otherMenu = addItemMenu->addMenu(tr("其他"));
+            for (const QString& type : uncategorized)
+                addTypeAction(otherMenu, type);
         }
     }
 
@@ -848,6 +912,20 @@ void BaseTimelineView::mouseReleaseEvent(QMouseEvent *event)
         return;
     }
 
+    // 【标记点 2026-12-07】旗标点击/拖拽收尾：未拖 = 跳转到标记时刻
+    //（点击语义）；拖过 = 已由 move 完成移位，此处仅清态。
+    if (!m_markerDragId.isEmpty()) {
+        if (!m_markerDragMoved) {
+            for (const auto& mk : getModel()->markers())
+                if (mk.id == m_markerDragId) {
+                    movePlayheadToFrame(mk.timeUs);
+                    break;
+                }
+        }
+        m_markerDragId.clear();
+        m_markerDragMoved = false;
+    }
+
     finishClipDrag();
     finishKeyframeDrag(); // 关键帧拖拽收尾（未处于拖拽时为 no-op）
 
@@ -890,6 +968,9 @@ void BaseTimelineView::leaveEvent(QEvent *event)
     //——离窗即收拖拽态，与 mouseHeld/拖拽状态同批清理。
     m_playheadSelected = false;
     m_isPanning = false;
+    // 【标记点 2026-12-07】旗标 pending/拖拽态随离窗一并清理
+    m_markerDragId.clear();
+    m_markerDragMoved = false;
     // selectionModel()->clear();
     m_hoverIndex = QModelIndex();
     QAbstractItemView::leaveEvent(event);
@@ -1154,6 +1235,18 @@ void BaseTimelineView::mousePressEvent(QMouseEvent *event)
     //鼠标点击位置在标尺上就移动播放头
     if (m_mouseStart.y() <= rulerHeight + toolbarHeight)
     {
+        // 【2026-12-07 标记点】先判标记旗标命中：左键点击 = 播放头跳转
+        // 该时刻；按住拖动 = 移位标记（release 侧按拖拽阈值区分收尾）——
+        // 命中区仅旗标 ±6px，标尺其余区域 scrub 手势不变。
+        const RulerMarker hitMarker = rulerMarkerAt(event->pos());
+        if (!hitMarker.id.isEmpty()) {
+            m_markerDragId    = hitMarker.id;
+            m_markerDragStart = event->pos();
+            m_markerDragMoved = false;
+            m_playheadSelected = false;
+            viewport()->update();
+            return;
+        }
         m_playheadSelected = true;
         return;
     }
@@ -1305,6 +1398,22 @@ void BaseTimelineView::handleMouseDrag(QMouseEvent *event)
         m_keyframeDragClip->moveKeyframe(m_keyframeDragChannel, m_keyframeDragKey,
                                          local, localY, m_keyframeDragRect);
         updateClipGeometry(m_keyframeDragIndex);
+        event->accept();
+        return;
+    }
+
+    // 【标记点 2026-12-07】旗标拖拽移位（按下命中后超拖拽阈值=拖标记；
+    // 未超阈值时保持 pending，既不 scrub 也不动播放头）
+    if (!m_markerDragId.isEmpty()) {
+        if (!m_markerDragMoved) {
+            if ((event->pos() - m_markerDragStart).manhattanLength()
+                < QApplication::startDragDistance())
+                return;
+            m_markerDragMoved = true;
+        }
+        getModel()->moveMarker(m_markerDragId,
+            pointToFrame(std::max(0, event->pos().x() + m_scrollOffset.x())));
+        viewport()->update();
         event->accept();
         return;
     }
@@ -1595,12 +1704,15 @@ QList<qint64> BaseTimelineView::collectSnapCandidates(const AbstractClipModel* e
             candidates.append(c->end());
         }
     }
+    // 【2026-12-07 标记点】标记点入候选：片段拖拽可吸附标尺书签
+    //（演出节拍锚；Jump 目标通常落在 marker 上）
+    for (const RulerMarker& m : collectRulerMarkers())
+        candidates.append(m.timeUs);
     return candidates;
 }
 
 qint64 BaseTimelineView::snapFrame(qint64 desired, const QList<qint64>& candidates, qint64* snapLine) const
-{
-    *snapLine = -1;
+{    *snapLine = -1;
     if (!m_snapEnabled)
         return desired;
     // 像素阈值 → 时刻阈值（随缩放换算）：任何缩放下吸附半径手感一致
@@ -1631,6 +1743,97 @@ void BaseTimelineView::drawSnapLine(QPainter* painter) const
     painter->setPen(pen);
     painter->drawLine(x, contentTop(), x, viewport()->height());
     painter->restore();
+}
+
+// ---------------------------------------------------------------------------
+// 【2026-12-07 标记点】标尺书签实体三件套（收集/绘制/命中）。
+// 数据 = 模型 markers()（BaseTimeLineModel 容器，唯一事实源；持久化 =
+// ms::Timeline.markers 经适配器 onMarkersChanged 落盘）。旗标画在标尺
+// 下部：倒三角 + 名字 + 贯穿内容区的淡青虚参考线。点击旗标 = 播放头
+// 跳转；标尺右键 = 打点/删点（Jump 面板下拉引用 marker 作跳转目标）。
+// ---------------------------------------------------------------------------
+QList<BaseTimelineView::RulerMarker> BaseTimelineView::collectRulerMarkers() const
+{
+    QList<RulerMarker> out;
+    auto* tlModel = static_cast<BaseTimeLineModel*>(model());
+    if (!tlModel)
+        return out;
+    for (const auto& mk : tlModel->markers()) {
+        RulerMarker m;
+        m.id     = mk.id;
+        m.name   = mk.name;
+        m.timeUs = mk.timeUs;
+        out.append(m);
+    }
+    return out;
+}
+
+void BaseTimelineView::drawRulerMarkers(QPainter* painter) const
+{
+    if (!viewport())
+        return;
+    const int scrollX = this->scrollX();
+    const int stripBottom = toolbarHeight + rulerHeight; // 标尺条底
+    const int viewRight = scrollX + viewport()->width();
+    const QColor flagColor(0x2E, 0x9E, 0x8F); // 青绿（标记语义；与播放头/
+                                              // 琥珀吸附线/片段色系均不撞）
+    const QColor flagBright(0x3F, 0xD6, 0xC2); // 加亮同系（旗面/描边）
+
+    for (const RulerMarker& m : collectRulerMarkers()) {
+        const int x = frameToPoint(m.timeUs) - scrollX;
+        if (x < -40 || x > viewRight + 40)
+            continue;
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing);
+        // ---- 参考线（贯穿内容区；淡青虚线，与琥珀吸附线/播放头区分）----
+        QPen gpen(flagColor, 1);
+        gpen.setStyle(Qt::DashLine);
+        gpen.setColor(QColor(flagColor.red(), flagColor.green(),
+                             flagColor.blue(), 80));
+        painter->setPen(gpen);
+        painter->drawLine(x, stripBottom, x, viewport()->height());
+        // ---- 水滴 pin（下尖指标记时刻；矮胖造型 ~12px——不抢标尺空间，
+        //      地图标记语义一眼可辨；中心白点提亮）----
+        QPainterPath pin;
+        pin.moveTo(x, stripBottom - 1); // 下尖 = 时刻
+        pin.cubicTo(x - 5.5, stripBottom - 6.5,
+                    x - 4.5, stripBottom - 13.5, x, stripBottom - 13.5);
+        pin.cubicTo(x + 4.5, stripBottom - 13.5,
+                    x + 5.5, stripBottom - 6.5, x, stripBottom - 1);
+        painter->setPen(QPen(flagBright, 1));
+        painter->setBrush(flagColor);
+        painter->drawPath(pin);
+        painter->setPen(Qt::NoPen);
+        painter->setBrush(Qt::white);
+        painter->drawEllipse(QPointF(x, stripBottom - 9), 1.7, 1.7);
+        // ---- 名字（透明背景——【2026-12-08 用户定案】无底色块；加粗亮色
+        //      字直接落在时间轴上，pin 右侧）----
+        if (!m.name.isEmpty()) {
+            QFont f = painter->font();
+            f.setPixelSize(9);
+            f.setBold(true);
+            painter->setFont(f);
+            painter->setPen(flagBright);
+            painter->drawText(x + 8, stripBottom - 5, m.name);
+        }
+        painter->restore();
+    }
+}
+
+BaseTimelineView::RulerMarker BaseTimelineView::rulerMarkerAt(const QPoint& pos) const
+{
+    const int stripBottom = toolbarHeight + rulerHeight;
+    if (pos.y() < stripBottom - 14 || pos.y() > stripBottom)
+        return {}; // 只认旗标条带（不抢标尺 scrub 手势）
+    const int scrollX = this->scrollX();
+    for (const RulerMarker& m : collectRulerMarkers()) {
+        const int x = frameToPoint(m.timeUs) - scrollX;
+        // 命中区 = 旗杆 ±10px（盖住旗面；名牌文字不参与命中——旗标密集
+        // 时防误吞 scrub）
+        if (pos.x() >= x - 10 && pos.x() <= x + 10)
+            return m;
+    }
+    return {};
 }
 
 // ---- 拉伸方向光标（2026-11-11 用户定案：光标本身分左右 > 边缘绿条）--------
@@ -2067,6 +2270,7 @@ void BaseTimelineView::paintEvent(QPaintEvent *event)
             drawGroupBadge(&painter, clipRect);
     }
     drawSnapLine(&painter); // 磁性吸附对齐参考线（拖拽且吸附命中时出现）
+    drawRulerMarkers(&painter); // 标尺标记点旗标（2026-12-07；模型实体）
     drawPlayhead(&painter);
 
     if (Model)
@@ -2724,7 +2928,7 @@ QString BaseTimelineView::isMimeAcceptable(const QMimeData *Mime) const
     // 拖出 application/x-osc-address）→ Control 片段。【2026-11-15 恢复】
     // 合并时误删此分支——发送端（startDrag）一直活着，消费端断线是回归。
     if (Mime->hasFormat(OscAddressMime::kMimeType))
-        return QStringLiteral("Control");
+        return QStringLiteral("Trigger"); // Control 更名 2026-12-07
     // 【2026-11-20 通道收口】媒体库拖拽产自有 mime（路径内嵌）；资源
     // 管理器直拖 urls 不再识别——媒体必须先入库。
     const QString filePath = MediaImportMime::decodePath(Mime);
@@ -2743,7 +2947,7 @@ QString BaseTimelineView::isMimeAcceptable(const QMimeData *Mime) const
         return "Image";
     }
     else if (ControlTypes.contains(suffix, Qt::CaseInsensitive)) {
-        return "Control";
+        return "Trigger"; // Control 更名 2026-12-07
     }
     else if (ArtnetTypes.contains(suffix, Qt::CaseInsensitive)) {
         // .dmx（Artnet 录制视频容器）→ Artnet 片段（2026-11-27 拖入修复：
