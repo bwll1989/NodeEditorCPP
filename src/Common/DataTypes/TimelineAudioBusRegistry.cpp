@@ -110,4 +110,23 @@ qint64 TimelineAudioBusRegistry::playbackAnchorFrame() const
     return playback_anchor_frame_.load(std::memory_order_relaxed);
 }
 
+// ---------------------------------------------------------------------------
+// 外部时钟发布面（节点图 SYNC 入口写 / 编辑器 Follower 读）
+// ---------------------------------------------------------------------------
+
+void TimelineAudioBusRegistry::setExternalSyncSource(
+        std::shared_ptr<SyncSharedState> source)
+{
+    // shared_ptr 换绑原子性：mutex 保护（写侧=GUI 线程端口连线路径，读侧
+    // Follower 33ms 轮询——低频，互斥开销可忽略）
+    QMutexLocker locker(&mutex_);
+    external_sync_ = std::move(source);
+}
+
+std::shared_ptr<SyncSharedState> TimelineAudioBusRegistry::externalSyncSource() const
+{
+    QMutexLocker locker(&mutex_);
+    return external_sync_;
+}
+
 } // namespace NodeDataTypes

@@ -29,6 +29,7 @@ class PreviewRenderer;          // 本地预览渲染器（状态机）
 class QtTimelineModelAdapter;   // Scene↔帧模型适配器
 class TimelineAudioBusHost;     // timeline 混音写入宿主（非 QObject）
 class PlaybackSendScheduler;    // 时敏指令发送调度线程（SendScheduler.hpp）
+class TimelineSyncFollower;     // 外部时钟跟随器（Sync 跟随链，SyncFollower 同目录）
 
 class TimelinePlaybackController : public QObject {
     Q_OBJECT
@@ -66,9 +67,27 @@ public Q_SLOTS:
     /// 当前循环模式
     bool looping() const { return looping_; }
 
+    // ---- Sync 跟随（2026-12-08 外部时钟从机，TimelineSyncFollower 用）------
+    /// seek 全链联动的程序化入口（Gate jump/拖动路径同源）：会话广播+音频
+    /// bus 重锚+预览 seekTo+调度线程 poke；暂停态补视图播放头回显
+    ///（setPlayheadFromRuntimeUs 静态调基类，防 seek 信号回环）。
+    void seekTo(std::int64_t us);
+    /// 【2026-12-08 Sync 起播原子化】从指定位置起播（单命令语义）：
+    /// 会话直接以 us 为起播锚点广播 PLAY@us（不再 seekTo+play 两段式——
+    /// 两段式在会话/端上存在「先按旧暂停点续播、SEEK 落地才跳回」的
+    /// 瞬态窗，外部时钟重启跟随 3 帧前跑实锤）；预览先定位后续播、
+    /// 音频 bus 直接锚 us 起播。TimelineSyncFollower 播放沿专用入口。
+    void playFrom(std::int64_t us);
+    /// 当前播放头（μs）：会话播放优先（对齐时钟），预览状态机退路；
+    /// 都不在播返回 -1——与 scheduler_ 时钟 lambda 同源口径
+    std::int64_t currentPlayheadUs() const;
+
 private:
     /// 播放（工具栏点击与外部 /play 命令同源）：会话广播 + 本地预览 + tick 启动
     void handlePlay();
+    /// 起播实现体（anchorUs<0 = 按当前状态续播/定位点，即旧 handlePlay
+    /// 语义；anchorUs≥0 = PLAY@anchorUs 单命令起播，Sync 跟随播放沿用）
+    void handlePlayFrom(std::int64_t anchorUs);
     /// 暂停（同上双源）：会话冻结 + 预览暂停 + tick 停止
     void handlePause();
     /// 停止（同上双源）：会话回 Idle + 预览归零 + 播放头回显起点
@@ -85,6 +104,21 @@ private:
     /// 地址拼装："/timeline/master" + rel（rel 带不带首 '/' 皆可）
     static QString address(const QString& rel);
 
+    // ---- Gate 流控（2026-12-07；Wait/Jump 拆分版）---------------------------
+    /// 适配器上升沿/外部命令统一入口（/timeline/master/gate 订阅，payload
+    /// QVariantMap{mode,targetUs,timeoutUs}）：
+    ///   * mode=jump  Jump 片段：不停留，handleSeekTo(targetUs) 直跳 marker；
+    ///   * mode=wait（Wait 片段，缺省/未知串同此）：暂停+武装——wait 就是
+    ///     暂停（handlePause 同一冻结语义），播放键/空格（handlePlay 首行
+    ///     清武装）即原地续行，无独立 GO 命令/按键。
+    /// 已武装时重复命令忽略（上升沿 echo 防御）。
+    void handleGate(const QVariantMap& cfg);
+    /// seek 全链联动（会话广播 + 音频 bus 重锚 + 预览 seekTo + 调度线程
+    /// poke）——seekRequestedUs 信号路径与 Jump 片段共用（单源）。
+    void handleSeekTo(std::int64_t us);
+    /// 门控武装态反馈（/gate → StatusContainer 出站镜像；含构造初始推送）
+    void publishGateState();
+
     // ---- 非拥有依赖（Deps 拆平存持）----
     MsRuntimeBridge* runtime_ = nullptr;
     PreviewRenderer* preview_ = nullptr;
@@ -99,12 +133,21 @@ private:
 
     bool looping_ = false; ///< 循环模式（2026-11-16）：到头回零续播而非停止
 
+    // ---- Gate 流控状态（2026-12-07；Wait/Jump 拆分版）------------------------
+    bool    gate_armed_   = false;   ///< 武装（播放头停在 Wait 点；= 暂停态）
+    QTimer* gate_timeout_ = nullptr; ///< 防呆超时（单发；到点=handlePlay 自动放行）
+
     /// 时敏指令发送调度线程（2026-11-22 治本）：Mapping/Artnet 逐帧发送
     /// 独立线程；时钟源=本控制器注入的双域 lambda（会话播放优先，预览退
     /// 路）。拥有（析构先于依赖指针失效——本类析构时 runtime_/preview_/
     /// adapter_ 仍有效，线程停后无悬垂；完整类型在 cpp，=default 析构在
     /// cpp 定义）。
     std::unique_ptr<PlaybackSendScheduler> scheduler_;
+
+    /// 外部时钟跟随器（2026-12-08 Sync 跟随链）：33ms 轮询 Registry 外部
+    /// 时钟源（LTC/MTC → SyncData → 节点 SYNC 入口上交）→ Chase 转译驱动
+    /// 本控制器走带。拥有（构造启动/析构自停；无源=空转休眠零动作）。
+    std::unique_ptr<TimelineSyncFollower> sync_follower_;
 };
 
 } // namespace ms

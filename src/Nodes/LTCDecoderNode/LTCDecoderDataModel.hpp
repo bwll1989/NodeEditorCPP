@@ -78,7 +78,7 @@ namespace Nodes {
 
             // 设置工作线程
             _worker->moveToThread(_workerThread);
-            
+
             // 连接信号槽
             connect(_workerThread, &QThread::started, _worker, &LTCDecoderWorker::startProcessing);
             connect(_workerThread, &QThread::finished, _worker, &LTCDecoderWorker::stopProcessing);
@@ -254,8 +254,16 @@ namespace Nodes {
         /**
          * @brief 接收到时间码帧的槽函数（在主线程中执行）
          * @param frame 解码得到的时间码帧
+         * @param blockTimestamp 帧所属音频块的块戳（喂块线程记录的全局帧
+         *        计数+FIXED_DELAY）——【2026-12-08 锚点精确化】write 锚点
+         *        用块戳而非本槽的处理时刻：queued 信号在 GUI 繁忙时积压
+         *        延迟，处理时刻当锚点会让 SyncSharedState 外推基线系统性
+         *        回跳（跟随端误判源回退 → 假 seek 往返抖动，2026-12-08
+         *        回跳后"播放一两帧又跳回去"实锤根因）。块戳与解码帧
+         *        一一对应，无排队抖动；恒定 FIXED_DELAY 偏差对跟随闭环
+         *        无影响（want/have 同口径）。
          */
-        void onReceivedTimecodeFrame(TimeCodeFrame frame)
+        void onReceivedTimecodeFrame(TimeCodeFrame frame, qint64 blockTimestamp)
         {
             _label->setTimeStamp(frame);
             _timeCodeFrame = timecode_frame_add(frame, _label->timeCodeOffsetSpinBox->value());
@@ -271,10 +279,13 @@ namespace Nodes {
                     + _timeCodeFrame.minutes * 60.0
                     + _timeCodeFrame.seconds
                     + double(_timeCodeFrame.frames) / double(fps > 0 ? fps : 25);
-                m_syncState->setActive(true);
-                m_syncState->write(sec,
-                                   TimestampGenerator::getInstance()->getCurrentFrameCount(),
-                                   true);
+                // write 一次原子更新位置+锚点+active（勿再 setActive(true)：
+                // 两步间存在「active=true 而位置仍为旧值」的竞态窗，跟随端
+                // 轮询恰好落入会拿到旧位置）
+                const qint64 anchor = blockTimestamp > 0
+                    ? blockTimestamp
+                    : TimestampGenerator::getInstance()->getCurrentFrameCount(); // 旧路径兜底
+                m_syncState->write(sec, anchor, true);
                 m_lastFrameTickMs = QDateTime::currentMSecsSinceEpoch();
             }
 

@@ -130,7 +130,8 @@ namespace Nodes
         AudioFrame frame;
         if (_audioBuffer->getFrameByTimestamp(currentTime, frame)) {
             _lastProcessedTimestamp = frame.timestamp;
-            
+            _currentBlockTimestamp = frame.timestamp; // 块戳配对（锚点精确化）
+
             // 将音频数据写入LTC解码器
             if (!frame.data.isEmpty() && _ltcDecoder) {
                 // 使用修正后的LTC解码方法
@@ -146,9 +147,8 @@ namespace Nodes
      */
     void LTCDecoderWorker::onLtcDecoderNewFrame(TimeCodeFrame frame)
     {
-        // 直接转发解码结果到主线程
-        emit timeCodeFrameDecoded(frame);
-        
+        // 直接转发解码结果到主线程（块戳随行——锚点精确化，见信号注释）
+        emit timeCodeFrameDecoded(frame, _currentBlockTimestamp);
         // 可选：输出调试信息
         // qDebug() << QString("LTCDecoderWorker decoded: %1:%2:%3.%4")
         //             .arg(frame.hours, 2, 10, QLatin1Char('0'))
@@ -174,6 +174,7 @@ namespace Nodes
         AudioFrame frame;
         if (_audioBuffer->getFrameByTimestamp(frameCount, frame)) {
             _lastProcessedTimestamp = frame.timestamp;
+            _currentBlockTimestamp = frame.timestamp; // 块戳配对（锚点精确化）
             if (!frame.data.isEmpty() && _ltcDecoder) {
                 _ltcDecoder->writeData(frame.data.constData(), frame.data.size());
             }

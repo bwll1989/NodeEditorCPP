@@ -30,9 +30,14 @@ namespace Nodes
 {
 
 /**
- * @brief TimeLineAudioBus —— timeline 音频进入节点图的入口节点
+ * @brief TimeLineAudioBus —— timeline ↔ 节点图全双工桥节点
  *
- * 无输入端口。输出：
+ * 输入：
+ *  - 0 号口：SyncData（【2026-12-08 Sync 跟随】外部时钟源入口——LTC/MTC
+ *    Decoder 等时钟源的 SYNC 输出连入即登记为时间轴跟随源：shared_ptr
+ *    上交 TimelineAudioBusRegistry::setExternalSyncSource，编辑器侧
+ *    TimelineSyncFollower 轮询驱动走带；断线自动清空回本地驱动）。
+ * 输出：
  *  - 0 号口：SyncData（共享 SyncSharedState，持续发布 timeline 播放头快照）；
  *  - 1..N 号口：AudioData（共享 AudioTimestampRingQueue，bus 名 = 端口名）。
  *
@@ -41,10 +46,13 @@ namespace Nodes
  * driveMode=external 时节点自身不写）。
  *
  * 端口编辑：PortEditable=true，右键/Ctrl+P 增删输出端口（框架能力），
- * 端口数随存档持久化。0 号口为 SYNC，勿删（删后首口即视为音频口）。
+ * 端口数随存档持久化。0 号出/入口为 SYNC，勿删（删后首口即视为音频口）。
  *
  * 时间基准：TimestampGenerator 全局帧计数；音频块打戳 = 帧计数 +
  * FIXED_DELAY_FRAMES（与全系统源节点同口径，音画同拍根基）。
+ *
+ * 自环安全性（2026-12-08）：SYNC 出口（时间轴状态）误接回 SYNC 入口时
+ * 跟随的是时间轴自身——位置/播放态恒等，Chase 永不触发动作（自锁无害）。
  */
 class TimeLineAudioBusDataModel : public AbstractDelegateModel
 {
@@ -58,7 +66,7 @@ class TimeLineAudioBusDataModel : public AbstractDelegateModel
 public:
     TimeLineAudioBusDataModel()
     {
-        InPortCount = 0;
+        InPortCount = 1;    // 0 = SYNC（外部时钟跟随源入口，2026-12-08）
         OutPortCount = 3;   // 0 = SYNC，1..2 = 音频 bus
         CaptionVisible = true;
         Caption = "TimeLine Audio Bus";
@@ -104,6 +112,9 @@ public:
         if (portType == PortType::Out) {
             return (portIndex == 0) ? SyncData().type() : AudioData().type();
         }
+        if (portType == PortType::In) {
+            return (portIndex == 0) ? SyncData().type() : VariableData().type();
+        }
         return VariableData().type();
     }
 
@@ -117,13 +128,27 @@ public:
         return audioData;
     }
 
-    void setInData(std::shared_ptr<NodeData>, PortIndex) override
+    void setInData(std::shared_ptr<NodeData> nodeData, PortIndex port) override
     {
-        // 无输入端口
+        if (port != 0) return;
+        // ---- Sync 跟随源登记（2026-12-08）---------------------------------
+        // 上游时钟源（LTC/MTC Decoder 等）连入 = 上交共享状态给 Registry，
+        // 编辑器侧 TimelineSyncFollower 轮询驱动时间轴；断线清空回本地驱动。
+        // 框架在连线变化时以 nullptr 通知断开（节点数据复用 setInData 协议）。
+        auto* registry = TimelineAudioBusRegistry::instance();
+        auto syncData = std::dynamic_pointer_cast<SyncData>(nodeData);
+        if (syncData && syncData->isConnectedToSharedState()) {
+            registry->setExternalSyncSource(syncData->getSharedState());
+        } else {
+            registry->setExternalSyncSource(nullptr);
+        }
     }
 
     QString portCaption(PortType portType, PortIndex portIndex) const override
     {
+        if (portType == PortType::In) {
+            return (portIndex == 0) ? QStringLiteral("SYNC") : QString();
+        }
         if (portType == PortType::Out) {
             return (portIndex == 0) ? QStringLiteral("SYNC")
                                     : QStringLiteral("BUS %1").arg(portIndex);
@@ -151,6 +176,13 @@ public:
     {
         NodeDelegateModel::load(p);
         QJsonObject values = p.value(QStringLiteral("values")).toObject();
+        // 【2026-12-08 SYNC 入口】旧存档 input-count=0（无 SYNC 入口版本）
+        // ——框架在 loadNode 中先 setData(InPortCount) 再调本 load（见
+        // CustomDataFlowGraphModel.cpp "内部 load 可能再次改动端口数" 注释，
+        // 尾部 nodeUpdated 强制刷新几何），此处拉回 1 保证旧档升级获得入口。
+        if (InPortCount < 1) {
+            InPortCount = 1;
+        }
         if (values.contains(QStringLiteral("audioPorts"))) {
             setAudioPortsProperty(values.value(QStringLiteral("audioPorts")).toInt());
         }

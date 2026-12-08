@@ -63,8 +63,15 @@ namespace Nodes
         /**
          * @brief 解码到新的时间码帧信号
          * @param frame 时间码帧数据
+         * @param blockTimestamp 帧所属音频块的全局时间戳（块戳=喂块时刻
+         *        全局帧计数+FIXED_DELAY）——【2026-12-08 锚点精确化】
+         *        SyncSharedState.write 的锚点改用块戳而非 GUI 处理时刻：
+         *        newFrame 经 queued 信号到主线程，GUI 繁忙时帧事件积压
+         *        延迟到达，用处理时刻当锚点会让 SyncSharedState 外推基线
+         *        系统性回跳（跟随端误判"源回退"→ 假 seek 往返抖动）。
+         *        块戳在喂块线程记录，与解码帧一一对应，无排队抖动。
          */
-        void timeCodeFrameDecoded(TimeCodeFrame frame);
+        void timeCodeFrameDecoded(TimeCodeFrame frame, qint64 blockTimestamp);
         
         /**
          * @brief 处理状态变化信号
@@ -85,5 +92,8 @@ namespace Nodes
         QMutex _mutex;                                                  ///< 互斥锁
         bool _isProcessing;                                             ///< 处理状态标志
         qint64 _lastProcessedTimestamp;                                 ///< 上次处理的时间戳
+        /// 最近一次喂入解码器的音频块时间戳（块戳；LTC 帧从该块音频解出，
+        /// newFrame 信号配对携带——SyncSharedState 锚点用，见信号注释）
+        qint64 _currentBlockTimestamp = 0;
     };
 }

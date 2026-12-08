@@ -67,6 +67,9 @@ public:
 
     // ---- 播放控制（对齐时钟内部注入；语义对齐原 EditorRuntime::cmd*）--------
     void cmdPlay();                     // 从头/续播（锚点 = now + lead）
+    /// 【2026-12-08 Sync 起播原子化】从指定会话位置起播（单命令 PLAY@us，
+    /// 不读暂停点/定位点——根除 seekTo+play 两段式端上瞬态窗）
+    void cmdPlayAt(std::int64_t session_time_us);
     void cmdPause();                    // 冻结于锚点时刻
     /// 跳转：Playing 续播 / Paused 冻结于新位置 / Idle 只记录定位点
     void cmdSeekToUs(std::int64_t session_time_us);

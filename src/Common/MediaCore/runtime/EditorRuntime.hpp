@@ -134,6 +134,12 @@ public:
     /// 播放：anchor = now + lead，anchored = 暂停点续播 / 停止态定位点
     /// （cmdSeek 记录）/ 从头（三者取先发生者）
     bool cmdPlay(std::int64_t now_us);
+    /// 【2026-12-08 Sync 起播原子化】从指定会话位置起播（单命令）：
+    /// 直接广播 PLAY@anchored=us——不等 paused_time_us_/idle_seek_us_
+    /// （seekTo+play 两段式在端上存在「先按旧暂停点续播、SEEK 锚点
+    /// 落地才跳回」的瞬态窗）。Idle/Paused 皆可；已 Playing 视为
+    /// 重定位（同 SEEK 的 Playing 语义）。返回广播结果。
+    bool cmdPlayAt(std::int64_t now_us, std::int64_t session_time_us);
     /// 暂停：冻结于"锚点时刻"的播放头位置
     bool cmdPause(std::int64_t now_us);
     /// 跳转：【状态保持语义（2026-11-03 修订）】SEEK 只重定位播放头，不

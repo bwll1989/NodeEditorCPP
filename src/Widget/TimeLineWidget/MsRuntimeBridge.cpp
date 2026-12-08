@@ -99,6 +99,11 @@ void MsRuntimeBridge::cmdPlay() {
     impl_->rt.cmdPlay(impl_->nowUs());
 }
 
+void MsRuntimeBridge::cmdPlayAt(std::int64_t session_time_us) {
+    if (!impl_) return;
+    impl_->rt.cmdPlayAt(impl_->nowUs(), session_time_us);
+}
+
 void MsRuntimeBridge::cmdPause() {
     if (!impl_) return;
     impl_->rt.cmdPause(impl_->nowUs());

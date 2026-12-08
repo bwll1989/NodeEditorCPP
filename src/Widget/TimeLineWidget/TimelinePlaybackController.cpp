@@ -6,6 +6,7 @@
 #include "QtTimelineModelAdapter.hpp"                     // ms::QtTimelineModelAdapter
 #include "SendScheduler.hpp"                              // ms::PlaybackSendScheduler（发送调度线程）
 #include "TimelineAudioBusHost.hpp"                       // ms::TimelineAudioBusHost
+#include "TimelineSyncFollower.hpp"                      // ms::TimelineSyncFollower（外部时钟跟随器）
 #include "../PreviewCanvasWidget/PreviewRenderer.hpp"     // ms::PreviewRenderer
 #include "../../Common/TimeLineBase/BaseTimeLineWidget.h" // BaseTimelineWidget + DefaultTimeLineToolBar
 #include "../../Common/Devices/StatusContainer/StatusContainer.h" // 状态镜像单例
@@ -94,6 +95,8 @@ TimelinePlaybackController::TimelinePlaybackController(const Deps& deps, QObject
         // 【循环 2026-11-16】工具栏 loop 开关（点击翻转）→ 状态 + 反馈
         connect(timeline_->toolbar, &DefaultTimeLineToolBar::loopToggled, this,
                 [this](bool on) { handleLoop(on); });
+        // 【Gate 2026-12-07】wait=暂停：无独立 GO 键——播放键/空格经
+        // handlePlay 首行清武装即续行（与常规播放共用同一套语义）。
     }
     // ---- seek 全链联动 ------------------------------------------------------
     // 视图拖播放头（适配器 80ms 节流后）/ OSC /currentFrame 命令跳转 →
@@ -102,22 +105,21 @@ TimelinePlaybackController::TimelinePlaybackController(const Deps& deps, QObject
     // 提交快照/重绘，此处无须手动刷新画布。
     if (adapter_) {
         connect(adapter_, &QtTimelineModelAdapter::seekRequestedUs, this,
-                [this](std::int64_t us) {
-                    if (runtime_ && runtime_->running())
-                        runtime_->cmdSeekToUs(us);
-                    // timeline 音频 bus：播放中重锚（flush+重定位；暂停态忽略）
-                    if (audioBus_) audioBus_->commandSeek(us);
-                    if (preview_) preview_->seekTo(us);
-                    // 发送调度线程 seek poke（2026-11-22 治本）：暂停态对该
-                    // 时刻即时求值一帧（旧 updateControlTriggers 同语义），
-                    // 播放态作下一拍提示
-                    if (scheduler_) scheduler_->onSeek(us);
-                });
+                [this](std::int64_t us) { handleSeekTo(us); });
     }
+    // ---- Gate 门控防呆超时（2026-12-07）-------------------------------------
+    // 单发定时器：到点 = 自动放行（操作员漏操作的防呆——演出不至
+    // 冻死在台上；timeoutUs=0 的 Gate 不启动）。播放/停止/seek 均取消。
+    gate_timeout_ = new QTimer(this);
+    gate_timeout_->setSingleShot(true);
+    connect(gate_timeout_, &QTimer::timeout, this, [this] {
+        std::fprintf(stderr, "gate: 防呆超时到点，自动放行\n");
+        std::fflush(stderr);
+        handlePlay(); // 武装态由 handlePlay 首行清武装后续行
+    });
     // OSC 地址树绑定：/timeline/master/{play,pause,stop,
     // currentFrame} 订阅命令 + 播放控件注册 + 初始状态推送（详见 bindOsc）。
     bindOsc();
-
     // ---- 时敏指令发送调度线程（2026-11-22 治本）-----------------------------
     // Mapping/Artnet 逐帧发送独立线程，直读主时钟（不再受 GUI tick 抖动
     // 影响）。时钟源双域（与 tick lambda 同构）：会话播放优先 sessionTimeUs
@@ -137,6 +139,12 @@ TimelinePlaybackController::TimelinePlaybackController(const Deps& deps, QObject
         adapter_->setSendScheduler(scheduler_.get());
         adapter_->rebuildSendSnapshot(); // 初始（空/装载后）快照
     }
+    // ---- 外部时钟跟随器（2026-12-08 Sync 跟随链）---------------------------
+    // 33ms 轮询 Registry 外部时钟源（LTC/MTC Decoder 经节点 SYNC 入口上交
+    // 的 SyncSharedState）→ Chase 转译驱动本控制器（播放沿 play/pause、
+    // 偏差超阈 seek 纠正）。无源=空转休眠零动作，常驻无副作用。
+    sync_follower_ = std::make_unique<TimelineSyncFollower>(this);
+    sync_follower_->start();
     // ---- 电平表数据泵转发 ---------------------------------------------------
     // 电平表已内置 DefaultTimeLineToolBar 右缘（库内自挂），33ms 采样拍亦
     // 内置 TimelineAudioBusHost（setLevelPumpSink 注入即启，采样节奏归音频
@@ -153,12 +161,35 @@ TimelinePlaybackController::TimelinePlaybackController(const Deps& deps, QObject
 TimelinePlaybackController::~TimelinePlaybackController() = default;
 
 // ---------------------------------------------------------------------------
+// Sync 跟随（2026-12-08 外部时钟从机）：程序化 seek 入口 + 当前播放头读数
+// ---------------------------------------------------------------------------
+void TimelinePlaybackController::seekTo(std::int64_t us) {
+    handleSeekTo(us); // 会话广播 + 音频重锚 + 预览 seekTo + 调度 poke
+    // 视图回显补拍：Follower 路径不经适配器 seekRequestedUs 信号（拖动
+    // 路径专属），暂停态 tick 停转无人回显——静态调基类直刷播放头（与
+    // tick 同款防回环口径；播放态 tick 随后接管，早 33ms 显示无害）
+    if (adapter_) adapter_->setPlayheadFromRuntimeUs(us);
+}
+
+std::int64_t TimelinePlaybackController::currentPlayheadUs() const {
+    // 双域同 scheduler 时钟 lambda；差异：preview 不判 playing——
+    // 暂停态 playheadUs() 返回定格值（SyncFollower 暂停态定位基准）
+    if (runtime_ && runtime_->running() && runtime_->playing())
+        return runtime_->sessionTimeUs();
+    if (preview_)
+        return preview_->playheadUs();
+    if (runtime_) return runtime_->sessionTimeUs(); // headless：会话读数
+    return -1;
+}
+
+// ---------------------------------------------------------------------------
 // 程序化播放控制（2026-11-23 headless 集成）：宿主自动起播/外部控制的
 // 正式入口，与工具栏点击、OSC /timeline/master/* 命令同源（handle* 直通，
 // 状态反馈统一回推）。headless 装配（preview_/audioBus_/timeline_ 全空）
 // 下会话广播 + tick + 到头循环检查全链可用。
 // ---------------------------------------------------------------------------
 void TimelinePlaybackController::play()  { handlePlay(); }
+void TimelinePlaybackController::playFrom(std::int64_t us) { handlePlayFrom(us); }
 void TimelinePlaybackController::pause() { handlePause(); }
 void TimelinePlaybackController::stop()  { handleStop(); }
 
@@ -172,24 +203,52 @@ void TimelinePlaybackController::setLoop(bool on) {
  *            末尾推送播放态反馈（/play /stop）。
  */
 void TimelinePlaybackController::handlePlay() {
-    if (runtime_ && runtime_->running())
+    handlePlayFrom(-1); // 旧语义：按当前状态续播/定位点
+}
+
+/**
+ * @brief 起播实现体（2026-12-08 拆分：anchorUs≥0 = 单命令 PLAY@anchor）
+ * @param anchorUs 起播锚点；<0 = 按当前状态续播（暂停点/停止态定位点/从头，
+ *                 即旧 handlePlay 语义），≥0 = 以该位置为起播锚点原子起播
+ *                 （Sync 跟随播放沿专用——根除 seekTo+play 两段式在会话/
+ *                 端上的「旧暂停点先跑几帧 → SEEK 落地跳回」瞬态窗）。
+ */
+void TimelinePlaybackController::handlePlayFrom(std::int64_t anchorUs) {
+    // 【Gate 2026-12-07】wait=暂停：武装态下播放键/空格=放行（与常规播放
+    // 同一语义——只清武装不另设命令/入口），随后走正常播放链。
+    if (gate_armed_) {
+        gate_armed_ = false;
+        if (gate_timeout_) gate_timeout_->stop();
+        publishGateState();
+        std::fprintf(stderr, "gate: 播放放行（武装清除）\n");
+        std::fflush(stderr);
+    }
+    if (anchorUs >= 0 && runtime_ && runtime_->running())
+        runtime_->cmdPlayAt(anchorUs); // 单命令：PLAY 锚定 anchorUs 起播
+    else if (runtime_ && runtime_->running())
         runtime_->cmdPlay(); // 广播锚点播放（0 端在线 = no-op）
     if (timeline_ && timeline_->toolbar)
         timeline_->toolbar->setPlaybackState(true); // 按钮态同步（OSC 命令不经动作触发）
     if (preview_) {
+        if (anchorUs >= 0)
+            preview_->seekTo(anchorUs); // 先定位（Idle/Paused 皆纯定位）
         preview_->play(); // Idle→从头 / Paused→续播（状态机幂等）
         // timeline 音频 bus 起播锚定：位置取双权威当前值——会话播放中
-        // 用锚定会话时间（cmdPlay 锚点值），否则预览播放头
+        // 用锚定会话时间（cmdPlay 锚点值），否则预览播放头；显式锚点
+        // （Sync 起播）直接用 anchorUs——起播位置唯一真值
         if (audioBus_) {
-            std::int64_t t0 = -1;
-            if (runtime_ && runtime_->running())
-                t0 = runtime_->sessionTimeUs();
-            if (t0 < 0 && preview_) t0 = preview_->playheadUs();
+            std::int64_t t0 = anchorUs;
+            if (t0 < 0) {
+                if (runtime_ && runtime_->running())
+                    t0 = runtime_->sessionTimeUs();
+                if (t0 < 0 && preview_) t0 = preview_->playheadUs();
+            }
             audioBus_->commandPlay(t0 < 0 ? 0 : t0);
         }
     } else if (audioBus_) {
         // headless（无预览）：音频锚定退会话权威，无会话读数从 0 起
-        const std::int64_t t0 = runtime_ ? runtime_->sessionTimeUs() : -1;
+        std::int64_t t0 = anchorUs;
+        if (t0 < 0) t0 = runtime_ ? runtime_->sessionTimeUs() : -1;
         audioBus_->commandPlay(t0 < 0 ? 0 : t0);
     }
     if (tick_) tick_->start(33); // tick 节奏对齐画布 pull 泵（headless：到头检查+控制触发）
@@ -226,6 +285,12 @@ void TimelinePlaybackController::handlePause() {
  *            末尾推送播放态反馈。
  */
 void TimelinePlaybackController::handleStop() {
+    // 【Gate 2026-12-07】停止 = 撤防（演出从头再来，武装态不跨场保留）
+    if (gate_armed_) {
+        gate_armed_ = false;
+        if (gate_timeout_) gate_timeout_->stop();
+        publishGateState();
+    }
     if (runtime_ && runtime_->running()) runtime_->cmdStop();
     if (timeline_ && timeline_->toolbar)
         timeline_->toolbar->setPlaybackState(false);
@@ -266,6 +331,69 @@ void TimelinePlaybackController::publishLoopState() {
         address(QStringLiteral("/loop")), looping_);
 }
 
+// ---------------------------------------------------------------------------
+// 【Gate 2026-12-07】门控命令处理：适配器上升沿/外部 OSC 统一入口。
+//   jump      直接跳转（不停留）→ handleSeekTo(targetUs)（播放头继续跑）；
+//   wait      暂停 + 武装（GO 原地续播；缺省/未知串保守按 wait）。
+// 已武装时忽略重复命令（上升沿 echo 防御）；暂停 = handlePause（单源时钟
+// 冻结——视频/DMX/OSC/display 全下游自动停，无需逐类型适配）。
+// ---------------------------------------------------------------------------
+void TimelinePlaybackController::handleGate(const QVariantMap& cfg) {
+    const QString mode = cfg.value(QStringLiteral("mode")).toString();
+    const qint64 targetUs = cfg.value(QStringLiteral("targetUs")).toLongLong();
+
+    if (mode == QLatin1String("jump")) { // 直接跳转：不停留不武装
+        handleSeekTo(targetUs);
+        return;
+    }
+    if (gate_armed_) return; // 已武装：重复上升沿/重复命令忽略
+
+    gate_armed_ = true; // Wait 片段：武装等 GO
+    handlePause(); // 时钟冻结（armed 态与手动暂停同状态，语义一致）
+
+    const qint64 timeoutUs = cfg.value(QStringLiteral("timeoutUs")).toLongLong();
+    if (timeoutUs > 0 && gate_timeout_)
+        gate_timeout_->start(static_cast<int>(timeoutUs / 1000));
+
+    std::fprintf(stderr, "gate: 武装（%s）timeout=%lld μs\n",
+                 mode.toUtf8().constData(),
+                 static_cast<long long>(timeoutUs));
+    std::fflush(stderr);
+    publishGateState();
+}
+
+/**
+ * @brief seek 全链联动（单源：seekRequestedUs 信号路径与 Gate jump 共用）
+ * 函数级注释：会话广播 + 音频 bus 重锚 + 预览 seekTo + 调度线程 poke。
+ * Gate/Jump scrub 旁路：武装态外经过（不停留），armed 残留则清除。
+ */
+void TimelinePlaybackController::handleSeekTo(std::int64_t us) {
+    // Gate：seek 即接管（跳离武装点 = 旁路；与手动播放同语义）
+    if (gate_armed_) {
+        gate_armed_ = false;
+        if (gate_timeout_) gate_timeout_->stop();
+        publishGateState();
+    }
+    if (runtime_ && runtime_->running())
+        runtime_->cmdSeekToUs(us);
+    // timeline 音频 bus：播放中重锚（flush+重定位；暂停态忽略）
+    if (audioBus_) audioBus_->commandSeek(us);
+    if (preview_) preview_->seekTo(us);
+    // 发送调度线程 seek poke（2026-11-22 治本）：暂停态对该
+    // 时刻即时求值一帧（旧 updateControlTriggers 同语义），
+    // 播放态作下一拍提示
+    if (scheduler_) scheduler_->onSeek(us);
+}
+
+/**
+ * @brief 门控武装态反馈（/gate → StatusContainer 出站镜像）
+ * 函数级注释：与播放态反馈同链；true=武装中（播放头停在 Gate 等 GO）。
+ */
+void TimelinePlaybackController::publishGateState() {
+    GlobalEventBus::instance()->publishState(
+        address(QStringLiteral("/gate")), gate_armed_);
+}
+
 /**
  * @brief OSC 绑定入口（构造期一次）
  * 函数级注释：订阅四个命令地址（单槽分发）+ 播放/停止控件注册到
@@ -284,6 +412,10 @@ void TimelinePlaybackController::bindOsc() {
                    SLOT(onTimelineCommand(GlobalEvent)));
     // 【循环 2026-11-16】/loop 订阅（payload bool；true=循环回零续播）
     bus->subscribe(address(QStringLiteral("/loop")), this,
+                   SLOT(onTimelineCommand(GlobalEvent)));
+    // 【Gate 2026-12-07】/gate 门控命令（适配器上升沿/外部同址）；无独立
+    // /go 命令——放行=播放键/空格（/play，handlePlay 武装态清武装续行）
+    bus->subscribe(address(QStringLiteral("/gate")), this,
                    SLOT(onTimelineCommand(GlobalEvent)));
     // 【OSC 地址拖拽】启用工具栏按钮 Ctrl+拖出地址（/play /stop）——
     // 地址入剪贴板 + x-osc-address mime 可落 OSCMessageListWidget 等既有
@@ -312,6 +444,7 @@ void TimelinePlaybackController::bindOsc() {
     }
     // 初始状态推送（/play=false /stop=true /currentFrame=0）
     publishPlaybackState();
+    publishGateState(); // Gate 初始反馈（/gate=false 未武装）
 }
 
 /**
@@ -349,6 +482,12 @@ void TimelinePlaybackController::onTimelineCommand(const GlobalEvent& ev) {
         if (timeline_ && timeline_->toolbar)
             timeline_->toolbar->setLoopState(on);
         handleLoop(on);
+        return;
+    }
+    // 【Gate 2026-12-07】/gate 门控命令（适配器上升沿/外部同址）；无独立
+    // /go 命令——放行=播放键/空格（/play，handlePlay 武装态清武装续行）
+    if (ev.address == address(QStringLiteral("/gate"))) {
+        handleGate(ev.payload.toMap());
         return;
     }
     if (ev.address == address(QStringLiteral("/currentFrame"))) {

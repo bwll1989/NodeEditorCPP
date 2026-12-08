@@ -54,7 +54,10 @@ IniConfig IniConfig::load(const std::string& path) {
     if (!in) {
         // 文件不存在 → 空配置（正常路径）；打开失败（存在但读不了）原
         // 实现同样静默返回空配置——生产难排查，此处区分打日志（stderr
-        // 单行，IniConfig 无 Qt 依赖不打扰引擎核心）
+        // 单行，IniConfig 无 Qt 依赖不打扰引擎核心）。存在性探测按平台
+        // 分流：Windows 用 GetFileAttributesW（宽路径），POSIX 用 access
+        // （安卓/Linux 文件系统本身 UTF-8，窄串直用）
+#ifdef _WIN32
         if (::GetFileAttributesW(ms::u8Path(path).c_str()) ==
             INVALID_FILE_ATTRIBUTES) {
             // 不存在 → 保持静默（正常路径）
@@ -63,6 +66,13 @@ IniConfig IniConfig::load(const std::string& path) {
                          path.c_str());
             std::fflush(stderr);
         }
+#else
+        if (::access(path.c_str(), F_OK) == 0) {
+            std::fprintf(stderr, "ini-config: open failed (exists): %s\n",
+                         path.c_str());
+            std::fflush(stderr);
+        }
+#endif
         return IniConfig{};
     }
 

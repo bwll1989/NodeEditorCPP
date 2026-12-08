@@ -895,6 +895,15 @@ bool EditorRuntime::cmdPlay(std::int64_t now_us) {
     return broadcastReAnchor(now_us, AnchorCmd::Play, anchored);
 }
 
+bool EditorRuntime::cmdPlayAt(std::int64_t now_us, std::int64_t session_time_us) {
+    // 【2026-12-08 Sync 起播原子化】单命令 PLAY@us：锚点值由调用方显式
+    // 给定（外部时钟 want），不读 paused_time_us_/idle_seek_us_——
+    // 根除 seekTo+play 两段式的「旧暂停点续播 → SEEK 落地跳回」瞬态窗。
+    // 已 Playing 亦重锚（与 SEEK 的 Playing 分支同语义：跳转续播）。
+    return broadcastReAnchor(now_us, AnchorCmd::Play,
+                             std::max<std::int64_t>(0, session_time_us));
+}
+
 bool EditorRuntime::cmdPause(std::int64_t now_us) {
     std::int64_t anchored = 0;
     {

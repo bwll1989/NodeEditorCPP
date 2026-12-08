@@ -14,6 +14,8 @@
 namespace NodeDataTypes
 {
 
+class SyncSharedState; // 外部时钟源（SyncData 载体；节点图侧上交 / 编辑器侧跟随轮询）
+
 /**
  * @file TimelineAudioBusRegistry.h
  * @brief timeline 音频 bus 环形队列注册表（TimeLineAudioBus 节点 ↔ runtime 的会合点）
@@ -82,6 +84,21 @@ public:
     double playbackPositionSec() const;
     qint64 playbackAnchorFrame() const;
 
+    /// -----------------------------------------------------------------------
+    /// 外部时钟发布面（2026-12-08 Sync 跟随，与上方 playback 面对称反向）：
+    ///   * 写侧 = 节点图：TimeLineAudioBus 节点 0 号 SYNC 输入口收到上游
+    ///     SyncData（LTC/MTC Decoder 等时钟源）即上交共享状态（接线=登记，
+    ///     断线=清空，GUI 线程调用）；
+    ///   * 读侧 = 编辑器 TimelineSyncFollower：33ms 轮询 read()（快照内
+    ///     同拍外推 want）→ 驱动 TimelinePlaybackController（播放沿
+    ///     playFrom/pause、偏差超动作带确认后 seek）——MTC/LTC 统一经
+    ///     SyncData 驱动时间轴。
+    ///   * 非拥有指针语义：随 SYNC 入口连线存亡（断线自动清空，跟随自动
+    ///     休眠）；shared_ptr 生命周期由节点端口数据保持。
+    /// -----------------------------------------------------------------------
+    void setExternalSyncSource(std::shared_ptr<SyncSharedState> source);
+    std::shared_ptr<SyncSharedState> externalSyncSource() const;
+
 private:
     explicit TimelineAudioBusRegistry();
 
@@ -96,6 +113,9 @@ private:
     std::atomic<bool>    playback_playing_{false};
     std::atomic<double>  playback_position_sec_{0.0};
     std::atomic<qint64>  playback_anchor_frame_{0};
+
+    /// 外部时钟源（节点图 SYNC 入口上交 / 编辑器 Follower 轮询）
+    std::shared_ptr<SyncSharedState> external_sync_;
 };
 
 } // namespace NodeDataTypes
