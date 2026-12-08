@@ -309,7 +309,7 @@
         <source>裁边片段</source>
         <translation>クリップをトリミング</translation>
     </message>
-</context>
+<message><source>其他</source><translation>その他</translation></message><message><source>跳转到标记 %1</source><translation>マーカー %1 へ移動</translation></message><message><source>删除标记 %1</source><translation>マーカー %1 を削除</translation></message><message><source>在此添加标记</source><translation>ここにマーカーを追加</translation></message></context>
 <context>
     <name>BaseTracklistView</name>
     <message>
@@ -690,7 +690,7 @@
         <source>左键拖动控制点（横轴=周期内时间，限制在相邻点之间）；单击曲线或图例切换编辑目标；双击插入点；中键或右键上下平移，滚轮缩放（仅 Y 轴）；Delete 删除选中点。横轴显示完整周期（在工具行修改周期后自动刷新刻度）</source>
         <translation>左ドラッグでコントロールポイントを移動（横軸 = 周期内の時間、隣接点の間に制限）。曲線または凡例をクリックで編集対象を切り替え。ダブルクリックで点を挿入。中ボタンまたは右ボタンで上下パン、ホイールでズーム（Y 軸のみ）。Delete で選択点を削除。横軸には周期全体を表示（ツール行で周期を変更すると目盛りが自動更新されます）</translation>
     </message>
-</context>
+<message><source>左键拖动控制点（横轴=进度，限制在相邻点之间）；单击曲线切换编辑目标；双击插入点；中键或右键上下平移，滚轮缩放（仅 Y 轴）；Delete 删除选中点。横轴显示完整进度范围</source><translation type="unfinished" /></message></context>
 <context>
     <name>Curve2DEditor</name>
     <message>
@@ -9469,7 +9469,7 @@ Shift+クリック = ブラウザーインスタンスを再構築</translation>
         <source>动态JS脚本插件 - 已加载%1个插件</source>
         <translation>動的 JS スクリプトプラグイン - %1 個のプラグインを読み込み済み</translation>
     </message>
-</context>
+<message><source>控制</source><translation>コントロール</translation></message><message><source>媒体</source><translation>メディア</translation></message><message><source>曲线 1D</source><translation type="unfinished" /></message><message><source>（曲线片段无需媒体文件）</source><translation type="unfinished" /></message><message><source>曲线 2D</source><translation type="unfinished" /></message><message><source>曲线</source><translation>カーブ</translation></message><message><source>跳转</source><translation type="unfinished" /></message><message><source>（跳转片段无需媒体文件）</source><translation type="unfinished" /></message><message><source>等待</source><translation type="unfinished" /></message><message><source>（等待片段无需媒体文件）</source><translation type="unfinished" /></message></context>
 <context>
     <name>PluginsManagerWidget</name>
     <message>
@@ -10118,7 +10118,7 @@ Shift+クリック = ブラウザーインスタンスを再構築</translation>
         <source>Flow 场景文件 (*.flow)</source>
         <translation>Flow シーンファイル (*.flow)</translation>
     </message>
-</context>
+<message><source>无法解析场景文件：文件损坏或格式不正确。</source><translation type="unfinished" /></message></context>
 <context>
     <name>QtNodes::GraphicsView</name>
     <message>
@@ -12437,4 +12437,7 @@ FAP は Flow 専用フォーマットです：サードパーティ製ソフト�
 HAP5 编码可被显示端 GPU 直接解码上屏，播放最流畅；其他编码（含 HAP Q/HapY）只能 CPU 软解，长时间高帧率素材易抖动。
 FAP 为专有格式：第三方软件无法打开、也无法提取其中的音视频帧。</source><translation>%1 個の動画ファイルをインポートします。
 HAP5 はディスプレイ側 GPU で直接デコード・表示でき、再生が最も滑らかです。その他のコーデック（HAP Q/HapY を含む）は CPU ソフトウェアデコードのみで、長時間・高フレームレートの素材ではカクつきが発生しやすくなります。
-FAP は専有フォーマットです：サードパーティ製ソフトでは開けず、音声・動画フレームの抽出もできません。</translation></message><message><source>转为 FAP（专有格式）</source><translation>FAP に変換（専有フォーマット）</translation></message></context></TS>
+FAP は専有フォーマットです：サードパーティ製ソフトでは開けず、音声・動画フレームの抽出もできません。</translation></message><message><source>转为 FAP（专有格式）</source><translation>FAP に変換（専有フォーマット）</translation></message></context><context><name>ms::Curve1DClipSection</name><message><source>一维曲线（y = f(progress)）</source><translation type="unfinished" /></message><message><source>添加点</source><translation type="unfinished" /></message><message><source>删除点</source><translation type="unfinished" /></message><message><source>适应视图</source><translation type="unfinished" /></message><message><source>输出消息</source><translation type="unfinished" /></message><message><source>测试发送</source><translation type="unfinished" /></message><message><source>点 %1</source><translation type="unfinished" /></message><message><source>播放期间按包络取值逐帧发送</source><translation type="unfinished" /></message><message><source>按包络中点（50% 进度）求值一次并全部发送（与播放触发同一入口）
+表达式可用 $value（曲线输出值）、$percent（片段内进度 0~1）、$frame（片段内相对帧号）；表达式留空 = 发送单值列表 [value]</source><translation type="unfinished" /></message></context><context><name>ms::Curve2DClipSection</name><message><source>二维曲线（XY 平面）</source><translation type="unfinished" /></message><message><source>添加点</source><translation type="unfinished" /></message><message><source>删除点</source><translation type="unfinished" /></message><message><source>适应视图</source><translation type="unfinished" /></message><message><source>闭合</source><translation type="unfinished" /></message><message><source>输出消息</source><translation type="unfinished" /></message><message><source>测试发送</source><translation type="unfinished" /></message><message><source>点 %1</source><translation type="unfinished" /></message><message><source>播放期间按曲线位置逐帧发送</source><translation type="unfinished" /></message><message><source>按曲线中点（50% 进度）求值一次并全部发送（与播放触发同一入口）
+表达式可用 $x/$y（曲线坐标）、$percent（片段内进度 0~1）、$frame（片段内相对帧号）；表达式留空 = 发送列表 [x,y]</source><translation type="unfinished" /></message></context><context><name>ms::CurveClipSection</name><message><source>三维曲线</source><translation type="unfinished" /></message><message><source>添加点</source><translation type="unfinished" /></message><message><source>删除点</source><translation type="unfinished" /></message><message><source>适应视图</source><translation type="unfinished" /></message><message><source>闭合</source><translation type="unfinished" /></message><message><source>输出消息</source><translation type="unfinished" /></message><message><source>测试发送</source><translation type="unfinished" /></message><message><source>输出 [%1, %2, %3]</source><translation type="unfinished" /></message><message><source>点 %1</source><translation type="unfinished" /></message><message><source>播放期间按曲线位置逐帧发送</source><translation type="unfinished" /></message><message><source>按曲线中点（50% 进度）求值一次并全部发送（与播放触发同一入口）
+表达式可用 $x/$y/$z（曲线坐标）、$percent（片段内进度 0~1）、$frame（片段内相对帧号）；表达式留空 = 发送列表 [x,y,z]</source><translation type="unfinished" /></message></context><context><name>JumpClipModel</name><message><source>JUMP</source><translation type="unfinished" /></message><message><source>JUMP %1</source><translation type="unfinished" /></message></context><context><name>ms::JumpClipSection</name><message><source>跳转</source><translation type="unfinished" /></message><message><source>播放头到达本点不停留，直接跳转到所选标记/起点（标尺右键可打标记；可做循环/跳段结构）</source><translation type="unfinished" /></message><message><source>跳转目标</source><translation type="unfinished" /></message><message><source>回到起点</source><translation type="unfinished" /></message><message><source>目标时刻</source><translation type="unfinished" /></message><message><source> 秒</source><translation type="unfinished" /></message><message><source>由所选标记决定（只读显示）</source><translation type="unfinished" /></message></context><context><name>ms::TriggerClipSection</name><message><source>指令</source><translation type="unfinished" /></message><message><source>播放头进入片段时按顺序发送以下指令（上升沿触发一次）</source><translation type="unfinished" /></message><message><source>测试发送</source><translation type="unfinished" /></message><message><source>立即发送当前列表中的全部指令（与播放触发同一入口）</source><translation type="unfinished" /></message></context><context><name>ms::WaitClipSection</name><message><source>等待</source><translation type="unfinished" /></message><message><source>播放头到达本点暂停，按空格 / 播放键继续播放（等待即暂停，无独立放行键）</source><translation type="unfinished" /></message><message><source>最长保持（秒，0=不限）</source><translation type="unfinished" /></message><message><source> 秒</source><translation type="unfinished" /></message></context></TS>
