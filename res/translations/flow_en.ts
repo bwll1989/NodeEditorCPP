@@ -12957,14 +12957,8 @@ Invert: keep colors near the target and remove the rest — e.g. pick black then
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Wait/WaitClipSection.cpp" line="58"/>
-        <source>最长保持（秒，0=不限）</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../src/Clips/Wait/WaitClipSection.cpp" line="63"/>
         <source> 秒</source>
-        <translation type="unfinished"> s</translation>
+        <translation type="obsolete"> s</translation>
     </message>
 </context>
 <context>
