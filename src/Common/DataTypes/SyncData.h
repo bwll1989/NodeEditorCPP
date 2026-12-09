@@ -68,12 +68,32 @@
 // 图内传递；跨机同步走 Anchor 链（MsgReAnchor），不走本协议。
 // ============================================================================
 //
+// ============================================================================
+// 【协议 v3 修订（2026-12-09 owner 拍板立项）：沿事件推送，阶段 1 试点中】
+//
+// v3 核心变更：停止/起播沿从「从机轮询发现」升级为「源端 write() 推送」
+// （Watchout 命令推送型架构）——所有从机收到同一条事件、同一份沿时刻
+// 精确快照，定格互差=各端跟随残差（构造性一致），发现延迟 δ 与 +40ms
+// 未来锚补偿整体退出定格值：
+//   * 停止沿事件 → 从机【原地 pause，零 seek 零锚运算】——定格读数=
+//     自己最后渲染帧（A' 拉齐 seek 废除，+40ms 退役为轮询兜底窗）；
+//   * 起播沿事件 → play() 定格续播（方案3 语义，零跳变）；
+//   * 未跟随态（首挂/拔线重连）→ 仍显式重定位到事件载荷位置；
+//   * 失联沿不变：静默窗+自由轮外推后原地定格（断流物理静默，事件救不了）；
+//   * 轮询保留为兜底（事件丢失/晚加入从机），沿基准共享→天然去重；
+//   * 失联沿与拔线（句柄 nullptr，同步零延迟）不事件化：失联=事后确认
+//     无事件可推；拔线=连线清空调用点直接可见。
+// 沿事件载荷 = write() 内锁内构造的沿时刻精确快照（SyncEdgeEvent）。
+// ============================================================================
+//
 #pragma once
 #include "DataTypesExport.h"
 #include "QtNodes/NodeData"
 #include <QMutex>
 #include <QString>
 #include <QDateTime>
+#include <functional>
+#include <map>
 #include <memory>
 
 using QtNodes::NodeData;
@@ -133,6 +153,21 @@ namespace NodeDataTypes
     };
 
     /**
+     * @brief 【协议 v3】沿事件载荷：write() 内沿时刻的精确快照（值语义）
+     * 由 write() 锁内构造（状态更新与载荷严格同拍，无读间撕裂），锁外
+     * 分发给所有订阅者。订阅契约见 SyncSharedState::addEdgeListener。
+     */
+    struct SyncEdgeEvent {
+        enum class Kind { Started, Stopped };   ///< 源播放沿 / 源停止沿
+        Kind    kind = Kind::Stopped;
+        double  positionSec      = 0.0;  ///< 沿时刻源精确位置（起播点/定格点）
+        qint64  anchorFrameCount = 0;    ///< 沿时刻全局帧计数（外推锚）
+        quint64 version          = 0;    ///< 沿写入的心跳版本
+        QString sourceId;                 ///< 沿来源标识
+    };
+    using SyncEdgeListener = std::function<void(const SyncEdgeEvent &)>;
+
+    /**
      * @brief 跨线程共享的同步状态（发布端写，N 个跟随端读）
      * 仿 AudioTimestampRingQueue 的共享句柄模式：端口连线传递 shared_ptr，
      * 状态数据不随端口推送流动，各端按自己的节奏轮询读取，天然支持一对多。
@@ -145,11 +180,30 @@ namespace NodeDataTypes
 
         /**
          * @brief 发布端写入一次快照（version 自增，active 置 true）
+         * playing 位翻转时（v3）同步构造沿事件并锁外分发给全部订阅者——
+         * 分发在 writer 线程（帧钟）执行，见订阅线程契约。
          * @param positionSec 写入时刻的播放位置（秒）
          * @param anchorFrameCount 写入时刻对应的全局帧计数（TimestampGenerator::getCurrentFrameCount）
          * @param playing 是否处于播放态
          */
         void write(double positionSec, qint64 anchorFrameCount, bool playing);
+
+        /**
+         * @brief 【协议 v3】订阅播放沿事件（Started/Stopped）
+         * 线程契约：回调在 writer 线程（源帧钟，MMCSS 高优先级）同步执行——
+         * 回调内【只允许排队转发（QMetaObject::invokeMethod QueuedConnection
+         * 投递到从机自己线程），禁止做重活、禁止重入 read()/write()（互斥
+         * 非递归=死锁）】。接收端析构前必须 removeEdgeListener（先退订后
+         * 析构；回调闭包应按值捕获 QPointer 守卫接收者，兜底悬垂）。
+         * @param listener 回调（空回调自动忽略）
+         * @return 订阅 id（removeEdgeListener 用；状态对象亡时失效）
+         */
+        quint64 addEdgeListener(SyncEdgeListener listener);
+
+        /**
+         * @brief 退订沿事件（析构/换源时必须调用）
+         */
+        void removeEdgeListener(quint64 id);
 
         /**
          * @brief 源失效/恢复（不递增 version，仅影响 active）
@@ -171,6 +225,10 @@ namespace NodeDataTypes
     private:
         mutable QMutex mutex;
         SyncState state;
+
+        mutable QMutex listenerMutex;                 ///< 订阅表独立锁（沿分发不与状态读竞争）
+        std::map<quint64, SyncEdgeListener> edgeListeners;
+        quint64 nextEdgeListenerId = 1;
     };
 
     /**

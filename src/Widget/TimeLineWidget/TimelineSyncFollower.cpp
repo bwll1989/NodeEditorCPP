@@ -15,6 +15,90 @@ TimelineSyncFollower::TimelineSyncFollower(TimelinePlaybackController* controlle
                                            QObject* parent)
     : QObject(parent), controller_(controller) {}
 
+TimelineSyncFollower::~TimelineSyncFollower() {
+    // 退订先于析构（订阅表里闭包持 QPointer 守卫兜底，此处是卫生退订）
+    if (subscribed_source_ && edge_listener_id_) {
+        subscribed_source_->removeEdgeListener(edge_listener_id_);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 【协议 v3 沿事件】订阅管理与沿落地
+// ---------------------------------------------------------------------------
+void TimelineSyncFollower::updateEdgeSubscription(
+        const std::shared_ptr<NodeDataTypes::SyncSharedState>& source) {
+    if (subscribed_source_ == source) return;
+    if (subscribed_source_ && edge_listener_id_) {
+        subscribed_source_->removeEdgeListener(edge_listener_id_);
+    }
+    edge_listener_id_  = 0;
+    subscribed_source_ = source;
+    if (!source) return;
+    // 订阅闭包（writer 线程回调）：QPointer 守卫接收者（从机亡→回调跳过，
+    // write 锁外分发的悬垂兜底），随后 QueuedConnection 排队到 GUI 线程
+    // 落地——回调契约「只排队不干活」（帧钟线程禁重活/禁重入 read）。
+    QPointer<TimelineSyncFollower> guard(this);
+    edge_listener_id_ = source->addEdgeListener(
+        [guard](const NodeDataTypes::SyncEdgeEvent& ev) {
+            if (!guard) return;
+            QMetaObject::invokeMethod(guard, [guard, ev]() {
+                guard->onSyncEdgeEvent(ev);
+            }, Qt::QueuedConnection);
+        });
+}
+
+void TimelineSyncFollower::onSyncEdgeEvent(NodeDataTypes::SyncEdgeEvent ev) {
+    if (!controller_) return;
+    const qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
+    if (ev.kind == NodeDataTypes::SyncEdgeEvent::Kind::Started) {
+        // 事件=权威沿：had_source_/last_playing_ 翻转后，轮询下一拍同沿
+        // 自然去重（first_seen 判据用事件前基准）
+        const bool firstSeen = !had_source_;
+        had_source_ = true;
+        handleSourceStarted(firstSeen, ev.positionSec, nowMs);
+    } else {
+        handleSourceStopped(nowMs);
+    }
+}
+
+void TimelineSyncFollower::handleSourceStarted(bool firstSeen,
+                                               double sourcePosSec,
+                                               qint64 nowMs) {
+    last_playing_ = true;
+    over_streak_  = 0;
+    if (firstSeen) {
+        // 首见源即播放态：无本地定格锚可续，裸源锚对齐起播（原语义）
+        controller_->playFrom(static_cast<std::int64_t>(
+            std::llround(sourcePosSec * 1e6)));
+    } else {
+        // 恢复沿=定格点直接续播（方案3+v3 事件化）：暂停沿已定格本地
+        // （暂停期拖动由稳态 chase 50ms 带跟到源位），play 不 seek=
+        // 起播点即显示点，恢复零跳变；与源残差落在 chase 200ms 动作带内
+        // 由 chase 自然保持。与 TimeLine 节点本体「起播无 seek 定格续播」
+        // 范式对齐。
+        controller_->play();
+    }
+    // 位置跳变沿基准重置：起播锚即新基准（防下一拍把沿后正常推进
+    // 误判成跳变）
+    has_src_position_      = true;
+    last_src_position_sec_ = sourcePosSec;
+    last_seek_ms_ = nowMs; // 沿动作自带恢复窗
+}
+
+void TimelineSyncFollower::handleSourceStopped(qint64 nowMs) {
+    // v3 停止沿：原地 pause 零 seek——定格读数=本地最后渲染位置（构造性
+    // 零跳变：播放头不动=无跳变可言；A' 拉齐 seek 退役，跨端定格互差=
+    // 各端跟随残差 ≤±半帧，无 genlock 物理下限，Watchout 同）。沿事件
+    // 路径 last_playing_ 恒 true（有沿才有事件）；轮询兜底路径由沿分支
+    // 保证同款语义。
+    if (last_playing_) {
+        controller_->pause();
+    }
+    last_playing_     = false;
+    has_src_position_ = false;
+    last_seek_ms_     = nowMs; // 沿动作自带恢复窗
+}
+
 void TimelineSyncFollower::start(int intervalMs) {
     if (!controller_ || timer_) return;
     timer_ = new QTimer(this);
@@ -82,6 +166,9 @@ void TimelineSyncFollower::poll() {
         NodeDataTypes::kSyncSampleBudgetMs, QDateTime::currentMSecsSinceEpoch())));
     auto* registry = NodeDataTypes::TimelineAudioBusRegistry::instance();
     const auto source = registry->externalSyncSource();
+    // 沿事件订阅随源句柄切换（连线换源/拔线→退订重订；事件=权威沿，
+    // 本拍轮询兜底共享沿基准自动去重）
+    updateEdgeSubscription(source);
     if (!source) {
         // 源断开（SYNC 连线拔除）：跟随休眠；若正随外部播放，先停走带。
         // 拔线定格本地不拉齐（与五节点拔线分支的 A' 拉齐不同）：本类源取自
@@ -102,25 +189,14 @@ void TimelineSyncFollower::poll() {
     const qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
 
     // want 与 st 同快照外推（勿二次 read：省一次锁+快照拷贝，且沿判定
-    // 与位置基准严格同拍，无读间撕裂）。前置到失联检测之前：失联/暂停沿
-    // 的 A' 拉齐锚同用此值（2026-12-09）。失联时快照 playing 冻结 true，
-    // expectedSec 按全局帧钟继续外推≈源真实位置——勿用快照 positionSec
-    // （那是 ≤160ms 静默窗的旧值，直接用会确定性跳回）。
+    // 与位置基准严格同拍，无读间撕裂）。【v3】wantUs 只剩稳态 chase 与
+    // 跳变重锚/首见起播消费；A' 拉齐锚（+1采样窗）随沿事件推送退役。
     auto* gen = TimestampGenerator::getInstance();
     const qint64 nowFrame =
         gen ? gen->getCurrentFrameCount() : st.anchorFrameCount;
     const double intervalSec = gen ? (1.0 / gen->getFrameRate()) : 0.0;
     const std::int64_t wantUs = static_cast<std::int64_t>(
         std::llround(st.expectedSec(nowFrame, intervalSec) * 1e6));
-    // A' 拉齐锚：源外推位置+1 采样窗，钳本地时间轴总长（源线长于本地线时
-    // 定格本地线尾——与五节点拉齐钳制同语义：TimeLine 钳 maxFrames、
-    // Audio/Video 钳媒体时长、Curve 钳 [0,1]；总长 ≤0 空线不设限）
-    std::int64_t freezeUs = wantUs
-        + std::int64_t(NodeDataTypes::kSyncSampleBudgetMs) * 1000;
-    if (const std::int64_t totalUs = controller_->timelineLengthUs();
-            totalUs > 0 && freezeUs > totalUs) {
-        freezeUs = totalUs;
-    }
 
     // ---- 心跳失联检测（2026-12-08）----------------------------------------
     // 源播放期每帧 write（version 自增）。version 静默超窗 = 源停止/断流
@@ -134,13 +210,11 @@ void TimelineSyncFollower::poll() {
     }
     if (!st.active || nowMs - last_version_ms_ > kSourceSilenceMs) {
         if (had_source_ && last_playing_) {
-            // 跟随中源失联 → 立即定格+拉齐（A' 方案 2026-12-09 owner 拍板，
-            // 与五节点跟随器同范式）：锚=expectedSec 按冻结快照+全局帧钟外推
-            // （≈源真实位置）+1 采样窗——跟随死区保证本地驻留 ≤源+1 帧，
-            // 拉齐方向恒只进不退零回跳，停机读数全链收敛同一值（旧语义
-            // 「定格本地不拉齐」的跳回顾虑已被 +1 采样窗设计解除）
+            // 跟随中源失联 → 立即原地 pause（v3：定格=本地最后渲染位置，
+            // 不 seek——外推拉齐锚随沿事件推送退役；失联是物理静默、无
+            // 事件可推，检测窗内多走量 ≤kSyncFailDetectMs=200ms 为协议
+            // 声明误差，恢复沿由事件/轮询重锚归零）
             controller_->pause();
-            controller_->seekTo(freezeUs);
         }
         had_source_   = false;
         last_playing_ = false;
@@ -151,40 +225,17 @@ void TimelineSyncFollower::poll() {
     const bool first_seen = !had_source_;
     had_source_ = true;
 
-    // ---- 播放沿转译（含首见源）------------------------------------------
+    // ---- 播放沿转译（含首见源）——轮询兜底路径--------------------------
+    // 【v3】沿主路=write() 沿事件推送（onSyncEdgeEvent）；本分支仅在事件
+    // 丢失/晚加入时兜底，与事件路径共享沿基准（last_playing_）与处理函数
+    // ——事件先到翻转基准后，本拍同沿自然去重。两路收敛同一幂等动作。
     if (st.playing != last_playing_) {
-        last_playing_ = st.playing;
-        over_streak_  = 0;
         if (st.playing) {
-            if (first_seen) {
-                // 首见源即播放态：无本地定格锚可续，裸源锚对齐起播（原语义）
-                controller_->playFrom(wantUs);
-            } else {
-                // 恢复沿=定格点直接续播（方案3 2026-12-09 owner 拍板）：暂停
-                // 沿已把本地定格在 A'=源定格+1采样窗（暂停期拖动由稳态
-                // chase 50ms 带跟到源位），play 不 seek=起播点即显示点，
-                // 恢复零跳变；与源残差 40−Δ ≤ 40ms 落在 chase 200ms 动作
-                // 带内由 chase 自然保持（此前裸 wantUs 锚=从定格点回跳
-                // 40−Δ，随发现延迟随机时有时无；重算 freezeUs 锚=暂停期
-                // 外推漂移，均已否定）。与 TimeLine 节点本体「起播无 seek
-                // 定格续播」范式对齐。
-                controller_->play();
-            }
-            // 位置跳变沿基准重置：起播锚即新基准（防下一拍把沿后
-            // 正常推进误判成跳变）
-            has_src_position_      = true;
-            last_src_position_sec_ = st.positionSec;
-        } else if (!first_seen) {
-            // 暂停沿：冻结+拉齐至源定格位置+1 采样窗（A' 方案 2026-12-09
-            // owner 拍板，与五节点跟随器同范式——只进不退零回跳，停机读数
-            // 全链一致；旧「定格本地」的跳回顾虑已被 +1 采样窗设计解除）。
-            // 暂停沿拍 playing=false → expectedSec 返回定格位置，wantUs 即
-            // 源定格锚。源暂停态的拖动跟随走下方稳态 chase 50ms 带，不经此处。
-            controller_->pause();
-            controller_->seekTo(freezeUs);
-            has_src_position_ = false; // 暂停期不跟踪跳变（起播沿重建基准）
+            handleSourceStarted(first_seen, st.positionSec, nowMs);
+        } else {
+            // 停止沿：原地 pause 零 seek（v3 语义，见 handleSourceStopped）
+            handleSourceStopped(nowMs);
         }
-        last_seek_ms_ = nowMs; // 沿动作自带恢复窗
         return;
     }
 

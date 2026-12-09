@@ -3,6 +3,8 @@
 //
 #include "SyncData.h"
 
+#include <vector>
+
 #include "TimestampGenerator/TimestampGenerator.hpp"
 
 using namespace NodeDataTypes;
@@ -23,12 +25,57 @@ SyncSharedState::SyncSharedState(const QString &src)
 
 void SyncSharedState::write(double positionSec, qint64 anchorFrameCount, bool playing)
 {
-    QMutexLocker locker(&mutex);
-    state.positionSec = positionSec;
-    state.anchorFrameCount = anchorFrameCount;
-    state.playing = playing;
-    state.active = true;
-    ++state.version;
+    // 【协议 v3 沿事件】锁内：更新状态 + 沿检测（playing 翻转）+ 构造沿
+    // 时刻精确载荷 + 拷贝订阅快照；锁外：分发（回调契约=只排队不重活，
+    // 见头文件订阅注释）。锁外分发的悬垂兜底在订阅方闭包（QPointer 守卫）。
+    std::vector<std::pair<quint64, SyncEdgeListener>> dispatch;
+    SyncEdgeEvent ev;
+    bool hasEdge = false;
+    {
+        QMutexLocker locker(&mutex);
+        const bool wasPlaying = state.active && state.playing;
+        state.positionSec = positionSec;
+        state.anchorFrameCount = anchorFrameCount;
+        state.playing = playing;
+        state.active = true;
+        ++state.version;
+        if (wasPlaying != playing) {
+            ev.kind             = playing ? SyncEdgeEvent::Kind::Started
+                                       : SyncEdgeEvent::Kind::Stopped;
+            ev.positionSec      = positionSec;       // 沿时刻精确快照（锁内同拍）
+            ev.anchorFrameCount = anchorFrameCount;
+            ev.version          = state.version;
+            ev.sourceId         = state.sourceId;
+            hasEdge = true;
+        }
+    }
+    if (hasEdge) {
+        QMutexLocker llocker(&listenerMutex);
+        dispatch.reserve(edgeListeners.size());
+        for (const auto &it : edgeListeners) {
+            if (it.second) dispatch.emplace_back(it.first, it.second);
+        }
+    }
+    if (hasEdge) {
+        for (const auto &d : dispatch) {
+            d.second(ev);   // 锁外调用：回调内部只允许排队转发
+        }
+    }
+}
+
+quint64 SyncSharedState::addEdgeListener(SyncEdgeListener listener)
+{
+    if (!listener) return 0;
+    QMutexLocker locker(&listenerMutex);
+    const quint64 id = nextEdgeListenerId++;
+    edgeListeners.emplace(id, std::move(listener));
+    return id;
+}
+
+void SyncSharedState::removeEdgeListener(quint64 id)
+{
+    QMutexLocker locker(&listenerMutex);
+    edgeListeners.erase(id);
 }
 
 void SyncSharedState::setActive(bool active)

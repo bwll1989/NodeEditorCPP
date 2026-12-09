@@ -63,10 +63,11 @@ public:
      */
     UniversePlaybackDataModel();
 
-    /**
-     * @brief 析构函数
-     */
     ~UniversePlaybackDataModel() override {
+        // 沿事件退订先于成员析构（订阅表闭包持 QPointer 兜底，此处卫生退订）
+        if (m_syncSource && m_syncEdgeListenerId) {
+            m_syncSource->removeEdgeListener(m_syncEdgeListenerId);
+        }
         if (m_syncWatcher) {
             m_syncWatcher->stop();
             m_syncWatcher->disconnect(this);
@@ -166,14 +167,29 @@ private slots:
     void onClearDataClicked();
     void onPlaybackTimer();
     /**
-     * @brief 从机启停联动——轮询同步源播放态
-     * 源开始播放且本节点未播 → 先定位到源位置再起播；
+     * @brief 从机启停联动——轮询同步源播放态（v3 降级为兜底：沿主路由
+     * SyncSharedState::write 沿事件推送直达 onSyncEdgeEvent，沿基准共享
+     * 自动去重）
+     * 源开始播放且本节点未播 → 带内直接起播（定格续播）；
      * **源位置超出本媒体时长时不跟随起播**（定格待命），
      * 否则会陷入"起播→EOF 停止→又起播"的闪烁循环；源回到范围内自动恢复跟随。
      */
     void onSyncWatchTick();
+    /// 【协议 v3】沿事件落地（write 线程 QueuedConnection 排队至此，GUI 线程）：
+    /// Started=带内直接起播 / Stopped=原地定格零 seek；与轮询兜底共享沿基准
+    /// （m_syncGuard.lastPlaying）自动去重
+    void onSyncEdgeEvent(NodeDataTypes::SyncEdgeEvent ev);
 
 private:
+    /// 【v3 起播沿动作】（事件与轮询兜底共用，幂等）：EOF 待命守卫（源位
+    /// 超本媒体尾时定格拒沿，返回 false 由调用方回退沿基准）→ 带内直接
+    /// 起播（|源位−本地|≤采样窗+帧死区不 seek，首挂/源跳位超带才显式
+    /// seekToSec）+ 跟随态接管
+    bool syncApplyStartEdge(double sourcePosSec);
+    /// 【v3 停止沿动作】原地定格零 seek（A' 拉齐退役）：setIsPlaying(false)
+    /// 的非从机回卷判断因 m_syncSource 句柄尚在不触发，播放头不移动=
+    /// 构造性零跳变；跨端定格互差=各端跟随残差（±半帧物理下限）
+    void syncApplyStopEdge();
     void initializeFFmpeg();
     void cleanupFFmpegInternal();
     void cleanupFFmpeg();
@@ -183,15 +199,6 @@ private:
     void stopPlayback();
     /** @brief 定位到指定秒：seek 视频流 + flush 解码器 + 更新时间显示 */
     void seekToSec(double sec);
-    /**
-     * @brief sync 停机沿统一 A' 拉齐定格（2026-12-09 owner 拍板，与其他校准
-     * 型从机同范式）：先停机（拔线拍 m_syncSource 旧句柄尚在→stopPlayback
-     * 非从机回卷判断不触发，定格当前位）再拉齐到「源定格位置+1 采样窗」
-     * （seekToSec 自带 qBound 时长钳界）。多从机定格点收敛同一值；失联时
-     * expectedNowSec 按冻结快照外推≈源真实位置（勿用快照 positionSec 旧值）。
-     * 仅跟随态拔线同走本函数；本地接管态拔线不打断（与 Lost 门控同语义）。
-     */
-    void freezeAtSource();
     /** @brief 主机发布——把当前回放位置写入共享同步状态（需已持有 m_mutex） */
     void publishSyncState();
     bool readNextFrame();
@@ -229,7 +236,8 @@ private:
     // ---- 节点间同步（SyncData 体系）----
     std::shared_ptr<SyncSharedState> m_syncPublisher;  ///< 主机：发布本节点回放位置
     std::shared_ptr<SyncSharedState> m_syncSource;     ///< 从机：外部同步源句柄
-    QTimer* m_syncWatcher = nullptr;                   ///< 源播放态轮询（启停联动）
+    QTimer* m_syncWatcher = nullptr;                   ///< 源播放态轮询（v3 兜底）
+    quint64 m_syncEdgeListenerId = 0;                  ///< 【v3】沿事件订阅 id（0=未订阅）
     SyncFollowGuard m_syncGuard;                       ///< 协议语义 v1 沿转译/失联守卫（仅 watcher 线程访问）
     QElapsedTimer m_syncWatchClock;                    ///< 心跳静默计时基线（单调毫秒）
     bool m_syncFollowing = false;                      ///< 源跟随态（watcher 沿权威翻转）：true=位置口径来自源；false=本地接管自主

@@ -8,23 +8,19 @@
 //
 //  跟随范式（本地时钟驯服）：走带节奏以本地钟为权威，外部时间码只是
 //  参考源——偏差修正按幅度分级，小偏差不传导为画面动作：
-//    * 无源（拔线，快照已不可得）：跟随中→即时暂停，定格在停机时刻的
-//      当前位置，不 seek 不跳回；本拍起脱离跟随（detached，本地完全自主）；
-//    * 失联（active=false 或 version 心跳静默）：即时暂停+拉齐至源外推
-//      位置+1 采样窗后冻结（A' 方案 2026-12-09 owner 拍板，与五节点跟随
-//      器同范式：只进不退零回跳，停机读数全链收敛同一值；检测窗内多走
-//      量 ≤kSyncFailDetectMs=200ms 为协议声明误差，恢复播放沿重锚到
-//      同口径锚（源+1采样窗=定格点，恢复零跳变）；
-//    * 播放沿 false→true：playFrom(源+1采样窗钳界) 单命令原子起播——
-//      起播锚与失联/暂停沿拉齐锚同口径（定格点即起播点，恢复零跳变，
-//      从机读数恒=源+1采样窗固定相位；seekTo+play 两段式在端上有
-//      「旧暂停点先跑几帧→SEEK 落地跳回」瞬态窗，已废弃）；
-//    * 暂停沿 true→false：pause+拉齐至源定格位置+1 采样窗（A' 方案——
-//      旧「定格本地」的跳回顾虑已被 +1 采样窗设计解除：跟随死区保证本地
-//      驻留 ≤源+1 帧，拉齐方向恒只进不退）；
+//    * 【协议 v3 沿事件】源 write() 内 playing 翻转沿推送直达（onSyncEdge
+//      Event 排队落地），轮询降级为兜底（沿基准共享自动去重）：
+//    * 播放沿 false→true：首见源 playFrom(裸源位) 对齐；恢复沿 play()
+//      定格点直接续播（零 seek 零跳变，与 TimeLine 节点本体范式对齐）；
+//    * 停止沿 true→false：原地 pause 零 seek——定格=本地最后渲染位置
+//      （v3：A' 拉齐锚退役，跨端定格互差=各端跟随残差 ≤±半帧）；
+//    * 拔线（源断开，快照已不可得）：跟随中→即时暂停定格本地，不 seek
+//      不跳回；本拍起脱离跟随（detached，本地完全自主）；
+//    * 失联（active=false 或 version 心跳静默）：即时暂停定格本地
+//      （v3：外推拉齐锚退役；检测窗内多走量 ≤kSyncFailDetectMs=200ms
+//      为协议声明误差）；
 //    * 源位置跳变沿（播放中相邻 write 位置差 >0.25s）：源端重锚定
-//      （快速重启/级联纠偏），立即 playFrom 重锚不等 chase 三闸
-//      （2026-12-08「重启先跑一段再跳回」修复）；
+//      （快速重启/级联纠偏），立即 playFrom 重锚不等 chase 三闸；
 //    * 播放中偏差修正（动作带 + 确认拍 + 静默期三闸，见常量注释）；
 //    * 暂停态：本地暂停时位置对齐（外部拖动/定位）；本地播放（用户空格
 //      接管）时不拽——定格快照不是走带指令（2026-12-08 拽回 bug 修复）。
@@ -37,9 +33,10 @@
 #pragma once
 
 #include <QObject>
+#include <QPointer>
 #include <QTimer>
 
-#include "../../Common/DataTypes/SyncData.h"   // 协议常量（失联检测预算单一来源）
+#include "../../Common/DataTypes/SyncData.h"   // 协议常量+沿事件（失联检测预算单一来源）
 
 namespace ms {
 
@@ -51,23 +48,41 @@ public:
     /// \param controller 时间轴走带命令面（非拥有；须先于本类析构失效）
     explicit TimelineSyncFollower(TimelinePlaybackController* controller,
                                   QObject* parent = nullptr);
+    ~TimelineSyncFollower() override;
 
     /// 启动轮询（40ms=kSyncSampleBudgetMs 协议采样窗，并经 syncGridNextDelayMs
     /// 对齐墙钟 40ms 公共网格——与六节点从机同批墙钟拍：同一停止沿主时间轴
-    /// 与节点同拍发现，定格锚互差收敛；poll 每拍滚动重排到网格）
+    /// 与节点同拍发现；poll 每拍滚动重排到网格。轮询在 v3 中降级为兜底：
+    /// 沿主路由 SyncSharedState::write 沿事件推送，见 onSyncEdgeEvent）
     void start(int intervalMs = 40);
     void stop();
 
 private slots:
     void poll();
+    /// 沿事件落地（write 线程排队转发至此，GUI 线程）：事件=权威沿，
+    /// 处理后翻转 last_playing_ 基准 → 轮询下一拍同沿自动去重
+    void onSyncEdgeEvent(NodeDataTypes::SyncEdgeEvent ev);
 
 private:
+    /// 订阅管理：源句柄变化（连线换源/拔线）时退订旧源、订阅新源
+    void updateEdgeSubscription(
+        const std::shared_ptr<NodeDataTypes::SyncSharedState>& source);
+    /// 沿处理（事件与轮询兜底共用，幂等）：
+    /// 起播沿——首见源裸锚对齐；恢复沿 play() 定格续播（零 seek 零跳变）
+    void handleSourceStarted(bool firstSeen, double sourcePosSec, qint64 nowMs);
+    /// 停止沿——原地 pause 零 seek（v3：定格=本地最后渲染位置，A' 拉齐
+    /// seek 退役；跨端定格互差=各端跟随残差 ±半帧，构造性一致）
+    void handleSourceStopped(qint64 nowMs);
+
     /// Chase 裁决：连续确认拍数足够且过了静默期才 seek（阈值按走带态分级）
     void chaseToIfConfirmed(std::int64_t wantUs, std::int64_t haveUs,
                             qint64 nowMs, std::int64_t thresholdUs);
 
     TimelinePlaybackController* controller_ = nullptr;
     QTimer*  timer_            = nullptr;
+    /// 沿事件订阅：当前订阅的源句柄（连线换源时退订/重订）+ 订阅 id
+    std::shared_ptr<NodeDataTypes::SyncSharedState> subscribed_source_;
+    quint64 edge_listener_id_  = 0;
     bool     had_source_       = false;  ///< 上一拍是否见活跃源（沿检测）
     bool     last_playing_     = false;  ///< 上一拍外部播放态（沿检测）
     quint64  last_version_     = 0;      ///< 上一拍快照版本（心跳检测）
