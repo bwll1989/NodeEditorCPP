@@ -12,6 +12,7 @@
 
 #include "QTimer"
 #include <QElapsedTimer>
+#include <QPointer>
 #include "VideoDecoder.hpp"
 #include "QThread"
 #include "Common/AppConfig/ConfigManager.h"
@@ -166,6 +167,10 @@ namespace Nodes
 
         /** @brief 停止播放并等待 VideoDecoder 线程退出 */
         ~VideoDecoderDataModel(){
+            // 沿事件退订先于成员析构（订阅闭包持 QPointer 兜底，此处卫生退订）
+            if (m_syncSource && m_syncEdgeListenerId) {
+                m_syncSource->removeEdgeListener(m_syncEdgeListenerId);
+            }
             if (player->getPlaying()){
                 player->stopPlay();
             }
@@ -303,16 +308,31 @@ namespace Nodes
             if (portIndex == 4) {
                 auto sd = std::dynamic_pointer_cast<SyncData>(data);
                 auto* newSource = sd ? sd->getSharedState().get() : nullptr;
-                // 拔线=瞬时失联（协议 v2）：与 Lost 同门控——仅跟随态在播
-                // 拉齐停机（A' 拉齐源定格+1采样窗，2026-12-09 owner 拍板
-                // 「断线定格与停止一致」）；本地接管态（m_syncFollowing=false，
-                // 源停后用户手动走带中）拔线不打断（拽停/拽位均违背协议
-                // 「本地接管态落回本地时钟」）。**先停机后清源**——拔线拍
-                // m_syncSource 旧句柄尚在，快照可拉
+                // 拔线（协议 v3）：原地定格零 seek——仅跟随态在播先停机
+                // （syncFreezeAtSource v3 语义=定格最后解码帧不 seek；A' 拉齐
+                // 退役）；本地接管态（m_syncFollowing=false，源停后用户手动
+                // 走带中）拔线不打断（拽停/拽位均违背协议「本地接管态落回
+                // 本地时钟」）。**先停机后清源**。
                 if (!newSource && m_syncSource && isPlaying && m_syncFollowing) {
                     syncFreezeAtSource();
                 }
+                // 沿事件订阅随源句柄切换（退订旧源→订阅新源；write 线程回调
+                // 只排队，QPointer 守卫接收者，GUI 线程落地 onSyncEdgeEvent）
+                if (m_syncSource && m_syncEdgeListenerId) {
+                    m_syncSource->removeEdgeListener(m_syncEdgeListenerId);
+                }
+                m_syncEdgeListenerId = 0;
                 m_syncSource = sd ? sd->getSharedState() : nullptr;
+                if (m_syncSource) {
+                    QPointer<VideoDecoderDataModel> guard(this);
+                    m_syncEdgeListenerId = m_syncSource->addEdgeListener(
+                        [guard](const NodeDataTypes::SyncEdgeEvent& ev) {
+                            if (!guard) return;   // 节点已亡（分发悬垂兜底）
+                            QMetaObject::invokeMethod(guard, [guard, ev]() {
+                                guard->onSyncEdgeEvent(ev);
+                            }, Qt::QueuedConnection);
+                        });
+                }
                 m_syncFollowing = false;
                 m_syncGuard.reset();  // 重置跟随守卫，防旧源心跳基线把新源首拍误判为失联
                 player->setSyncSource(m_syncSource);
@@ -574,29 +594,22 @@ namespace Nodes
         }
 
         /**
-         * 函数级注释：sync 停机沿统一定格入口（A' 方案 2026-12-09 owner 拍板）
-         * 内部起点拉齐到「源定格位置+1 采样窗」再冻结：跟随死区保证本地驻留
-         * ≤源+1帧，拉齐方向恒只进不退（零回跳），多从机定格读数一致（互差
-         * <5ms）。失联时 expectedNowSec 按冻结快照外推≈源真实位置（勿用快照
-         * 旧值）。画面定格在最后解码帧（停机不解码刷新，帧级差异静止无感），
-         * 内部起点统一供恢复沿/读数一致；恢复播放沿反正会重锚（StartEdge
-         * seekTo(expected)+setPlay(true)。仅跟随态拔线同走本函数（**先停机
-         * 后清源**顺序保住快照读取窗口；断线定格=停止 A' 拉齐）；本地接管
-         * 态拔线不打断（与 Lost 门控同语义）。
+         * 函数级注释：sync 停机沿统一定格入口（v3 原地定格，A' 拉齐退役）
+         * 停止/失联/拔线定格在最后解码帧（停机不解码刷新，帧级差异静止
+         * 无感），内部起点停在当前位——播放头不动=构造性零跳变，跨端定格
+         * 互差=各端跟随残差（±半帧物理下限）。恢复沿走带内续播（事件
+         * 推送下与定格点差≈0），首挂/源跳位才显式重定位。
+         * 仅跟随态拔线同走本函数（**先停机后清源**顺序）；本地接管态拔线
+         * 不打断（与 Lost 门控同语义）。
          */
         void syncFreezeAtSource() {
             if (!isReady || !m_syncSource) {
                 setPlay(false);
                 return;
             }
-            double pos = m_syncSource->expectedNowSec()
-                         + double(kSyncSampleBudgetMs) / 1000.0;
-            const double dur = player->getDurationSec();
-            if (dur > 0.0 && pos > dur) {
-                pos = dur;
-            }
+            // v3 原地定格：stopPlay 定格（不 seek——seekTo(A') 已退役，
+            // 内部起点停在当前位，恢复沿带内续播零跳变）
             player->stopPlay();
-            player->seekTo(pos);   // 未播放态：起点记到定格处（恢复从此续播）
             isPlaying = false;
             emit playChanged(false);
             syncPlayButton();
@@ -626,17 +639,20 @@ namespace Nodes
                 m_syncWatchClock.start();
             }
             const SyncState snap = m_syncSource->read();
+            // 协议 v3：沿主路=沿事件推送（onSyncEdgeEvent），本 tick 降级为
+            // 兜底（沿基准 m_syncGuard.lastPlaying 共享 → 事件先到则同沿去重）
             switch (m_syncGuard.feed(snap, m_syncWatchClock.elapsed())) {
             case SyncFollowGuard::Event::Lost:
                 // 失联：仅跟随态停机（本地接管态=用户手动走带，不打断）；
-                // 拉齐到源定格位置+1采样窗再冻结（A' 方案，只进不退零回跳）
+                // 原地定格（v3：A' 拉齐退役；断流多走量 ≤静默窗 160ms 为
+                // 协议声明误差）
                 if (m_syncFollowing && isPlaying) {
                     syncFreezeAtSource();
                 }
                 m_syncFollowing = false;
                 return;
             case SyncFollowGuard::Event::StopEdge:
-                // 显式停止沿：拉齐到源定格位置+1采样窗再冻结（A' 方案）
+                // 显式停止沿（轮询兜底）：原地定格（v3 语义，与事件路径幂等）
                 syncFreezeAtSource();
                 m_syncFollowing = false;
                 return;
@@ -649,12 +665,15 @@ namespace Nodes
                     m_syncFollowing = false;
                     return;
                 }
-                // 未播放路径的 seekTo 直接定位双 formatContext，
-                // startPlay 从该位置起播，避免闪首帧后再纠偏。
-                // 锚=源位置+1采样窗（与停机拉齐锚同口径——A' 定格点=源定格
-                // +40ms，裸 expected 锚=从定格点回跳 40ms 恢复跳回；统一锚后
-                // 定格点即起播点恢复零跳变）。守卫阈值 0.05>采样窗 0.04，锚恒安全
-                player->seekTo(expected + double(kSyncSampleBudgetMs) / 1000.0);
+                // 起播=定格点直接续播（v3/方案3）：本地定格点与源位差 ≤沿
+                // 发现延迟（事件推送下≈0，轮询兜底 ≤40ms）时不 seek 直接
+                // 起播，恢复零跳变；仅偏差超采样窗（首挂起播/源跳位重定位）
+                // 才显式 seekTo 裸源位置（A' 前向锚+40ms 退役——起播前跳
+                // ≤40ms 抖动源）
+                if (std::fabs(expected - m_currentSec)
+                        > double(kSyncSampleBudgetMs) / 1000.0) {
+                    player->seekTo(expected);
+                }
                 setPlay(true);
                 m_syncFollowing = true;   // 源播放沿=无条件重新接管
                 return;
@@ -662,6 +681,50 @@ namespace Nodes
             case SyncFollowGuard::Event::None:
             default:
                 break;
+            }
+        }
+
+        /**
+         * @brief 【协议 v3】沿事件落地（write 线程 QueuedConnection 排队至此，
+         * GUI 线程）——沿主路，onSyncWatchTick 降级为兜底：
+         * - 起播沿：EOF 待命守卫 → 带内直接起播（定格续播，零 seek 零跳变）；
+         * - 停止沿：原地定格（syncFreezeAtSource v3 语义，零 seek）；
+         * 双通道去重：沿基准 m_syncGuard.lastPlaying 与轮询共享。
+         */
+        void onSyncEdgeEvent(NodeDataTypes::SyncEdgeEvent ev) {
+            if (!m_syncSource) {
+                return;   // 事件在途期间源被拔：沿由拔线分支处理
+            }
+            if (!m_syncWatchClock.isValid()) {
+                m_syncWatchClock.start();
+            }
+            const bool start =
+                (ev.kind == NodeDataTypes::SyncEdgeEvent::Kind::Started);
+            if (m_syncGuard.lastPlaying == start) {
+                return;   // 已被轮询处理（双通道幂等去重）
+            }
+            m_syncGuard.tracking    = true;
+            m_syncGuard.lastPlaying = start;
+            m_syncGuard.lastVersion   = ev.version;   // 心跳基线同步（防静默窗误判）
+            m_syncGuard.lastVersionMs = m_syncWatchClock.elapsed();
+            if (start) {
+                const double dur = player->getDurationSec();
+                if (dur > 0.0 && ev.positionSec >= dur - 0.05) {
+                    // 源位置超出本媒体时长：沿被拒，回退沿基准（轮询每拍
+                    // 重试），定格待命
+                    m_syncGuard.lastPlaying = false;
+                    m_syncFollowing = false;
+                    return;
+                }
+                if (std::fabs(ev.positionSec - m_currentSec)
+                        > double(kSyncSampleBudgetMs) / 1000.0) {
+                    player->seekTo(ev.positionSec);   // 首挂/源跳位重定位
+                }
+                setPlay(true);
+                m_syncFollowing = true;
+            } else {
+                syncFreezeAtSource();   // 原地定格零 seek（v3）
+                m_syncFollowing = false;
             }
         }
 
@@ -700,10 +763,11 @@ namespace Nodes
         // ---- 节点间同步（SyncData 体系）----
         std::shared_ptr<SyncSharedState> m_syncPublisher;  ///< 主机：发布本节点播放头
         std::shared_ptr<SyncSharedState> m_syncSource;     ///< 从机：外部同步源句柄
-        QTimer* m_syncWatcher = nullptr;                   ///< 源播放态轮询（启停联动）
-        SyncFollowGuard m_syncGuard;                       ///< 协议语义 v1 沿转译/失联守卫（仅 watcher 线程访问）
+        QTimer* m_syncWatcher = nullptr;                   ///< 源播放态轮询（v3 降级为兜底）
+        quint64 m_syncEdgeListenerId = 0;                  ///< 【v3】沿事件订阅 id（0=未订阅）
+        SyncFollowGuard m_syncGuard;                       ///< 协议语义 v1 沿转译/失联守卫（仅 GUI 线程访问）
         QElapsedTimer m_syncWatchClock;                    ///< 心跳静默计时基线（单调毫秒）
-        bool m_syncFollowing = false;                      ///< 源跟随态（watcher 沿权威翻转）：true=位置口径来自源；false=本地接管自主
+        bool m_syncFollowing = false;                      ///< 源跟随态（沿权威翻转）：true=位置口径来自源；false=本地接管自主
 
     };
 }

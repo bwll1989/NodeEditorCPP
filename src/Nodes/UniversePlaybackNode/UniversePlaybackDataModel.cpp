@@ -470,14 +470,10 @@ void UniversePlaybackDataModel::onPlaybackTimer() {
             setIsPlaying(false);   // 递归锁：本函数已持锁
             return;
         }
-        // 纠偏目标=源外推+1采样窗（2026-12-09 方案3：与停机拉齐锚/恢复沿
-        // 定格点续播同相位——本地驻留恒=源+1采样窗固定相位，裸 expected
-        // 目标会把该相位当偏差往回拽（60fps 死区 1.5帧≈25ms<40ms 必触发
-        // =恢复后一拍回跳），25/30fps 死区 ≥50ms 带内不纠偏）
-        const double target = expected
-            + double(NodeDataTypes::kSyncSampleBudgetMs) / 1000.0;
-        if (std::abs(target - current) > frameDur * 1.5) {
-            seekToSec(target);
+        // 纠偏目标=裸源外推（v3：+40ms 相位随 A' 锚整体退役——沿事件推送后
+        // 恢复沿带内起播无锚差，从机显示相位恒=源）
+        if (std::abs(expected - current) > frameDur * 1.5) {
+            seekToSec(expected);
         }
     }
 
