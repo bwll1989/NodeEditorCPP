@@ -786,12 +786,18 @@ namespace Nodes
                 if (player->durationSec() > 0.0) {
                     pos = qMin(pos, player->durationSec());
                 }
+                player->stopPlay(/*resetPosition=*/false);
+                player->seekTo(pos);   // 未播放态：起点记到定位处
             } else {
+                // v3 轻量定格（2026-12-09）：锁内置停+记账，µs 级返回，
+                // 不 wait 不 flush 不回卷——沿事件串行链不再被线程收尾
+                // 阻塞（消除多从机定格互差的 GUI 队列排队项 80-120ms）。
+                // m_progress 为最后回调值（误差<一个回调周期），缓冲内
+                // 音频自然放完静音；stopPlayLight 内部已定格发布
                 const double total = player->durationSec();
-                pos = (total > 0.0) ? m_progress * total : 0.0;  // m_progress 为最后回调值，误差 <一个回调周期
+                pos = (total > 0.0) ? m_progress * total : 0.0;
+                player->stopPlayLight(pos);
             }
-            player->stopPlay(/*resetPosition=*/false);
-            player->seekTo(pos);   // 未播放态：起点记到定格处（startPlay 从此续播）
             m_playing = false;
             m_suppressPlaySideEffects = true;
             Q_EMIT playingChanged(false);

@@ -607,9 +607,13 @@ namespace Nodes
                 setPlay(false);
                 return;
             }
-            // v3 原地定格：stopPlay 定格（不 seek——seekTo(A') 已退役，
-            // 内部起点停在当前位，恢复沿带内续播零跳变）
-            player->stopPlay();
+            // v3 原地定格（轻量版，2026-12-09）：锁内置停+记账，µs 级返回，
+            // 不 join 不 flush 不回卷——沿事件串行链不再被线程收尾阻塞
+            // （消除多从机定格互差的 GUI 队列排队项 80-120ms）。线程在
+            // 当前迭代末自行退出（≤1帧），画面定格在已上传的最后解码帧，
+            // 内部起点记到最后播放头——播放头不动=构造性零跳变，恢复沿
+            // 带内续播（stopPlayLight 内部已定格发布，级联沿不受影响）
+            player->stopPlayLight();
             isPlaying = false;
             emit playChanged(false);
             syncPlayButton();

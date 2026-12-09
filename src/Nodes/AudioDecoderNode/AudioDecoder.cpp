@@ -267,6 +267,18 @@ void AudioDecoder::clearPcmAndChannelBuffers()
 
 void AudioDecoder::seekTo(double sec)
 {
+    // 轻量停止后的快速重定位防护：线程退出中（isRunning 但未播放）先在
+    // 锁外等它退出，避免下方 seekFileToSec 与存活线程的 av_read_frame
+    // 竞态；播放中（走 pendingSeek 通道）或线程已退净时跳过，拖拽不受影响
+    bool threadStopping = false;
+    {
+        QMutexLocker probe(&mutex);
+        threadStopping = !isPlaying && isRunning();
+    }
+    if (threadStopping) {
+        wait(3000);   // 锁外等待退出中的线程（通常<1帧，3s 仅极端兜底）
+    }
+
     QMutexLocker locker(&mutex);
     if (sec < 0.0) {
         sec = 0.0;
@@ -301,6 +313,13 @@ bool AudioDecoder::hasSyncSource()
 }
 
 void AudioDecoder::startPlay(){
+    // 轻量停止后的快速恢复防护：线程若仍在退出中，先等它退出（通常<1帧，
+    // 上限 3s 仅极端兜底）——避免下方锁内 seekFileToSec 与存活线程的
+    // av_read_frame 竞态；线程已退出时 wait 立即返回
+    if (isRunning()) {
+        wait(3000);
+    }
+
     QMutexLocker locker(&mutex);
 
     // 定位到当前起始位置（支持拖拽后从中间开始播）
@@ -310,13 +329,6 @@ void AudioDecoder::startPlay(){
     }
 
     isPlaying = true;
-    // 若线程仍在收尾，先等其退出再启动，避免 QThread::start 失败导致“假播放”
-    if (isRunning()) {
-        locker.unlock();
-        wait(3000);
-        locker.relock();
-        isPlaying = true;
-    }
     start();  // 启动线程开始播放
 }
 
@@ -371,6 +383,36 @@ void AudioDecoder::stopPlay(bool resetPosition) {
     }
 
     // 定格发布（锁外）：位置=最后切片处，playing=false
+    publishSyncState(false);
+}
+
+/**
+ * @brief 轻量停止（协议 v3 沿路径专用）：锁内置停+定格记账，µs 级返回
+ *
+ * 沿事件在 GUI 线程串行落地，多从机的停止沿互差 = 各端定格动作耗时之和
+ * 的排队效应——本接口把定格动作从「wait 线程 + swr flush + 回卷文件」
+ * （毫秒级文件 IO）压缩为锁内几个写（µs 级），消除 GUI 队列里排在其后
+ * 的轻量从机（TimeLine/Curve）被拖慢的 80-120ms。
+ *
+ * 音频定格：不 wait 不清缓冲——run 循环见 isPlaying=false 自行退出，
+ * 缓冲内音频自然放完后静音（≤缓冲时长）；定格位置由调用方传入。
+ */
+void AudioDecoder::stopPlayLight(double freezeSec) {
+    {
+        QMutexLocker locker(&mutex);
+        if (!isPlaying) {
+            return;   // 已停（EOF 收尾/重复沿）：幂等无操作
+        }
+        isPlaying = false;
+        m_pendingSeekSec = -1.0;
+        if (freezeSec >= 0.0) {
+            m_startPositionSec = freezeSec;   // 定格记账：恢复从此续播
+        }
+        condition.wakeAll();
+    }
+
+    // 定格发布（锁外）：publisher 端口非空时把 playing=false 写入共享
+    // 状态——级联下游的停止沿依赖 write 的翻转检测，不可省略
     publishSyncState(false);
 }
 

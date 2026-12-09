@@ -88,6 +88,18 @@ public:
     /** @brief join 解码线程，清空 pending 帧与各 Audio ring buffer */
     void stopPlay();
 
+    /**
+     * @brief 轻量停止（协议 v3 沿路径专用）：锁内置停+定格记账，µs 级返回
+     *
+     * 与 stopPlay 的区别：不 join 解码线程（线程在当前迭代末自行退出，
+     * ≤1 帧）、不清缓冲不 flush 不回卷文件——画面定格在已上传的最后
+     * 解码帧。定格记账：m_startPositionSec 记到最后播放头，恢复
+     * startPlay 从此续播。仍会定格发布（publisher 端口非空时，沿级联
+     * 依赖 write 的翻转检测）。线程收尾由下次 startPlay 的退出中
+     * join 防护兜底。
+     */
+    void stopPlayLight();
+
     /** @brief 设置音量增益，单位 dB（applyVolume 内转为线性增益） */
     void setVolume(double vol);
 
@@ -259,6 +271,14 @@ private:
 
     /** @brief 发布定格快照（位置=最后已知播放头，playing=false） */
     void publishHeldState();
+
+    /**
+     * @brief 等待仍在退出中的解码线程结束（须在锁外调用）
+     * 轻量停止后 startPlay/seekTo 的前置防护：线程退出中（running=true
+     * 且 isPlaying=false）先 join，避免后续直接 av_seek_frame 与存活
+     * 线程的 av_read_frame 竞态；线程已退出或播放中时立即返回。
+     */
+    void joinStoppingThreads();
 
     /** @brief 将 dB 音量转为线性增益并削波到 [-1, 1] */
     void applyVolume(uint8_t* data, int sampleCount, int channels);

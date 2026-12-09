@@ -288,6 +288,10 @@ QJsonObject* VideoDecoder::initializeFFmpeg(const QString &filePath){
  * 3. 两个线程独立运行，互不阻塞
  */
 void VideoDecoder::startPlay(){
+    // 轻量停止后的快速恢复防护（详见 joinStoppingThreads）：
+    // 先在锁外收掉退出中的线程，避免下方锁内 seek 与存活线程竞态
+    joinStoppingThreads();
+
     QMutexLocker locker(&mutex);
 
     double startPos = m_startPositionSec;
@@ -422,6 +426,51 @@ void VideoDecoder::stopPlay() {
 
     // 定格发布：位置=最后已知播放头，playing=false（跟随端据此联动停止）
     publishHeldState();
+}
+
+/**
+ * @brief 轻量停止（协议 v3 沿路径专用）：锁内置停+定格记账，µs 级返回
+ *
+ * 沿事件在 GUI 线程串行落地，多从机的停止沿互差 = 各端定格动作耗时之和
+ * 的排队效应——本接口把定格动作从「join 双解码线程 + flush + 回卷」
+ * （单帧 20-60ms×2 + 文件 IO）压缩为锁内几个原子写（µs 级），消除
+ * GUI 队列里排在其后的轻量从机（TimeLine/Curve）被拖慢的 80-120ms。
+ *
+ * 画面定格：不 join 不清 pending——解码线程在当前迭代末自行退出（≤1 帧），
+ * 已排队的 GUI 上传自然完成，画面停在最后解码帧，播放头不动=零跳变。
+ */
+void VideoDecoder::stopPlayLight() {
+    {
+        QMutexLocker locker(&mutex);
+        if (!isPlaying.load()) {
+            return;   // 已停（EOF 收尾/重复沿）：幂等无操作
+        }
+        isPlaying.store(false);
+        m_pendingSeekSec.store(-1.0);   // 作废未执行的 seek
+        condition.wakeAll();
+        // 定格记账：最后已知播放头 → 下次 startPlay 的起播点
+        m_startPositionSec = m_lastKnownSec.load();
+    }
+
+    // 定格发布（锁外）：publisher 端口非空时把 playing=false 写入共享
+    // 状态——级联下游的停止沿依赖 write 的翻转检测，不可省略
+    publishHeldState();
+}
+
+/**
+ * @brief 等待仍在退出中的解码线程结束（锁外调用）
+ *
+ * 轻量停止只置标志不 join，线程在当前迭代末自行退出（≤1 帧）。此窗口内
+ * 若 GUI 线程再次 startPlay/seekTo（快速连打空格、首挂重定位），下方锁内
+ * 的 av_seek_frame 会与存活线程的 av_read_frame 竞态（AVFormatContext
+ * 非线程安全）——先在锁外 join 收尾（至多约一帧），线程已退出或播放中
+ * （isPlaying=true，正常播放不该被 join）时立即返回。
+ */
+void VideoDecoder::joinStoppingThreads() {
+    if (!isPlaying.load() && (audioRunning.load() || videoRunning.load())) {
+        if (audioThread.joinable()) audioThread.join();
+        if (videoThread.joinable()) videoThread.join();
+    }
 }
 
 void VideoDecoder::setVolume(double vol) {
@@ -616,6 +665,10 @@ double VideoDecoder::getPositionSec() const
  */
 void VideoDecoder::seekTo(double sec)
 {
+    // 轻量停止后的快速重定位防护：解码线程退出中先锁外收尾，
+    // 避免下方直接 av_seek_frame 与存活线程的 av_read_frame 竞态
+    joinStoppingThreads();
+
     double v = sec;
     if (v < 0.0) v = 0.0;
     if (m_durationSec > 0.0 && v > m_durationSec) v = m_durationSec;

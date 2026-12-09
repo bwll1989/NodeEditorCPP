@@ -50,6 +50,18 @@ public:
      * @param resetPosition true 时将起始位置复位到 0（用户停止 / EOF）；false 保留当前 seek（便于重新 startPlay）
      */
     void stopPlay(bool resetPosition = true) ;
+
+    /**
+     * @brief 轻量停止（协议 v3 沿路径专用）：锁内置停+定格记账，µs 级返回
+     *
+     * 与 stopPlay 的区别：不 wait 解码线程（run 循环见 isPlaying=false
+     * 自行退出）、不清 PCM 缓冲不 flush 不回卷文件——缓冲内音频自然
+     * 放完后静音（≤缓冲时长）。定格位置由调用方传入（DataModel 层
+     * m_progress*dur），恢复 startPlay 从此续播。仍会定格发布
+     * （publisher 端口非空时，沿级联依赖 write 的翻转检测）。
+     * @param freezeSec 定格位置（秒），<0 表示不改起点记账
+     */
+    void stopPlayLight(double freezeSec = -1.0);
     
     /**
      * @brief 跳转到指定时间（秒）。未播放时作为下次 startPlay 起点；播放中则尽快生效
