@@ -20,7 +20,10 @@ void TimelineSyncFollower::start(int intervalMs) {
     timer_ = new QTimer(this);
     timer_->setTimerType(Qt::PreciseTimer);
     connect(timer_, &QTimer::timeout, this, &TimelineSyncFollower::poll);
-    timer_->start(intervalMs);
+    // 首拍即对齐墙钟网格（epoch 毫秒的 intervalMs 整倍数，与六节点从机
+    // 同款）：与节点同批墙钟拍发现沿，此后 poll 每拍滚动重排
+    timer_->start(static_cast<int>(NodeDataTypes::syncGridNextDelayMs(
+        intervalMs, QDateTime::currentMSecsSinceEpoch())));
 }
 
 void TimelineSyncFollower::stop() {
@@ -69,18 +72,22 @@ void TimelineSyncFollower::chaseToIfConfirmed(std::int64_t wantUs,
 }
 
 // ---------------------------------------------------------------------------
-// 轮询拍：外部时钟快照 → Chase 转译（GUI 线程；33ms 一拍）
+// 轮询拍：外部时钟快照 → Chase 转译（GUI 线程；40ms 墙钟网格一拍）
 // ---------------------------------------------------------------------------
 void TimelineSyncFollower::poll() {
     if (!controller_) return;
+    // 滚动重排到墙钟 40ms 公共网格（六节点从机同款，kSyncSampleBudgetMs
+    // 基准）——拍间漂移自愈，多端同拍发现沿的网格一致性得以维持
+    timer_->setInterval(static_cast<int>(NodeDataTypes::syncGridNextDelayMs(
+        NodeDataTypes::kSyncSampleBudgetMs, QDateTime::currentMSecsSinceEpoch())));
     auto* registry = NodeDataTypes::TimelineAudioBusRegistry::instance();
     const auto source = registry->externalSyncSource();
     if (!source) {
         // 源断开（SYNC 连线拔除）：跟随休眠；若正随外部播放，先停走带。
         // 拔线定格本地不拉齐（与五节点拔线分支的 A' 拉齐不同）：本类源取自
         // registry 全局句柄，拔线拍已随连线清空、快照真不可得（节点端是
-        // 「先停机后清源」顺序、成员句柄尚在故可拉齐）；偏差 ≤1 轮询拍
-        // 33ms+死区，拔线为罕见操作可接受。
+        // 「先停机后清源」顺序、成员句柄尚在故可拉齐）；偏差 ≤1 采样窗
+        // 40ms+死区，拔线为罕见操作可接受。
         if (had_source_ && last_playing_) {
             controller_->pause();
         }

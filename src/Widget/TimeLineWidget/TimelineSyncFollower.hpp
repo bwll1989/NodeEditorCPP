@@ -52,8 +52,10 @@ public:
     explicit TimelineSyncFollower(TimelinePlaybackController* controller,
                                   QObject* parent = nullptr);
 
-    /// 启动轮询（33ms ≈ 30fps 检查拍；LTC 帧率 ≤30fps，拍率高一个量级足够）
-    void start(int intervalMs = 33);
+    /// 启动轮询（40ms=kSyncSampleBudgetMs 协议采样窗，并经 syncGridNextDelayMs
+    /// 对齐墙钟 40ms 公共网格——与六节点从机同批墙钟拍：同一停止沿主时间轴
+    /// 与节点同拍发现，定格锚互差收敛；poll 每拍滚动重排到网格）
+    void start(int intervalMs = 40);
     void stop();
 
 private slots:
