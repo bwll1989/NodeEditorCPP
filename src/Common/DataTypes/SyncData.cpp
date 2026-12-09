@@ -50,13 +50,13 @@ void SyncSharedState::write(double positionSec, qint64 anchorFrameCount, bool pl
         }
     }
     if (hasEdge) {
-        QMutexLocker llocker(&listenerMutex);
-        dispatch.reserve(edgeListeners.size());
-        for (const auto &it : edgeListeners) {
-            if (it.second) dispatch.emplace_back(it.first, it.second);
+        {
+            QMutexLocker llocker(&listenerMutex);
+            dispatch.reserve(edgeListeners.size());
+            for (const auto &it : edgeListeners) {
+                if (it.second) dispatch.emplace_back(it.first, it.second);
+            }
         }
-    }
-    if (hasEdge) {
         for (const auto &d : dispatch) {
             d.second(ev);   // 锁外调用：回调内部只允许排队转发
         }

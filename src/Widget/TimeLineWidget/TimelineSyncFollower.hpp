@@ -4,7 +4,8 @@
 //  链路：
 //    LTC/MTC 音频 → Decoder 节点（TC→内部秒，SyncSharedState.write）
 //      → TimeLineAudioBus 节点 0 号 SYNC 入口（shared_ptr 上交 Registry）
-//      → 本类 33ms 轮询 → Chase 转译 → TimelinePlaybackController 走带命令
+//      → 本类 40ms 墙钟网格轮询（沿事件为主路）→ Chase 转译 →
+//      TimelinePlaybackController 走带命令
 //
 //  跟随范式（本地时钟驯服）：走带节奏以本地钟为权威，外部时间码只是
 //  参考源——偏差修正按幅度分级，小偏差不传导为画面动作：
@@ -94,7 +95,7 @@ private:
     int      over_streak_      = 0;      ///< 偏差连续超阈拍数（确认防毛刺）
     /// 【2026-12-08 源位置跳变沿】上拍源发布位置基准（重锚沿判据）：
     /// 停止/起播沿靠 playing 位翻转，但「停止→快速重启」若 false 态未被
-    /// 轮询观察到（两沿同落 33ms 拍间）或停止+重启落在心跳失联窗内，
+    /// 轮询观察到（两沿同落 40ms 采样拍间）或停止+重启落在心跳失联窗内，
     /// playing 位恒 true = 无沿——只能靠位置跳变沿识别重锚。
     bool     has_src_position_      = false;  ///< 已有源位置基准（断源/暂停沿复位）
     double   last_src_position_sec_ = 0.0;    ///< 上拍源发布位置（跳变判据基准）
@@ -134,7 +135,7 @@ private:
     /// 200ms 带，防窄阈判定把常量偏移反复 seek（恢复 12-08 豁免语义）。
     static constexpr qint64 kEdgeReconfirmWindowMs    = 1500;
     /// 偏差确认拍数：连续 N 拍超阈才 seek——单拍毛刺（LTC 解码延迟抖动）
-    /// 零动作；N×33ms ≈ 66ms 确认窗，真实跳位延迟可控
+    /// 零动作；N×40ms ≈ 80ms 确认窗，真实跳位延迟可控
     static constexpr int     kConfirmPolls      = 2;
     /// seek 后静默期（ms）：刚全链 seek 过（音频 flush 重锚 + 视频解码
     /// 回退重定位），解码链需要恢复窗——期间一律不再 chase。LTC 回退

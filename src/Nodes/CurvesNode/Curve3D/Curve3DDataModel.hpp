@@ -956,7 +956,7 @@ namespace Nodes
         QTimer* m_playTimer = nullptr;          // 播放推进
         QTimer* m_syncWatcher = nullptr;        // 同步源轮询（v3 降级为兜底）
         quint64 m_syncEdgeListenerId = 0;       // 【v3】沿事件订阅 id（0=未订阅）
-        SyncFollowGuard m_syncGuard;            // 协议语义 v1 沿转译/失联守卫（仅 GUI 线程访问）
+        SyncFollowGuard m_syncGuard;            // 协议 v3 沿转译/失联守卫（仅 GUI 线程访问）
         QElapsedTimer m_syncWatchClock;         // 心跳静默计时基线（单调毫秒）
         bool m_syncFollowing = false;           // 源跟随态（沿权威翻转）：true=位置口径来自源；false=本地接管自主
         QElapsedTimer m_tickClock;              // 播放步长计时

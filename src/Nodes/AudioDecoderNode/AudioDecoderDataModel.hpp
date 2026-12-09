@@ -508,19 +508,13 @@ namespace Nodes
 
     public slots:
         /**
-         * 函数级注释：从机启停联动——轮询同步源播放态
-         * 源开始播放且本节点未播 → 自动起播（位置由解码线程跟随纠偏）；
-         * 源停止且本节点在播 → 自动停止。位置跟随本身在解码线程内完成。
-         */
-    public slots:
-        /**
-         * 函数级注释：从机启停联动——按 SyncData 协议语义 v1 轮询同步源
-         * 走 SyncFollowGuard 沿转译：
-         * - 失联（version 静默 >150ms / active=false）→ 跟随中立即停机；
-         * - 显式停止沿（playing true→false）→ 立即停机（复位 0 为本节点既有 UX）；
+         * 函数级注释：从机启停联动——按 SyncData 协议 v3 轮询同步源（沿事件
+         * 主路的轮询兜底）走 SyncFollowGuard 沿转译：
+         * - 失联（version 静默 >160ms / active=false）→ 跟随中立即停机；
+         * - 显式停止沿（playing true→false）→ 原地定格（与事件路径幂等）；
          * - 播放沿（false→true / 失联恢复 / 首见连接即播放）→ 恢复即同步：
-         *   起播前定位到源位置（源位置超出本媒体时长时定格待命，回退沿基准
-         *   每拍重试，源位置回到范围内后自动恢复跟随）；
+         *   带内定格点直接起播（零 seek 零跳变；源位置超出本媒体时长时定格
+         *   待命，回退沿基准每拍重试，源位置回到范围内后自动恢复跟随）；
          * - 稳态：接管象限——源态与本地态不一致 = 本地用户意志优先（不拽不拖）。
          * 位置跟随本身在解码线程 pollSyncTarget 内完成（含死区纠偏）。
          */
@@ -768,36 +762,23 @@ namespace Nodes
         /**
          * @brief 暂停播放（走带三分语义，2026-12-09 与 TimeLine/Curve 对齐）
          * 定格当前位置不归零：解码线程停推但起点记到暂停处，恢复播放从暂停点续播。
-         * sync 停止沿/失联/拔线停机走此路径（v3 原地定格，不跳回 0 不拉齐）。
+         * sync 停止沿/失联/拔线停机走此路径（v3 原地定格，不跳回 0）。
          * suppress 闸门复用：playingChanged 只做按钮回弹与属性/OSC 同步，
          * 跳过 lambda 里的二次 stop/start（那会走归零路径）。
          */
-        void pausePlayback(bool alignToSource = false)
+        void pausePlayback()
         {
             if (!m_playing) {
                 return;
             }
-            double pos;
-            if (alignToSource && m_syncSource) {
-                // 拉齐路径保留给显式重定位场合（v3 沿路径不再使用——
-                // 原地定格=定格本地最后回调位置，零锚运算零跳变）
-                pos = m_syncSource->expectedNowSec()
-                      + double(kSyncSampleBudgetMs) / 1000.0;
-                if (player->durationSec() > 0.0) {
-                    pos = qMin(pos, player->durationSec());
-                }
-                player->stopPlay(/*resetPosition=*/false);
-                player->seekTo(pos);   // 未播放态：起点记到定位处
-            } else {
-                // v3 轻量定格（2026-12-09）：锁内置停+记账，µs 级返回，
-                // 不 wait 不 flush 不回卷——沿事件串行链不再被线程收尾
-                // 阻塞（消除多从机定格互差的 GUI 队列排队项 80-120ms）。
-                // m_progress 为最后回调值（误差<一个回调周期），缓冲内
-                // 音频自然放完静音；stopPlayLight 内部已定格发布
-                const double total = player->durationSec();
-                pos = (total > 0.0) ? m_progress * total : 0.0;
-                player->stopPlayLight(pos);
-            }
+            // v3 轻量定格（2026-12-09）：锁内置停+记账，µs 级返回，
+            // 不 wait 不 flush 不回卷——沿事件串行链不再被线程收尾
+            // 阻塞（消除多从机定格互差的 GUI 队列排队项 80-120ms）。
+            // m_progress 为最后回调值（误差<一个回调周期），缓冲内
+            // 音频自然放完静音；stopPlayLight 内部已定格发布
+            const double total = player->durationSec();
+            const double pos = (total > 0.0) ? m_progress * total : 0.0;
+            player->stopPlayLight(pos);
             m_playing = false;
             m_suppressPlaySideEffects = true;
             Q_EMIT playingChanged(false);
@@ -1026,7 +1007,7 @@ namespace Nodes
         std::shared_ptr<SyncSharedState> m_syncSource;     ///< 从机：外部同步源句柄
         QTimer* m_syncWatcher = nullptr;                   ///< 源播放态轮询（v3 降级为兜底）
         quint64 m_syncEdgeListenerId = 0;                  ///< 【v3】沿事件订阅 id（0=未订阅）
-        SyncFollowGuard m_syncGuard;                       ///< 协议语义 v1 沿转译/失联守卫（仅 GUI 线程访问）
+        SyncFollowGuard m_syncGuard;                       ///< 协议 v3 沿转译/失联守卫（仅 GUI 线程访问）
         QElapsedTimer m_syncWatchClock;                    ///< 心跳静默计时基线（单调毫秒）
         bool m_syncFollowing = false;                      ///< 源跟随态（沿权威翻转）：true=位置口径来自源；false=本地接管自主
 

@@ -82,8 +82,8 @@ public Q_SLOTS:
     /// 都不在播返回 -1——与 scheduler_ 时钟 lambda 同源口径
     std::int64_t currentPlayheadUs() const;
     /// 时间轴总长（μs，TimelineLengthRole=最后片段末端；≤0=空时间轴不设限）
-    /// ——SyncFollower A' 拉齐锚钳界用（源线长于本地线时定格本地线尾），
-    /// 与 tick 到头检查同源口径
+    /// ——tick 到头检查用（回零续播/停止判据；曾经的 SyncFollower A' 拉齐
+    /// 锚钳界用途已随 v3 沿事件推送退役），与 tick 到头检查同源口径
     std::int64_t timelineLengthUs() const;
     /// 【2026-12-08 本地接管判据】本地会话是否处于播放态——follower 用于
     /// 区分「跟随驱动」与「用户主动播放」：外部源暂停定格期间用户按空格
@@ -153,9 +153,10 @@ private:
     /// cpp 定义）。
     std::unique_ptr<PlaybackSendScheduler> scheduler_;
 
-    /// 外部时钟跟随器（2026-12-08 Sync 跟随链）：33ms 轮询 Registry 外部
-    /// 时钟源（LTC/MTC → SyncData → 节点 SYNC 入口上交）→ Chase 转译驱动
-    /// 本控制器走带。拥有（构造启动/析构自停；无源=空转休眠零动作）。
+    /// 外部时钟跟随器（2026-12-08 Sync 跟随链）：40ms 墙钟网格轮询 Registry
+    /// 外部时钟源（LTC/MTC → SyncData → 节点 SYNC 入口上交）→ Chase 转译
+    /// 驱动本控制器走带（v3 起沿事件推送为主路，轮询降级兜底）。
+    /// 拥有（构造启动/析构自停；无源=空转休眠零动作）。
     std::unique_ptr<TimelineSyncFollower> sync_follower_;
 };
 

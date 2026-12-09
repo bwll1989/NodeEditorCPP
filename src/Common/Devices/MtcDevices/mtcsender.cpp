@@ -264,8 +264,8 @@ void MtcSender::followSync()
         _syncWatchClock.start();
     }
     const NodeDataTypes::SyncState snap = _syncSource->read();
-    // SyncData 协议语义 v1：源存活 && 播放中 && 心跳未失联——
-    // 失联（version 静默 >150ms / active=false）与源暂停同走定格路径：
+    // SyncData 协议 v3：源存活 && 播放中 && 心跳未失联——
+    // 失联（version 静默 >160ms / active=false）与源暂停同走定格路径：
     // 时间码对齐到源最后定格位置并停发 QF，不跟冻结快照幽灵外推
     const bool active = snap.active && snap.playing
                         && !_syncGuard.lost(snap, _syncWatchClock.elapsed());

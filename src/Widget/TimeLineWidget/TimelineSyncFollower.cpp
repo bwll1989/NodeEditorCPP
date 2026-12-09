@@ -192,10 +192,11 @@ void TimelineSyncFollower::poll() {
     updateEdgeSubscription(source);
     if (!source) {
         // 源断开（SYNC 连线拔除）：跟随休眠；若正随外部播放，先停走带。
-        // 拔线定格本地不拉齐（与五节点拔线分支的 A' 拉齐不同）：本类源取自
-        // registry 全局句柄，拔线拍已随连线清空、快照真不可得（节点端是
-        // 「先停机后清源」顺序、成员句柄尚在故可拉齐）；偏差 ≤1 采样窗
-        // 40ms+死区，拔线为罕见操作可接受。
+        // 拔线定格本地不 seek（与节点端拔线分支同为 v3 原地定格语义）：
+        // 本类源取自 registry 全局句柄，拔线拍已随连线清空、快照真不可得
+        // （节点端是「先停机后清源」顺序、成员句柄尚在故可读定格快照）；
+        // 播放头本就不动（pause 零 seek），偏差只有 ≤1 采样窗 40ms+死区，
+        // 拔线为罕见操作可接受。
         if (had_source_ && last_playing_) {
             controller_->pause();
         }
@@ -211,8 +212,9 @@ void TimelineSyncFollower::poll() {
     const qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
 
     // want 与 st 同快照外推（勿二次 read：省一次锁+快照拷贝，且沿判定
-    // 与位置基准严格同拍，无读间撕裂）。【v3】wantUs 只剩稳态 chase 与
-    // 跳变重锚/首见起播消费；A' 拉齐锚（+1采样窗）随沿事件推送退役。
+    // 与位置基准严格同拍，无读间撕裂）。【v3】wantUs 消费者=稳态 chase、
+    // 沿后收紧收敛窗、跳变重锚/首见起播；A' 拉齐锚（+1采样窗）随沿事件
+    // 推送退役。
     auto* gen = TimestampGenerator::getInstance();
     const qint64 nowFrame =
         gen ? gen->getCurrentFrameCount() : st.anchorFrameCount;

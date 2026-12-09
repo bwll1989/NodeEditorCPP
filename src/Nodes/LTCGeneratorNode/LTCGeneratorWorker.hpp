@@ -104,7 +104,7 @@ namespace Nodes
         std::shared_ptr<NodeDataTypes::SyncSharedState> _syncSource; ///< 外部同步源（未绑定=自由生成）
         double _syncOffsetSec = 0.0;      ///< SYNC 秒 → LTC 时间码偏移
         bool _syncHold = false;           ///< 源暂停/失效：输出静音、时间码定格（仅生成线程访问）
-        NodeDataTypes::SyncFollowGuard _syncGuard; ///< 协议语义 v1 心跳失联检测（静默 >150ms 或 active=false，仅生成线程访问）
+        NodeDataTypes::SyncFollowGuard _syncGuard; ///< 协议 v3 心跳失联检测（静默 >160ms 或 active=false，仅生成线程访问）
         QElapsedTimer _syncWatchClock;    ///< 心跳静默计时基线（单调毫秒，仅生成线程访问）
     };
 }

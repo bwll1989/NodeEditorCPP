@@ -523,7 +523,8 @@ private slots:
     }
 
     /**
-     * 函数级注释：从机跟随——按 SyncData 协议语义 v2 轮询同步源并驱动时间线播放头
+     * 函数级注释：从机跟随——按 SyncData 协议 v3 轮询同步源（沿事件主路的
+     * 轮询兜底）并驱动时间线播放头
      * 走 SyncFollowGuard 沿转译：
      * - 失联（version 静默 >160ms / active=false）→ 跟随中立即 pause，
      *   定格当前位置（不跳回；本地接管态不打断）；
@@ -576,9 +577,9 @@ private slots:
                 m_syncFollowing = false;
                 return;
             }
-            // 起播无 seek：A' 定格点（源定格+1采样窗）即起播点，恢复零跳变；
-            // 稳态纠偏目标=源+1采样窗（同口径），本地接管拖动后的重锚由
-            // 稳态 chase（差>1 帧硬拉）完成
+            // 起播无 seek：定格点直接续播（v3 沿事件推送下与源位差≈0，
+            // 恢复零跳变）；稳态纠偏目标=裸源外推（同下方口径），本地
+            // 接管拖动后的重锚由稳态 chase（差>1 帧硬拉）完成
             m_syncFollowing = true;   // 源播放沿=无条件重新接管
             setPlaying(true);
             return;
@@ -630,7 +631,7 @@ private:
     std::shared_ptr<SyncSharedState> m_syncSource;     ///< 从机：外部同步源句柄
     QTimer* m_syncWatcher = nullptr;                   ///< 源轮询（v3 降级为兜底）
     quint64 m_syncEdgeListenerId = 0;                  ///< 【v3】沿事件订阅 id（0=未订阅）
-    SyncFollowGuard m_syncGuard;                       ///< 协议语义 v2 沿转译/失联守卫（仅 GUI 线程访问）
+    SyncFollowGuard m_syncGuard;                       ///< 协议 v3 沿转译/失联守卫（仅 GUI 线程访问）
     QElapsedTimer m_syncWatchClock;                    ///< 心跳静默计时基线（单调毫秒）
     bool m_syncFollowing = false;                      ///< 源跟随态（watcher 沿权威翻转）：true=位置口径来自源；false=本地接管自主
     // unordered_map<unsigned int, QVariant> in_dictionary;

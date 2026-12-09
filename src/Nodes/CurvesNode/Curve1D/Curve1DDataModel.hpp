@@ -833,17 +833,16 @@ namespace Nodes
         }
 
         /**
-         * SYNC 跟随（从机模式，同 TimeLineNode）：
-         * - 播放态联动：源起播则起播、源停止则停止（非循环且源已超周期时不起播，定格待命）；
-         * - 位置跟随：由播放定时器按本机采样网格执行（onPlaybackTick 的 SYNC 分支 +
-         *   followSyncToFraction），本轮询只做播放态桥接，不直接输出位置。
-         */
-        /**
-         * SYNC 跟随（从机模式，按 SyncData 协议语义 v2，同 Curve3D）：
-         * SyncFollowGuard 沿转译——失联（version 静默/active=false）与显式
-         * 停止沿拉齐至源定格位置+1采样窗后冻结；播放沿恢复即同步起播（非循环
-         * 且源已超周期时定格待命，回退沿基准每拍重试）；稳态接管象限（源态与
-         * 本地态不一致 = 本地用户意志优先）。位置跟随由播放定时器按本机采样网格执行。
+         * SYNC 跟随（从机模式，协议 v3，同 Curve3D/TimeLineNode）：
+         * 沿主路=沿事件推送（onSyncEdgeEvent），本 tick 降级为兜底（沿基准
+         * m_syncGuard.lastPlaying 共享 → 事件先到则同沿去重）：
+         * - 失联（version 静默 >160ms / active=false）→ 跟随中立即原地定格；
+         * - 显式停止沿（轮询兜底）→ 原地定格零 seek（v3 语义，与事件路径幂等）；
+         * - 播放沿 → 恢复即同步起播（非循环且源已超周期时不起播，定格待命：
+         *   回退沿基准每拍重试，源位置回拉后自动恢复跟随）；
+         * - 稳态：接管象限——源态与本地态不一致 = 本地用户意志优先。
+         * 位置跟随由播放定时器按本机采样网格执行（onPlaybackTick 的 SYNC
+         * 分支 + followSyncToFraction），本轮询只做播放态桥接，不直接输出位置。
          */
         void onSyncWatchTick()
         {
@@ -944,7 +943,7 @@ namespace Nodes
         QTimer* m_playTimer = nullptr;          // 播放推进
         QTimer* m_syncWatcher = nullptr;        // 同步源轮询（v3 降级为兜底）
         quint64 m_syncEdgeListenerId = 0;       // 【v3】沿事件订阅 id（0=未订阅）
-        SyncFollowGuard m_syncGuard;            // 协议语义 v1 沿转译/失联守卫（仅 GUI 线程访问）
+        SyncFollowGuard m_syncGuard;            // 协议 v3 沿转译/失联守卫（仅 GUI 线程访问）
         QElapsedTimer m_syncWatchClock;         // 心跳静默计时基线（单调毫秒）
         bool m_syncFollowing = false;           // 源跟随态（沿权威翻转）：true=位置口径来自源；false=本地接管自主
         QElapsedTimer m_tickClock;              // 播放步长计时
