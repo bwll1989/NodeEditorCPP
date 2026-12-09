@@ -429,6 +429,22 @@ namespace Nodes
             Q_EMIT loopChanged(loop);
         }
 
+        /**
+         * 播放 tick 间隔：本地播放 = 1/采样率（输出节奏口径）；SYNC 从机
+         * 跟随态钳到 ≤10ms——位置滞后基线 = tick 间隔（GUI 线程 QTimer），
+         * 30Hz 默认下 33ms 格间距使从机相对 TimeLineNode（独立线程钟连续
+         * 推进 + 40ms 硬拉纠偏，相位=源±1 帧）普遍慢一格以上。细 tick 只
+         * 提高源格点的采样频率，输出仍由 followSyncToFraction 的格点游标
+         * 驱动（同格去重）：输出点密度不变（=周期×采样率），跟随残差从
+         * ≤1 格（33ms@30Hz）收敛到 ≤10ms+调度抖动。跳变判定用的 dt 取自
+         * m_tickClock 真实流逝，tick 提频不影响 maxAdvance 语义。
+         */
+        int syncPlayInterval() const
+        {
+            const int local = int(1000.0 / m_sampleRate);
+            return m_syncFollowing ? qMin(local, 10) : local;
+        }
+
         void setPlay(bool playing)
         {
             if (m_play == playing) {
@@ -441,6 +457,7 @@ namespace Nodes
                     setProgress(0.0);
                 }
                 m_tickClock.restart();
+                m_playTimer->setInterval(syncPlayInterval());
                 m_playTimer->start();
             } else {
                 // 暂停：定格当前位置（走带三分语义 2026-12-09 与 TimeLine 对齐；
@@ -472,7 +489,7 @@ namespace Nodes
                 m_dialog->setRateView(m_sampleRate);
             }
             if (m_playTimer) {
-                m_playTimer->setInterval(int(1000.0 / m_sampleRate));
+                m_playTimer->setInterval(syncPlayInterval());
             }
             Q_EMIT sampleRateChanged(m_sampleRate);
         }
@@ -897,6 +914,10 @@ namespace Nodes
                 }
                 m_syncFollowing = true;   // 源播放沿=无条件重新接管
                 setPlay(true);
+                // 本地接管播放中（setPlay 同值早退）时跟随态细 tick 需在此显式
+                // 生效；timer 运行中 setInterval 立即生效，停机态则留给下个
+                // setPlay(true) 选择（幂等）
+                m_playTimer->setInterval(syncPlayInterval());
                 return;
             case SyncFollowGuard::Event::None:
             default:
@@ -943,6 +964,7 @@ namespace Nodes
                 }
                 m_syncFollowing = true;
                 setPlay(true);
+                m_playTimer->setInterval(syncPlayInterval());   // 同上：接管播放中沿早退时补刷
             } else {
                 freezeAtSource();   // 原地定格零 seek（v3）
                 m_syncFollowing = false;
