@@ -51,10 +51,12 @@ ArtnetService::ArtnetService(QObject* parent)
     : QObject(parent), mQueueTimer(new QTimer(this))
 {
     // 注册信号传递数值类型（frameSent/frameSendFailed 跨线程携带 ArtnetFrame，
-    // receiveArtnet 跨线程携带 QVariantMap）
+    // receiveArtnet 跨线程携带 QVariantMap，receiveTimeCode/timeCodeSent 跨线程携带 TimeCodeFrame）
     qRegisterMetaType<ArtnetFrame>("ArtnetFrame");
     qRegisterMetaType<ArtnetFrame>("ArtnetFrame&");
     qRegisterMetaType<QVariantMap>("QVariantMap&");
+    qRegisterMetaType<TimeCodeFrame>("TimeCodeFrame");
+    qRegisterMetaType<TimeCodeFrame>("TimeCodeFrame&");
 
     // 创建工作线程，本对象与定时器都移入工作线程
     mThread = new QThread(this);
@@ -199,9 +201,10 @@ void ArtnetService::cleanup()
 /**
  * @brief 处理收到的 UDP 数据包（工作线程内调用）
  *
- * 只认两种 opcode：
+ * 只认三种 opcode：
  *  - OpDmx (0x5000)：输入数据，解析后经 receiveArtnet 信号分发给订阅者；
  *    无订阅者或 universe 不匹配时零分配旁路
+ *  - OpTimeCode (0x9700)：SMPTE 时间码，解析后经 receiveTimeCode 广播
  *  - OpPoll (0x2000)：设备发现询问，构建 ArtPollReply 单播回询问方
  *    （原 ArtPollResponder 收编；其余 opcode 静默忽略）
  */
@@ -253,6 +256,25 @@ void ArtnetService::processPendingDatagrams()
 
             // 广播给所有订阅者，各订阅方自行按 universe 过滤
             emit receiveArtnet(result);
+        } else if (opCode == 0x9700) { // ---- OpTimeCode：时间码 ----
+            // ArtTimeCode 固定 19 字节；时间码与 universe 无关，全网语义
+            if (datagram.size() < 19) {
+                continue;
+            }
+            TimeCodeFrame frame;
+            // 线上字段顺序为 Frames/Seconds/Minutes/Hours/Type（byte14 起），
+            // 注意与 MTC Full-Frame 的 hh/mm/ss/ff 顺序相反
+            frame.frames  = static_cast<quint8>(header[14]) & 0x3F; // 0-29（按模式），钳到 6 位
+            frame.seconds = static_cast<quint8>(header[15]) & 0x3F;
+            frame.minutes = static_cast<quint8>(header[16]) & 0x3F;
+            frame.hours   = static_cast<quint8>(header[17]) & 0x1F; // 0-23
+            const auto type = timecode_type_from_artnet(static_cast<quint8>(header[18]));
+            if (!type.has_value()) {
+                continue;
+            }
+            frame.type = *type;
+
+            emit receiveTimeCode(frame, sender.toString());
         } else if (opCode == 0x2000) { // ---- OpPoll：设备发现询问 ----
             // 构建 ArtPollReply 并单播回询问方（使用其实际来源端口）
             const QByteArray reply = buildReply(sender);
@@ -375,6 +397,86 @@ QByteArray ArtnetService::createArtnetPacket(const ArtnetFrame& frame)
     // DMX 数据
     QByteArray dmxData = frame.getFormattedDmxData();
     packet.replace(18, 512, dmxData);
+
+    return packet;
+}
+
+/**
+ * @brief 发送一个 ArtTimeCode 包（可能从任意线程调用）
+ *
+ * socket 归属工作线程：同线程直调，跨线程以 lambda 排队到工作线程执行，
+ * 避免在调用线程直接触碰 QUdpSocket。
+ */
+void ArtnetService::sendTimeCode(const TimeCodeFrame& frame, const QString& host, quint16 port)
+{
+    if (host.trimmed().isEmpty()) {
+        qWarning() << "ArtnetService::sendTimeCode: 目标地址为空，忽略";
+        return;
+    }
+    if (QThread::currentThread() == mThread) {
+        sendTimeCodeInternal(frame, host, port);
+    } else {
+        QMetaObject::invokeMethod(this, [this, frame, host, port]() {
+            sendTimeCodeInternal(frame, host, port);
+        }, Qt::QueuedConnection);
+    }
+}
+
+/**
+ * @brief 实际发送 ArtTimeCode 包（工作线程内调用）
+ */
+void ArtnetService::sendTimeCodeInternal(const TimeCodeFrame& frame, const QString& host, quint16 port)
+{
+    if (!mSocket) {
+        qWarning() << "ArtnetService: ArtTimeCode 发送失败，套接字未初始化";
+        return;
+    }
+
+    const QByteArray packet = createTimeCodePacket(frame);
+    QHostAddress targetAddress(host);
+    if (targetAddress.isNull()) {
+        qWarning() << "ArtnetService: ArtTimeCode 目标地址无效：" << host;
+        return;
+    }
+
+    const qint64 bytesWritten = mSocket->writeDatagram(packet, targetAddress, port);
+    if (bytesWritten == -1) {
+        qWarning() << "Failed to send ArtTimeCode packet:" << mSocket->errorString();
+        return;
+    }
+
+    emit timeCodeSent(frame, bytesWritten);
+}
+
+/**
+ * @brief 创建 ArtTimeCode 数据包（19 字节，OpTimeCode 0x9700）
+ *
+ * 包结构见头文件 createTimeCodePacket 注释；关键点：
+ *  - OpCode 小端序（byte8=0x00, byte9=0x97）
+ *  - 线上字段顺序 Frames/Seconds/Minutes/Hours/Type（与 MTC Full-Frame 相反）
+ */
+QByteArray ArtnetService::createTimeCodePacket(const TimeCodeFrame& frame)
+{
+    QByteArray packet(19, 0x00);
+
+    // Art-Net 标识符 "Art-Net\0"
+    packet[0] = 'A'; packet[1] = 'r'; packet[2] = 't'; packet[3] = '-';
+    packet[4] = 'N'; packet[5] = 'e'; packet[6] = 't'; packet[7] = 0x00;
+
+    // 操作码 OpTimeCode (0x9700) - 小端序
+    qToLittleEndian<quint16>(0x9700, reinterpret_cast<uchar*>(packet.data() + 8));
+
+    // 协议版本 (0x000E) - 大端序
+    qToBigEndian<quint16>(0x000E, reinterpret_cast<uchar*>(packet.data() + 10));
+
+    // [12] Filler1、[13] Filler2/StreamId 已由 QByteArray 零初始化
+    // [14-17] Frames/Seconds/Minutes/Hours（按各自有效位钳制）
+    packet[14] = static_cast<char>(frame.frames & 0x3F);
+    packet[15] = static_cast<char>(frame.seconds & 0x3F);
+    packet[16] = static_cast<char>(frame.minutes & 0x3F);
+    packet[17] = static_cast<char>(frame.hours & 0x1F);
+    // [18] 帧率类型
+    packet[18] = static_cast<char>(timecode_type_to_artnet(frame.type) & 0x03);
 
     return packet;
 }

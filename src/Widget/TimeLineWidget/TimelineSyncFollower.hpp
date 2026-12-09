@@ -8,11 +8,26 @@
 //
 //  跟随范式（本地时钟驯服）：走带节奏以本地钟为权威，外部时间码只是
 //  参考源——偏差修正按幅度分级，小偏差不传导为画面动作：
-//    * 无源/失联（SyncState.active=false，LTC watchdog 落）：播放沿→暂停；
-//    * 播放沿 false→true：playFrom(外部位置) 单命令原子起播（seekTo+play
-//      两段式在端上有「旧暂停点先跑几帧→SEEK 落地跳回」瞬态窗，已废弃）；
+//    * 无源（拔线，快照已不可得）：跟随中→即时暂停，定格在停机时刻的
+//      当前位置，不 seek 不跳回；本拍起脱离跟随（detached，本地完全自主）；
+//    * 失联（active=false 或 version 心跳静默）：即时暂停+拉齐至源外推
+//      位置+1 采样窗后冻结（A' 方案 2026-12-09 owner 拍板，与五节点跟随
+//      器同范式：只进不退零回跳，停机读数全链收敛同一值；检测窗内多走
+//      量 ≤kSyncFailDetectMs=200ms 为协议声明误差，恢复播放沿重锚到
+//      同口径锚（源+1采样窗=定格点，恢复零跳变）；
+//    * 播放沿 false→true：playFrom(源+1采样窗钳界) 单命令原子起播——
+//      起播锚与失联/暂停沿拉齐锚同口径（定格点即起播点，恢复零跳变，
+//      从机读数恒=源+1采样窗固定相位；seekTo+play 两段式在端上有
+//      「旧暂停点先跑几帧→SEEK 落地跳回」瞬态窗，已废弃）；
+//    * 暂停沿 true→false：pause+拉齐至源定格位置+1 采样窗（A' 方案——
+//      旧「定格本地」的跳回顾虑已被 +1 采样窗设计解除：跟随死区保证本地
+//      驻留 ≤源+1 帧，拉齐方向恒只进不退）；
+//    * 源位置跳变沿（播放中相邻 write 位置差 >0.25s）：源端重锚定
+//      （快速重启/级联纠偏），立即 playFrom 重锚不等 chase 三闸
+//      （2026-12-08「重启先跑一段再跳回」修复）；
 //    * 播放中偏差修正（动作带 + 确认拍 + 静默期三闸，见常量注释）；
-//    * 暂停态：位置跟随（外部拖动/定位对齐，同确认+静默机制）。
+//    * 暂停态：本地暂停时位置对齐（外部拖动/定位）；本地播放（用户空格
+//      接管）时不拽——定格快照不是走带指令（2026-12-08 拽回 bug 修复）。
 //
 //  自环安全性：SYNC 出口（时间轴自身状态）误接回入口时，跟随对象=时间轴
 //  自己——位置/播放态恒等，沿不翻转、偏差不超阈，永不触发动作。
@@ -23,6 +38,8 @@
 
 #include <QObject>
 #include <QTimer>
+
+#include "../../Common/DataTypes/SyncData.h"   // 协议常量（失联检测预算单一来源）
 
 namespace ms {
 
@@ -51,8 +68,16 @@ private:
     QTimer*  timer_            = nullptr;
     bool     had_source_       = false;  ///< 上一拍是否见活跃源（沿检测）
     bool     last_playing_     = false;  ///< 上一拍外部播放态（沿检测）
+    quint64  last_version_     = 0;      ///< 上一拍快照版本（心跳检测）
+    qint64   last_version_ms_  = 0;      ///< 版本最近变化时刻（心跳基准）
     qint64   last_seek_ms_     = 0;      ///< 上次 chase seek 时刻（静默期基准）
     int      over_streak_      = 0;      ///< 偏差连续超阈拍数（确认防毛刺）
+    /// 【2026-12-08 源位置跳变沿】上拍源发布位置基准（重锚沿判据）：
+    /// 停止/起播沿靠 playing 位翻转，但「停止→快速重启」若 false 态未被
+    /// 轮询观察到（两沿同落 33ms 拍间）或停止+重启落在心跳失联窗内，
+    /// playing 位恒 true = 无沿——只能靠位置跳变沿识别重锚。
+    bool     has_src_position_      = false;  ///< 已有源位置基准（断源/暂停沿复位）
+    double   last_src_position_sec_ = 0.0;    ///< 上拍源发布位置（跳变判据基准）
 
     /// 【2026-12-08 范式修正】动作带分级（本地时钟驯服范式）：
     ///
@@ -74,6 +99,22 @@ private:
     /// 排空期（队列残留旧帧把 want 往旧位置拉的瞬态）被整段跳过，
     /// 根除「回跳几次后 seek 风暴 → 画面卡 + 音频断」。
     static constexpr qint64 kSeekQuietMs        = 500;
+    /// 【2026-12-08 心跳失联检测】快照 version 静默窗（ms）：引用协议常量
+    /// kSyncFailDetectMs(200) - kSyncSampleBudgetMs(40) = 160ms——失联
+    /// 检测延迟与协议头误差声明严格一致（单一来源）。源播放期每帧 write
+    /// （version 自增，33~40ms 一拍），静默超窗=源已停止/断流——跟随端
+    /// 不必等解码器侧 watchdog（LTC 500ms）落 active，即判失联即时定格。
+    /// 窗值 > 源帧间隔×3（25fps=40ms/帧），偶发单帧解不出不误判。
+    /// **注意**：失联检测存在物理下限——静默只能事后确认，无法瞬时；
+    /// 若需更快的停止响应，须由源端在停止时显式 write(playing=false)（沿即停）。
+    static constexpr qint64 kSourceSilenceMs =
+        NodeDataTypes::kSyncFailDetectMs - NodeDataTypes::kSyncSampleBudgetMs;
+    /// 【2026-12-08 源位置跳变沿阈值】源播放中相邻 write 的位置差超过此值
+    /// =源端重锚定（快速重启回 0/级联上级纠偏），立即 playFrom 原子重锚，
+    /// 不等 chase 三闸（200ms 带 + 2 确认拍 + 500ms 静默期合计 ~550ms 的
+    /// 「先跑一段再跳回」瞬态窗的根）。0.25s ≈ 正常切片步进（40ms）×6，
+    /// 正常推进与小纠偏不触发。
+    static constexpr double  kSourceJumpSec     = 0.25;
 };
 
 } // namespace ms

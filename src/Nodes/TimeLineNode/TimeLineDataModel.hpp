@@ -20,6 +20,7 @@
 #include "TimelineInterface.hpp"
 #include "Common/BaseClass/AbstractDelegateModel.h"
 #include "Common/DataTypes/SyncData.h"
+#include <QElapsedTimer>
 #include "Common/Devices/TimestampGenerator/TimestampGenerator.hpp"
 #include <cmath>
 using namespace NodeDataTypes;
@@ -148,6 +149,21 @@ public:
                 publishSyncState();   // 播放态变化即时发布（恢复/定格）
             });
 
+            // 手动暂停收敛（修复 sync 幽灵广播）：clock onPause 只发 pausePlay
+            // 不发 timecodePlayingChanged(false)，上面那个 connect 收不到暂停，
+            // m_playing 残留 true → sync 持续广播 playing=true。
+            // 幂等：syncFreezePause 路径先显式收敛，onPausePlay 内同步派发本 lambda
+            // 时 m_playing 已=false 短路，不会重复发布。
+            connect(model->getClock(), &TimeLineNodeClock::pausePlay, this, [this]() {
+                if (!m_playing) {
+                    return;
+                }
+                m_playing = false;
+                emit playingChanged(m_playing);
+                stateFeedBack("/stop", true);
+                publishSyncState();   // 定格快照广播（playing=false + 当前帧）→ 从机 StopEdge 停机定格
+            });
+
             connect(model->getClock(), &TimeLineNodeClock::loopingChanged, this, [this](bool isLooping) {
                 if (m_looping == isLooping) {
                     return;
@@ -268,7 +284,28 @@ public:
         // SYNC 输入：绑定从机跟随源（断开时清空，回到本地时钟）
         if (portIndex == 4) {
             auto sd = (data != nullptr) ? std::dynamic_pointer_cast<SyncData>(data) : nullptr;
+            auto* newSource = sd ? sd->getSharedState().get() : nullptr;
+            // 拔线=瞬时失联（协议 v2）：与 Lost 同门控——仅跟随态在播拉齐
+            // 停机（A' 拉齐源定格+1采样窗，2026-12-09 owner 拍板「断线定格
+            // 与停止一致」）；本地接管态（m_syncFollowing=false，源停后用户
+            // 手动走带中）拔线不打断——控制线对本地走带已无作用，拽停/拽位
+            // 均违背协议「本地接管态落回本地时钟」。**先停机后清源**顺序
+            // 保住快照窗口（拔线拍 m_syncSource 旧句柄尚在，拉齐可行）；
+            // 换线场景先停后随，StartEdge 自动重锚。
+            if (qEnvironmentVariableIsSet("MS_SYNC_FOLLOW_DBG")) {
+                std::fprintf(stderr,
+                             "[sync-in] port4 unbind: newSource=%s had=%d follow=%d play=%d -> %s\n",
+                             newSource ? "yes" : "null", m_syncSource ? 1 : 0,
+                             (int)m_syncFollowing, (int)m_playing,
+                             (!newSource && m_syncSource && m_playing && m_syncFollowing) ? "FREEZE" : "pass");
+                std::fflush(stderr);
+            }
+            if (!newSource && m_syncSource && m_playing && m_syncFollowing) {
+                syncFreezeAtSource();
+            }
             m_syncSource = sd ? sd->getSharedState() : nullptr;
+            m_syncFollowing = false;
+            m_syncGuard.reset();  // 重置跟随守卫，防旧源心跳基线把新源首拍误判为失联
             return;
         }
         if (data== nullptr){
@@ -368,11 +405,6 @@ private slots:
         }
     }
 
-    // void setTimeLineState(bool const &string)
-    // {
-    //     Q_EMIT dataUpdated(0);
-    // }
-
     /**
      * 函数级注释：主机发布——把时间线播放头写入共享同步状态
      * currentFrameChanged（tick/拖动/seek）与播放态变化时调用；
@@ -392,47 +424,149 @@ private slots:
                                m_playing);
     }
 
+    /**
+     * 函数级注释：sync 驱动停机（X 方案定格语义，2026-12-09 复测修复）
+     * 停止沿/失联/断线统一入口——**不走 onStopPlay**（其本地 stop 语义
+     * 归零回起点 TimeLineNodeClock::onStop 内 m_currentFrame=0，违背
+     * 「定格不跳转」，复测实锤「sync 停止后跳回 0 点」根因）；改用
+     * onPausePlay 冻结推进（播放头原地）。Internal 时钟下 pausePlay 信号
+     * 先经构造函数里的手动暂停收敛 lambda 收口 m_playing（单次发布，此处
+     * if(m_playing) 随即短路）；下方显式收敛是外部时钟源等 onPause 不发
+     * 信号场合的兜底——两处不可互删。
+     */
+    void syncFreezePause() {
+        if (!model) {
+            return;
+        }
+        model->onPausePlay();          // 定格：推进停、播放头原地（不归零）
+        if (m_playing) {
+            m_playing = false;
+            emit playingChanged(false);
+            stateFeedBack("/stop", true);
+            publishSyncState();        // 定格快照广播（playing=false + 定格帧）
+        }
+    }
+
+    /**
+     * 函数级注释：停止/失联定格语义（X 方案，2026-12-08 owner 拍板）
+     * 停止沿/失联时【定格在停机时刻的当前位置，不 seek 不跳回】——检测窗
+     * 内多走量 ≤kSyncFailDetectMs(200ms) 为协议声明误差；恢复播放沿由
+     * StartEdge 重锚到源位置（误差瞬间归零不累积）。多从机定格点一致性
+     * 由统一采样窗 + 网格相位对齐保证（SyncData.h syncGridNextDelayMs）。
+     */
+
 private slots:
     /**
-     * 函数级注释：从机跟随——轮询同步源并驱动时间线播放头
-     * - 源开始播放且本节点未播 → 自动起播；源停止且本节点在播 → 自动停止
-     * - 播放中：源期望位置换算为帧号，与本地播放头差 > 1 帧时 setCurrentFrame 纠偏
-     *   （本地 Internal tick 继续推进填充帧间空隙，外部驱动为主、本地 tick 为辅）
+     * 函数级注释：sync 停机沿统一定格入口（A' 方案 2026-12-09 owner 拍板）
+     * 先拉齐到「源定格位置+1 采样窗」再 syncFreezePause 冻结：跟随死区
+     * （差>1帧才拉）保证本地驻留 ≤源+1 帧，拉齐方向恒只进不退（零回跳）；
+     * 多从机定格点收敛同一值（互差 <5ms，兑现协议头一致性声明）。失联时
+     * expectedNowSec 按冻结快照外推≈源真实位置（勿直接用快照 positionSec=
+     * ≤160ms 旧值）。拉齐值过 maxFrames/0 钳制（源停在线尾定格末帧）。
+     * 仅跟随态拔线同走本函数（先停机后清源顺序保住快照读取窗口；断线
+     * 定格=停止 A' 拉齐）；本地接管态拔线不打断（与 Lost 门控同语义）。
+     */
+    void syncFreezeAtSource() {
+        if (m_syncSource && model && model->getClock()) {
+            auto* clock = model->getClock();
+            const double fps = clock->getFrameRate();
+            if (fps > 0.0) {
+                qint64 target = qint64(std::round(
+                    (m_syncSource->expectedNowSec()
+                     + double(kSyncSampleBudgetMs) / 1000.0) * fps));
+                const qint64 maxFrames = clock->getMaxFrames();
+                if (maxFrames > 0 && target > maxFrames) {
+                    target = maxFrames;
+                }
+                if (target < 0) {
+                    target = 0;
+                }
+                clock->setCurrentFrame(target);   // 停机沿一次性定位，不受 >1 帧死区约束
+            }
+        }
+        syncFreezePause();
+    }
+
+    /**
+     * 函数级注释：从机跟随——按 SyncData 协议语义 v2 轮询同步源并驱动时间线播放头
+     * 走 SyncFollowGuard 沿转译：
+     * - 失联（version 静默 >160ms / active=false）→ 跟随中立即 pause，
+     *   定格当前位置（不跳回；本地接管态不打断）；
+     * - 显式停止沿（playing true→false）→ 立即 pause，定格当前位置；
+     * - 播放沿（false→true / 失联恢复 / 首见连接即播放）→ 恢复即同步自动起播
+     *   （源位置已超出时间线时长且非循环时不起播，定格待命：回退沿基准每拍
+     *   重试，避免"起播→tick 到末尾停止→又起播"的闪烁循环）；
+     * - 稳态：接管象限——源态与本地态不一致 = 本地用户意志优先（不拽不拖）；
+     *   播放跟随中按源期望位置纠偏（差 > 1 帧时 setCurrentFrame，本地 Internal
+     *   tick 继续推进填充帧间空隙，外部驱动为主、本地 tick 为辅）。
      */
     void onSyncWatchTick() {
+        // 网格相位校正（先于采样处理）：把下次触发对齐到墙钟 40ms 公共
+        // 网格——多从机同拍发现停止/失联，定格点互差 <5ms（协议头误差预算）
+        m_syncWatcher->setInterval(static_cast<int>(syncGridNextDelayMs(
+            kSyncSampleBudgetMs, QDateTime::currentMSecsSinceEpoch())));
         if (!m_syncSource || !model || !model->getClock()) {
             return;
         }
+        if (!m_syncWatchClock.isValid()) {
+            m_syncWatchClock.start();
+        }
         const SyncState snap = m_syncSource->read();
-        if (!snap.active) {
+        auto* clock = model->getClock();
+        switch (m_syncGuard.feed(snap, m_syncWatchClock.elapsed())) {
+        case SyncFollowGuard::Event::Lost:
+            // 失联：仅跟随态停机（本地接管态=用户手动走带，不打断）；
+            // 拉齐到源定格位置+1采样窗再冻结（A' 方案，只进不退零回跳）
+            if (m_syncFollowing && m_playing) {
+                syncFreezeAtSource();
+            }
+            m_syncFollowing = false;
+            return;
+        case SyncFollowGuard::Event::StopEdge:
+            // 显式停止沿：拉齐到源定格位置+1采样窗再冻结（A' 方案）
+            syncFreezeAtSource();
+            m_syncFollowing = false;
+            return;
+        case SyncFollowGuard::Event::StartEdge: {
+            const double fps0 = clock->getFrameRate();
+            const qint64 maxFrames0 = clock->getMaxFrames();
+            if (!m_looping && maxFrames0 > 0 && fps0 > 0.0
+                    && m_syncSource->expectedNowSec() * fps0 >= double(maxFrames0)) {
+                // 源位置已超出时间线时长：不起播，定格在末尾待命（非跟随态）
+                m_syncGuard.rewindLastPlaying();
+                m_syncFollowing = false;
+                return;
+            }
+            // 起播无 seek：A' 定格点（源定格+1采样窗）即起播点，恢复零跳变；
+            // 稳态纠偏目标=源+1采样窗（同口径），本地接管拖动后的重锚由
+            // 稳态 chase（差>1 帧硬拉）完成
+            m_syncFollowing = true;   // 源播放沿=无条件重新接管
+            setPlaying(true);
             return;
         }
-        auto* clock = model->getClock();
-        // 播放态联动：源位置已超出时间线时长（非循环）时不起播，定格在末尾待命，
-        // 避免"起播→tick 到末尾停止→又起播"的闪烁循环；源位置回拉后自动恢复跟随
-        if (snap.playing != m_playing) {
-            bool allowStart = true;
-            if (snap.playing) {
-                const qint64 maxFrames = clock->getMaxFrames();
-                const double fps0 = clock->getFrameRate();
-                if (!m_looping && maxFrames > 0 && fps0 > 0.0
-                        && m_syncSource->expectedNowSec() * fps0 >= double(maxFrames)) {
-                    allowStart = false;
-                }
-            }
-            if (allowStart) {
-                setPlaying(snap.playing);
-            }
+        case SyncFollowGuard::Event::None:
+        default:
+            break;
         }
-        // 位置跟随（仅源在播时）
-        if (!snap.playing) {
+        // 稳态接管象限：源态与本地态不一致 = 本地用户意志优先（不拽不拖）；
+        // 从机重新播放后由下方纠偏 chase 拉平暂停期累计偏差（源是主）
+        if (snap.playing != m_playing) {
+            return;
+        }
+        // 位置跟随（仅源在播 + 从机在跟：用户暂停点不被外部源拖走）
+        if (!snap.playing || !m_playing) {
             return;
         }
         const double fps = clock->getFrameRate();
         if (fps <= 0.0) {
             return;
         }
-        qint64 targetFrame = qint64(std::round(m_syncSource->expectedNowSec() * fps));
+        // 纠偏目标=源外推+1采样窗（与停机拉齐/起播重锚同口径）：从机读数
+        // 恒=源+1采样窗固定相位、播放全程零跳变。裸 expected 目标会把起播
+        // 后的 +40ms 相位拉回（30fps 下 40ms≈1.2 帧>1 帧死区，恢复即跳回）
+        qint64 targetFrame = qint64(std::round(
+            (m_syncSource->expectedNowSec()
+             + double(kSyncSampleBudgetMs) / 1000.0) * fps));
         const qint64 maxFrames = clock->getMaxFrames();
         if (maxFrames > 0) {
             if (targetFrame > maxFrames) {
@@ -446,36 +580,6 @@ private slots:
             clock->setCurrentFrame(targetFrame);
         }
     }
-    
-    // void onClockPlayingChanged(bool playing) {
-    //     if (m_isPlaying != playing) {
-    //         m_isPlaying = playing;
-    //         emit isPlayingChanged(m_isPlaying);
-
-    //         if (widget && widget->timeline && widget->timeline->toolbar) {
-    //             if (auto* tb = dynamic_cast<TimeLineNodeToolBar*>(widget->timeline->toolbar)) {
-    //                 tb->setPlaybackState(m_isPlaying);
-    //             }
-    //         }
-
-    //         if (widget && widget->startButton) {
-    //             QSignalBlocker blocker(widget->startButton);
-    //             widget->startButton->setChecked(m_isPlaying);
-    //         }
-    //     }
-    // }
-
-    /**
-     * 函数级注释：时钟当前帧变化回调
-     * - 像播放状态一样，通过工具栏向总线发布当前帧
-    //  */
-    // void onClockCurrentFrameChanged(int frame) {
-    //     if (widget && widget->timeline && widget->timeline->toolbar) {
-    //         if (auto* tb = dynamic_cast<TimeLineNodeToolBar*>(widget->timeline->toolbar)) {
-    //             tb->publishCurrentFrame(frame);
-    //         }
-    //     }
-    // }
 
 private:
     TimeLineNodeModel* model;
@@ -488,6 +592,9 @@ private:
     std::shared_ptr<SyncSharedState> m_syncPublisher;  ///< 主机：发布时间线播放头
     std::shared_ptr<SyncSharedState> m_syncSource;     ///< 从机：外部同步源句柄
     QTimer* m_syncWatcher = nullptr;                   ///< 源轮询（启停联动 + 位置跟随）
+    SyncFollowGuard m_syncGuard;                       ///< 协议语义 v2 沿转译/失联守卫（仅 watcher 线程访问）
+    QElapsedTimer m_syncWatchClock;                    ///< 心跳静默计时基线（单调毫秒）
+    bool m_syncFollowing = false;                      ///< 源跟随态（watcher 沿权威翻转）：true=位置口径来自源；false=本地接管自主
     // unordered_map<unsigned int, QVariant> in_dictionary;
     // unordered_map<unsigned int, QVariant> out_dictionary;
     // QString value;

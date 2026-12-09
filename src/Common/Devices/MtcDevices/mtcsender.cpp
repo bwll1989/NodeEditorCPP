@@ -124,8 +124,10 @@ void MtcSender::setSyncSource(std::shared_ptr<NodeDataTypes::SyncSharedState> sr
 {
     const bool hadSource = (_syncSource != nullptr);
     _syncSource = std::move(src);
-    // 状态切换：清 hold 标记，让下一轮 followSync 重新对齐
+    // 状态切换：清 hold 标记与心跳基线，让下一轮 followSync 重新对齐
+    // （重置守卫防旧源 version 基线把新源首拍误判为失联）
     _syncHold = false;
+    _syncGuard.reset();
 
     // 源被移除（SYNC 连接断开）：立即定格并停发，避免按旧时钟"幽灵自跑"
     if (!_syncSource && hadSource) {
@@ -258,8 +260,15 @@ void MtcSender::tick()
 
 void MtcSender::followSync()
 {
+    if (!_syncWatchClock.isValid()) {
+        _syncWatchClock.start();
+    }
     const NodeDataTypes::SyncState snap = _syncSource->read();
-    const bool active = snap.active && snap.playing;
+    // SyncData 协议语义 v1：源存活 && 播放中 && 心跳未失联——
+    // 失联（version 静默 >150ms / active=false）与源暂停同走定格路径：
+    // 时间码对齐到源最后定格位置并停发 QF，不跟冻结快照幽灵外推
+    const bool active = snap.active && snap.playing
+                        && !_syncGuard.lost(snap, _syncWatchClock.elapsed());
 
     if (!active) {
         if (!_syncHold) {

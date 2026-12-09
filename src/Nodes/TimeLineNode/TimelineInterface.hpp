@@ -29,7 +29,9 @@ namespace Nodes
 
             this->setLayout(mainlayout);
             this->layout()->setContentsMargins(0,0,0,0);
-            startButton = new QPushButton(QCoreApplication::translate("Nodes::TimelineInterface", "启动"), this);
+            startButton = new QPushButton(QCoreApplication::translate("Nodes::TimelineInterface", "播放"), this);
+            stopButton = new QPushButton(QCoreApplication::translate("Nodes::TimelineInterface", "停止"), this);
+            stopButton->setToolTip(QCoreApplication::translate("Nodes::TimelineInterface", "停止并归零回起点"));
             statusLabel = new QTimeEdit(this);
             statusLabel->setDisplayFormat("hh:mm:ss:zzz");
             statusLabel->setAlignment(Qt::AlignCenter);
@@ -42,7 +44,11 @@ namespace Nodes
             statusLabel->setFont(font);
 
             mainlayout->addWidget(statusLabel,0,0,1,3);
-            mainlayout->addWidget(startButton,1,0,1,3);
+            // 走带三分（回归走带惯例，编辑器工具条已有同款）：播放/暂停 toggle（原位定格）
+            // + 独立停止（归零回 0 点）。sync 驱动的停止沿定格走 syncFreezePause（不归零），
+            // 与此处本地主动停止（归零）语义分立互不干扰。
+            mainlayout->addWidget(startButton,1,0,1,2);
+            mainlayout->addWidget(stopButton,1,2,1,1);
             startButton->setCheckable(true);
 
             editButton = new QPushButton(QCoreApplication::translate("Nodes::TimelineInterface", "显示编辑器"), this);
@@ -52,10 +58,15 @@ namespace Nodes
 
             connect(editButton, &QPushButton::clicked, this, &TimelineInterface::toggleEditorMode);
             connect(startButton, &QPushButton::toggled, this, &TimelineInterface::onStartToggled);
+            connect(stopButton, &QPushButton::clicked, this, &TimelineInterface::onStopClicked);
 
             if (timeline && timeline->model && timeline->model->getClock()) {
                 connect(timeline->model->getClock(), &TimeLineNodeClock::timecodePlayingChanged,
                         this, &TimelineInterface::onPlaybackStateChanged);
+                // clock onPause 只发 pausePlay 不发 timecodePlayingChanged(false)（源码注释掉），
+                // 暂停态按钮回显必须单独监听 pausePlay
+                connect(timeline->model->getClock(), &TimeLineNodeClock::pausePlay,
+                        this, &TimelineInterface::onPaused);
                 connect(timeline->model->getClock(), &TimeLineNodeClock::timecodeFinished,
                         this, &TimelineInterface::onPlaybackFinished);
                 connect(timeline->model->getClock(), &TimeLineNodeClock::timecodeChanged,
@@ -109,8 +120,21 @@ namespace Nodes
             if (checked) {
                 timeline->model->onStartPlay();
             } else {
-                timeline->model->onStopPlay();
+                timeline->model->onPausePlay();   // 播放/暂停 toggle：原位定格；归零移交停止按钮
             }
+        }
+
+        void onStopClicked() {
+            if (!timeline || !timeline->model) {
+                return;
+            }
+            timeline->model->onStopPlay();        // 本地主动停止：推进停+归零回 0 点
+        }
+
+        void onPaused() {
+            QSignalBlocker blocker(startButton);
+            startButton->setChecked(false);
+            startButton->setText(QCoreApplication::translate("Nodes::TimelineInterface", "播放"));
         }
 
         void onTimeUpdated(const TimeCodeFrame& timecode) {
@@ -126,13 +150,13 @@ namespace Nodes
         void onPlaybackStateChanged(bool isPlaying) {
             QSignalBlocker blocker(startButton);
             startButton->setChecked(isPlaying);
-            startButton->setText(isPlaying ? QCoreApplication::translate("Nodes::TimelineInterface", "停止") : QCoreApplication::translate("Nodes::TimelineInterface", "启动"));
+            startButton->setText(isPlaying ? QCoreApplication::translate("Nodes::TimelineInterface", "暂停") : QCoreApplication::translate("Nodes::TimelineInterface", "播放"));
         }
 
         void onPlaybackFinished() {
             QSignalBlocker blocker(startButton);
             startButton->setChecked(false);
-            startButton->setText(QCoreApplication::translate("Nodes::TimelineInterface", "启动"));
+            startButton->setText(QCoreApplication::translate("Nodes::TimelineInterface", "播放"));
             statusLabel->setTime(QTime(0, 0, 0, 0));
         }
 
@@ -151,7 +175,7 @@ namespace Nodes
         QPushButton *editButton; // 编辑按钮
         TimelineNodeWidget  *timeline;
         QPushButton *startButton;
-        // QPushButton *stopButton;
+        QPushButton *stopButton;   // 独立停止键：归零回 0 点（本地主动停止；与 sync 停止沿定格分立）
         QTimeEdit *statusLabel;
     };
 }

@@ -81,6 +81,15 @@ public Q_SLOTS:
     /// 当前播放头（μs）：会话播放优先（对齐时钟），预览状态机退路；
     /// 都不在播返回 -1——与 scheduler_ 时钟 lambda 同源口径
     std::int64_t currentPlayheadUs() const;
+    /// 时间轴总长（μs，TimelineLengthRole=最后片段末端；≤0=空时间轴不设限）
+    /// ——SyncFollower A' 拉齐锚钳界用（源线长于本地线时定格本地线尾），
+    /// 与 tick 到头检查同源口径
+    std::int64_t timelineLengthUs() const;
+    /// 【2026-12-08 本地接管判据】本地会话是否处于播放态——follower 用于
+    /// 区分「跟随驱动」与「用户主动播放」：外部源暂停定格期间用户按空格
+    /// 起播=本地接管走带，follower 不得用定格 want 强拽（拽回=空格起播
+    /// 「跑三帧再跳回」实锤根因）；源恢复播放沿自然重新接管。
+    bool isPlaying() const;
 
 private:
     /// 播放（工具栏点击与外部 /play 命令同源）：会话广播 + 本地预览 + tick 启动

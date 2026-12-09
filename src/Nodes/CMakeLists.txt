@@ -80,6 +80,8 @@ set(ALL_NODES
     LTCGeneratorNode                            #LTC时间码生成节点
     MTCGeneratorNode                            #MTC时间码生成节点
     MTCDecoderNode                              #MTC时间码解码节点
+    ArtnetTimeCodeDecoderNode                   #Art-Net时间码解码节点
+    ArtnetTimeCodeGeneratorNode                 #Art-Net时间码生成节点
     AudioMatrixNode                             #音频矩阵节点
     AudioAnalysisNode                           #音频分析节点
     DAWController                          #DAW控制器节点

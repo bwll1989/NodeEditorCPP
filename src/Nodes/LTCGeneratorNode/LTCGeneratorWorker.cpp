@@ -258,8 +258,10 @@ namespace Nodes
     {
         QMutexLocker locker(&_mutex);
         _syncSource = std::move(src);
-        // 状态切换：清 hold 标记，让下一轮 followSync 重新对齐
+        // 状态切换：清 hold 标记与心跳基线，让下一轮 followSync 重新对齐
+        // （重置守卫防旧源 version 基线把新源首拍误判为失联）
         _syncHold = false;
+        _syncGuard.reset();
     }
 
     void LTCGeneratorWorker::setSyncOffsetSec(double sec)
@@ -300,7 +302,9 @@ namespace Nodes
 
     /**
      * @brief SYNC→LTC 跟随：读源快照，帧差超死区（1帧）时重置编码器时间码
-     * 源暂停/失效时切静音定格；恢复后自动重新对齐。仅生成线程调用（持锁）。
+     * SyncData 协议语义 v1：源存活 && 播放中 && 心跳未失联才跟随——失联
+     * （version 静默 >150ms / active=false）与源暂停同走定格路径（时间码
+     * 对齐源位置+清缓冲+静音），不跟冻结快照幽灵外推。仅生成线程调用（持锁）。
      */
     void LTCGeneratorWorker::followSyncLocked()
     {
@@ -310,8 +314,12 @@ namespace Nodes
             return;
         }
 
+        if (!_syncWatchClock.isValid()) {
+            _syncWatchClock.start();
+        }
         const NodeDataTypes::SyncState snap = src->read();
-        const bool active = snap.active && snap.playing;
+        const bool active = snap.active && snap.playing
+                            && !_syncGuard.lost(snap, _syncWatchClock.elapsed());
 
         if (!active) {
             if (!_syncHold) {

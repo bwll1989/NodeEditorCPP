@@ -21,6 +21,7 @@
 #include "ArtnetFrame.h"
 #include "ArtnetStateTable.h"
 #include "Common/AppConfig/ConfigManager.h"
+#include "Common/AppConfig/TimeCodeDefines.h"
 
 #if defined(ARTNETSERVICE_LIBRARY)
 #define ARTNETSERVICE_EXPORT Q_DECL_EXPORT
@@ -126,6 +127,19 @@ public:
      */
     void unsubscribeInput(QObject* context);
 
+    // ======================== 时间码侧（ArtTimeCode / OpTimeCode 0x9700） ========================
+
+    /**
+     * @brief 发送一个 ArtTimeCode 包（线程安全，实际发包排队到工作线程）
+     *
+     * 与 ArtDmx 的"状态表 + 50Hz 心跳重发"不同，时间码是事件流：每包携带完整时间码，
+     * 由调用方（时间码生成节点）按帧率节拍驱动发送节奏，本服务只负责构包与 UDP 发送。
+     * @param frame 时间码帧（hours/minutes/seconds/frames/type）
+     * @param host  目标地址（广播或单播）
+     * @param port  目标端口，默认 6454
+     */
+    void sendTimeCode(const TimeCodeFrame& frame, const QString& host, quint16 port = AppConstants::ARTNET_PORT);
+
 public slots:
     /**
      * @brief 兼容接口：旧式入队（语义已改为状态覆盖，匿名写入者）
@@ -160,6 +174,22 @@ signals:
      * @param data 包含 universe/sequence/physical/host/hex/default 字段
      */
     void receiveArtnet(QVariantMap& data);
+
+    /**
+     * @brief 收到 ArtTimeCode 时间码包（OpTimeCode 0x9700）
+     *
+     * 时间码与 universe 无关，全网广播语义；每个有效包都从这里广播。
+     * @param frame      解析出的时间码帧
+     * @param senderHost 发送方 IP
+     */
+    void receiveTimeCode(TimeCodeFrame frame, QString senderHost);
+
+    /**
+     * @brief ArtTimeCode 发送成功信号
+     * @param frame 已发送的时间码帧
+     * @param bytesWritten 实际发送的字节数
+     */
+    void timeCodeSent(TimeCodeFrame frame, qint64 bytesWritten);
 
 private slots:
     /**
@@ -224,6 +254,33 @@ private:
      * @return QByteArray 构建的 Art-Net 数据包
      */
     QByteArray createArtnetPacket(const ArtnetFrame& frame);
+
+    /**
+     * @brief 创建 ArtTimeCode 数据包（19 字节，OpTimeCode 0x9700）
+     *
+     * 包结构（Art-Net 4 规范）：
+     *   [0-7]   "Art-Net\0" 标识符
+     *   [8-9]   OpCode = OpTimeCode(0x9700)，小端序
+     *   [10-11] 协议版本 14，大端序
+     *   [12]    Filler1 = 0
+     *   [13]    Filler2 / StreamId = 0（主时钟流）
+     *   [14]    Frames 0-29 —— 注意线上字段顺序为 ff/ss/mm/hh/type
+     *   [15]    Seconds 0-59
+     *   [16]    Minutes 0-59
+     *   [17]    Hours 0-23
+     *   [18]    Type：0=Film(24) 1=EBU(25) 2=DF(29.97) 3=SMPTE(30)
+     * @param frame 时间码帧
+     * @return QByteArray 构建的时间码包
+     */
+    QByteArray createTimeCodePacket(const TimeCodeFrame& frame);
+
+    /**
+     * @brief 实际发送 ArtTimeCode 包的内部函数（仅工作线程调用）
+     * @param frame 时间码帧
+     * @param host  目标地址
+     * @param port  目标端口
+     */
+    void sendTimeCodeInternal(const TimeCodeFrame& frame, const QString& host, quint16 port);
 
     /**
      * @brief 实际发送数据包的内部函数

@@ -148,6 +148,12 @@ void TimeLineNodeView::initToolBar(BaseTimelineToolbar *toolbar)
     if (!timeline || !timeline->getClock())
         return;
     connect(timeline->getClock(), &TimeLineNodeClock::timecodePlayingChanged, bar, &TimeLineNodeToolBar::setPlaybackState);
+    // 暂停回显：clock onPause 只发 pausePlay 不发 timecodePlayingChanged(false)（源码注释），
+    // 不补这条则手动暂停后工具条图标卡在 pause 态——再点只会再发 pauseClicked，
+    // 无法从工具条恢复播放（与主界面 pausePlay 回显同源，2026-12-09 审计修复）
+    connect(timeline->getClock(), &TimeLineNodeClock::pausePlay, bar, [bar] {
+        bar->setPlaybackState(false);
+    });
     connect(timeline->getClock(), &TimeLineNodeClock::loopingChanged, bar, &TimeLineNodeToolBar::setLoopState);
     connect(bar, &TimeLineNodeToolBar::loopToggled, this, [timeline](bool loop) {
         timeline->onSetLoop(loop);

@@ -15,6 +15,8 @@ set(ArtnetService_sources
         ArtnetStateTable.h
         ArtnetFrame.h
         ArtnetFrame.cpp
+        ArtnetTimeCodeSender.h
+        ArtnetTimeCodeSender.cpp
         ../UdpSocket/UdpSocket.cpp
         ../UdpSocket/UdpSocket.h
 )
@@ -24,6 +26,7 @@ set(ArtnetService_sources
 add_library(ArtnetService SHARED ${ArtnetService_sources})
 
 # AppConfig：发送心跳读取全局合并策略（ConfigManager::getArtnetMergeMode）
-target_link_libraries(ArtnetService PRIVATE Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Gui Qt${QT_VERSION_MAJOR}::Network AppConfig)
+# DataTypes：ArtnetTimeCodeSender 的 SYNC 同步源（SyncSharedState）
+target_link_libraries(ArtnetService PRIVATE Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Gui Qt${QT_VERSION_MAJOR}::Network AppConfig DataTypes)
 
 target_compile_definitions(ArtnetService PRIVATE ARTNETSERVICE_LIBRARY)

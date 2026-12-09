@@ -182,6 +182,20 @@ std::int64_t TimelinePlaybackController::currentPlayheadUs() const {
     return -1;
 }
 
+std::int64_t TimelinePlaybackController::timelineLengthUs() const {
+    // 与 tick 到头检查同源口径（TimelineLengthRole=最后片段末端 μs）；
+    // 未挂适配器（headless）/空时间轴返回 ≤0 = 调用方不设限
+    if (!adapter_) return -1;
+    return adapter_->data(QModelIndex(),
+                          TimelineRoles::TimelineLengthRole).toLongLong();
+}
+
+bool TimelinePlaybackController::isPlaying() const {
+    // 本地接管判据：会话播放态单一真值（空格/follower playFrom 都置
+    // Playing；预览不独立驱动走带，播放态始终与会话一致）
+    return runtime_ && runtime_->playing();
+}
+
 // ---------------------------------------------------------------------------
 // 程序化播放控制（2026-11-23 headless 集成）：宿主自动起播/外部控制的
 // 正式入口，与工具栏点击、OSC /timeline/master/* 命令同源（handle* 直通，

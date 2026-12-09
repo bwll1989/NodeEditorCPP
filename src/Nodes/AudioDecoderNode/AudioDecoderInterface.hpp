@@ -28,7 +28,10 @@ namespace Nodes
 
             main_layout->addWidget(fileSelectComboBox, 0, 0, 2, 2);
 
-            main_layout->addWidget(playButton, 2, 0, 1, 2);
+            // 走带三分（2026-12-09 与 TimeLine 主界面一致）：播放/暂停 toggle + 独立停止（归零）
+            main_layout->addWidget(playButton, 2, 0, 1, 1);
+            stopButton->setToolTip(QCoreApplication::translate("Nodes::AudioDecoderInterface", "停止并归零回起点"));
+            main_layout->addWidget(stopButton, 2, 1, 1, 1);
 
            
 
@@ -56,6 +59,7 @@ namespace Nodes
         QGridLayout *main_layout;
         SelectorComboBox *fileSelectComboBox = new SelectorComboBox(MediaLibrary::Category::Audio, this);
         QPushButton *playButton = new QPushButton(QCoreApplication::translate("Nodes::AudioDecoderInterface", "播放"));
+        QPushButton *stopButton = new QPushButton(QCoreApplication::translate("Nodes::AudioDecoderInterface", "停止"));
 
         AudioWaveformWidget *waveformWidget = new AudioWaveformWidget(this); ///< 音频波形，同时承担进度条+时间显示
         FloatDragValueWidget *volumeSlider = new FloatDragValueWidget(this);

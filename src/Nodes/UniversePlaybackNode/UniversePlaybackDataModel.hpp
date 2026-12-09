@@ -11,6 +11,7 @@
 #include <QByteArray>
 #include <QJsonArray>
 #include <QTimer>
+#include <QElapsedTimer>
 #include <QMutex>
 #include <QMutexLocker>
 #include <QFileDialog>
@@ -182,6 +183,15 @@ private:
     void stopPlayback();
     /** @brief 定位到指定秒：seek 视频流 + flush 解码器 + 更新时间显示 */
     void seekToSec(double sec);
+    /**
+     * @brief sync 停机沿统一 A' 拉齐定格（2026-12-09 owner 拍板，与其他校准
+     * 型从机同范式）：先停机（拔线拍 m_syncSource 旧句柄尚在→stopPlayback
+     * 非从机回卷判断不触发，定格当前位）再拉齐到「源定格位置+1 采样窗」
+     * （seekToSec 自带 qBound 时长钳界）。多从机定格点收敛同一值；失联时
+     * expectedNowSec 按冻结快照外推≈源真实位置（勿用快照 positionSec 旧值）。
+     * 仅跟随态拔线同走本函数；本地接管态拔线不打断（与 Lost 门控同语义）。
+     */
+    void freezeAtSource();
     /** @brief 主机发布——把当前回放位置写入共享同步状态（需已持有 m_mutex） */
     void publishSyncState();
     bool readNextFrame();
@@ -220,6 +230,9 @@ private:
     std::shared_ptr<SyncSharedState> m_syncPublisher;  ///< 主机：发布本节点回放位置
     std::shared_ptr<SyncSharedState> m_syncSource;     ///< 从机：外部同步源句柄
     QTimer* m_syncWatcher = nullptr;                   ///< 源播放态轮询（启停联动）
+    SyncFollowGuard m_syncGuard;                       ///< 协议语义 v1 沿转译/失联守卫（仅 watcher 线程访问）
+    QElapsedTimer m_syncWatchClock;                    ///< 心跳静默计时基线（单调毫秒）
+    bool m_syncFollowing = false;                      ///< 源跟随态（watcher 沿权威翻转）：true=位置口径来自源；false=本地接管自主
     double m_syncDeadZoneSec = 0.04;                   ///< 从机纠偏死区（秒）
     
     // 动态Universe支持

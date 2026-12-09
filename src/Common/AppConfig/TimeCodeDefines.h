@@ -3,6 +3,7 @@
 
 #include <QMetaType>
 #include <QTime>
+#include <optional>
 /**
  * 时间码类型枚举类
  */
@@ -221,5 +222,43 @@ inline TimeCodeFrame qtime_to_timecode_frame(QTime time, TimeCodeType type) {
     int ms = time.msec();
     int frames = static_cast<int>((ms * fps) / 1000);
     return TimeCodeFrame{time.hour(), time.minute(), time.second(), frames, type};
+}
+
+/**
+ * 将 TimeCodeType 映射为 Art-Net ArtTimeCode 的帧率类型字节（0-3）
+ * 协议仅有 4 种类型：0=Film(24fps) 1=EBU(25fps) 2=DF(29.97fps) 3=SMPTE(30fps)；
+ * Film_DF(23.976)/HD(50) 无对应值，降级策略与 MtcSender::rateBits 一致（DF→标称、HD→25）
+ * @param type 时间码类型
+ * @return Art-Net 帧率类型字节
+ */
+inline int timecode_type_to_artnet(TimeCodeType type)
+{
+  switch(type)
+  {
+    case TimeCodeType::Film:    return 0;
+    case TimeCodeType::Film_DF: return 0;
+    case TimeCodeType::PAL:     return 1;
+    case TimeCodeType::HD:      return 1;
+    case TimeCodeType::NTSC_DF: return 2;
+    case TimeCodeType::NTSC:    return 3;
+    default:                    return 1;
+  }
+}
+
+/**
+ * 将 Art-Net ArtTimeCode 的帧率类型字节映射回 TimeCodeType
+ * @param typeByte 线上的 Type 字节（只取低 2 位）
+ * @return 对应的时间码类型；字节超出 0-3 时返回 std::nullopt（调用方应丢弃该包）
+ */
+inline std::optional<TimeCodeType> timecode_type_from_artnet(int typeByte)
+{
+  switch(typeByte & 0x03)
+  {
+    case 0: return TimeCodeType::Film;
+    case 1: return TimeCodeType::PAL;
+    case 2: return TimeCodeType::NTSC_DF;
+    case 3: return TimeCodeType::NTSC;
+    default: return std::nullopt;
+  }
 }
 #endif // TIMECODE_FRAME_H

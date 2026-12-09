@@ -35,12 +35,15 @@ namespace Nodes
         layout->setSpacing(4);
 
         auto* tools = new QHBoxLayout();
-        m_dialogPlayButton = new QPushButton(QCoreApplication::translate("Nodes::Curve2DDialog", "启动"), this);
+        m_dialogPlayButton = new QPushButton(QCoreApplication::translate("Nodes::Curve2DDialog", "播放"), this);
         m_dialogPlayButton->setCheckable(true);
         m_dialogPlayButton->setChecked(m_model->play());
         if (m_model->play()) {
-            m_dialogPlayButton->setText(QCoreApplication::translate("Nodes::Curve2DDialog", "停止"));
+            m_dialogPlayButton->setText(QCoreApplication::translate("Nodes::Curve2DDialog", "暂停"));
         }
+        // 走带三分（2026-12-09 与 TimeLine 主界面一致）：播放/暂停 toggle + 独立停止（归零）
+        auto* stopButton = new QPushButton(QCoreApplication::translate("Nodes::Curve2DDialog", "停止"), this);
+        stopButton->setToolTip(QCoreApplication::translate("Nodes::Curve2DDialog", "停止并归零回起点"));
         auto* addCurveButton = new QPushButton(QCoreApplication::translate("Nodes::Curve2DDialog", "+曲线"), this);
         addCurveButton->setToolTip(QCoreApplication::translate("Nodes::Curve2DDialog", "新增一条曲线（输出端口 +1）"));
         auto* removeCurveButton = new QPushButton(QCoreApplication::translate("Nodes::Curve2DDialog", "-曲线"), this);
@@ -63,6 +66,7 @@ namespace Nodes
         m_rateSpin->setSuffix(QStringLiteral(" Hz"));
         m_rateSpin->setValue(m_model->sampleRate());
         tools->addWidget(m_dialogPlayButton);
+        tools->addWidget(stopButton);
         tools->addWidget(addCurveButton);
         tools->addWidget(removeCurveButton);
         tools->addWidget(m_closedBox);
@@ -141,6 +145,7 @@ namespace Nodes
         connect(m_periodSpin, &FloatDragValueWidget::valueChanged,
                 m_model, &Curve2DDataModel::setPeriod);
         connect(m_dialogPlayButton, &QPushButton::toggled, m_model, &Curve2DDataModel::setPlay);
+        connect(stopButton, &QPushButton::clicked, m_model, &Curve2DDataModel::stopAndReset);
         connect(m_rateSpin, &IntDragValueWidget::valueChanged,
                 m_model, &Curve2DDataModel::setSampleRate);
 
@@ -157,11 +162,11 @@ namespace Nodes
         connect(m_x, &FloatDragValueWidget::valueChanged, m_model, editAxis);
         connect(m_y, &FloatDragValueWidget::valueChanged, m_model, editAxis);
 
-        // 模型播放态变化 → 工具行启动按钮（面板按钮的镜像，OSC/连线/同步源均经 playChanged）
+        // 模型播放态变化 → 工具行播放/暂停按钮（面板按钮的镜像，OSC/连线/同步源均经 playChanged）
         connect(m_model, &Curve2DDataModel::playChanged, this, [this](bool playing) {
             const QSignalBlocker blocker(m_dialogPlayButton);
             m_dialogPlayButton->setChecked(playing);
-            m_dialogPlayButton->setText(playing ? QCoreApplication::translate("Nodes::Curve2DDialog", "停止") : QCoreApplication::translate("Nodes::Curve2DDialog", "启动"));
+            m_dialogPlayButton->setText(playing ? QCoreApplication::translate("Nodes::Curve2DDialog", "暂停") : QCoreApplication::translate("Nodes::Curve2DDialog", "播放"));
         });
 
         syncCurves();
