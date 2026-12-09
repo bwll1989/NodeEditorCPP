@@ -238,9 +238,9 @@ private:
     std::shared_ptr<SyncSharedState> m_syncSource;     ///< 从机：外部同步源句柄
     QTimer* m_syncWatcher = nullptr;                   ///< 源播放态轮询（v3 兜底）
     quint64 m_syncEdgeListenerId = 0;                  ///< 【v3】沿事件订阅 id（0=未订阅）
-    SyncFollowGuard m_syncGuard;                       ///< 协议 v3 沿转译/失联守卫（仅 watcher 线程访问）
+    SyncFollowGuard m_syncGuard;                       ///< 协议 v3 沿转译/失联守卫（GUI 线程：QTimer 轮询与沿事件落地同线程，无并发）
     QElapsedTimer m_syncWatchClock;                    ///< 心跳静默计时基线（单调毫秒）
-    bool m_syncFollowing = false;                      ///< 源跟随态（watcher 沿权威翻转）：true=位置口径来自源；false=本地接管自主
+    bool m_syncFollowing = false;                      ///< 源跟随态（沿权威翻转）：true=位置口径来自源；false=本地接管自主
     double m_syncDeadZoneSec = 0.04;                   ///< 从机纠偏死区（秒）
     
     // 动态Universe支持
