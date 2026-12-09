@@ -32,8 +32,8 @@ namespace Nodes
      *
      * 提供DAW播放列表控制的用户界面，包括：
      * - 连接设置（IP地址，端口固定为2004）
-     * - 刷新播放列表按钮
-     * - 播放列表显示（每行图标按钮控制播放/停止）
+     * - 刷新播放列表 / 全部停止按钮
+     * - 播放列表显示（普通播放器=播放/停止图标按钮 + bgm 上一首/下一首；点播播放器=8 个数字按钮）
      * - 连接状态与消息状态显示
      */
     class DAWControllerInterface: public QGroupBox{
@@ -49,20 +49,14 @@ namespace Nodes
             mainLayout->setContentsMargins(8, 8, 8, 8);
             mainLayout->setSpacing(6);
 
-            const auto addRow = [mainLayout](const QString &labelText, QWidget *editor) {
-                auto *row = new QWidget();
-                auto *rowLayout = new QHBoxLayout(row);
-                rowLayout->setContentsMargins(0, 0, 0, 0);
-                rowLayout->setSpacing(8);
-                rowLayout->addWidget(new QLabel(labelText));
-                rowLayout->addWidget(editor, 1);
-                mainLayout->addWidget(row);
-            };
-
             hostEdit->setText(QStringLiteral("127.0.0.1"));
 
             refreshButton->setText(QCoreApplication::translate("Nodes::DAWControllerInterface", "刷新列表"));
-            refreshButton->setToolTip(QCoreApplication::translate("Nodes::DAWControllerInterface", "GET /players 获取当前播放列表"));
+            refreshButton->setToolTip(QCoreApplication::translate("Nodes::DAWControllerInterface", "GET /api/daily/playlist 获取当天播放列表"));
+
+            stopAllButton->setText(QCoreApplication::translate("Nodes::DAWControllerInterface", "全部停止"));
+            stopAllButton->setToolTip(QCoreApplication::translate("Nodes::DAWControllerInterface",
+                "POST /api/player/control {\"operate\":\"stop_all\"}\n停止当天全部播放器"));
 
             connectionStatusLabel->setFlat(true);
             connectionStatusLabel->setCheckable(true);
@@ -82,12 +76,19 @@ namespace Nodes
             hostRowLayout->addWidget(hostEdit, 1);
             mainLayout->addWidget(hostRow);
 
-            mainLayout->addWidget(refreshButton);
+            auto *btnRow = new QWidget();
+            auto *btnLayout = new QHBoxLayout(btnRow);
+            btnLayout->setContentsMargins(0, 0, 0, 0);
+            btnLayout->setSpacing(8);
+            btnLayout->addWidget(refreshButton, 1);
+            btnLayout->addWidget(stopAllButton, 1);
+            mainLayout->addWidget(btnRow);
 
             mainLayout->addWidget(connectionStatusLabel);
             mainLayout->addWidget(statusLabel);
 
-            mainLayout->addWidget(new QLabel(QCoreApplication::translate("Nodes::DAWControllerInterface", "播放器列表 (点击图标切换播放/停止):")));
+            mainLayout->addWidget(new QLabel(QCoreApplication::translate("Nodes::DAWControllerInterface",
+                "播放器列表 (每行一个控制通道, 点击图标播放/停止):")));
             playlistWidget->setMinimumHeight(160);
             playlistWidget->setSelectionMode(QAbstractItemView::SingleSelection);
             mainLayout->addWidget(playlistWidget, 1);
@@ -100,7 +101,7 @@ namespace Nodes
 
         /**
          * @brief 更新连接状态显示
-         * @param connected 连接状态
+         * @param connected 连接状态（HTTP 接口可达）
          */
         void updateConnectionStatus(bool connected) {
             connectionStatusLabel->setChecked(connected);
@@ -117,6 +118,7 @@ namespace Nodes
 
     public:
         QPushButton* refreshButton = new QPushButton();
+        QPushButton* stopAllButton = new QPushButton();
         QPushButton *connectionStatusLabel = new QPushButton(QCoreApplication::translate("Nodes::DAWControllerInterface", "断开"));
         QLabel *statusLabel = new QLabel();
         QListWidget *playlistWidget = new QListWidget();

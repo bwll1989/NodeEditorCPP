@@ -56,7 +56,6 @@ target_link_libraries(${Module_Name} PRIVATE
         StatusContainer
         BaseClass
         DataTypes
-        FTDAWController
         protobuf::libprotobuf
         absl::abseil_dll
         utf8_range::utf8_validity
