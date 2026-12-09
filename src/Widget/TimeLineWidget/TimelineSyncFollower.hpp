@@ -77,11 +77,9 @@ private:
     void handleSourceStopped(qint64 nowMs);
 
     /// Chase 裁决：连续确认拍数足够且过了静默期才 seek（阈值按走带态分级；
-    /// respectQuietMs=false 用于沿后收紧收敛窗——恢复沿 play() 无解码链
-    /// 重定位恢复窗需求，静默期不必等待）
+    /// 静默期只属于真 seek——沿路径 play()/pause() 不预设 last_seek_ms_）
     void chaseToIfConfirmed(std::int64_t wantUs, std::int64_t haveUs,
-                            qint64 nowMs, std::int64_t thresholdUs,
-                            bool respectQuietMs = true);
+                            qint64 nowMs, std::int64_t thresholdUs);
 
     TimelinePlaybackController* controller_ = nullptr;
     QTimer*  timer_            = nullptr;
@@ -104,9 +102,13 @@ private:
     /// δ（10-40ms）期间本地播放头继续走——停止沿定格点=源位+δ（单向超
     /// 前），恢复沿定格续播完整继承；200ms 动作带内 chase 永不纠 → 每次
     /// 启停单向累积（实测「Audio Bus 控主 timeline 恒超前」根因）。沿后
-    /// 置位，poll 以 kEdgeReconfirmThresholdUs 窄阈判定一次，收敛或确认
-    /// 回阈后撤销——残差不驻留，动作带手感（稳态 200ms 不拽）不变。
+    /// 置位，poll 以 kEdgeReconfirmThresholdUs 窄阈判定，**连续
+    /// kConfirmPolls 拍回阈内才撤销**（单拍波动撤销=首版失效根因：
+    /// 80-120ms 残差任一拍波动回 40 内即撤销、继续驻留），窗限
+    /// kEdgeReconfirmWindowMs 到期强制回归稳态带（真常量偏移场景豁免）。
     bool     edge_reconfirm_pending_ = false;
+    int      in_band_streak_         = 0;     ///< 收紧窗内连续回阈拍数（撤销防抖）
+    qint64   edge_reconfirm_deadline_ms_ = 0; ///< 收紧窗截止时刻（墙钟 ms）
 
     /// 【2026-12-08 范式修正】动作带分级（本地时钟驯服范式）：
     ///
@@ -126,6 +128,11 @@ private:
     /// 残差经确认拍后一次 seek 拉平——收敛完成后回归 kPlayChaseThresholdUs
     /// 稳态手感。只作用于沿后首窗，不改变 200ms 动作带的常量偏移豁免语义。
     static constexpr qint64 kEdgeReconfirmThresholdUs = 40'000;
+    /// 收紧窗时限（ms，自沿落地起算）：确认拍(2×40ms) + 兑现 seek 静默期
+    /// (500ms) + 回阈确认(2拍) ≈ 700ms 内可完成收敛；1.5s 足够并兜底
+    /// 「LTC 链路常量偏移」等设计内豁免场景——窗限到期强制回归稳态
+    /// 200ms 带，防窄阈判定把常量偏移反复 seek（恢复 12-08 豁免语义）。
+    static constexpr qint64 kEdgeReconfirmWindowMs    = 1500;
     /// 偏差确认拍数：连续 N 拍超阈才 seek——单拍毛刺（LTC 解码延迟抖动）
     /// 零动作；N×33ms ≈ 66ms 确认窗，真实跳位延迟可控
     static constexpr int     kConfirmPolls      = 2;

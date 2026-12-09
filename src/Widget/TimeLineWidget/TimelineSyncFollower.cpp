@@ -70,25 +70,33 @@ void TimelineSyncFollower::handleSourceStarted(bool firstSeen,
     // 沿事件落地延迟 δ 期间本地播放头继续走/起播锚定链取值时差，残差
     // 单向偏离源位——200ms 动作带会把它当「常量偏移」永久豁免，逐次
     // 启停累积（实测 Audio Bus 控主 timeline 恒超前根因）。沿后 poll
-    // 以 40ms 窄阈判定一次，收敛后撤销。
-    edge_reconfirm_pending_ = true;
+    // 以 40ms 窄阈判定，连续确认拍回阈内才撤销（防单拍波动提前撤销——
+    // 80/120ms 驻留实证根因），窗限 kEdgeReconfirmWindowMs 兜底。
+    edge_reconfirm_pending_  = true;
+    edge_reconfirm_deadline_ms_ = nowMs + kEdgeReconfirmWindowMs;
+    in_band_streak_ = 0;
     if (firstSeen) {
         // 首见源即播放态：无本地定格锚可续，裸源锚对齐起播（原语义）
         controller_->playFrom(static_cast<std::int64_t>(
             std::llround(sourcePosSec * 1e6)));
+        // playFrom=真 seek（全链重定位）：设恢复静默窗（解码链恢复窗）
+        last_seek_ms_ = nowMs;
     } else {
         // 恢复沿=定格点直接续播（方案3+v3 事件化）：暂停沿已定格本地
         // （暂停期拖动由稳态 chase 50ms 带跟到源位），play 不 seek=
         // 起播点即显示点，恢复零跳变；与源残差（沿落地延迟 δ 继承）
         // 由沿后收紧收敛窗拉平。与 TimeLine 节点本体「起播无 seek 定格
         // 续播」范式对齐。
+        // 【2026-12-09 静默语义修正】play() 非真 seek（无解码链重定位
+        // 恢复窗需求）：不再设 last_seek_ms_——否则沿后 500ms 静默把
+        // 收紧窗的判定全部拦掉，继承残差必然驻留（首版 80/120ms 实证）。
+        // 旧值只可能来自更早的真 seek，静默早已过。
         controller_->play();
     }
     // 位置跳变沿基准重置：起播锚即新基准（防下一拍把沿后正常推进
     // 误判成跳变）
     has_src_position_      = true;
     last_src_position_sec_ = sourcePosSec;
-    last_seek_ms_ = nowMs; // 沿动作自带恢复窗
 }
 
 void TimelineSyncFollower::handleSourceStopped(qint64 nowMs) {
@@ -103,7 +111,10 @@ void TimelineSyncFollower::handleSourceStopped(qint64 nowMs) {
     last_playing_     = false;
     has_src_position_ = false;
     edge_reconfirm_pending_ = false;   // 定格态无收敛对象，下次起播沿重开
-    last_seek_ms_     = nowMs; // 沿动作自带恢复窗
+    in_band_streak_   = 0;
+    // 不设 last_seek_ms_：pause 非真 seek，无解码链恢复窗需求——否则
+    // 快速 stop→start 会让恢复沿后的收紧判定被残留静默期拦截
+    // （2026-12-09 修正：静默期只属于真 seek）。
 }
 
 void TimelineSyncFollower::start(int intervalMs) {
@@ -131,20 +142,20 @@ void TimelineSyncFollower::stop() {
 void TimelineSyncFollower::chaseToIfConfirmed(std::int64_t wantUs,
                                               std::int64_t haveUs,
                                               qint64 nowMs,
-                                              std::int64_t thresholdUs,
-                                              bool respectQuietMs) {
+                                              std::int64_t thresholdUs) {
     const qint64 diff = std::llabs(wantUs - haveUs);
     if (diff <= thresholdUs) {
         over_streak_ = 0; // 回到阈值内：确认计数清零
         return;
     }
-    if (respectQuietMs && nowMs - last_seek_ms_ < kSeekQuietMs) {
+    if (nowMs - last_seek_ms_ < kSeekQuietMs) {
         // 静默期（seek 后解码链恢复窗）：期间偏差不可信（回退排空期
         // want 在新旧位置间摆动），超阈一律清零计数——静默期结束后从零
         // 重新确认，只有持续真实的偏差才纠正（防攒计数过静默期后立即
-        // 兑现造成「又抖一下」）。沿后收紧收敛窗（respectQuietMs=false）
-        // 绕过：恢复沿 play() 无解码链重定位恢复窗需求，静默等待只会
-        // 让继承残差一直驻留。
+        // 兑现造成「又抖一下」）。【2026-12-09 静默语义收窄】静默期只
+        // 属于真 seek（chase 兑现/首见 playFrom/重锚 playFrom）——沿
+        // 路径的 play()/pause() 不再预设 last_seek_ms_，沿后收紧窗的
+        // 判定不被拦截。
         over_streak_ = 0;
         return;
     }
@@ -154,11 +165,10 @@ void TimelineSyncFollower::chaseToIfConfirmed(std::int64_t wantUs,
     if (qEnvironmentVariableIsSet("MS_SYNC_FOLLOW_DBG")) {
         std::fprintf(stderr,
                      "sync-follow: chase seek want=%.3fs have=%.3fs "
-                     "diff=%.1fms%s\n",
+                     "diff=%.1fms\n",
                      static_cast<double>(wantUs) / 1e6,
                      static_cast<double>(haveUs) / 1e6,
-                     static_cast<double>(diff) / 1e3,
-                     respectQuietMs ? "" : " [edge-reconfirm]");
+                     static_cast<double>(diff) / 1e3);
         std::fflush(stderr);
     }
     controller_->seekTo(wantUs);
@@ -297,28 +307,42 @@ void TimelineSyncFollower::poll() {
         }
         // 跳变重锚=裸 wantUs（2026-12-09 实测撤回 freezeUs 锚，与起播沿同口径）
         controller_->playFrom(wantUs);
-        last_seek_ms_ = nowMs; // 重锚动作自带恢复窗
+        last_seek_ms_ = nowMs; // 重锚动作=真 seek，自带恢复窗
         over_streak_  = 0;
         // 重锚锚定链同样带落地延迟残差：沿后收紧收敛窗一并覆盖
-        edge_reconfirm_pending_ = true;
+        edge_reconfirm_pending_  = true;
+        edge_reconfirm_deadline_ms_ = nowMs + kEdgeReconfirmWindowMs;
+        in_band_streak_ = 0;
         return;
     }
-    // ---- 偏差修正：沿后收紧收敛窗优先（2026-12-09）-----------------------
+    // ---- 偏差修正：沿后收紧收敛窗优先（2026-12-09，二版修正）-------------
     // 起播沿/重锚沿落地延迟 δ 的继承残差（单向 10-40ms/次，启停累积），
-    // 200ms 动作带会永久豁免——沿后首窗以 40ms 窄阈判定（绕过沿动作自带的
-    // 500ms 恢复静默：play()/playFrom 起播无解码链重定位恢复窗需求），
-    // 确认拍后一次 seek 拉平；残差回阈内即撤销收紧，回归稳态 200ms 手感。
-    // 收紧窗内兑现的 seek 自带 last_seek_ms_ 更新 → 后续拍自然进入静默期
-    // 保护，不会风暴。
+    // 200ms 动作带会永久豁免——沿后首窗以 40ms 窄阈判定，确认拍后一次
+    // seek 拉平；**连续 kConfirmPolls 拍回阈内才撤销**（首版单拍回阈即
+    // 撤销——读数波动让 80/120ms 残差任一拍落回 40 内即逃逸，实证驻留根因）；
+    // 窗限 kEdgeReconfirmWindowMs 到期强制回归稳态带（常量偏移豁免语义）。
+    // 静默期检查恢复生效（v2 沿路径不再预设 last_seek_ms_）：沿后窗内
+    // 判定不被拦截；窗内兑现的 seek 自设静默 → 天然防风暴。
     if (edge_reconfirm_pending_ && last_playing_) {
-        chaseToIfConfirmed(wantUs, haveUs, nowMs,
-                           kEdgeReconfirmThresholdUs, /*respectQuietMs=*/false);
-        // 收敛（回阈内）或已兑现 seek（streak 复零）→ 撤销收紧。
-        // 极端路径（seek 后仍偏 >200ms）：已回归稳态带，由稳态 chase 接管。
-        if (over_streak_ == 0) {
+        if (nowMs > edge_reconfirm_deadline_ms_) {
+            // 窗限到：残差交还稳态动作带（常量偏移豁免），不再收
             edge_reconfirm_pending_ = false;
+            in_band_streak_ = 0;
+        } else if (std::llabs(wantUs - haveUs) <= kEdgeReconfirmThresholdUs) {
+            over_streak_ = 0;
+            // 连续 2 拍回阈内才撤销：单拍波动（读数网格化/外推量化
+            // ±10-20ms）不足以证明残差收敛
+            if (++in_band_streak_ >= kConfirmPolls) {
+                edge_reconfirm_pending_ = false;
+                in_band_streak_ = 0;
+            }
+            return;
+        } else {
+            in_band_streak_ = 0;
+            chaseToIfConfirmed(wantUs, haveUs, nowMs,
+                               kEdgeReconfirmThresholdUs);
+            return;   // pending 保持：seek 兑现后由后续拍 in-band 确认撤销
         }
-        return;
     }
     chaseToIfConfirmed(wantUs, haveUs, nowMs,
                        last_playing_ ? kPlayChaseThresholdUs
