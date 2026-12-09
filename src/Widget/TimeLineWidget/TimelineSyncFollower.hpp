@@ -12,6 +12,8 @@
 //      Event 排队落地），轮询降级为兜底（沿基准共享自动去重）：
 //    * 播放沿 false→true：首见源 playFrom(裸源位) 对齐；恢复沿 play()
 //      定格点直接续播（零 seek 零跳变，与 TimeLine 节点本体范式对齐）；
+//      沿后收紧收敛窗（kEdgeReconfirmThresholdUs=40ms）：沿落地延迟 δ 的
+//      继承残差不驻留（确认后一次 seek 拉平），防启停单向累积（2026-12-09）；
 //    * 停止沿 true→false：原地 pause 零 seek——定格=本地最后渲染位置
 //      （v3：A' 拉齐锚退役，跨端定格互差=各端跟随残差 ≤±半帧）；
 //    * 拔线（源断开，快照已不可得）：跟随中→即时暂停定格本地，不 seek
@@ -74,9 +76,12 @@ private:
     /// seek 退役；跨端定格互差=各端跟随残差 ±半帧，构造性一致）
     void handleSourceStopped(qint64 nowMs);
 
-    /// Chase 裁决：连续确认拍数足够且过了静默期才 seek（阈值按走带态分级）
+    /// Chase 裁决：连续确认拍数足够且过了静默期才 seek（阈值按走带态分级；
+    /// respectQuietMs=false 用于沿后收紧收敛窗——恢复沿 play() 无解码链
+    /// 重定位恢复窗需求，静默期不必等待）
     void chaseToIfConfirmed(std::int64_t wantUs, std::int64_t haveUs,
-                            qint64 nowMs, std::int64_t thresholdUs);
+                            qint64 nowMs, std::int64_t thresholdUs,
+                            bool respectQuietMs = true);
 
     TimelinePlaybackController* controller_ = nullptr;
     QTimer*  timer_            = nullptr;
@@ -95,6 +100,13 @@ private:
     /// playing 位恒 true = 无沿——只能靠位置跳变沿识别重锚。
     bool     has_src_position_      = false;  ///< 已有源位置基准（断源/暂停沿复位）
     double   last_src_position_sec_ = 0.0;    ///< 上拍源发布位置（跳变判据基准）
+    /// 【2026-12-09 沿后残差收敛】起播沿后收紧判定窗开关：沿事件落地延迟
+    /// δ（10-40ms）期间本地播放头继续走——停止沿定格点=源位+δ（单向超
+    /// 前），恢复沿定格续播完整继承；200ms 动作带内 chase 永不纠 → 每次
+    /// 启停单向累积（实测「Audio Bus 控主 timeline 恒超前」根因）。沿后
+    /// 置位，poll 以 kEdgeReconfirmThresholdUs 窄阈判定一次，收敛或确认
+    /// 回阈后撤销——残差不驻留，动作带手感（稳态 200ms 不拽）不变。
+    bool     edge_reconfirm_pending_ = false;
 
     /// 【2026-12-08 范式修正】动作带分级（本地时钟驯服范式）：
     ///
@@ -108,6 +120,12 @@ private:
     ///   是显式操作，位置跟随保持灵敏。
     static constexpr qint64 kPlayChaseThresholdUs  = 200'000;
     static constexpr qint64 kPauseChaseThresholdUs = 50'000;
+    /// 【2026-12-09 沿后收紧收敛窗】起播沿后首窗的临时阈值（40ms=协议采样
+    /// 窗 kSyncSampleBudgetMs，与节点从机纠偏死区同口径）：恢复沿继承的
+    /// 沿落地延迟残差 δ（10-40ms）在此阈内被吸收（不动作），>40ms 的累积
+    /// 残差经确认拍后一次 seek 拉平——收敛完成后回归 kPlayChaseThresholdUs
+    /// 稳态手感。只作用于沿后首窗，不改变 200ms 动作带的常量偏移豁免语义。
+    static constexpr qint64 kEdgeReconfirmThresholdUs = 40'000;
     /// 偏差确认拍数：连续 N 拍超阈才 seek——单拍毛刺（LTC 解码延迟抖动）
     /// 零动作；N×33ms ≈ 66ms 确认窗，真实跳位延迟可控
     static constexpr int     kConfirmPolls      = 2;

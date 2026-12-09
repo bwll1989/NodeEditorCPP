@@ -66,6 +66,12 @@ void TimelineSyncFollower::handleSourceStarted(bool firstSeen,
                                                qint64 nowMs) {
     last_playing_ = true;
     over_streak_  = 0;
+    // 【2026-12-09 沿后残差收敛】起播沿即开收紧窗（首见与恢复沿同理）：
+    // 沿事件落地延迟 δ 期间本地播放头继续走/起播锚定链取值时差，残差
+    // 单向偏离源位——200ms 动作带会把它当「常量偏移」永久豁免，逐次
+    // 启停累积（实测 Audio Bus 控主 timeline 恒超前根因）。沿后 poll
+    // 以 40ms 窄阈判定一次，收敛后撤销。
+    edge_reconfirm_pending_ = true;
     if (firstSeen) {
         // 首见源即播放态：无本地定格锚可续，裸源锚对齐起播（原语义）
         controller_->playFrom(static_cast<std::int64_t>(
@@ -73,9 +79,9 @@ void TimelineSyncFollower::handleSourceStarted(bool firstSeen,
     } else {
         // 恢复沿=定格点直接续播（方案3+v3 事件化）：暂停沿已定格本地
         // （暂停期拖动由稳态 chase 50ms 带跟到源位），play 不 seek=
-        // 起播点即显示点，恢复零跳变；与源残差落在 chase 200ms 动作带内
-        // 由 chase 自然保持。与 TimeLine 节点本体「起播无 seek 定格续播」
-        // 范式对齐。
+        // 起播点即显示点，恢复零跳变；与源残差（沿落地延迟 δ 继承）
+        // 由沿后收紧收敛窗拉平。与 TimeLine 节点本体「起播无 seek 定格
+        // 续播」范式对齐。
         controller_->play();
     }
     // 位置跳变沿基准重置：起播锚即新基准（防下一拍把沿后正常推进
@@ -96,6 +102,7 @@ void TimelineSyncFollower::handleSourceStopped(qint64 nowMs) {
     }
     last_playing_     = false;
     has_src_position_ = false;
+    edge_reconfirm_pending_ = false;   // 定格态无收敛对象，下次起播沿重开
     last_seek_ms_     = nowMs; // 沿动作自带恢复窗
 }
 
@@ -124,17 +131,20 @@ void TimelineSyncFollower::stop() {
 void TimelineSyncFollower::chaseToIfConfirmed(std::int64_t wantUs,
                                               std::int64_t haveUs,
                                               qint64 nowMs,
-                                              std::int64_t thresholdUs) {
+                                              std::int64_t thresholdUs,
+                                              bool respectQuietMs) {
     const qint64 diff = std::llabs(wantUs - haveUs);
     if (diff <= thresholdUs) {
         over_streak_ = 0; // 回到阈值内：确认计数清零
         return;
     }
-    if (nowMs - last_seek_ms_ < kSeekQuietMs) {
+    if (respectQuietMs && nowMs - last_seek_ms_ < kSeekQuietMs) {
         // 静默期（seek 后解码链恢复窗）：期间偏差不可信（回退排空期
         // want 在新旧位置间摆动），超阈一律清零计数——静默期结束后从零
         // 重新确认，只有持续真实的偏差才纠正（防攒计数过静默期后立即
-        // 兑现造成「又抖一下」）。
+        // 兑现造成「又抖一下」）。沿后收紧收敛窗（respectQuietMs=false）
+        // 绕过：恢复沿 play() 无解码链重定位恢复窗需求，静默等待只会
+        // 让继承残差一直驻留。
         over_streak_ = 0;
         return;
     }
@@ -144,10 +154,11 @@ void TimelineSyncFollower::chaseToIfConfirmed(std::int64_t wantUs,
     if (qEnvironmentVariableIsSet("MS_SYNC_FOLLOW_DBG")) {
         std::fprintf(stderr,
                      "sync-follow: chase seek want=%.3fs have=%.3fs "
-                     "diff=%.1fms\n",
+                     "diff=%.1fms%s\n",
                      static_cast<double>(wantUs) / 1e6,
                      static_cast<double>(haveUs) / 1e6,
-                     static_cast<double>(diff) / 1e3);
+                     static_cast<double>(diff) / 1e3,
+                     respectQuietMs ? "" : " [edge-reconfirm]");
         std::fflush(stderr);
     }
     controller_->seekTo(wantUs);
@@ -181,6 +192,7 @@ void TimelineSyncFollower::poll() {
         had_source_   = false;
         last_playing_ = false;
         has_src_position_ = false;
+        edge_reconfirm_pending_ = false;
         over_streak_  = 0;
         return;
     }
@@ -219,6 +231,7 @@ void TimelineSyncFollower::poll() {
         had_source_   = false;
         last_playing_ = false;
         has_src_position_ = false;
+        edge_reconfirm_pending_ = false;
         over_streak_  = 0;
         return;
     }
@@ -286,6 +299,25 @@ void TimelineSyncFollower::poll() {
         controller_->playFrom(wantUs);
         last_seek_ms_ = nowMs; // 重锚动作自带恢复窗
         over_streak_  = 0;
+        // 重锚锚定链同样带落地延迟残差：沿后收紧收敛窗一并覆盖
+        edge_reconfirm_pending_ = true;
+        return;
+    }
+    // ---- 偏差修正：沿后收紧收敛窗优先（2026-12-09）-----------------------
+    // 起播沿/重锚沿落地延迟 δ 的继承残差（单向 10-40ms/次，启停累积），
+    // 200ms 动作带会永久豁免——沿后首窗以 40ms 窄阈判定（绕过沿动作自带的
+    // 500ms 恢复静默：play()/playFrom 起播无解码链重定位恢复窗需求），
+    // 确认拍后一次 seek 拉平；残差回阈内即撤销收紧，回归稳态 200ms 手感。
+    // 收紧窗内兑现的 seek 自带 last_seek_ms_ 更新 → 后续拍自然进入静默期
+    // 保护，不会风暴。
+    if (edge_reconfirm_pending_ && last_playing_) {
+        chaseToIfConfirmed(wantUs, haveUs, nowMs,
+                           kEdgeReconfirmThresholdUs, /*respectQuietMs=*/false);
+        // 收敛（回阈内）或已兑现 seek（streak 复零）→ 撤销收紧。
+        // 极端路径（seek 后仍偏 >200ms）：已回归稳态带，由稳态 chase 接管。
+        if (over_streak_ == 0) {
+            edge_reconfirm_pending_ = false;
+        }
         return;
     }
     chaseToIfConfirmed(wantUs, haveUs, nowMs,
