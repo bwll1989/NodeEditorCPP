@@ -455,11 +455,14 @@ void UniversePlaybackDataModel::onPlaybackTimer() {
             setIsPlaying(false);   // 递归锁：本函数已持锁
             return;
         }
-        // 纠偏目标=裸源外推（2026-12-09 实测撤回 +1采样窗 target——统一锚
-        // 后停止定格点波动/恢复间歇回跳；1.5 帧死区兜住恢复沿 40ms 相位差，
-        // 25/30fps 媒体带内不纠偏）
-        if (std::abs(expected - current) > frameDur * 1.5) {
-            seekToSec(expected);
+        // 纠偏目标=源外推+1采样窗（2026-12-09 方案3：与停机拉齐锚/恢复沿
+        // 定格点续播同相位——本地驻留恒=源+1采样窗固定相位，裸 expected
+        // 目标会把该相位当偏差往回拽（60fps 死区 1.5帧≈25ms<40ms 必触发
+        // =恢复后一拍回跳），25/30fps 死区 ≥50ms 带内不纠偏）
+        const double target = expected
+            + double(NodeDataTypes::kSyncSampleBudgetMs) / 1000.0;
+        if (std::abs(target - current) > frameDur * 1.5) {
+            seekToSec(target);
         }
     }
 
@@ -773,10 +776,16 @@ void UniversePlaybackDataModel::onSyncWatchTick()
             m_syncFollowing = false;
             return;
         }
-        // 起播锚=源位置（裸 expected；2026-12-09 实测撤回 +1采样窗锚——
-        // 统一锚后停止定格点波动/恢复间歇回跳，恢复沿跳回问题另行处理；
-        // seekToSec 自带 qBound 时长钳界）
-        seekToSec(expected);
+        // 起播=定格点直接续播（方案3 2026-12-09 owner 拍板）：正常暂停→
+        // 恢复路径本地定格位=A' 拉齐锚（源定格+1采样窗），直接起播零跳变
+        // （裸 expected 起播锚会把读数从 A' 拉回源+Δ，回跳 40−Δ 随发现
+        // 时刻时有时无）；仅本地落后源超死区（首挂起播/源前跳重定位）
+        // 或超前超采样窗+死区（源回退重定位）才显式 seekToSec(expected)
+        if (std::abs(expected - m_currentTimestampMs / 1000.0)
+                > double(NodeDataTypes::kSyncSampleBudgetMs) / 1000.0
+                    + ((m_fps > 0.0) ? 1.0 / m_fps : m_syncDeadZoneSec)) {
+            seekToSec(expected);   // seekToSec 自带 qBound 时长钳界
+        }
         setIsPlaying(true);
         m_syncFollowing = true;   // 源播放沿=无条件重新接管
         return;

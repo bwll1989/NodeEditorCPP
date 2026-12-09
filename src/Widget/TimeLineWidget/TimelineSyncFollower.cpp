@@ -156,11 +156,20 @@ void TimelineSyncFollower::poll() {
         last_playing_ = st.playing;
         over_streak_  = 0;
         if (st.playing) {
-            // 起播：单命令 PLAY@want 原子起播（旧 seekTo+play 两段式是
-            // 两条带未来锚点的独立广播，端上「旧暂停点先跑几帧→SEEK
-            // 落地跳回」瞬态窗的根源，已废弃）。锚=裸 wantUs（2026-12-09
-            // 实测撤回 freezeUs 锚：与停机拉齐锚解耦，恢复沿跳回问题另行处理）
-            controller_->playFrom(wantUs);
+            if (first_seen) {
+                // 首见源即播放态：无本地定格锚可续，裸源锚对齐起播（原语义）
+                controller_->playFrom(wantUs);
+            } else {
+                // 恢复沿=定格点直接续播（方案3 2026-12-09 owner 拍板）：暂停
+                // 沿已把本地定格在 A'=源定格+1采样窗（暂停期拖动由稳态
+                // chase 50ms 带跟到源位），play 不 seek=起播点即显示点，
+                // 恢复零跳变；与源残差 40−Δ ≤ 40ms 落在 chase 200ms 动作
+                // 带内由 chase 自然保持（此前裸 wantUs 锚=从定格点回跳
+                // 40−Δ，随发现延迟随机时有时无；重算 freezeUs 锚=暂停期
+                // 外推漂移，均已否定）。与 TimeLine 节点本体「起播无 seek
+                // 定格续播」范式对齐。
+                controller_->play();
+            }
             // 位置跳变沿基准重置：起播锚即新基准（防下一拍把沿后
             // 正常推进误判成跳变）
             has_src_position_      = true;

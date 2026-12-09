@@ -56,7 +56,9 @@
 //     （A' 方案范式：TimeLineDataModel::syncFreezeAtSource / Video
 //     syncFreezeAtSource / Audio pausePlayback(true) / Curve freezeAtSource；
 //     只进不退零回跳），多从机定格点互差 <5ms；显式停止沿检测 ≤40ms /
-//     失联检测 ≤200ms；恢复播放沿重锚归零，误差不累积；
+//     失联检测 ≤200ms；恢复播放沿=定格点直接续播（2026-12-09 方案3：
+//     Follower play() 无 seek / Universe 带内直接起播——起播点即停机
+//     A' 拉齐点，两侧零跳变；Video/Audio=前向锚 expected+1采样窗），
 //   * 已知常量偏移（A3 声明）：AudioDecoder 发布口径=切片头=可听头
 //     +200ms（音频缓冲 5×40ms 结构性延迟）——从机画面恒定超前可听
 //     声音 200ms，与 SMPTE 固定链路延迟同类，接受不补偿（owner 拍板：
