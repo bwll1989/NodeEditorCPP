@@ -28,13 +28,13 @@ namespace Nodes
             this->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
         }
     private:
-        QLabel *countLabel=new QLabel(QCoreApplication::translate("Nodes::CountInterface", "计数:"));
-        QLabel *ConditionLabel=new QLabel(QCoreApplication::translate("Nodes::CountInterface", "条件:"));
+        QLabel *countLabel=new QLabel(QStringLiteral("Count:"));
+        QLabel *ConditionLabel=new QLabel(QStringLiteral("Condition:"));
     public:
         IntDragValueWidget* countDisplay=new IntDragValueWidget(this);
         QGridLayout *main_layout=new QGridLayout(this);
         QLineEdit *Editor=new QLineEdit("$input[\"default\"]");
-        QPushButton *Clear=new QPushButton(QCoreApplication::translate("Nodes::CountInterface", "清空"));
+        QPushButton *Clear=new QPushButton(QStringLiteral("Clear"));
 
     };
 }

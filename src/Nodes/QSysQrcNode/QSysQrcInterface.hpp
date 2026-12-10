@@ -54,16 +54,16 @@ namespace Nodes
             connectButton->setCheckable(true);
             connectButton->setFlat(true);
             connectButton->setEnabled(false);
-            connectButton->setText(QCoreApplication::translate("Nodes::QSysQrcInterface", "未连接"));
+            connectButton->setText(QStringLiteral("Disconnected"));
             connectButton->setStyleSheet(QStringLiteral("color: red; font-weight: bold;"));
 
             designLabel->setWordWrap(true);
             designLabel->setStyleSheet(QStringLiteral("color: gray;"));
-            designLabel->setText(QCoreApplication::translate("Nodes::QSysQrcInterface", "设计: —"));
+            designLabel->setText(QStringLiteral("Design: —"));
 
             statusLabel->setWordWrap(true);
             statusLabel->setStyleSheet(QStringLiteral("color: gray;"));
-            statusLabel->setText(QCoreApplication::translate("Nodes::QSysQrcInterface", "状态: —"));
+            statusLabel->setText(QStringLiteral("Status: —"));
 
             controlList->setSelectionMode(QAbstractItemView::SingleSelection);
             controlList->setMinimumHeight(200);
@@ -83,8 +83,8 @@ namespace Nodes
                 "  color: palette(text);"
                 "}"));
 
-            addRow(QCoreApplication::translate("Nodes::QSysQrcInterface", "主机:"), hostEdit);
-            addRow(QCoreApplication::translate("Nodes::QSysQrcInterface", "用户:"), userEdit);
+            addRow(QStringLiteral("Host:"), hostEdit);
+            addRow(QStringLiteral("User:"), userEdit);
             addRow(QStringLiteral("PIN:"), pinEdit);
             addRow(QCoreApplication::translate("Nodes::QSysQrcInterface", "命名控件 XML："), xmlSelector);
 
@@ -103,8 +103,8 @@ namespace Nodes
             QSignalBlocker blocker(connectButton);
             connectButton->setChecked(connected);
             connectButton->setText(connected
-                                       ? QCoreApplication::translate("Nodes::QSysQrcInterface", "已连接")
-                                       : QCoreApplication::translate("Nodes::QSysQrcInterface", "未连接"));
+                                       ? QStringLiteral("Connected")
+                                       : QStringLiteral("Disconnected"));
             connectButton->setStyleSheet(connected
                                              ? QStringLiteral("color: green; font-weight: bold;")
                                              : QStringLiteral("color: red; font-weight: bold;"));

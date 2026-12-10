@@ -15,8 +15,8 @@ ArtnetTimeCodeGeneratorInterface::ArtnetTimeCodeGeneratorInterface(QWidget *pare
     , timeCodeOffsetSpinBox(new IntDragValueWidget(this))
     , timeCodeTypeComboBox(new QComboBox(this))
     , targetHostEdit(new QLineEdit(this))
-    , startButton(new QPushButton(QCoreApplication::translate("Nodes::ArtnetTimeCodeGeneratorInterface", "启动"), this))
-    , resetButton(new QPushButton(QCoreApplication::translate("Nodes::ArtnetTimeCodeGeneratorInterface", "重置"), this))
+    , startButton(new QPushButton(QStringLiteral("Start"), this))
+    , resetButton(new QPushButton(QStringLiteral("Reset"), this))
 {
     auto *layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
@@ -41,12 +41,12 @@ ArtnetTimeCodeGeneratorInterface::ArtnetTimeCodeGeneratorInterface(QWidget *pare
     layout->addWidget(timeCodeLabel);
 
     timeCodeStatusLabel->setAlignment(Qt::AlignCenter);
-    timeCodeStatusLabel->setText(QCoreApplication::translate("Nodes::ArtnetTimeCodeGeneratorInterface", "状态: 空闲"));
+    timeCodeStatusLabel->setText(QStringLiteral("Status: Idle"));
     layout->addWidget(timeCodeStatusLabel);
 
-    addRow(QCoreApplication::translate("Nodes::ArtnetTimeCodeGeneratorInterface", "目标IP:"), targetHostEdit);
-    addRow(QCoreApplication::translate("Nodes::ArtnetTimeCodeGeneratorInterface", "偏移:"), timeCodeOffsetSpinBox);
-    addRow(QCoreApplication::translate("Nodes::ArtnetTimeCodeGeneratorInterface", "类型:"), timeCodeTypeComboBox);
+    addRow(QStringLiteral("Target IP:"), targetHostEdit);
+    addRow(QStringLiteral("Offset:"), timeCodeOffsetSpinBox);
+    addRow(QStringLiteral("Type:"), timeCodeTypeComboBox);
 
     startButton->setCheckable(true);
     startButton->setAutoExclusive(false);

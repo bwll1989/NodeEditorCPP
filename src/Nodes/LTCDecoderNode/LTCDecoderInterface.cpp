@@ -35,10 +35,10 @@ TimeCodeInterface::TimeCodeInterface(QWidget *parent)
     timeCodeLabel->setText("00:00:00.00");
     layout->addWidget(timeCodeLabel);
 
-    addRow(QCoreApplication::translate("Nodes::LTCDecoderInterface", "类型："), timeCodeTypeLabel);
+    addRow(QStringLiteral("Type:"), timeCodeTypeLabel);
     timeCodeTypeLabel->setText("      ");
-    addRow(QCoreApplication::translate("Nodes::LTCDecoderInterface", "状态："), timeCodeStatusLabel);
-    addRow(QCoreApplication::translate("Nodes::LTCDecoderInterface", "偏移："), timeCodeOffsetSpinBox);
+    addRow(QStringLiteral("Status:"), timeCodeStatusLabel);
+    addRow(QStringLiteral("Offset:"), timeCodeOffsetSpinBox);
     timeCodeOffsetSpinBox->setRange(-100, 100);
     timeCodeOffsetSpinBox->setValue(0);
     layout->addItem(new QSpacerItem(0, 0, QSizePolicy::Minimum, QSizePolicy::Expanding));

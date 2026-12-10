@@ -240,15 +240,15 @@ AudioRouterInterface::AudioRouterInterface(int inputCount, int outputCount, QWid
     mMenuButton->setPopupMode(QToolButton::InstantPopup);
     mMenuButton->setFixedSize(24, 24);
     mMenuButton->setFocusPolicy(Qt::NoFocus);
-    mMenuButton->setToolTip(QCoreApplication::translate("Nodes::AudioRouterInterface", "路由操作"));
+    mMenuButton->setToolTip(QStringLiteral("Routing"));
 
     auto *menu = new QMenu(mMenuButton);
     QAction *identityAct = menu->addAction(makeIdentityIcon(iconColor),
-                                           QCoreApplication::translate("Nodes::AudioRouterInterface", "1:1 直通"));
+                                           QStringLiteral("1:1 pass-through"));
     identityAct->setToolTip(QCoreApplication::translate("Nodes::AudioRouterInterface", "对角线接通，其余断开"));
     QAction *clearAct = menu->addAction(QIcon(QStringLiteral(":/icons/icons/clear.png")),
-                                        QCoreApplication::translate("Nodes::AudioRouterInterface", "全部断开"));
-    clearAct->setToolTip(QCoreApplication::translate("Nodes::AudioRouterInterface", "清除所有路由"));
+                                        QStringLiteral("Disconnect All"));
+    clearAct->setToolTip(QStringLiteral("Clear all routes"));
     mMenuButton->setMenu(menu);
 
     connect(identityAct, &QAction::triggered, mRouterWidget, &RouterMatrixWidget::setIdentity);

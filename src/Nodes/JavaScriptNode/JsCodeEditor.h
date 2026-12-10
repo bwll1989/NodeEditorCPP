@@ -42,8 +42,8 @@ namespace Nodes
         explicit JsCodeEditor(QString code="",QWidget* parent=nullptr);
         QString loadCode(QString path);
         void loadCodeFromCode(QString code);
-        QPushButton *importJS=new QPushButton(QCoreApplication::translate("Nodes::JsCodeEditor", "保存"));
-        QPushButton *exportJS=new QPushButton(QCoreApplication::translate("Nodes::JsCodeEditor", "导出为节点"));
+        QPushButton *importJS=new QPushButton(QStringLiteral("Save"));
+        QPushButton *exportJS=new QPushButton(QStringLiteral("Export as Node"));
 
     public Q_SLOTS:
         QString saveCode();

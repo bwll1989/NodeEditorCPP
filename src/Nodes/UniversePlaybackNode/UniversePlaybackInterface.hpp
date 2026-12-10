@@ -36,16 +36,16 @@ namespace Nodes
         IntDragValueWidget *netSpinBox = new IntDragValueWidget(this);
         
         // 控制按钮
-        QPushButton *clearButton = new QPushButton(QCoreApplication::translate("Nodes::UniversePlaybackInterface", "清空数据"), this);
+        QPushButton *clearButton = new QPushButton(QStringLiteral("Clear Data"), this);
         // QPushButton *selectFileButton = new QPushButton("选择视频", this);
-        QPushButton *playButton = new QPushButton(QCoreApplication::translate("Nodes::UniversePlaybackInterface", "播放"), this);
+        QPushButton *playButton = new QPushButton(QStringLiteral("Play"), this);
         // 循环播放控制
-        QCheckBox *loopCheckBox = new QCheckBox(QCoreApplication::translate("Nodes::UniversePlaybackInterface", "循环播放"), this);  // 新增：循环播放复选框
+        QCheckBox *loopCheckBox = new QCheckBox(QStringLiteral("Loop"), this);  // 新增：循环播放复选框
         SelectorComboBox* _fileSelectComboBox = new SelectorComboBox(MediaLibrary::Category::DMX);
         // // 信息显示
         // QLabel *fileNameLabel = new QLabel("未选择文件", this);
         QLabel *videoInfoLabel = new QLabel("", this);
-        QLabel *statusLabel = new QLabel(QCoreApplication::translate("Nodes::UniversePlaybackInterface", "就绪"), this);
+        QLabel *statusLabel = new QLabel(QStringLiteral("Ready"), this);
         /**
          * 函数级注释：当前播放时间显示，格式 hh:mm:ss.zzz，只读
          */
@@ -69,7 +69,7 @@ namespace Nodes
          */
         void updatePlaybackState(bool playing) {
             playButton->setChecked(playing);
-            statusLabel->setText(playing ? "播放中" : QCoreApplication::translate("Nodes::UniversePlaybackInterface", "已停止"));
+            statusLabel->setText(playing ? "播放中" : QStringLiteral("Stopped"));
         }
         
         /**

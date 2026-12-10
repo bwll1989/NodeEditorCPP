@@ -270,8 +270,8 @@ private:
         m_z->setEnabled(enabled);
         if (m_pointLabel) {
             m_pointLabel->setText(enabled
-                ? QCoreApplication::translate("Clips::CurveClipModel", "点 %1").arg(index + 1)
-                : QCoreApplication::translate("Clips::CurveClipModel", "未选择"));
+                ? QStringLiteral("Point %1").arg(index + 1)
+                : QStringLiteral("None"));
         }
         if (!enabled) {
             return;

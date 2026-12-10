@@ -292,9 +292,9 @@ namespace Nodes
                 return;
             }
             if (m_talking) {
-                widget->setStatusText(QCoreApplication::translate("Nodes::WebMicDataModel", "说话中"));
+                widget->setStatusText(QStringLiteral("Speaking"));
             } else {
-                widget->setStatusText(QCoreApplication::translate("Nodes::WebMicDataModel", "监听中"));
+                widget->setStatusText(QStringLiteral("Listening"));
             }
         }
 

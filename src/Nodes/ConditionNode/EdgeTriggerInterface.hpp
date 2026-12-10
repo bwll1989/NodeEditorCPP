@@ -21,9 +21,9 @@ namespace Nodes
             edgeMode->addItem(QCoreApplication::translate("Nodes::EdgeTriggerInterface", "0 → 1 (上升沿)"), 0);
             edgeMode->addItem(QCoreApplication::translate("Nodes::EdgeTriggerInterface", "1 → 0 (下降沿)"), 1);
 
-            main_layout->addWidget(new QLabel(QCoreApplication::translate("Nodes::EdgeTriggerInterface", "触发沿:")), 0, 0);
+            main_layout->addWidget(new QLabel(QStringLiteral("Edge:")), 0, 0);
             main_layout->addWidget(edgeMode, 0, 1);
-            main_layout->addWidget(new QLabel(QCoreApplication::translate("Nodes::EdgeTriggerInterface", "输入值:")), 1, 0);
+            main_layout->addWidget(new QLabel(QStringLiteral("Input:")), 1, 0);
             main_layout->addWidget(expression, 1, 1);
             main_layout->setColumnStretch(1, 1);
             setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);

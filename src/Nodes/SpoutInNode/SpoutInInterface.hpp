@@ -36,7 +36,7 @@ namespace Nodes
          * @param parent 父控件
          */
         explicit SpoutInInterface(QWidget *parent = nullptr)
-            : QGroupBox(QCoreApplication::translate("Nodes::SpoutInInterface", "Spout发送器"),parent)
+            : QGroupBox(QStringLiteral("Spout sender"),parent)
             , m_isReceiving(false)
         {
             // 创建界面组件
@@ -76,14 +76,14 @@ namespace Nodes
          */
         void updateConnectionStatus(bool connected) {
             if (connected) {
-                m_connectionStatusLabel->setText(QCoreApplication::translate("Nodes::SpoutInInterface", "状态: 已连接"));
+                m_connectionStatusLabel->setText(QStringLiteral("Status: Connected"));
                 m_connectionStatusLabel->setStyleSheet("color: green; font-weight: bold;");
-                m_startStopButton->setText(QCoreApplication::translate("Nodes::SpoutInInterface", "停止"));
+                m_startStopButton->setText(QStringLiteral("Stop"));
                 m_isReceiving = true;
             } else {
-                m_connectionStatusLabel->setText(QCoreApplication::translate("Nodes::SpoutInInterface", "状态: 未连接"));
+                m_connectionStatusLabel->setText(QStringLiteral("Status: Disconnected"));
                 m_connectionStatusLabel->setStyleSheet("color: red; font-weight: bold;");
-                m_startStopButton->setText(QCoreApplication::translate("Nodes::SpoutInInterface", "开始"));
+                m_startStopButton->setText(QStringLiteral("Start"));
                 m_isReceiving = false;
             }
         }
@@ -98,7 +98,7 @@ namespace Nodes
 
             m_senderComboBox->clear();
             if (senders.isEmpty()) {
-                m_senderComboBox->addItem(QCoreApplication::translate("Nodes::SpoutInInterface", "无可用发送器"));
+                m_senderComboBox->addItem(QStringLiteral("No senders available"));
                 m_senderComboBox->setEnabled(false);
             } else {
                 m_senderComboBox->addItems(senders);
@@ -144,7 +144,7 @@ namespace Nodes
         void onSenderSelectionChanged(int index) {
             if (index >= 0 && m_senderComboBox->isEnabled()) {
                 QString senderName = m_senderComboBox->itemText(index);
-                if (senderName != QCoreApplication::translate("Nodes::SpoutInInterface", "无可用发送器")) {
+                if (senderName != QStringLiteral("No senders available")) {
                     emit senderSelected(senderName);
                 }
             }
@@ -156,15 +156,15 @@ namespace Nodes
          */
         void initInterface() {
             m_senderComboBox = new QComboBox();
-            m_senderComboBox->addItem(QCoreApplication::translate("Nodes::SpoutInInterface", "无可用发送器"));
+            m_senderComboBox->addItem(QStringLiteral("No senders available"));
             m_senderComboBox->setEditable(true);
             m_senderComboBox->setInsertPolicy(QComboBox::NoInsert);
             m_senderComboBox->addItem(QCoreApplication::translate("Nodes::SpoutInInterface", "请输入或选择发送器名称"));
-            m_refreshButton = new QPushButton(QCoreApplication::translate("Nodes::SpoutInInterface", "刷新"));
+            m_refreshButton = new QPushButton(QStringLiteral("Refresh"));
             m_refreshButton->setMaximumWidth(50);
-            m_startStopButton = new QPushButton(QCoreApplication::translate("Nodes::SpoutInInterface", "开始"));
+            m_startStopButton = new QPushButton(QStringLiteral("Start"));
             m_startStopButton->setCheckable(true);
-            m_connectionStatusLabel = new QLabel(QCoreApplication::translate("Nodes::SpoutInInterface", "状态: 未连接"));
+            m_connectionStatusLabel = new QLabel(QStringLiteral("Status: Disconnected"));
 
             m_mainLayout = new QVBoxLayout(this);
             m_mainLayout->setContentsMargins(5, 5, 5, 5);

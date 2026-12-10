@@ -408,7 +408,7 @@ namespace Nodes
             }
             const QUrl url = buildApiUrl(QStringLiteral("/api/daily/playlist"));
             if (!url.isValid() || url.host().isEmpty()) {
-                setPollStatus(QCoreApplication::translate("Nodes::DAWControllerDataModel", "主机地址无效"));
+                setPollStatus(QStringLiteral("Invalid host address"));
                 return;
             }
 
@@ -502,7 +502,7 @@ namespace Nodes
                         message = obj.value(QLatin1String("message")).toString();
                     }
                     if (ok) {
-                        setPollStatus(QCoreApplication::translate("Nodes::DAWControllerDataModel", "已执行: %1").arg(desc));
+                        setPollStatus(QStringLiteral("Executed: %1").arg(desc));
                     } else {
                         setPollStatus(QCoreApplication::translate("Nodes::DAWControllerDataModel", "指令被拒绝: %1 (HTTP %2 %3)").arg(desc).arg(httpStatus).arg(message));
                     }
@@ -934,12 +934,12 @@ namespace Nodes
         void postControl(const QJsonObject &body, const QString &desc)
         {
             if (!m_networkManager) {
-                setPollStatus(QCoreApplication::translate("Nodes::DAWControllerDataModel", "网络管理器未就绪"));
+                setPollStatus(QStringLiteral("Network manager not ready"));
                 return;
             }
             const QUrl url = buildApiUrl(QStringLiteral("/api/player/control"));
             if (!url.isValid() || url.host().isEmpty()) {
-                setPollStatus(QCoreApplication::translate("Nodes::DAWControllerDataModel", "主机地址无效"));
+                setPollStatus(QStringLiteral("Invalid host address"));
                 return;
             }
             QNetworkRequest request(url);
@@ -1078,8 +1078,8 @@ namespace Nodes
             const QIcon stopIcon(QStringLiteral(":/icons/icons/stop.png"));
             btn->setIcon(playing ? playIcon : stopIcon);
             btn->setToolTip(playing
-                ? QCoreApplication::translate("Nodes::DAWControllerDataModel", "播放中，点击停止")
-                : QCoreApplication::translate("Nodes::DAWControllerDataModel", "停止，点击播放"));
+                ? QStringLiteral("Playing — click to stop")
+                : QStringLiteral("Stopped — click to play"));
         }
 
         /**
@@ -1120,7 +1120,7 @@ namespace Nodes
                     tip += QStringLiteral("\n  #%1 %2%3")
                         .arg(b.num)
                         .arg(b.name.isEmpty()
-                            ? QCoreApplication::translate("Nodes::DAWControllerDataModel", "（未配置）")
+                            ? QStringLiteral("(not configured)")
                             : b.name)
                         .arg(b.playing ? QCoreApplication::translate("Nodes::DAWControllerDataModel", "  ▶播放中") : QString());
                 }
@@ -1154,7 +1154,7 @@ namespace Nodes
             QString tip = QStringLiteral("播放器: %1\n按钮: %2 (button_num=%2)\n文件: ")
                 .arg(pl.name).arg(num);
             tip += (file.isEmpty()
-                ? QCoreApplication::translate("Nodes::DAWControllerDataModel", "（未配置）")
+                ? QStringLiteral("(not configured)")
                 : (path.isEmpty() ? file : path));
             tip += channelPlayingOf(pl, ref.buttonIndex)
                 ? QCoreApplication::translate("Nodes::DAWControllerDataModel", "\n状态: 播放中")
@@ -1209,7 +1209,7 @@ namespace Nodes
         void setPollStatus(const QString &text)
         {
             if (widget && widget->statusLabel) {
-                widget->statusLabel->setText(QCoreApplication::translate("Nodes::DAWControllerDataModel", "状态: %1").arg(text));
+                widget->statusLabel->setText(QStringLiteral("Status: %1").arg(text));
             }
         }
 

@@ -145,7 +145,7 @@ QString showStoreGBxDataModel::portCaption(QtNodes::PortType portType, QtNodes::
     switch (portType) {
     case PortType::In:
             if (portIndex==4) {
-                return tr("STOP");
+                return QStringLiteral("STOP");
             }
         return "SHOW "+QString::number(portIndex);
     case PortType::Out:

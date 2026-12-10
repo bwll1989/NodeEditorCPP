@@ -264,7 +264,7 @@ public slots:
         if (m_destructing || path.isEmpty()) return false;
         QFile f(path);
         if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) {
-            setStatus(QCoreApplication::translate("Nodes::FaustDataModel", "无法打开: %1").arg(path), true);
+            setStatus(QStringLiteral("Cannot open: %1").arg(path), true);
             qWarning() << "FaustNode: cannot open" << path;
             return false;
         }
@@ -394,8 +394,8 @@ private:
             "FaustNode", code, 2, argv, "", errorMsg, -1);
         if (!m_factory) {
             const QString err = QString::fromStdString(errorMsg).trimmed();
-            setStatus(QCoreApplication::translate("Nodes::FaustDataModel", "编译失败: %1")
-                          .arg(err.isEmpty() ? QCoreApplication::translate("Nodes::FaustDataModel", "未知错误") : err),
+            setStatus(QStringLiteral("Compile failed: %1")
+                          .arg(err.isEmpty() ? QStringLiteral("Unknown error") : err),
                       true);
             qWarning() << "FaustNode: JIT compile failed:" << err;
             applyPortCount(PortType::In, 0, true);

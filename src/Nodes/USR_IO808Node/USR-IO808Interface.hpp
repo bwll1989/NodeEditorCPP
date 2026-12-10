@@ -34,16 +34,16 @@ public:
         mainLayout->setSpacing(6);
 
         // 连接设置
-        auto connectionGroup = new QGroupBox(QCoreApplication::translate("USR_IO808Interface", "连接设置"), this);
+        auto connectionGroup = new QGroupBox(QStringLiteral("Connection"), this);
         auto connectionLayout = new QGridLayout(connectionGroup);
         connectionLayout->setContentsMargins(6, 8, 6, 6);
         connectionLayout->setSpacing(4);
 
-        connectionLayout->addWidget(new QLabel(QCoreApplication::translate("USR_IO808Interface", "IP地址:"), this), 0, 0);
+        connectionLayout->addWidget(new QLabel(QStringLiteral("IP address:"), this), 0, 0);
         _hostEdit = new QLineEdit("127.0.0.1", this);
         connectionLayout->addWidget(_hostEdit, 0, 1);
 
-        connectionLayout->addWidget(new QLabel(QCoreApplication::translate("USR_IO808Interface", "端口:"), this), 1, 0);
+        connectionLayout->addWidget(new QLabel(QStringLiteral("Port:"), this), 1, 0);
         _portEdit = new IntDragValueWidget(this);
         _portEdit->setRange(1, 65535);
         _portEdit->setValue(8080);
@@ -55,7 +55,7 @@ public:
         _serverId->setValue(1);
         connectionLayout->addWidget(_serverId, 2, 1);
 
-        _statusLabel = new QPushButton(QCoreApplication::translate("USR_IO808Interface", "状态: 未连接"), this);
+        _statusLabel = new QPushButton(QStringLiteral("Status: Disconnected"), this);
         _statusLabel->setEnabled(false);
         _statusLabel->setCheckable(true);
         _statusLabel->setFlat(true);
@@ -64,7 +64,7 @@ public:
 
         mainLayout->addWidget(connectionGroup);
 
-        _readAll = new QPushButton(QCoreApplication::translate("USR_IO808Interface", "全部读取"), this);
+        _readAll = new QPushButton(QStringLiteral("Read All"), this);
         _readAll->setStyleSheet("QPushButton { background-color: #4CAF50; color: white; font-weight: bold; padding: 8px; }");
         _readAll->setEnabled(false);
         mainLayout->addWidget(_readAll);
@@ -76,7 +76,7 @@ public:
         inputLayout->setSpacing(4);
 
         for (int i = 0; i < 8; ++i) {
-            _inputLabels[i] = new QCheckBox(QCoreApplication::translate("USR_IO808Interface", "DI%1: 关").arg(i), this);
+            _inputLabels[i] = new QCheckBox(QStringLiteral("DI%1: Off").arg(i), this);
             _inputLabels[i]->setEnabled(false);
             _inputLabels[i]->setStyleSheet("color: gray; font-weight: bold;");
             _inputLabels[i]->setMinimumWidth(80);
@@ -185,7 +185,7 @@ public:
             }
             _readAll->setEnabled(true);
             _statusLabel->setChecked(true);
-            _statusLabel->setText(QCoreApplication::translate("USR_IO808Interface", "状态: 已连接"));
+            _statusLabel->setText(QStringLiteral("Status: Connected"));
             _statusLabel->setStyleSheet("color: green; font-weight: bold;");
         } else {
             // 禁用所有输出复选框和Read All按钮
@@ -194,7 +194,7 @@ public:
             }
             _readAll->setEnabled(false);
             _statusLabel->setChecked(false);
-            _statusLabel->setText(QCoreApplication::translate("USR_IO808Interface", "状态: 未连接"));
+            _statusLabel->setText(QStringLiteral("Status: Disconnected"));
             _statusLabel->setStyleSheet("color: red; font-weight: bold;");
         }
     }

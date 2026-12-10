@@ -75,8 +75,8 @@ public:
     QString jumpDisplayText() const {
         const QString note = noteName();
         if (!note.isEmpty()) return note;
-        return target_name_.isEmpty() ? tr("JUMP")
-                                      : tr("JUMP %1").arg(target_name_);
+        return target_name_.isEmpty() ? QStringLiteral("JUMP")
+                                      : QStringLiteral("JUMP %1").arg(target_name_);
     }
 
     /// 片段绘制：复用 Control 定稿的 L 形角标

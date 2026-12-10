@@ -394,7 +394,7 @@ namespace Nodes
             status.insert(QStringLiteral("default"), m_stepIndex);
             m_statusOut = std::make_shared<VariableData>(status);
 
-            QString stateText = QCoreApplication::translate("Nodes::MissionSequencerDataModel", "空闲");
+            QString stateText = QStringLiteral("Idle");
             if (!m_enable) {
                 stateText = QCoreApplication::translate("Nodes::MissionSequencerDataModel", "未使能");
             } else if (m_finished) {
@@ -405,7 +405,7 @@ namespace Nodes
                                 .arg(m_steps.size())
                                 .arg(currentType());
             }
-            widget->setStatusText(QCoreApplication::translate("Nodes::MissionSequencerDataModel", "状态：%1").arg(stateText));
+            widget->setStatusText(QStringLiteral("Status: %1").arg(stateText));
             widget->setCurrentStepHighlight(m_running ? m_stepIndex : -1);
 
             for (int i = 0; i < 6; ++i) {

@@ -34,9 +34,9 @@ public:
     explicit WebRenderInterface(QWidget* parent = nullptr)
         : QGroupBox(QStringLiteral("Web Render"), parent)
     {
-        m_activeCheck = new QCheckBox(QCoreApplication::translate("Nodes::WebRenderInterface", "激活"), this);
+        m_activeCheck = new QCheckBox(QStringLiteral("Activate"), this);
         m_sourceCombo = new QComboBox(this);
-        m_sourceCombo->addItem(QCoreApplication::translate("Nodes::WebRenderInterface", "URL 或文件"), QStringLiteral("url"));
+        m_sourceCombo->addItem(QStringLiteral("URL or file"), QStringLiteral("url"));
         m_sourceCombo->addItem(QStringLiteral("HTML (DAT)"), QStringLiteral("html"));
 
         m_urlEdit = new QLineEdit(this);
@@ -72,17 +72,17 @@ public:
         m_dpiSpin->setSingleStep(0.25);
         m_dpiSpin->setValue(1.0);
 
-        m_updateWhenLoadedCheck = new QCheckBox(QCoreApplication::translate("Nodes::WebRenderInterface", "仅加载后更新"), this);
+        m_updateWhenLoadedCheck = new QCheckBox(QStringLiteral("Update after load only"), this);
         m_updateWhenLoadedCheck->setChecked(true);
-        m_autoRestartCheck = new QCheckBox(QCoreApplication::translate("Nodes::WebRenderInterface", "进程退出后重启"), this);
+        m_autoRestartCheck = new QCheckBox(QStringLiteral("Restart on exit"), this);
         m_autoRestartCheck->setChecked(true);
 
-        m_reloadBtn = new QPushButton(QCoreApplication::translate("Nodes::WebRenderInterface", "重新加载"), this);
+        m_reloadBtn = new QPushButton(QStringLiteral("Reload"), this);
         m_reloadBtn->setToolTip(QCoreApplication::translate("Nodes::WebRenderInterface",
             "重新加载内容（按当前状态自动选择最轻量方式；进程异常时自动重启）\n"
             "按住 Shift 点击 = 重建浏览器实例"));
 
-        m_statusLabel = new QLabel(QCoreApplication::translate("Nodes::WebRenderInterface", "状态: 未启动"), this);
+        m_statusLabel = new QLabel(QStringLiteral("Status: Not running"), this);
         m_statusLabel->setWordWrap(true);
         m_statusLabel->setStyleSheet(QStringLiteral("color: #c44; font-weight: bold;"));
 

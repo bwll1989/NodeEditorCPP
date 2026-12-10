@@ -69,15 +69,15 @@ namespace Nodes
         void updateConnectionStatus(bool connected) {
             connectionStatus->setChecked(connected);
             if (connected) {
-                connectionStatus->setText(QCoreApplication::translate("Nodes::TSETLInterface", "已连接"));
+                connectionStatus->setText(QStringLiteral("Connected"));
                 connectionStatus->setStyleSheet("color: green; font-weight: bold;");
             } else {
-                connectionStatus->setText(QCoreApplication::translate("Nodes::TSETLInterface", "未连接"));
+                connectionStatus->setText(QStringLiteral("Disconnected"));
                 connectionStatus->setStyleSheet("color: red; font-weight: bold;");
                 // 清空信号信息
-                lastSignalLabel->setText(QCoreApplication::translate("Nodes::TSETLInterface", "最新信号: --"));
-                lastTimeLabel->setText(QCoreApplication::translate("Nodes::TSETLInterface", "最新时间: --"));
-                signalCountLabel->setText(QCoreApplication::translate("Nodes::TSETLInterface", "信号计数: 0"));
+                lastSignalLabel->setText(QStringLiteral("Last signal: --"));
+                lastTimeLabel->setText(QStringLiteral("Last time: --"));
+                signalCountLabel->setText(QStringLiteral("Signals: 0"));
             }
         }
         
@@ -87,7 +87,7 @@ namespace Nodes
          * @param dateTime 时间戳
          */
         void updateLastSignal(const QString &signalId, const QString &dateTime) {
-            lastSignalLabel->setText(QCoreApplication::translate("Nodes::TSETLInterface", "最新信号: %1").arg(signalId));
+            lastSignalLabel->setText(QStringLiteral("Last signal: %1").arg(signalId));
             lastTimeLabel->setText(QCoreApplication::translate("Nodes::TSETLInterface", "最新时间: %1").arg(dateTime));
 
             // 更新计数器
@@ -97,16 +97,16 @@ namespace Nodes
         }
         
     public:
-        QPushButton *connectionStatus = new QPushButton(QCoreApplication::translate("Nodes::TSETLInterface", "未连接"));
-        QLineEdit *lastSignalLabel = new QLineEdit(QCoreApplication::translate("Nodes::TSETLInterface", "最新信号: --"));
-        QLineEdit *lastTimeLabel = new QLineEdit(QCoreApplication::translate("Nodes::TSETLInterface", "最新时间: --"));
-        QLineEdit *signalCountLabel = new QLineEdit(QCoreApplication::translate("Nodes::TSETLInterface", "信号计数: 0"));
+        QPushButton *connectionStatus = new QPushButton(QStringLiteral("Disconnected"));
+        QLineEdit *lastSignalLabel = new QLineEdit(QStringLiteral("Last signal: --"));
+        QLineEdit *lastTimeLabel = new QLineEdit(QStringLiteral("Last time: --"));
+        QLineEdit *signalCountLabel = new QLineEdit(QStringLiteral("Signals: 0"));
     private:
         QVBoxLayout *main_layout;
         // 连接设置相关
         QGroupBox *connectionGroup;
-        QLabel *hostLabel = new QLabel(QCoreApplication::translate("Nodes::TSETLInterface", "主机地址:"));
-        QLabel *portLabel = new QLabel(QCoreApplication::translate("Nodes::TSETLInterface", "端口:"));
+        QLabel *hostLabel = new QLabel(QStringLiteral("Host:"));
+        QLabel *portLabel = new QLabel(QStringLiteral("Port:"));
         
         // 状态显示相关
         QGroupBox *statusGroup;
@@ -121,7 +121,7 @@ namespace Nodes
          */
         void createConnectionGroup()
         {
-            connectionGroup = new QGroupBox(QCoreApplication::translate("Nodes::TSETLInterface", "连接设置"), this);
+            connectionGroup = new QGroupBox(QStringLiteral("Connection"), this);
             QGridLayout *connectionLayout = new QGridLayout(connectionGroup);
             
             connectionLayout->addWidget(hostLabel, 0, 0, 1, 1);

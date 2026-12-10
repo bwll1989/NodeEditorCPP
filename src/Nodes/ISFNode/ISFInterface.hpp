@@ -57,7 +57,7 @@ public:
         fileSelectComboBox->setPlaceholderText(QCoreApplication::translate("Nodes::ISFInterface", "从媒体库选择 .fs"));
         m_root->addWidget(fileSelectComboBox);
 
-        reloadButton->setText(QCoreApplication::translate("Nodes::ISFInterface", "重新加载"));
+        reloadButton->setText(QStringLiteral("Reload"));
         m_root->addWidget(reloadButton);
 
         m_paramsHost = new QWidget(this);
@@ -112,7 +112,7 @@ public:
         for (const ISFPortDesc& port : ports) {
             if (!port.isVariable()) {
                 if (port.isImage()) {
-                    auto* hint = new QLabel(QCoreApplication::translate("Nodes::ISFInterface", "（端口）"), m_paramsHost);
+                    auto* hint = new QLabel(QStringLiteral("(port)"), m_paramsHost);
                     hint->setStyleSheet(QStringLiteral("color: gray;"));
                     m_paramsForm->addRow(port.caption, hint);
                 } else if (port.isAudioWave()) {

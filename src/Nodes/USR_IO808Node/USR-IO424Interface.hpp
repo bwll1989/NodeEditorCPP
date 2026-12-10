@@ -32,16 +32,16 @@ public:
         mainLayout->setContentsMargins(5, 5, 5, 5);
         mainLayout->setSpacing(6);
 
-        auto connectionGroup = new QGroupBox(QCoreApplication::translate("USR_IO424Interface", "连接设置"), this);
+        auto connectionGroup = new QGroupBox(QStringLiteral("Connection"), this);
         auto connectionLayout = new QGridLayout(connectionGroup);
         connectionLayout->setContentsMargins(6, 8, 6, 6);
         connectionLayout->setSpacing(4);
 
-        connectionLayout->addWidget(new QLabel(QCoreApplication::translate("USR_IO424Interface", "IP地址:"), this), 0, 0);
+        connectionLayout->addWidget(new QLabel(QStringLiteral("IP address:"), this), 0, 0);
         _hostEdit = new QLineEdit("127.0.0.1", this);
         connectionLayout->addWidget(_hostEdit, 0, 1);
 
-        connectionLayout->addWidget(new QLabel(QCoreApplication::translate("USR_IO424Interface", "端口:"), this), 1, 0);
+        connectionLayout->addWidget(new QLabel(QStringLiteral("Port:"), this), 1, 0);
         _portEdit = new IntDragValueWidget(this);
         _portEdit->setRange(1, 65535);
         _portEdit->setValue(8080);
@@ -53,7 +53,7 @@ public:
         _serverId->setValue(1);
         connectionLayout->addWidget(_serverId, 2, 1);
 
-        _statusLabel = new QPushButton(QCoreApplication::translate("USR_IO424Interface", "状态: 未连接"), this);
+        _statusLabel = new QPushButton(QStringLiteral("Status: Disconnected"), this);
         _statusLabel->setEnabled(false);
         _statusLabel->setCheckable(true);
         _statusLabel->setFlat(true);
@@ -62,7 +62,7 @@ public:
 
         mainLayout->addWidget(connectionGroup);
 
-        _readAll = new QPushButton(QCoreApplication::translate("USR_IO424Interface", "全部读取"), this);
+        _readAll = new QPushButton(QStringLiteral("Read All"), this);
         _readAll->setStyleSheet("QPushButton { background-color: #4CAF50; color: white; font-weight: bold; padding: 8px; }");
         _readAll->setEnabled(false);
         mainLayout->addWidget(_readAll);
@@ -73,7 +73,7 @@ public:
         inputLayout->setSpacing(4);
 
         for (int i = 0; i < kChannelCount; ++i) {
-            _inputLabels[i] = new QCheckBox(QCoreApplication::translate("USR_IO424Interface", "DI%1: 关").arg(i), this);
+            _inputLabels[i] = new QCheckBox(QStringLiteral("DI%1: Off").arg(i), this);
             _inputLabels[i]->setEnabled(false);
             _inputLabels[i]->setStyleSheet("color: gray; font-weight: bold;");
             _inputLabels[i]->setMinimumWidth(80);
@@ -153,7 +153,7 @@ public:
         }
         _readAll->setEnabled(connected);
         _statusLabel->setChecked(connected);
-        _statusLabel->setText(connected ? "状态: 已连接" : QCoreApplication::translate("USR_IO424Interface", "状态: 未连接"));
+        _statusLabel->setText(connected ? "状态: 已连接" : QStringLiteral("Status: Disconnected"));
         _statusLabel->setStyleSheet(connected ? "color: green; font-weight: bold;" : "color: red; font-weight: bold;");
     }
 

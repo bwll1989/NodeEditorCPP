@@ -330,21 +330,21 @@ QVariantList AuroraSWorker::positionToList(const slamtec_aurora_sdk_pose_se3_t& 
 QString AuroraSWorker::localizationStateText(const QString& state)
 {
     if (state == QStringLiteral("localized")) {
-        return QCoreApplication::translate("AuroraSWorker", "已定位");
+        return QStringLiteral("Localized");
     }
     if (state == QStringLiteral("relocalizing")) {
-        return QCoreApplication::translate("AuroraSWorker", "重定位中");
+        return QStringLiteral("Relocalizing");
     }
     if (state == QStringLiteral("tracking_lost")) {
-        return QCoreApplication::translate("AuroraSWorker", "跟踪丢失");
+        return QStringLiteral("Tracking Lost");
     }
     if (state == QStringLiteral("relocalization_failed")) {
-        return QCoreApplication::translate("AuroraSWorker", "重定位失败");
+        return QStringLiteral("Relocalization failed");
     }
     if (state == QStringLiteral("reconnecting")) {
-        return QCoreApplication::translate("AuroraSWorker", "重连中");
+        return QStringLiteral("Reconnecting");
     }
-    return QCoreApplication::translate("AuroraSWorker", "未知");
+    return QStringLiteral("Unknown");
 }
 
 QVariantMap AuroraSWorker::localizationStatusToMap(const QString& state)
@@ -422,7 +422,7 @@ bool AuroraSWorker::uploadMap(const QString& mapFilePath)
     if (!m_sdk->mapManager.startUploadSession(absolutePath.constData(),
                                               resultCallBack,
                                               &resultPromise)) {
-        emit errorOccurred(tr("启动地图上传失败"));
+        emit errorOccurred(QStringLiteral("Map upload failed"));
         return false;
     }
 
@@ -453,7 +453,7 @@ bool AuroraSWorker::uploadMap(const QString& mapFilePath)
     }
 
     if (!resultFuture.get()) {
-        emit errorOccurred(tr("地图上传失败"));
+        emit errorOccurred(QStringLiteral("Map upload failed"));
         return false;
     }
 
@@ -513,7 +513,7 @@ bool AuroraSWorker::connectToDevice(const QString& host,
 {
     const QString connection = host.trimmed();
     if (connection.isEmpty()) {
-        emit errorOccurred(tr("设备地址不能为空"));
+        emit errorOccurred(QStringLiteral("Device address is empty"));
         return false;
     }
 
@@ -583,7 +583,7 @@ void AuroraSWorker::reinitializeSession(const QString& mapFilePath)
     m_sdk->dataProvider.stopPoseAugmentation();
 
     if (!initializeSession(m_sessionMapFilePath, false)) {
-        emit errorOccurred(tr("重新初始化失败"));
+        emit errorOccurred(QStringLiteral("Reinit failed"));
         return;
     }
 

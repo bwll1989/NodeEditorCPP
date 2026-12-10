@@ -234,10 +234,10 @@ namespace Nodes
             sampleRate = new FloatDragValueWidget(this);
             loop = new QCheckBox(QCoreApplication::translate("Nodes::LFOInterface", "限制周期"), this);
             loopCount = new FloatDragValueWidget(this);
-            play = new QPushButton(QCoreApplication::translate("Nodes::LFOInterface", "播放"), this);
+            play = new QPushButton(QStringLiteral("Play"), this);
             play->setCheckable(true);
             play->setChecked(false);
-            reset = new QPushButton(QCoreApplication::translate("Nodes::LFOInterface", "重置"), this);
+            reset = new QPushButton(QStringLiteral("Reset"), this);
 
             // 顺序对齐 TouchDesigner LFO CHOP
             method->addItem(QCoreApplication::translate("Nodes::LFOInterface", "正弦"), static_cast<int>(LFOWaveType::Sine));

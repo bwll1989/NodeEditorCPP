@@ -52,9 +52,9 @@ namespace Nodes
         QLineEdit *valueEdit=new QLineEdit();
         QLineEdit *addressEdit=new QLineEdit();
     private:
-        QLabel *portLabel=new QLabel(QCoreApplication::translate("Nodes::OscInInterface", "端口："));
-        QLabel *valueLabel=new QLabel(QCoreApplication::translate("Nodes::OscInInterface", "值："));
-        QLabel *addressLabel=new QLabel(QCoreApplication::translate("Nodes::OscInInterface", "地址："));
+        QLabel *portLabel=new QLabel(QStringLiteral("Port:"));
+        QLabel *valueLabel=new QLabel(QStringLiteral("Value:"));
+        QLabel *addressLabel=new QLabel(QStringLiteral("Address:"));
 
 
     };

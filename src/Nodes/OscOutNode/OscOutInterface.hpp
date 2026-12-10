@@ -35,9 +35,9 @@ namespace Nodes
         main_layout->addWidget(addressLineEdit, 2, 1);
         main_layout->addWidget(typelabel, 3, 0);
         main_layout->addWidget(typeComboBox, 3, 1);
-        typeComboBox->addItem(QCoreApplication::translate("Nodes::OscOutInterface", "整数"));
-        typeComboBox->addItem(QCoreApplication::translate("Nodes::OscOutInterface", "浮点"));
-        typeComboBox->addItem(QCoreApplication::translate("Nodes::OscOutInterface", "字符串"));
+        typeComboBox->addItem(QStringLiteral("Integer"));
+        typeComboBox->addItem(QStringLiteral("Float"));
+        typeComboBox->addItem(QStringLiteral("String"));
         main_layout->addWidget(valuelabel, 4, 0);
         main_layout->addWidget(valueLineEdit, 4, 1);
         main_layout->addWidget(sendButton, 5, 0, 1, 2);
@@ -70,14 +70,14 @@ namespace Nodes
         QLineEdit *addressLineEdit=new QLineEdit("/test");
         QComboBox *typeComboBox=new QComboBox();
         QLineEdit *valueLineEdit=new QLineEdit();
-        QPushButton *sendButton = new QPushButton(QCoreApplication::translate("Nodes::OscOutInterface", "发送"));
+        QPushButton *sendButton = new QPushButton(QStringLiteral("Send"));
     private:
         QGridLayout *main_layout;     // 主布局
-        QLabel *hostlabel=new QLabel(QCoreApplication::translate("Nodes::OscOutInterface", "主机："));                // 标签
-        QLabel *portlabel=new QLabel(QCoreApplication::translate("Nodes::OscOutInterface", "端口："));
-        QLabel *addresslabel=new QLabel(QCoreApplication::translate("Nodes::OscOutInterface", "地址："));
-        QLabel *typelabel=new QLabel(QCoreApplication::translate("Nodes::OscOutInterface", "类型："));
-        QLabel *valuelabel=new QLabel(QCoreApplication::translate("Nodes::OscOutInterface", "值："));
+        QLabel *hostlabel=new QLabel(QStringLiteral("Host:"));                // 标签
+        QLabel *portlabel=new QLabel(QStringLiteral("Port:"));
+        QLabel *addresslabel=new QLabel(QStringLiteral("Address:"));
+        QLabel *typelabel=new QLabel(QStringLiteral("Type:"));
+        QLabel *valuelabel=new QLabel(QStringLiteral("Value:"));
 
     };
 }

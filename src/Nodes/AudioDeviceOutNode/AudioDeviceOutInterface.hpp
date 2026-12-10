@@ -25,7 +25,7 @@ namespace Nodes
             // 驱动选择器
             driverSelector = new QComboBox(this);
             driverSelector->setToolTip(tr("选择音频驱动类型"));
-            driverSelector->addItem(tr("所有驱动"), -1);  // 显示所有驱动
+            driverSelector->addItem(QStringLiteral("All drivers"), -1);  // 显示所有驱动
             driverSelector->addItem("WASAPI", 0);
             driverSelector->addItem("DirectSound", 1);
             driverSelector->addItem("ASIO", 2);
@@ -37,9 +37,9 @@ namespace Nodes
             deviceSelector->setToolTip(tr("选择音频输出设备"));
 
             // 布局
-            mainLayout->addWidget(new QLabel(tr("音频驱动："), this));
+            mainLayout->addWidget(new QLabel(QStringLiteral("Audio driver:"), this));
             mainLayout->addWidget(driverSelector);
-            mainLayout->addWidget(new QLabel(tr("输出设备："), this));
+            mainLayout->addWidget(new QLabel(QStringLiteral("Output device:"), this));
             mainLayout->addWidget(deviceSelector);
             mainLayout->addItem(new QSpacerItem(0, 0, QSizePolicy::Minimum, QSizePolicy::Expanding));
             setLayout(mainLayout);

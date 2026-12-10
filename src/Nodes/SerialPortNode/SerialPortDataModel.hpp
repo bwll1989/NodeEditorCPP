@@ -87,8 +87,8 @@ namespace Nodes
                 }
 
                 QSignalBlocker blocker(widget->statusButton);
-                widget->statusButton->setText(ready ? QCoreApplication::translate("Nodes::SerialPortDataModel", "已连接")
-                                                    : QCoreApplication::translate("Nodes::SerialPortDataModel", "已断开"));
+                widget->statusButton->setText(ready ? QStringLiteral("Connected")
+                                                    : QStringLiteral("Disconnected"));
                 widget->statusButton->setChecked(ready);
                 widget->statusButton->setStyleSheet(ready ? "color: green; font-weight: bold;"
                                                           : "color: red; font-weight: bold;");

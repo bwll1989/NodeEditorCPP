@@ -1131,7 +1131,7 @@ void CustomDataFlowGraphModel::load(QJsonObject const &jsonDocument)
             emitProgress(tr("节点"), i, total);
         }
     } catch (const std::exception& e) {
-        qCritical() << tr("节点加载失败:\n%1").arg(e.what());
+        qCritical() << "Node load failed:\n" << e.what();
         return;
     }
 
@@ -1161,7 +1161,7 @@ void CustomDataFlowGraphModel::load(QJsonObject const &jsonDocument)
             emitProgress(tr("分组"), i, total);
         }
     } catch (const std::exception& e) {
-        qWarning() << tr("分组加载失败:\n%1").arg(e.what());
+        qWarning() << "Group load failed:\n" << e.what();
 
     }
     try { // 连接加载阶段
@@ -1183,7 +1183,7 @@ void CustomDataFlowGraphModel::load(QJsonObject const &jsonDocument)
             emitProgress(tr("连接"), i, total);
         }
     } catch (const std::exception& e) {
-        qCritical() << tr("连接加载失败:\n%1").arg(e.what());
+        qCritical() << "Connection load failed:\n" << e.what();
         return;
     }
 }

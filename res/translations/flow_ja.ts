@@ -2036,7 +2036,7 @@
         <source>正在生成波形…</source>
         <translation>波形を生成中…</translation>
     </message>
-</context>
+<message><source>暂停</source><translation type="unfinished" /></message></context>
 <context>
     <name>Nodes::AudioDecoderInterface</name>
     <message>
@@ -2054,7 +2054,7 @@
         <source>循环</source>
         <translation>ループ</translation>
     </message>
-</context>
+<message><source>停止并归零回起点</source><translation type="unfinished" /></message><message><source>停止</source><translation type="unfinished" /></message></context>
 <context>
     <name>Nodes::AudioDelayInterface</name>
     <message>
@@ -2617,7 +2617,7 @@
         <source>未选择</source>
         <translation>未選択</translation>
     </message>
-</context>
+<message><source>播放</source><translation type="unfinished" /></message><message><source>暂停</source><translation type="unfinished" /></message><message><source>停止并归零回起点</source><translation type="unfinished" /></message></context>
 <context>
     <name>Nodes::Curve1DPanel</name>
     <message>
@@ -2646,7 +2646,7 @@
         <source>停止</source>
         <translation>停止</translation>
     </message>
-</context>
+<message><source>播放</source><translation type="unfinished" /></message><message><source>停止并归零回起点</source><translation type="unfinished" /></message><message><source>暂停</source><translation type="unfinished" /></message></context>
 <context>
     <name>Nodes::Curve2DDialog</name>
     <message>
@@ -2731,7 +2731,7 @@
         <source>未选择</source>
         <translation>未選択</translation>
     </message>
-</context>
+<message><source>播放</source><translation type="unfinished" /></message><message><source>暂停</source><translation type="unfinished" /></message><message><source>停止并归零回起点</source><translation type="unfinished" /></message></context>
 <context>
     <name>Nodes::Curve2DPanel</name>
     <message>
@@ -2760,7 +2760,7 @@
         <source>停止</source>
         <translation>停止</translation>
     </message>
-</context>
+<message><source>播放</source><translation type="unfinished" /></message><message><source>停止并归零回起点</source><translation type="unfinished" /></message><message><source>暂停</source><translation type="unfinished" /></message></context>
 <context>
     <name>Nodes::Curve3DDialog</name>
     <message>
@@ -2845,7 +2845,7 @@
         <source>未选择</source>
         <translation>未選択</translation>
     </message>
-</context>
+<message><source>播放</source><translation type="unfinished" /></message><message><source>暂停</source><translation type="unfinished" /></message><message><source>停止并归零回起点</source><translation type="unfinished" /></message></context>
 <context>
     <name>Nodes::Curve3DPanel</name>
     <message>
@@ -2874,7 +2874,7 @@
         <source>停止</source>
         <translation>停止</translation>
     </message>
-</context>
+<message><source>播放</source><translation type="unfinished" /></message><message><source>停止并归零回起点</source><translation type="unfinished" /></message><message><source>暂停</source><translation type="unfinished" /></message></context>
 <context>
     <name>Nodes::DAWControllerDataModel</name>
     <message>
@@ -2947,7 +2947,10 @@
         <source>状态: %1</source>
         <translation>状態: %1</translation>
     </message>
-</context>
+<message><source>已加载 %1 个播放器 / %2 个通道</source><translation type="unfinished" /></message><message><source>指令发送失败: %1 (%2)</source><translation type="unfinished" /></message><message><source>指令被拒绝: %1 (HTTP %2 %3)</source><translation type="unfinished" /></message><message><source>stop_all（全部播放器）</source><translation type="unfinished" /></message><message><source>已发送: %1 ...</source><translation type="unfinished" /></message><message><source>
+[点播按钮]</source><translation type="unfinished" /></message><message><source>  ▶播放中</source><translation type="unfinished" /></message><message><source>
+状态: 播放中</source><translation type="unfinished" /></message><message><source>
+状态: 已停止</source><translation type="unfinished" /></message></context>
 <context>
     <name>Nodes::DAWControllerInterface</name>
     <message>
@@ -3001,7 +3004,8 @@
         <source>断开</source>
         <translation>切断</translation>
     </message>
-</context>
+<message><source>GET /api/daily/playlist 获取当天播放列表</source><translation type="unfinished" /></message><message><source>POST /api/player/control {"operate":"stop_all"}
+停止当天全部播放器</source><translation type="unfinished" /></message><message><source>播放器列表 (每行一个控制通道, 点击图标播放/停止):</source><translation type="unfinished" /></message></context>
 <context>
     <name>Nodes::DMXDeviceInterface</name>
     <message>
@@ -7824,7 +7828,7 @@ loop=%4</translation>
         <source>停止</source>
         <translation>停止</translation>
     </message>
-</context>
+<message><source>播放</source><translation type="unfinished" /></message><message><source>停止并归零回起点</source><translation type="unfinished" /></message><message><source>暂停</source><translation type="unfinished" /></message></context>
 <context>
     <name>Nodes::ToAudioFileDataModel</name>
     <message>
@@ -8262,7 +8266,7 @@ loop=%4</translation>
         <source>循环</source>
         <translation>ループ</translation>
     </message>
-</context>
+<message><source>暂停</source><translation type="unfinished" /></message><message><source>停止并归零回起点</source><translation type="unfinished" /></message><message><source>停止</source><translation type="unfinished" /></message></context>
 <context>
     <name>Nodes::ViosoDataModel</name>
     <message>
@@ -9469,7 +9473,7 @@ Shift+クリック = ブラウザーインスタンスを再構築</translation>
         <source>动态JS脚本插件 - 已加载%1个插件</source>
         <translation>動的 JS スクリプトプラグイン - %1 個のプラグインを読み込み済み</translation>
     </message>
-<message><source>控制</source><translation>コントロール</translation></message><message><source>媒体</source><translation>メディア</translation></message><message><source>曲线 1D</source><translation type="unfinished" /></message><message><source>（曲线片段无需媒体文件）</source><translation type="unfinished" /></message><message><source>曲线 2D</source><translation type="unfinished" /></message><message><source>曲线</source><translation>カーブ</translation></message><message><source>跳转</source><translation type="unfinished" /></message><message><source>（跳转片段无需媒体文件）</source><translation type="unfinished" /></message><message><source>等待</source><translation type="unfinished" /></message><message><source>（等待片段无需媒体文件）</source><translation type="unfinished" /></message></context>
+<message><source>控制</source><translation>コントロール</translation></message><message><source>媒体</source><translation>メディア</translation></message><message><source>曲线 1D</source><translation type="unfinished" /></message><message><source>（曲线片段无需媒体文件）</source><translation type="unfinished" /></message><message><source>曲线 2D</source><translation type="unfinished" /></message><message><source>曲线</source><translation>カーブ</translation></message><message><source>跳转</source><translation type="unfinished" /></message><message><source>（跳转片段无需媒体文件）</source><translation type="unfinished" /></message><message><source>等待</source><translation type="unfinished" /></message><message><source>（等待片段无需媒体文件）</source><translation type="unfinished" /></message><message><source>Art-Net 时间码解码（ArtTimeCode）</source><translation type="unfinished" /></message><message><source>Art-Net 时间码生成（ArtTimeCode）</source><translation type="unfinished" /></message></context>
 <context>
     <name>PluginsManagerWidget</name>
     <message>
@@ -12437,7 +12441,7 @@ FAP は Flow 専用フォーマットです：サードパーティ製ソフト�
 HAP5 编码可被显示端 GPU 直接解码上屏，播放最流畅；其他编码（含 HAP Q/HapY）只能 CPU 软解，长时间高帧率素材易抖动。
 FAP 为专有格式：第三方软件无法打开、也无法提取其中的音视频帧。</source><translation>%1 個の動画ファイルをインポートします。
 HAP5 はディスプレイ側 GPU で直接デコード・表示でき、再生が最も滑らかです。その他のコーデック（HAP Q/HapY を含む）は CPU ソフトウェアデコードのみで、長時間・高フレームレートの素材ではカクつきが発生しやすくなります。
-FAP は専有フォーマットです：サードパーティ製ソフトでは開けず、音声・動画フレームの抽出もできません。</translation></message><message><source>转为 FAP（专有格式）</source><translation>FAP に変換（専有フォーマット）</translation></message></context><context><name>ms::Curve1DClipSection</name><message><source>一维曲线（y = f(progress)）</source><translation type="unfinished" /></message><message><source>添加点</source><translation type="unfinished" /></message><message><source>删除点</source><translation type="unfinished" /></message><message><source>适应视图</source><translation type="unfinished" /></message><message><source>输出消息</source><translation type="unfinished" /></message><message><source>测试发送</source><translation type="unfinished" /></message><message><source>点 %1</source><translation type="unfinished" /></message><message><source>播放期间按包络取值逐帧发送</source><translation type="unfinished" /></message><message><source>按包络中点（50% 进度）求值一次并全部发送（与播放触发同一入口）
-表达式可用 $value（曲线输出值）、$percent（片段内进度 0~1）、$frame（片段内相对帧号）；表达式留空 = 发送单值列表 [value]</source><translation type="unfinished" /></message></context><context><name>ms::Curve2DClipSection</name><message><source>二维曲线（XY 平面）</source><translation type="unfinished" /></message><message><source>添加点</source><translation type="unfinished" /></message><message><source>删除点</source><translation type="unfinished" /></message><message><source>适应视图</source><translation type="unfinished" /></message><message><source>闭合</source><translation type="unfinished" /></message><message><source>输出消息</source><translation type="unfinished" /></message><message><source>测试发送</source><translation type="unfinished" /></message><message><source>点 %1</source><translation type="unfinished" /></message><message><source>播放期间按曲线位置逐帧发送</source><translation type="unfinished" /></message><message><source>按曲线中点（50% 进度）求值一次并全部发送（与播放触发同一入口）
-表达式可用 $x/$y（曲线坐标）、$percent（片段内进度 0~1）、$frame（片段内相对帧号）；表达式留空 = 发送列表 [x,y]</source><translation type="unfinished" /></message></context><context><name>ms::CurveClipSection</name><message><source>三维曲线</source><translation type="unfinished" /></message><message><source>添加点</source><translation type="unfinished" /></message><message><source>删除点</source><translation type="unfinished" /></message><message><source>适应视图</source><translation type="unfinished" /></message><message><source>闭合</source><translation type="unfinished" /></message><message><source>输出消息</source><translation type="unfinished" /></message><message><source>测试发送</source><translation type="unfinished" /></message><message><source>输出 [%1, %2, %3]</source><translation type="unfinished" /></message><message><source>点 %1</source><translation type="unfinished" /></message><message><source>播放期间按曲线位置逐帧发送</source><translation type="unfinished" /></message><message><source>按曲线中点（50% 进度）求值一次并全部发送（与播放触发同一入口）
-表达式可用 $x/$y/$z（曲线坐标）、$percent（片段内进度 0~1）、$frame（片段内相对帧号）；表达式留空 = 发送列表 [x,y,z]</source><translation type="unfinished" /></message></context><context><name>JumpClipModel</name><message><source>JUMP</source><translation type="unfinished" /></message><message><source>JUMP %1</source><translation type="unfinished" /></message></context><context><name>ms::JumpClipSection</name><message><source>跳转</source><translation type="unfinished" /></message><message><source>播放头到达本点不停留，直接跳转到所选标记/起点（标尺右键可打标记；可做循环/跳段结构）</source><translation type="unfinished" /></message><message><source>跳转目标</source><translation type="unfinished" /></message><message><source>回到起点</source><translation type="unfinished" /></message><message><source>目标时刻</source><translation type="unfinished" /></message><message><source> 秒</source><translation type="unfinished" /></message><message><source>由所选标记决定（只读显示）</source><translation type="unfinished" /></message></context><context><name>ms::TriggerClipSection</name><message><source>指令</source><translation type="unfinished" /></message><message><source>播放头进入片段时按顺序发送以下指令（上升沿触发一次）</source><translation type="unfinished" /></message><message><source>测试发送</source><translation type="unfinished" /></message><message><source>立即发送当前列表中的全部指令（与播放触发同一入口）</source><translation type="unfinished" /></message></context><context><name>ms::WaitClipSection</name><message><source>等待</source><translation type="unfinished" /></message><message><source>播放头到达本点暂停，按空格 / 播放键继续播放（等待即暂停，无独立放行键）</source><translation type="unfinished" /></message><message><source> 秒</source><translation type="unfinished" /></message></context></TS>
+FAP は専有フォーマットです：サードパーティ製ソフトでは開けず、音声・動画フレームの抽出もできません。</translation></message><message><source>转为 FAP（专有格式）</source><translation>FAP に変換（専有フォーマット）</translation></message></context><context><name>ms::Curve1DClipSection</name><message><source>一维曲线（y = f(progress)）</source><translation type="unfinished" /></message><message><source>添加点</source><translation type="unfinished" /></message><message><source>删除点</source><translation type="unfinished" /></message><message><source>适应视图</source><translation type="unfinished" /></message><message><source>输出消息</source><translation type="unfinished" /></message><message><source>点 %1</source><translation type="unfinished" /></message><message><source>播放期间按包络取值逐帧发送</source><translation type="unfinished" /></message><message><source>按包络中点（50% 进度）求值一次并全部发送（与播放触发同一入口）
+表达式可用 $value（曲线输出值）、$percent（片段内进度 0~1）、$frame（片段内相对帧号）；表达式留空 = 发送单值列表 [value]</source><translation type="unfinished" /></message></context><context><name>ms::Curve2DClipSection</name><message><source>二维曲线（XY 平面）</source><translation type="unfinished" /></message><message><source>添加点</source><translation type="unfinished" /></message><message><source>删除点</source><translation type="unfinished" /></message><message><source>适应视图</source><translation type="unfinished" /></message><message><source>闭合</source><translation type="unfinished" /></message><message><source>输出消息</source><translation type="unfinished" /></message><message><source>点 %1</source><translation type="unfinished" /></message><message><source>播放期间按曲线位置逐帧发送</source><translation type="unfinished" /></message><message><source>按曲线中点（50% 进度）求值一次并全部发送（与播放触发同一入口）
+表达式可用 $x/$y（曲线坐标）、$percent（片段内进度 0~1）、$frame（片段内相对帧号）；表达式留空 = 发送列表 [x,y]</source><translation type="unfinished" /></message></context><context><name>ms::CurveClipSection</name><message><source>三维曲线</source><translation type="unfinished" /></message><message><source>添加点</source><translation type="unfinished" /></message><message><source>删除点</source><translation type="unfinished" /></message><message><source>适应视图</source><translation type="unfinished" /></message><message><source>闭合</source><translation type="unfinished" /></message><message><source>输出消息</source><translation type="unfinished" /></message><message><source>输出 [%1, %2, %3]</source><translation type="unfinished" /></message><message><source>点 %1</source><translation type="unfinished" /></message><message><source>播放期间按曲线位置逐帧发送</source><translation type="unfinished" /></message><message><source>按曲线中点（50% 进度）求值一次并全部发送（与播放触发同一入口）
+表达式可用 $x/$y/$z（曲线坐标）、$percent（片段内进度 0~1）、$frame（片段内相对帧号）；表达式留空 = 发送列表 [x,y,z]</source><translation type="unfinished" /></message></context><context><name>JumpClipModel</name><message><source>JUMP</source><translation type="unfinished" /></message><message><source>JUMP %1</source><translation type="unfinished" /></message></context><context><name>ms::JumpClipSection</name><message><source>跳转</source><translation type="unfinished" /></message><message><source>播放头到达本点不停留，直接跳转到所选标记/起点（标尺右键可打标记；可做循环/跳段结构）</source><translation type="unfinished" /></message><message><source>跳转目标</source><translation type="unfinished" /></message><message><source>目标时刻</source><translation type="unfinished" /></message><message><source> 秒</source><translation type="unfinished" /></message><message><source>由所选标记决定（只读显示）</source><translation type="unfinished" /></message></context><context><name>ms::TriggerClipSection</name><message><source>指令</source><translation type="unfinished" /></message><message><source>播放头进入片段时按顺序发送以下指令（上升沿触发一次）</source><translation type="unfinished" /></message><message><source>立即发送当前列表中的全部指令（与播放触发同一入口）</source><translation type="unfinished" /></message></context><context><name>ms::WaitClipSection</name><message><source>等待</source><translation type="unfinished" /></message><message><source>播放头到达本点暂停，按空格 / 播放键继续播放（等待即暂停，无独立放行键）</source><translation type="unfinished" /></message><message><source> 秒</source><translation type="unfinished" /></message></context><context><name>Nodes::ArtnetTimeCodeDecoderInterface</name><message><source>偏移:</source><translation type="unfinished" /></message></context><context><name>Nodes::ArtnetTimeCodeGeneratorInterface</name><message><source>重置</source><translation type="unfinished" /></message><message><source>偏移:</source><translation type="unfinished" /></message><message><source>类型:</source><translation type="unfinished" /></message></context></TS>

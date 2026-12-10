@@ -100,11 +100,11 @@ QWidget* Clips::ArtnetClipModel::clipPropertyWidget() {
     // 基本设置组
     // 【i18n】Clips 命名空间类：moc context 带命名空间，裸 tr() 查 .qm 会 MISS，
     // 统一显式 QCoreApplication::translate（context=Clips::ArtnetClipModel）。
-    auto* basicGroup = new QGroupBox(QCoreApplication::translate("Clips::ArtnetClipModel", "文件属性"), m_editor);
+    auto* basicGroup = new QGroupBox(QStringLiteral("File"), m_editor);
     auto* basicLayout = new QGridLayout(basicGroup);
     // 文件名显示
     // 媒体文件选择
-    basicLayout->addWidget(new QLabel(QCoreApplication::translate("Clips::ArtnetClipModel", "回放起始域:"), basicGroup), 1, 0,1,1);
+    basicLayout->addWidget(new QLabel(QStringLiteral("Start universe:"), basicGroup), 1, 0,1,1);
     // 函数级注释：使用成员指针持有起始域控件，便于 currentData 读取
     m_startUniverse = new QSpinBox(basicGroup);
     m_startUniverse->setMinimum(0);
@@ -114,7 +114,7 @@ QWidget* Clips::ArtnetClipModel::clipPropertyWidget() {
     connect(m_startUniverse, QOverload<int>::of(&QSpinBox::valueChanged),
             this, &ArtnetClipModel::onUniverseChanged);
 
-    basicLayout->addWidget(new QLabel(QCoreApplication::translate("Clips::ArtnetClipModel", "目标主机:"), basicGroup), 3, 0,1,1);
+    basicLayout->addWidget(new QLabel(QStringLiteral("Target host:"), basicGroup), 3, 0,1,1);
     targetHostEdit = new QLineEdit(basicGroup);
     targetHostEdit->setValidator(new QRegularExpressionValidator(QRegularExpression("^((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$")));
     targetHostEdit->setToolTip(QCoreApplication::translate("Clips::ArtnetClipModel", "输入目标主机IP地址，如：192.168.1.100 或 192.168.1.255（广播）"));

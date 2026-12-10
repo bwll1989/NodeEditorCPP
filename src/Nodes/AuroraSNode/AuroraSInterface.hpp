@@ -40,10 +40,10 @@ namespace Nodes
         {
             connectionStatus->setChecked(connected);
             if (connected) {
-                connectionStatus->setText(QCoreApplication::translate("Nodes::AuroraSInterface", "已连接"));
+                connectionStatus->setText(QStringLiteral("Connected"));
                 connectionStatus->setStyleSheet(QStringLiteral("color: green; font-weight: bold;"));
             } else {
-                connectionStatus->setText(QCoreApplication::translate("Nodes::AuroraSInterface", "未连接"));
+                connectionStatus->setText(QStringLiteral("Disconnected"));
                 connectionStatus->setStyleSheet(QStringLiteral("color: red; font-weight: bold;"));
                 clearPoseInfo();
                 clearLocalizationInfo();
@@ -109,8 +109,8 @@ namespace Nodes
         /// 媒体库 Unknown 分类下的 .stcm 地图选择器
         SelectorComboBox* mapFileSelector =
             new SelectorComboBox(MediaLibrary::Category::Unknown, this);
-        QPushButton* connectionStatus = new QPushButton(QCoreApplication::translate("Nodes::AuroraSInterface", "未连接"));
-        QPushButton* reinitializeButton = new QPushButton(QCoreApplication::translate("Nodes::AuroraSInterface", "重新初始化"));
+        QPushButton* connectionStatus = new QPushButton(QStringLiteral("Disconnected"));
+        QPushButton* reinitializeButton = new QPushButton(QStringLiteral("Reinitialize"));
 
     private:
         void clearPoseInfo()
@@ -127,12 +127,12 @@ namespace Nodes
 
         void createConnectionGroup(QVBoxLayout* mainLayout)
         {
-            auto* group = new QGroupBox(QCoreApplication::translate("Nodes::AuroraSInterface", "连接设置"), this);
+            auto* group = new QGroupBox(QStringLiteral("Connection"), this);
             auto* layout = new QGridLayout(group);
 
-            layout->addWidget(new QLabel(QCoreApplication::translate("Nodes::AuroraSInterface", "设备地址:")), 0, 0);
+            layout->addWidget(new QLabel(QStringLiteral("Device address:")), 0, 0);
             layout->addWidget(hostEdit, 0, 1);
-            layout->addWidget(new QLabel(QCoreApplication::translate("Nodes::AuroraSInterface", "地图数据:")), 1, 0);
+            layout->addWidget(new QLabel(QStringLiteral("Map data:")), 1, 0);
             layout->addWidget(mapFileSelector, 1, 1);
 
             connectionStatus->setCheckable(true);
@@ -154,11 +154,11 @@ namespace Nodes
 
         void createLocalizationGroup(QVBoxLayout* mainLayout)
         {
-            auto* group = new QGroupBox(QCoreApplication::translate("Nodes::AuroraSInterface", "定位状态"), this);
+            auto* group = new QGroupBox(QStringLiteral("Localization"), this);
             auto* layout = new QGridLayout(group);
 
             localizationStatusLabel = createValueLabel();
-            addInfoRow(layout, 0, QCoreApplication::translate("Nodes::AuroraSInterface", "状态"), localizationStatusLabel);
+            addInfoRow(layout, 0, QStringLiteral("Status"), localizationStatusLabel);
 
             mainLayout->addWidget(group);
         }

@@ -50,17 +50,17 @@ namespace Nodes
             upButton->setText(QStringLiteral("↑"));
             upButton->setFixedSize(28, 28);
             upButton->setEnabled(canMoveUp);
-            upButton->setToolTip(QCoreApplication::translate("Nodes::PlaylistTrackRowWidget", "上移"));
+            upButton->setToolTip(QStringLiteral("Move Up"));
             upButton->setFocusPolicy(Qt::NoFocus);
 
             downButton->setText(QStringLiteral("↓"));
             downButton->setFixedSize(28, 28);
             downButton->setEnabled(canMoveDown);
-            downButton->setToolTip(QCoreApplication::translate("Nodes::PlaylistTrackRowWidget", "下移"));
+            downButton->setToolTip(QStringLiteral("Move Down"));
             downButton->setFocusPolicy(Qt::NoFocus);
 
             fileSelectComboBox = new SelectorComboBox(MediaLibrary::Category::Audio, this);
-            fileSelectComboBox->setPlaceholderText(QCoreApplication::translate("Nodes::PlaylistTrackRowWidget", "选择音频…"));
+            fileSelectComboBox->setPlaceholderText(QStringLiteral("Choose audio…"));
             {
                 QSignalBlocker b(fileSelectComboBox);
                 if (!path.isEmpty()) {
@@ -74,7 +74,7 @@ namespace Nodes
             gainSlider->setSuffix(QStringLiteral(" dB"));
             gainSlider->setMinimumWidth(88);
             gainSlider->setMaximumWidth(110);
-            gainSlider->setToolTip(QCoreApplication::translate("Nodes::PlaylistTrackRowWidget", "曲目增益"));
+            gainSlider->setToolTip(QStringLiteral("Track gain"));
             {
                 QSignalBlocker b(gainSlider);
                 gainSlider->setValue(gainDb);
@@ -82,7 +82,7 @@ namespace Nodes
 
             removeButton->setText(QStringLiteral("×"));
             removeButton->setFixedSize(28, 28);
-            removeButton->setToolTip(QCoreApplication::translate("Nodes::PlaylistTrackRowWidget", "删除"));
+            removeButton->setToolTip(QStringLiteral("Delete"));
             removeButton->setFocusPolicy(Qt::NoFocus);
 
             layout->addWidget(upButton);
@@ -160,22 +160,22 @@ namespace Nodes
 
             playButton->setCheckable(true);
             playButton->setAutoExclusive(false);
-            playButton->setText(QCoreApplication::translate("Nodes::AudioListDecoderInterface", "播放"));
+            playButton->setText(QStringLiteral("Play"));
             playButton->setToolTip(QCoreApplication::translate("Nodes::AudioListDecoderInterface", "勾选播放 / 取消停止（按当前 Index）"));
 
-            loopCheckBox->setText(QCoreApplication::translate("Nodes::AudioListDecoderInterface", "单曲循环"));
+            loopCheckBox->setText(QStringLiteral("Loop One"));
             loopCheckBox->setChecked(false);
             loopCheckBox->setToolTip(QCoreApplication::translate("Nodes::AudioListDecoderInterface", "当前曲目循环（与列表循环互斥）"));
 
-            listLoopCheckBox->setText(QCoreApplication::translate("Nodes::AudioListDecoderInterface", "列表循环"));
+            listLoopCheckBox->setText(QStringLiteral("Loop List"));
             listLoopCheckBox->setChecked(false);
             listLoopCheckBox->setToolTip(QCoreApplication::translate("Nodes::AudioListDecoderInterface", "列表播完后从第一首继续（与单曲循环互斥）"));
 
             statusLabel->setWordWrap(true);
             statusLabel->setStyleSheet(QStringLiteral("color: gray;"));
-            statusLabel->setText(QCoreApplication::translate("Nodes::AudioListDecoderInterface", "状态: —"));
+            statusLabel->setText(QStringLiteral("Status: —"));
 
-            addButton->setText(QCoreApplication::translate("Nodes::AudioListDecoderInterface", "添加"));
+            addButton->setText(QStringLiteral("Add"));
             addButton->setToolTip(QCoreApplication::translate("Nodes::AudioListDecoderInterface", "在列表末尾新增一条空白曲目"));
             addButton->setFixedHeight(24);
 
@@ -198,7 +198,7 @@ namespace Nodes
             auto *listHeaderLayout = new QHBoxLayout(listHeader);
             listHeaderLayout->setContentsMargins(0, 0, 0, 0);
             listHeaderLayout->setSpacing(8);
-            listHeaderLayout->addWidget(new QLabel(QCoreApplication::translate("Nodes::AudioListDecoderInterface", "播放列表:")));
+            listHeaderLayout->addWidget(new QLabel(QStringLiteral("Playlist:")));
             listHeaderLayout->addStretch(1);
             listHeaderLayout->addWidget(addButton);
             layout->addWidget(listHeader);
@@ -218,7 +218,7 @@ namespace Nodes
 
         void setStatusText(const QString &text)
         {
-            statusLabel->setText(QCoreApplication::translate("Nodes::AudioListDecoderInterface", "状态: %1").arg(text));
+            statusLabel->setText(QStringLiteral("Status: %1").arg(text));
         }
 
         void syncPlayButton(bool playing)
@@ -227,8 +227,8 @@ namespace Nodes
             playButton->setAutoExclusive(false);
             playButton->setChecked(playing);
             playButton->setText(playing
-                ? QCoreApplication::translate("Nodes::AudioListDecoderInterface", "停止")
-                : QCoreApplication::translate("Nodes::AudioListDecoderInterface", "播放"));
+                ? QStringLiteral("Stop")
+                : QStringLiteral("Play"));
         }
 
         QSpinBox *indexSpinBox = new QSpinBox();

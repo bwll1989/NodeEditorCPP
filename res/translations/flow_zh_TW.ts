@@ -2036,7 +2036,7 @@
         <source>正在生成波形…</source>
         <translation>正在生成波形…</translation>
     </message>
-</context>
+<message><source>暂停</source><translation>暫停</translation></message></context>
 <context>
     <name>Nodes::AudioDecoderInterface</name>
     <message>
@@ -2054,7 +2054,7 @@
         <source>循环</source>
         <translation>迴圈</translation>
     </message>
-</context>
+<message><source>停止并归零回起点</source><translation>停止並歸零回起點</translation></message><message><source>停止</source><translation>停止</translation></message></context>
 <context>
     <name>Nodes::AudioDelayInterface</name>
     <message>
@@ -2617,7 +2617,7 @@
         <source>未选择</source>
         <translation>未選擇</translation>
     </message>
-</context>
+<message><source>播放</source><translation>播放</translation></message><message><source>暂停</source><translation>暫停</translation></message><message><source>停止并归零回起点</source><translation>停止並歸零回起點</translation></message></context>
 <context>
     <name>Nodes::Curve1DPanel</name>
     <message>
@@ -2646,7 +2646,7 @@
         <source>停止</source>
         <translation>停止</translation>
     </message>
-</context>
+<message><source>播放</source><translation>播放</translation></message><message><source>停止并归零回起点</source><translation>停止並歸零回起點</translation></message><message><source>暂停</source><translation>暫停</translation></message></context>
 <context>
     <name>Nodes::Curve2DDialog</name>
     <message>
@@ -2731,7 +2731,7 @@
         <source>未选择</source>
         <translation>未選擇</translation>
     </message>
-</context>
+<message><source>播放</source><translation>播放</translation></message><message><source>暂停</source><translation>暫停</translation></message><message><source>停止并归零回起点</source><translation>停止並歸零回起點</translation></message></context>
 <context>
     <name>Nodes::Curve2DPanel</name>
     <message>
@@ -2760,7 +2760,7 @@
         <source>停止</source>
         <translation>停止</translation>
     </message>
-</context>
+<message><source>播放</source><translation>播放</translation></message><message><source>停止并归零回起点</source><translation>停止並歸零回起點</translation></message><message><source>暂停</source><translation>暫停</translation></message></context>
 <context>
     <name>Nodes::Curve3DDialog</name>
     <message>
@@ -2845,7 +2845,7 @@
         <source>未选择</source>
         <translation>未選擇</translation>
     </message>
-</context>
+<message><source>播放</source><translation>播放</translation></message><message><source>暂停</source><translation>暫停</translation></message><message><source>停止并归零回起点</source><translation>停止並歸零回起點</translation></message></context>
 <context>
     <name>Nodes::Curve3DPanel</name>
     <message>
@@ -2874,7 +2874,7 @@
         <source>停止</source>
         <translation>停止</translation>
     </message>
-</context>
+<message><source>播放</source><translation>播放</translation></message><message><source>停止并归零回起点</source><translation>停止並歸零回起點</translation></message><message><source>暂停</source><translation>暫停</translation></message></context>
 <context>
     <name>Nodes::DAWControllerDataModel</name>
     <message>
@@ -2947,7 +2947,13 @@
         <source>状态: %1</source>
         <translation>狀態: %1</translation>
     </message>
-</context>
+<message><source>已加载 %1 个播放器 / %2 个通道</source><translation>已載入 %1 個播放器 / %2 個通道</translation></message><message><source>指令发送失败: %1 (%2)</source><translation>指令傳送失敗: %1 (%2)</translation></message><message><source>指令被拒绝: %1 (HTTP %2 %3)</source><translation>指令被拒絕: %1 (HTTP %2 %3)</translation></message><message><source>stop_all（全部播放器）</source><translation>stop_all（全部播放器）</translation></message><message><source>已发送: %1 ...</source><translation>已傳送: %1 ...</translation></message><message><source>
+[点播按钮]</source><translation>
+[點播按鈕]</translation></message><message><source>  ▶播放中</source><translation>  ▶播放中</translation></message><message><source>
+状态: 播放中</source><translation>
+狀態: 播放中</translation></message><message><source>
+状态: 已停止</source><translation>
+狀態: 已停止</translation></message></context>
 <context>
     <name>Nodes::DAWControllerInterface</name>
     <message>
@@ -3001,7 +3007,9 @@
         <source>断开</source>
         <translation>斷開</translation>
     </message>
-</context>
+<message><source>GET /api/daily/playlist 获取当天播放列表</source><translation>GET /api/daily/playlist 獲取當天播放列表</translation></message><message><source>POST /api/player/control {"operate":"stop_all"}
+停止当天全部播放器</source><translation>POST /api/player/control {"operate":"stop_all"}
+停止當天全部播放器</translation></message><message><source>播放器列表 (每行一个控制通道, 点击图标播放/停止):</source><translation>播放器列表 (每行一個控制通道, 點選圖示播放/停止):</translation></message></context>
 <context>
     <name>Nodes::DMXDeviceInterface</name>
     <message>
@@ -7824,7 +7832,7 @@ loop=%4</translation>
         <source>停止</source>
         <translation>停止</translation>
     </message>
-</context>
+<message><source>播放</source><translation>播放</translation></message><message><source>停止并归零回起点</source><translation>停止並歸零回起點</translation></message><message><source>暂停</source><translation>暫停</translation></message></context>
 <context>
     <name>Nodes::ToAudioFileDataModel</name>
     <message>
@@ -8262,7 +8270,7 @@ loop=%4</translation>
         <source>循环</source>
         <translation>迴圈</translation>
     </message>
-</context>
+<message><source>暂停</source><translation>暫停</translation></message><message><source>停止并归零回起点</source><translation>停止並歸零回起點</translation></message><message><source>停止</source><translation>停止</translation></message></context>
 <context>
     <name>Nodes::ViosoDataModel</name>
     <message>
@@ -9469,7 +9477,7 @@ loop=%4</translation>
         <source>动态JS脚本插件 - 已加载%1个插件</source>
         <translation>動態JS指令碼外掛 - 已載入%1個外掛</translation>
     </message>
-<message><source>控制</source><translation>控制</translation></message><message><source>媒体</source><translation>媒體</translation></message><message><source>曲线 1D</source><translation>曲線 1D</translation></message><message><source>（曲线片段无需媒体文件）</source><translation>（曲線片段無需媒體檔案）</translation></message><message><source>曲线 2D</source><translation>曲線 2D</translation></message><message><source>曲线</source><translation>曲線</translation></message><message><source>跳转</source><translation>跳轉</translation></message><message><source>（跳转片段无需媒体文件）</source><translation>（跳轉片段無需媒體檔案）</translation></message><message><source>等待</source><translation>等待</translation></message><message><source>（等待片段无需媒体文件）</source><translation>（等待片段無需媒體檔案）</translation></message></context>
+<message><source>控制</source><translation>控制</translation></message><message><source>媒体</source><translation>媒體</translation></message><message><source>曲线 1D</source><translation>曲線 1D</translation></message><message><source>（曲线片段无需媒体文件）</source><translation>（曲線片段無需媒體檔案）</translation></message><message><source>曲线 2D</source><translation>曲線 2D</translation></message><message><source>曲线</source><translation>曲線</translation></message><message><source>跳转</source><translation>跳轉</translation></message><message><source>（跳转片段无需媒体文件）</source><translation>（跳轉片段無需媒體檔案）</translation></message><message><source>等待</source><translation>等待</translation></message><message><source>（等待片段无需媒体文件）</source><translation>（等待片段無需媒體檔案）</translation></message><message><source>Art-Net 时间码解码（ArtTimeCode）</source><translation>Art-Net 時間碼解碼（ArtTimeCode）</translation></message><message><source>Art-Net 时间码生成（ArtTimeCode）</source><translation>Art-Net 時間碼生成（ArtTimeCode）</translation></message></context>
 <context>
     <name>PluginsManagerWidget</name>
     <message>
@@ -12437,10 +12445,10 @@ FAP 為 Flow 專用格式：第三方軟體無法開啟、也無法提取其中�
 HAP5 编码可被显示端 GPU 直接解码上屏，播放最流畅；其他编码（含 HAP Q/HapY）只能 CPU 软解，长时间高帧率素材易抖动。
 FAP 为专有格式：第三方软件无法打开、也无法提取其中的音视频帧。</source><translation>本次匯入包含 %1 個影片檔案。
 HAP5 編碼可被顯示端 GPU 直接解碼上屏，播放最流暢；其他編碼（含 HAP Q/HapY）只能 CPU 軟解，長時間高幀率素材易抖動。
-FAP 為專有格式：第三方軟體無法開啟、也無法提取其中的音影片幀。</translation></message><message><source>转为 FAP（专有格式）</source><translation>轉為 FAP（專有格式）</translation></message></context><context><name>ms::Curve1DClipSection</name><message><source>一维曲线（y = f(progress)）</source><translation>一維曲線（y = f(progress)）</translation></message><message><source>添加点</source><translation>新增點</translation></message><message><source>删除点</source><translation>刪除點</translation></message><message><source>适应视图</source><translation>適應檢視</translation></message><message><source>输出消息</source><translation>輸出訊息</translation></message><message><source>测试发送</source><translation>測試傳送</translation></message><message><source>点 %1</source><translation>點 %1</translation></message><message><source>播放期间按包络取值逐帧发送</source><translation>播放期間按包絡取值逐幀傳送</translation></message><message><source>按包络中点（50% 进度）求值一次并全部发送（与播放触发同一入口）
+FAP 為專有格式：第三方軟體無法開啟、也無法提取其中的音影片幀。</translation></message><message><source>转为 FAP（专有格式）</source><translation>轉為 FAP（專有格式）</translation></message></context><context><name>ms::Curve1DClipSection</name><message><source>一维曲线（y = f(progress)）</source><translation>一維曲線（y = f(progress)）</translation></message><message><source>添加点</source><translation>新增點</translation></message><message><source>删除点</source><translation>刪除點</translation></message><message><source>适应视图</source><translation>適應檢視</translation></message><message><source>输出消息</source><translation>輸出訊息</translation></message><message><source>点 %1</source><translation>點 %1</translation></message><message><source>播放期间按包络取值逐帧发送</source><translation>播放期間按包絡取值逐幀傳送</translation></message><message><source>按包络中点（50% 进度）求值一次并全部发送（与播放触发同一入口）
 表达式可用 $value（曲线输出值）、$percent（片段内进度 0~1）、$frame（片段内相对帧号）；表达式留空 = 发送单值列表 [value]</source><translation>按包絡中點（50% 進度）求值一次並全部傳送（與播放觸發同一入口）
-表示式可用 $value（曲線輸出值）、$percent（片段內進度 0~1）、$frame（片段內相對幀號）；表示式留空 = 傳送單值列表 [value]</translation></message></context><context><name>ms::Curve2DClipSection</name><message><source>二维曲线（XY 平面）</source><translation>二維曲線（XY 平面）</translation></message><message><source>添加点</source><translation>新增點</translation></message><message><source>删除点</source><translation>刪除點</translation></message><message><source>适应视图</source><translation>適應檢視</translation></message><message><source>闭合</source><translation>閉合</translation></message><message><source>输出消息</source><translation>輸出訊息</translation></message><message><source>测试发送</source><translation>測試傳送</translation></message><message><source>点 %1</source><translation>點 %1</translation></message><message><source>播放期间按曲线位置逐帧发送</source><translation>播放期間按曲線位置逐幀傳送</translation></message><message><source>按曲线中点（50% 进度）求值一次并全部发送（与播放触发同一入口）
+表示式可用 $value（曲線輸出值）、$percent（片段內進度 0~1）、$frame（片段內相對幀號）；表示式留空 = 傳送單值列表 [value]</translation></message></context><context><name>ms::Curve2DClipSection</name><message><source>二维曲线（XY 平面）</source><translation>二維曲線（XY 平面）</translation></message><message><source>添加点</source><translation>新增點</translation></message><message><source>删除点</source><translation>刪除點</translation></message><message><source>适应视图</source><translation>適應檢視</translation></message><message><source>闭合</source><translation>閉合</translation></message><message><source>输出消息</source><translation>輸出訊息</translation></message><message><source>点 %1</source><translation>點 %1</translation></message><message><source>播放期间按曲线位置逐帧发送</source><translation>播放期間按曲線位置逐幀傳送</translation></message><message><source>按曲线中点（50% 进度）求值一次并全部发送（与播放触发同一入口）
 表达式可用 $x/$y（曲线坐标）、$percent（片段内进度 0~1）、$frame（片段内相对帧号）；表达式留空 = 发送列表 [x,y]</source><translation>按曲線中點（50% 進度）求值一次並全部傳送（與播放觸發同一入口）
-表示式可用 $x/$y（曲線座標）、$percent（片段內進度 0~1）、$frame（片段內相對幀號）；表示式留空 = 傳送列表 [x,y]</translation></message></context><context><name>ms::CurveClipSection</name><message><source>三维曲线</source><translation>三維曲線</translation></message><message><source>添加点</source><translation>新增點</translation></message><message><source>删除点</source><translation>刪除點</translation></message><message><source>适应视图</source><translation>適應檢視</translation></message><message><source>闭合</source><translation>閉合</translation></message><message><source>输出消息</source><translation>輸出訊息</translation></message><message><source>测试发送</source><translation>測試傳送</translation></message><message><source>输出 [%1, %2, %3]</source><translation>輸出 [%1, %2, %3]</translation></message><message><source>点 %1</source><translation>點 %1</translation></message><message><source>播放期间按曲线位置逐帧发送</source><translation>播放期間按曲線位置逐幀傳送</translation></message><message><source>按曲线中点（50% 进度）求值一次并全部发送（与播放触发同一入口）
+表示式可用 $x/$y（曲線座標）、$percent（片段內進度 0~1）、$frame（片段內相對幀號）；表示式留空 = 傳送列表 [x,y]</translation></message></context><context><name>ms::CurveClipSection</name><message><source>三维曲线</source><translation>三維曲線</translation></message><message><source>添加点</source><translation>新增點</translation></message><message><source>删除点</source><translation>刪除點</translation></message><message><source>适应视图</source><translation>適應檢視</translation></message><message><source>闭合</source><translation>閉合</translation></message><message><source>输出消息</source><translation>輸出訊息</translation></message><message><source>输出 [%1, %2, %3]</source><translation>輸出 [%1, %2, %3]</translation></message><message><source>点 %1</source><translation>點 %1</translation></message><message><source>播放期间按曲线位置逐帧发送</source><translation>播放期間按曲線位置逐幀傳送</translation></message><message><source>按曲线中点（50% 进度）求值一次并全部发送（与播放触发同一入口）
 表达式可用 $x/$y/$z（曲线坐标）、$percent（片段内进度 0~1）、$frame（片段内相对帧号）；表达式留空 = 发送列表 [x,y,z]</source><translation>按曲線中點（50% 進度）求值一次並全部傳送（與播放觸發同一入口）
-表示式可用 $x/$y/$z（曲線座標）、$percent（片段內進度 0~1）、$frame（片段內相對幀號）；表示式留空 = 傳送列表 [x,y,z]</translation></message></context><context><name>JumpClipModel</name><message><source>JUMP</source><translation>JUMP</translation></message><message><source>JUMP %1</source><translation>JUMP %1</translation></message></context><context><name>ms::JumpClipSection</name><message><source>跳转</source><translation>跳轉</translation></message><message><source>播放头到达本点不停留，直接跳转到所选标记/起点（标尺右键可打标记；可做循环/跳段结构）</source><translation>播放頭到達本點不停留，直接跳轉到所選標記/起點（標尺右鍵可打標記；可做迴圈/跳段結構）</translation></message><message><source>跳转目标</source><translation>跳轉目標</translation></message><message><source>回到起点</source><translation>回到起點</translation></message><message><source>目标时刻</source><translation>目標時刻</translation></message><message><source> 秒</source><translation> 秒</translation></message><message><source>由所选标记决定（只读显示）</source><translation>由所選標記決定（只讀顯示）</translation></message></context><context><name>ms::TriggerClipSection</name><message><source>指令</source><translation>指令</translation></message><message><source>播放头进入片段时按顺序发送以下指令（上升沿触发一次）</source><translation>播放頭進入片段時按順序傳送以下指令（上升沿觸發一次）</translation></message><message><source>测试发送</source><translation>測試傳送</translation></message><message><source>立即发送当前列表中的全部指令（与播放触发同一入口）</source><translation>立即傳送當前列表中的全部指令（與播放觸發同一入口）</translation></message></context><context><name>ms::WaitClipSection</name><message><source>等待</source><translation>等待</translation></message><message><source>播放头到达本点暂停，按空格 / 播放键继续播放（等待即暂停，无独立放行键）</source><translation>播放頭到達本點暫停，按空格 / 播放鍵繼續播放（等待即暫停，無獨立放行鍵）</translation></message><message><source> 秒</source><translation> 秒</translation></message></context></TS>
+表示式可用 $x/$y/$z（曲線座標）、$percent（片段內進度 0~1）、$frame（片段內相對幀號）；表示式留空 = 傳送列表 [x,y,z]</translation></message></context><context><name>JumpClipModel</name><message><source>JUMP</source><translation>JUMP</translation></message><message><source>JUMP %1</source><translation>JUMP %1</translation></message></context><context><name>ms::JumpClipSection</name><message><source>跳转</source><translation>跳轉</translation></message><message><source>播放头到达本点不停留，直接跳转到所选标记/起点（标尺右键可打标记；可做循环/跳段结构）</source><translation>播放頭到達本點不停留，直接跳轉到所選標記/起點（標尺右鍵可打標記；可做迴圈/跳段結構）</translation></message><message><source>跳转目标</source><translation>跳轉目標</translation></message><message><source>目标时刻</source><translation>目標時刻</translation></message><message><source> 秒</source><translation> 秒</translation></message><message><source>由所选标记决定（只读显示）</source><translation>由所選標記決定（只讀顯示）</translation></message></context><context><name>ms::TriggerClipSection</name><message><source>指令</source><translation>指令</translation></message><message><source>播放头进入片段时按顺序发送以下指令（上升沿触发一次）</source><translation>播放頭進入片段時按順序傳送以下指令（上升沿觸發一次）</translation></message><message><source>立即发送当前列表中的全部指令（与播放触发同一入口）</source><translation>立即傳送當前列表中的全部指令（與播放觸發同一入口）</translation></message></context><context><name>ms::WaitClipSection</name><message><source>等待</source><translation>等待</translation></message><message><source>播放头到达本点暂停，按空格 / 播放键继续播放（等待即暂停，无独立放行键）</source><translation>播放頭到達本點暫停，按空格 / 播放鍵繼續播放（等待即暫停，無獨立放行鍵）</translation></message><message><source> 秒</source><translation> 秒</translation></message></context><context><name>Nodes::ArtnetTimeCodeDecoderInterface</name><message><source>偏移:</source><translation>偏移:</translation></message></context><context><name>Nodes::ArtnetTimeCodeGeneratorInterface</name><message><source>重置</source><translation>重置</translation></message><message><source>偏移:</source><translation>偏移:</translation></message><message><source>类型:</source><translation>型別:</translation></message></context></TS>

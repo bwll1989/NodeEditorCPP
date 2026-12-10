@@ -73,14 +73,14 @@ namespace Nodes
          */
         void updateSendingStatus(bool sending) {
             if (sending) {
-                m_statusLabel->setText(QCoreApplication::translate("Nodes::NDIOutInterface", "状态: 正在发送"));
+                m_statusLabel->setText(QStringLiteral("Status: Sending"));
                 m_statusLabel->setStyleSheet("color: green; font-weight: bold;");
-                m_startStopButton->setText(QCoreApplication::translate("Nodes::NDIOutInterface", "停止"));
+                m_startStopButton->setText(QStringLiteral("Stop"));
                 m_isSending = true;
             } else {
-                m_statusLabel->setText(QCoreApplication::translate("Nodes::NDIOutInterface", "状态: 已停止"));
+                m_statusLabel->setText(QStringLiteral("Status: Stopped"));
                 m_statusLabel->setStyleSheet("color: red; font-weight: bold;");
-                m_startStopButton->setText(QCoreApplication::translate("Nodes::NDIOutInterface", "开始"));
+                m_startStopButton->setText(QStringLiteral("Start"));
                 m_isSending = false;
             }
         }
@@ -120,7 +120,7 @@ namespace Nodes
          * @brief 创建发送器设置组
          */
         void createSenderGroup() {
-        m_senderGroup = new QGroupBox(QCoreApplication::translate("Nodes::NDIOutInterface", "发送器设置"), this);
+        m_senderGroup = new QGroupBox(QStringLiteral("Sender settings"), this);
         QVBoxLayout *layout = new QVBoxLayout(m_senderGroup);
         auto *nameRow = new QWidget(m_senderGroup);
         auto *nameLayout = new QHBoxLayout(nameRow);
@@ -130,9 +130,9 @@ namespace Nodes
         m_senderNameEdit = new QLineEdit("NodeEditor NDI Output", nameRow);
         nameLayout->addWidget(nameLabel, 0);
         nameLayout->addWidget(m_senderNameEdit, 1);
-        m_startStopButton = new QPushButton(QCoreApplication::translate("Nodes::NDIOutInterface", "开始"));
+        m_startStopButton = new QPushButton(QStringLiteral("Start"));
         m_startStopButton->setCheckable(true);
-        m_statusLabel = new QLabel(QCoreApplication::translate("Nodes::NDIOutInterface", "状态: 已停止"));
+        m_statusLabel = new QLabel(QStringLiteral("Status: Stopped"));
 
         layout->addWidget(nameRow);
         layout->addWidget(m_startStopButton);

@@ -60,7 +60,7 @@ namespace Nodes
             connect(widget->startButton, &QPushButton::clicked,
                     this, [this](bool checked){
                         setGenerating(checked);
-                        widget->startButton->setText(checked ? "停止" : QCoreApplication::translate("Nodes::NoiseGeneratorDataModel", "启动"));
+                        widget->startButton->setText(checked ? "停止" : QStringLiteral("Start"));
                     });
 
             connect(widget->volumeSlider, &FloatDragValueWidget::valueChanged,
@@ -281,7 +281,7 @@ namespace Nodes
             }
             widget->blockSignals(true);
             widget->startButton->setChecked(value);
-            widget->startButton->setText(value ? "停止" : QCoreApplication::translate("Nodes::NoiseGeneratorDataModel", "启动"));
+            widget->startButton->setText(value ? "停止" : QStringLiteral("Start"));
             widget->blockSignals(false);
             emit generatingChanged(value);
         }

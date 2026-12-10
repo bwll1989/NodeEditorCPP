@@ -73,7 +73,7 @@ protected:
         if (m_image.isNull() || dest.isEmpty()) {
             painter.setPen(QColor(180, 180, 180));
             const QString hint = m_picking ? QCoreApplication::translate("Nodes::TrackPickView", "等待画面，点击选择物体")
-                                           : QCoreApplication::translate("Nodes::TrackPickView", "检测中");
+                                           : QStringLiteral("Detecting");
             painter.drawText(rect(), Qt::AlignCenter, hint);
             return;
         }
@@ -142,10 +142,10 @@ public:
 
         idEdit = new QLineEdit(this);
         idEdit->setPlaceholderText(QCoreApplication::translate("Nodes::ObjectTrackInterface", "输入 ID，空则自动编号"));
-        layout->addWidget(new QLabel(QCoreApplication::translate("Nodes::ObjectTrackInterface", "目标 ID:"), this), 2, 0);
+        layout->addWidget(new QLabel(QStringLiteral("Target ID:"), this), 2, 0);
         layout->addWidget(idEdit, 2, 1);
 
-        removeBtn = new QPushButton(QCoreApplication::translate("Nodes::ObjectTrackInterface", "删除选中"), this);
+        removeBtn = new QPushButton(QStringLiteral("Delete Selected"), this);
         layout->addWidget(removeBtn, 3, 0, 1, 2);
 
         targetList = new QListWidget(this);
@@ -158,7 +158,7 @@ public:
         confidence->setSingleStep(0.01);
         confidence->setDecimals(2);
         confidence->setValue(0.25);
-        layout->addWidget(new QLabel(QCoreApplication::translate("Nodes::ObjectTrackInterface", "相似度阈值:"), this), 5, 0);
+        layout->addWidget(new QLabel(QStringLiteral("Similarity:"), this), 5, 0);
         layout->addWidget(confidence, 5, 1);
 
         maxFps = new FloatDragValueWidget(this);
@@ -177,12 +177,12 @@ public:
         layout->addWidget(new QLabel(QCoreApplication::translate("Nodes::ObjectTrackInterface", "丢失保持 (帧):"), this), 7, 0);
         layout->addWidget(holdFrames, 7, 1);
 
-        drawOverlay = new QCheckBox(QCoreApplication::translate("Nodes::ObjectTrackInterface", "绘制跟踪框"), this);
+        drawOverlay = new QCheckBox(QStringLiteral("Draw tracking boxes"), this);
         drawOverlay->setChecked(true);
         layout->addWidget(drawOverlay, 8, 0, 1, 2);
 
-        layout->addWidget(new QLabel(QCoreApplication::translate("Nodes::ObjectTrackInterface", "开始检测:"), this), 9, 0);
-        enableBtn = new QPushButton(QCoreApplication::translate("Nodes::ObjectTrackInterface", "开始检测"), this);
+        layout->addWidget(new QLabel(QStringLiteral("Start detection:"), this), 9, 0);
+        enableBtn = new QPushButton(QStringLiteral("Start Detection"), this);
         enableBtn->setCheckable(true);
         layout->addWidget(enableBtn, 9, 1);
 

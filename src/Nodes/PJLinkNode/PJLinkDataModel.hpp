@@ -565,7 +565,7 @@ namespace Nodes
             } else {
                 QtNodes::NodeValidationState state;
                 state._state = QtNodes::NodeValidationState::State::Error;
-                state._stateMessage = QCoreApplication::translate("Nodes::PJLinkDataModel", "连接错误");
+                state._stateMessage = QStringLiteral("Connection error");
                 setValidatonState(state);
                 m_heartbeatTimer->stop();
             }

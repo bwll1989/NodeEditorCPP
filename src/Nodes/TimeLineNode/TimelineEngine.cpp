@@ -178,11 +178,11 @@ ClipTimePanel::ClipTimePanel(TimeLineClipModel* owner, QWidget* parent)
     : m_owner(owner),
     QGroupBox(parent)
 {
-    setTitle(QCoreApplication::translate("ClipTimePanel", "时间属性"));
+    setTitle(QStringLiteral("Time"));
     m_timeLayout = new QGridLayout(this);
 
     // 开始帧显示
-    auto startLabel = new QLabel(QCoreApplication::translate("ClipTimePanel", "开始帧:"), this);
+    auto startLabel = new QLabel(QStringLiteral("Start:"), this);
     m_startFrameSpinBox = new IntDragValueWidget(this);
     m_startFrameSpinBox->setRange(0, 9999999);
     // m_startFrameSpinBox->setValue(m_owner->start());
@@ -193,7 +193,7 @@ ClipTimePanel::ClipTimePanel(TimeLineClipModel* owner, QWidget* parent)
     m_timeLayout->addWidget(m_startTimeCodeLineEdit, 0, 2,1,1);
 
     // 片段总长显示（绝对时间：毫秒）
-    auto lengthLabel = new QLabel(QCoreApplication::translate("ClipTimePanel", "片段位置:"), this);
+    auto lengthLabel = new QLabel(QStringLiteral("Clip pos:"), this);
     m_positionFrameSpinBox = new IntDragValueWidget(this);
     m_positionFrameSpinBox->setRange(0, 9999999);
     m_positionTimeLineEdit = new QTimeEdit(this);
@@ -203,7 +203,7 @@ ClipTimePanel::ClipTimePanel(TimeLineClipModel* owner, QWidget* parent)
     m_timeLayout->addWidget(m_positionTimeLineEdit, 1, 2,1,1);
 
     // 结束帧显示（绝对时间：毫秒）
-    auto endLabel = new QLabel(QCoreApplication::translate("ClipTimePanel", "结束帧:"), this);
+    auto endLabel = new QLabel(QStringLiteral("End:"), this);
     m_endFrameSpinBox = new IntDragValueWidget(this);
     m_endFrameSpinBox->setRange(0, 9999999);
     m_endTimeCodeLineEdit = new QTimeEdit(this);
@@ -380,7 +380,7 @@ ClipAppearancePanel::ClipAppearancePanel(TimeLineClipModel* owner, QWidget* pare
     : QGroupBox(parent)
     , m_owner(owner)
 {
-    setTitle(QCoreApplication::translate("ClipAppearancePanel", "片段属性"));
+    setTitle(QStringLiteral("Clip"));
 
     auto* layout = new QVBoxLayout(this);
     layout->setContentsMargins(8, 8, 8, 8);
@@ -388,7 +388,7 @@ ClipAppearancePanel::ClipAppearancePanel(TimeLineClipModel* owner, QWidget* pare
 
     auto* colorRow = new QHBoxLayout();
     colorRow->setSpacing(4);
-    colorRow->addWidget(new QLabel(QCoreApplication::translate("ClipAppearancePanel", "颜色:"), this));
+    colorRow->addWidget(new QLabel(QStringLiteral("Color:"), this));
 
     m_currentColor = new QLabel(this);
     m_currentColor->setFixedSize(22, 22);

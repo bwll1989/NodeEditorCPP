@@ -41,7 +41,7 @@ namespace Nodes
          */
         void updateAddressRangeLabel(int startAddr, int channelCount) {
             int endAddr = startAddr + channelCount - 1;
-            addressRangeLabel->setText(QCoreApplication::translate("Nodes::DMXDeviceInterface", "地址范围: %1-%2").arg(startAddr).arg(endAddr));
+            addressRangeLabel->setText(QStringLiteral("Addr range: %1-%2").arg(startAddr).arg(endAddr));
         }
 
         /**
@@ -126,11 +126,11 @@ namespace Nodes
          * @param parentLayout 父布局
          */
         void createChannelConfigGroup(QBoxLayout *parentLayout) {
-            QGroupBox *configGroup = new QGroupBox(QCoreApplication::translate("Nodes::DMXDeviceInterface", "通道配置"), this);
+            QGroupBox *configGroup = new QGroupBox(QStringLiteral("Channel Config"), this);
             QGridLayout *configLayout = new QGridLayout(configGroup);
             
             // 启用/禁用控件
-            enableCheckBox->setText(QCoreApplication::translate("Nodes::DMXDeviceInterface", "启用输出"));
+            enableCheckBox->setText(QStringLiteral("Enable Output"));
             enableCheckBox->setChecked(true);  // 默认启用
             enableCheckBox->setToolTip(QCoreApplication::translate("Nodes::DMXDeviceInterface", "启用时发送当前值，禁用时发送0值"));
             enableCheckBox->setStyleSheet("QCheckBox { font-weight: bold; color: #2196F3; }");
@@ -140,14 +140,14 @@ namespace Nodes
             connect(enableCheckBox, &QCheckBox::toggled, this, &DMXDeviceInterface::enableStateChanged);
             
             // 起始DMX地址设置
-            configLayout->addWidget(new QLabel(QCoreApplication::translate("Nodes::DMXDeviceInterface", "起始地址:"), this), 1, 0);
+            configLayout->addWidget(new QLabel(QStringLiteral("Start addr:"), this), 1, 0);
             startAddressSpinBox->setRange(1, 512);
             startAddressSpinBox->setValue(1);
             startAddressSpinBox->setToolTip(QCoreApplication::translate("Nodes::DMXDeviceInterface", "DMX起始地址 (1-512)"));
             configLayout->addWidget(startAddressSpinBox, 1, 1);
             
             // 通道数量设置
-            configLayout->addWidget(new QLabel(QCoreApplication::translate("Nodes::DMXDeviceInterface", "通道数:"), this), 2, 0);
+            configLayout->addWidget(new QLabel(QStringLiteral("Channels:"), this), 2, 0);
             channelCountSpinBox->setRange(1, 512);
             channelCountSpinBox->setValue(4);
             channelCountSpinBox->setToolTip(QCoreApplication::translate("Nodes::DMXDeviceInterface", "通道数量 (1-512)"));
@@ -169,7 +169,7 @@ namespace Nodes
          * @param parentLayout 父布局
          */
         void createChannelControlGroup(QBoxLayout *parentLayout) {
-            channelGroup = new QGroupBox(QCoreApplication::translate("Nodes::DMXDeviceInterface", "通道控制"), this);
+            channelGroup = new QGroupBox(QStringLiteral("Channel Control"), this);
             
             // 创建滚动区域
             scrollArea = new QScrollArea(this);

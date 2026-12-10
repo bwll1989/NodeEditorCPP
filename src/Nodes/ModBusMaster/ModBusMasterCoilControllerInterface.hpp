@@ -40,28 +40,28 @@ public:
         mainLayout->setContentsMargins(5, 5, 5, 5);
         mainLayout->setSpacing(6);
 
-        auto connectionGroup = new QGroupBox(QCoreApplication::translate("Nodes::ModBusMasterCoilControllerInterface", "连接设置"), this);
+        auto connectionGroup = new QGroupBox(QStringLiteral("Connection"), this);
         auto connectionLayout = new QGridLayout(connectionGroup);
         connectionLayout->setContentsMargins(6, 8, 6, 6);
         connectionLayout->setSpacing(4);
 
-        connectionLayout->addWidget(new QLabel(QCoreApplication::translate("Nodes::ModBusMasterCoilControllerInterface", "IP地址:"), this), 0, 0);
+        connectionLayout->addWidget(new QLabel(QStringLiteral("IP address:"), this), 0, 0);
         _hostEdit = new QLineEdit("127.0.0.1", this);
         connectionLayout->addWidget(_hostEdit, 0, 1);
 
-        connectionLayout->addWidget(new QLabel(QCoreApplication::translate("Nodes::ModBusMasterCoilControllerInterface", "端口:"), this), 1, 0);
+        connectionLayout->addWidget(new QLabel(QStringLiteral("Port:"), this), 1, 0);
         _portEdit = new IntDragValueWidget(this);
         _portEdit->setRange(1, 65535);
         _portEdit->setValue(502);
         connectionLayout->addWidget(_portEdit, 1, 1);
 
-        connectionLayout->addWidget(new QLabel(QCoreApplication::translate("Nodes::ModBusMasterCoilControllerInterface", "服务器 ID："), this), 2, 0);
+        connectionLayout->addWidget(new QLabel(QStringLiteral("Server ID:"), this), 2, 0);
         _serverId = new IntDragValueWidget(this);
         _serverId->setRange(0, 255);
         _serverId->setValue(1);
         connectionLayout->addWidget(_serverId, 2, 1);
 
-        _statusLabel = new QPushButton(QCoreApplication::translate("Nodes::ModBusMasterCoilControllerInterface", "状态: 未连接"), this);
+        _statusLabel = new QPushButton(QStringLiteral("Status: Disconnected"), this);
         _statusLabel->setEnabled(false);
         _statusLabel->setCheckable(true);
         _statusLabel->setFlat(true);
@@ -70,7 +70,7 @@ public:
 
         mainLayout->addWidget(connectionGroup);
 
-        auto coilConfigGroup = new QGroupBox(QCoreApplication::translate("Nodes::ModBusMasterCoilControllerInterface", "线圈配置"), this);
+        auto coilConfigGroup = new QGroupBox(QStringLiteral("Coil Config"), this);
         auto coilConfigLayout = new QGridLayout(coilConfigGroup);
         coilConfigLayout->setContentsMargins(6, 8, 6, 6);
         coilConfigLayout->setSpacing(4);
@@ -212,11 +212,11 @@ public:
         }
         if (connected) {
             _statusLabel->setChecked(true);
-            _statusLabel->setText(QCoreApplication::translate("Nodes::ModBusMasterCoilControllerInterface", "状态: 已连接"));
+            _statusLabel->setText(QStringLiteral("Status: Connected"));
             _statusLabel->setStyleSheet("color: green; font-weight: bold;");
         } else {
             _statusLabel->setChecked(false);
-            _statusLabel->setText(QCoreApplication::translate("Nodes::ModBusMasterCoilControllerInterface", "状态: 未连接"));
+            _statusLabel->setText(QStringLiteral("Status: Disconnected"));
             _statusLabel->setStyleSheet("color: red; font-weight: bold;");
         }
     }

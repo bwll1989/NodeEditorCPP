@@ -159,7 +159,7 @@ BOOL CALLBACK enumMonitorProc(HMONITOR monitor, HDC, LPRECT, LPARAM param)
                        .arg(info.rcMonitor.left)
                        .arg(info.rcMonitor.top);
     if (primary) {
-        source.label += QCoreApplication::translate("ScreenCaptureThread", "  主屏");
+        source.label += QStringLiteral("  Primary");
         ctx->list->prepend(source);
     } else {
         ctx->list->append(source);
@@ -405,7 +405,7 @@ struct ScreenCaptureThread::WgcImpl {
         } else {
             auto* hwnd = reinterpret_cast<HWND>(source.nativeHandle);
             if (!IsWindow(hwnd)) {
-                error = QCoreApplication::translate("ScreenCaptureThread", "窗口已关闭");
+                error = QStringLiteral("Window closed");
                 return false;
             }
             winrt::check_hresult(factory->CreateForWindow(hwnd, iid, reinterpret_cast<void**>(winrt::put_abi(item))));
@@ -413,7 +413,7 @@ struct ScreenCaptureThread::WgcImpl {
 
         poolSize = item.Size();
         if (poolSize.Width <= 0 || poolSize.Height <= 0) {
-            error = QCoreApplication::translate("ScreenCaptureThread", "捕获源尺寸无效");
+            error = QStringLiteral("Invalid capture size");
             return false;
         }
 
@@ -440,7 +440,7 @@ struct ScreenCaptureThread::WgcImpl {
         });
         closedToken = item.Closed([this](wgc::GraphicsCaptureItem const&, winrt::Windows::Foundation::IInspectable const&) {
             if (owner && !owner->m_abort.exchange(true)) {
-                emit owner->errorOccurred(QCoreApplication::translate("ScreenCaptureThread", "捕获源已关闭"));
+                emit owner->errorOccurred(QStringLiteral("Capture source closed"));
             }
         });
         session.StartCapture();
@@ -617,7 +617,7 @@ QList<ScreenSource> ScreenCaptureThread::listDisplays()
     MonitorEnumContext ctx{&list, 0};
     EnumDisplayMonitors(nullptr, nullptr, enumMonitorProc, reinterpret_cast<LPARAM>(&ctx));
     for (int i = 0; i < list.size(); ++i) {
-        list[i].label = QCoreApplication::translate("ScreenCaptureThread", "显示器 %1  ").arg(i + 1) + list[i].label;
+        list[i].label = QStringLiteral("Monitor %1  ").arg(i + 1) + list[i].label;
     }
     return list;
 }
@@ -760,7 +760,7 @@ void ScreenCaptureThread::fallbackLoop(const ScreenSource& source)
         if (source.kind == ScreenSource::Kind::Window) {
             auto* hwnd = reinterpret_cast<HWND>(source.nativeHandle);
             if (!IsWindow(hwnd)) {
-                emit errorOccurred(QCoreApplication::translate("ScreenCaptureThread", "窗口已关闭"));
+                emit errorOccurred(QStringLiteral("Window closed"));
                 break;
             }
             ok = captureWindowBitBlt(hwnd, frame);

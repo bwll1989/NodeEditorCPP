@@ -214,7 +214,7 @@ namespace Nodes
 
         void setupUI()
         {
-            model->setHorizontalHeaderLabels({QCoreApplication::translate("Nodes::ValueLookupInterface", "条件"), QCoreApplication::translate("Nodes::ValueLookupInterface", "值"), QCoreApplication::translate("Nodes::ValueLookupInterface", "动作")});
+            model->setHorizontalHeaderLabels({QStringLiteral("Condition"), QStringLiteral("Value"), QStringLiteral("Action")});
             tableView->setModel(model);
             tableView->setSortingEnabled(false);
             tableView->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);
@@ -258,7 +258,7 @@ namespace Nodes
         {
             clearActionButtons();
             for (int row = 0; row < model->rowCount(); ++row) {
-                auto *deleteButton = new QPushButton(QCoreApplication::translate("Nodes::ValueLookupInterface", "删除"), this);
+                auto *deleteButton = new QPushButton(QStringLiteral("Delete"), this);
                 deleteButton->setFixedHeight(Gui::kCompactTableRowHeight - 4);
                 connect(deleteButton, &QPushButton::clicked, this, [this, row]() {
                     deleteRow(row);

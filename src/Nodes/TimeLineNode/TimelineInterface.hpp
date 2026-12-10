@@ -29,8 +29,8 @@ namespace Nodes
 
             this->setLayout(mainlayout);
             this->layout()->setContentsMargins(0,0,0,0);
-            startButton = new QPushButton(QCoreApplication::translate("Nodes::TimelineInterface", "播放"), this);
-            stopButton = new QPushButton(QCoreApplication::translate("Nodes::TimelineInterface", "停止"), this);
+            startButton = new QPushButton(QStringLiteral("Play"), this);
+            stopButton = new QPushButton(QStringLiteral("Stop"), this);
             stopButton->setToolTip(QCoreApplication::translate("Nodes::TimelineInterface", "停止并归零回起点"));
             statusLabel = new QTimeEdit(this);
             statusLabel->setDisplayFormat("hh:mm:ss:zzz");
@@ -134,7 +134,7 @@ namespace Nodes
         void onPaused() {
             QSignalBlocker blocker(startButton);
             startButton->setChecked(false);
-            startButton->setText(QCoreApplication::translate("Nodes::TimelineInterface", "播放"));
+            startButton->setText(QStringLiteral("Play"));
         }
 
         void onTimeUpdated(const TimeCodeFrame& timecode) {
@@ -150,13 +150,13 @@ namespace Nodes
         void onPlaybackStateChanged(bool isPlaying) {
             QSignalBlocker blocker(startButton);
             startButton->setChecked(isPlaying);
-            startButton->setText(isPlaying ? QCoreApplication::translate("Nodes::TimelineInterface", "暂停") : QCoreApplication::translate("Nodes::TimelineInterface", "播放"));
+            startButton->setText(isPlaying ? QStringLiteral("Pause") : QStringLiteral("Play"));
         }
 
         void onPlaybackFinished() {
             QSignalBlocker blocker(startButton);
             startButton->setChecked(false);
-            startButton->setText(QCoreApplication::translate("Nodes::TimelineInterface", "播放"));
+            startButton->setText(QStringLiteral("Play"));
             statusLabel->setTime(QTime(0, 0, 0, 0));
         }
 

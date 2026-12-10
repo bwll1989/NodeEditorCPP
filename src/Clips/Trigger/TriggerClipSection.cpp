@@ -80,7 +80,7 @@ TriggerClipSection::TriggerClipSection(const ClipSectionContext& ctx,
     // ---- 测试发送 ------------------------------------------------------------
     auto* btn_row = new QHBoxLayout();
     btn_row->addStretch(1);
-    send_btn_ = new QPushButton(tr("测试发送"), box);
+    send_btn_ = new QPushButton(QStringLiteral("Test Send"), box);
     send_btn_->setObjectName("triggerSend");
     send_btn_->setToolTip(tr("立即发送当前列表中的全部指令"
                              "（与播放触发同一入口）"));

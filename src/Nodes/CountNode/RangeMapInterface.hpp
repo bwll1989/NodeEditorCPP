@@ -19,27 +19,27 @@ namespace Nodes
             setLayout(main_layout);
 
             int row = 0;
-            main_layout->addWidget(new QLabel(QCoreApplication::translate("Nodes::RangeMapInterface", "输入最小:")), row, 0);
+            main_layout->addWidget(new QLabel(QStringLiteral("In min:")), row, 0);
             inMin->setDecimals(4);
             inMin->setValue(0.0);
             main_layout->addWidget(inMin, row++, 1, 1, 3);
 
-            main_layout->addWidget(new QLabel(QCoreApplication::translate("Nodes::RangeMapInterface", "输入最大:")), row, 0);
+            main_layout->addWidget(new QLabel(QStringLiteral("In max:")), row, 0);
             inMax->setDecimals(4);
             inMax->setValue(1.0);
             main_layout->addWidget(inMax, row++, 1, 1, 3);
 
-            main_layout->addWidget(new QLabel(QCoreApplication::translate("Nodes::RangeMapInterface", "输出最小:")), row, 0);
+            main_layout->addWidget(new QLabel(QStringLiteral("Out min:")), row, 0);
             outMin->setDecimals(4);
             outMin->setValue(0.0);
             main_layout->addWidget(outMin, row++, 1, 1, 3);
 
-            main_layout->addWidget(new QLabel(QCoreApplication::translate("Nodes::RangeMapInterface", "输出最大:")), row, 0);
+            main_layout->addWidget(new QLabel(QStringLiteral("Out max:")), row, 0);
             outMax->setDecimals(4);
             outMax->setValue(255.0);
             main_layout->addWidget(outMax, row++, 1, 1, 3);
 
-            main_layout->addWidget(new QLabel(QCoreApplication::translate("Nodes::RangeMapInterface", "输入值:")), row, 0);
+            main_layout->addWidget(new QLabel(QStringLiteral("Input:")), row, 0);
             expression->setPlaceholderText(QCoreApplication::translate("Nodes::RangeMapInterface", "留空使用 default 键"));
             main_layout->addWidget(expression, row++, 1, 1, 3);
 
@@ -58,6 +58,6 @@ namespace Nodes
         FloatDragValueWidget *outMin = new FloatDragValueWidget(this);
         FloatDragValueWidget *outMax = new FloatDragValueWidget(this);
         QLineEdit *expression = new QLineEdit();
-        QCheckBox *clampCheck = new QCheckBox(QCoreApplication::translate("Nodes::RangeMapInterface", "限制在输出范围内"));
+        QCheckBox *clampCheck = new QCheckBox(QStringLiteral("Clamp to output range"));
     };
 }

@@ -51,28 +51,28 @@ namespace Nodes
 
             hostEdit->setText(QStringLiteral("127.0.0.1"));
 
-            refreshButton->setText(QCoreApplication::translate("Nodes::DAWControllerInterface", "刷新列表"));
+            refreshButton->setText(QStringLiteral("Refresh List"));
             refreshButton->setToolTip(QCoreApplication::translate("Nodes::DAWControllerInterface", "GET /api/daily/playlist 获取当天播放列表"));
 
-            stopAllButton->setText(QCoreApplication::translate("Nodes::DAWControllerInterface", "全部停止"));
+            stopAllButton->setText(QStringLiteral("Stop All"));
             stopAllButton->setToolTip(QCoreApplication::translate("Nodes::DAWControllerInterface",
                 "POST /api/player/control {\"operate\":\"stop_all\"}\n停止当天全部播放器"));
 
             connectionStatusLabel->setFlat(true);
             connectionStatusLabel->setCheckable(true);
             connectionStatusLabel->setEnabled(false);
-            connectionStatusLabel->setText(QCoreApplication::translate("Nodes::DAWControllerInterface", "连接: 未连接"));
+            connectionStatusLabel->setText(QStringLiteral("Connect: Disconnected"));
             connectionStatusLabel->setStyleSheet(QStringLiteral("color: red; font-weight: bold;"));
 
             statusLabel->setWordWrap(true);
             statusLabel->setStyleSheet(QStringLiteral("color: gray;"));
-            statusLabel->setText(QCoreApplication::translate("Nodes::DAWControllerInterface", "状态: —"));
+            statusLabel->setText(QStringLiteral("Status: —"));
 
             auto *hostRow = new QWidget();
             auto *hostRowLayout = new QHBoxLayout(hostRow);
             hostRowLayout->setContentsMargins(0, 0, 0, 0);
             hostRowLayout->setSpacing(8);
-            hostRowLayout->addWidget(new QLabel(QCoreApplication::translate("Nodes::DAWControllerInterface", "主机:")));
+            hostRowLayout->addWidget(new QLabel(QStringLiteral("Host:")));
             hostRowLayout->addWidget(hostEdit, 1);
             mainLayout->addWidget(hostRow);
 
@@ -106,20 +106,20 @@ namespace Nodes
         void updateConnectionStatus(bool connected) {
             connectionStatusLabel->setChecked(connected);
             connectionStatusLabel->setText(connected
-                ? QCoreApplication::translate("Nodes::DAWControllerInterface", "连接: 已连接")
-                : QCoreApplication::translate("Nodes::DAWControllerInterface", "连接: 未连接"));
+                ? QStringLiteral("Connect: Connected")
+                : QStringLiteral("Connect: Disconnected"));
             connectionStatusLabel->setStyleSheet(connected
                 ? QStringLiteral("color: green; font-weight: bold;")
                 : QStringLiteral("color: red; font-weight: bold;"));
         }
 
     private:
-        QLabel *hostLabel = new QLabel(QCoreApplication::translate("Nodes::DAWControllerInterface", "主机地址:"));
+        QLabel *hostLabel = new QLabel(QStringLiteral("Host:"));
 
     public:
         QPushButton* refreshButton = new QPushButton();
         QPushButton* stopAllButton = new QPushButton();
-        QPushButton *connectionStatusLabel = new QPushButton(QCoreApplication::translate("Nodes::DAWControllerInterface", "断开"));
+        QPushButton *connectionStatusLabel = new QPushButton(QStringLiteral("Disconnect"));
         QLabel *statusLabel = new QLabel();
         QListWidget *playlistWidget = new QListWidget();
     };

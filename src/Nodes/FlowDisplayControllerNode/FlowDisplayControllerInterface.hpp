@@ -46,27 +46,27 @@ namespace Nodes
             indexSpinBox->setValue(0);
             indexSpinBox->setToolTip(QCoreApplication::translate("Nodes::FlowDisplayControllerInterface", "时间轴排序号（从 0 起）"));
 
-            playButton->setText(QCoreApplication::translate("Nodes::FlowDisplayControllerInterface", "播放"));
+            playButton->setText(QStringLiteral("Play"));
             playButton->setToolTip(QCoreApplication::translate("Nodes::FlowDisplayControllerInterface", "按当前 Index 播放时间轴"));
-            stopButton->setText(QCoreApplication::translate("Nodes::FlowDisplayControllerInterface", "停止"));
+            stopButton->setText(QStringLiteral("Stop"));
             stopButton->setToolTip(QCoreApplication::translate("Nodes::FlowDisplayControllerInterface", "停止播放并回待机（播放头归零）"));
 
-            loopCheckBox->setText(QCoreApplication::translate("Nodes::FlowDisplayControllerInterface", "循环"));
+            loopCheckBox->setText(QStringLiteral("Loop"));
             loopCheckBox->setChecked(false);
             loopCheckBox->setToolTip(QCoreApplication::translate("Nodes::FlowDisplayControllerInterface", "勾选 = 当前 Index 指向的时间轴循环播放；取消 = 单次播放（写回时间轴文档 loop 字段）"));
 
             connectionLabel->setFlat(true);
             connectionLabel->setCheckable(true);
             connectionLabel->setEnabled(false);
-            connectionLabel->setText(QCoreApplication::translate("Nodes::FlowDisplayControllerInterface", "连接: 未连接"));
+            connectionLabel->setText(QStringLiteral("Connect: Disconnected"));
             connectionLabel->setStyleSheet(QStringLiteral("color: red; font-weight: bold;"));
 
             statusLabel->setWordWrap(true);
             statusLabel->setStyleSheet(QStringLiteral("color: gray;"));
-            statusLabel->setText(QCoreApplication::translate("Nodes::FlowDisplayControllerInterface", "状态: —"));
+            statusLabel->setText(QStringLiteral("Status: —"));
 
-            addRow(QCoreApplication::translate("Nodes::FlowDisplayControllerInterface", "基础 URL："), baseUrlEdit);
-            addRow(QCoreApplication::translate("Nodes::FlowDisplayControllerInterface", "序号："), indexSpinBox);
+            addRow(QStringLiteral("Base URL:"), baseUrlEdit);
+            addRow(QStringLiteral("Index:"), indexSpinBox);
 
             auto *actionRow = new QWidget();
             auto *actionLayout = new QHBoxLayout(actionRow);
@@ -80,7 +80,7 @@ namespace Nodes
             layout->addWidget(connectionLabel);
             layout->addWidget(statusLabel);
 
-            layout->addWidget(new QLabel(QCoreApplication::translate("Nodes::FlowDisplayControllerInterface", "时间轴列表:")));
+            layout->addWidget(new QLabel(QStringLiteral("Timelines:")));
             timelineListWidget->setMinimumHeight(120);
             layout->addWidget(timelineListWidget, 1);
 
@@ -91,8 +91,8 @@ namespace Nodes
         {
             connectionLabel->setChecked(connected);
             connectionLabel->setText(connected
-                                         ? QCoreApplication::translate("Nodes::FlowDisplayControllerInterface", "连接: 已连接")
-                                         : QCoreApplication::translate("Nodes::FlowDisplayControllerInterface", "连接: 未连接"));
+                                         ? QStringLiteral("Connect: Connected")
+                                         : QStringLiteral("Connect: Disconnected"));
             connectionLabel->setStyleSheet(connected
                                                ? QStringLiteral("color: green; font-weight: bold;")
                                                : QStringLiteral("color: red; font-weight: bold;"));

@@ -594,7 +594,7 @@ private:
             m_loaded = true;
             setStatus(QCoreApplication::translate("Nodes::WebRenderDataModel", "状态: 已加载 / 渲染中"), true);
         } else {
-            m_lastError = QCoreApplication::translate("Nodes::WebRenderDataModel", "页面加载失败");
+            m_lastError = QStringLiteral("Page load failed");
             setStatus(QCoreApplication::translate("Nodes::WebRenderDataModel", "状态: 页面加载失败"), false);
         }
         publishInfo();
@@ -707,7 +707,7 @@ private:
             m_outputBuffer->clear();
         }
         m_lastPushedTimestamp = -1;
-        setStatus(QCoreApplication::translate("Nodes::WebRenderDataModel", "状态: 未启动"), false);
+        setStatus(QStringLiteral("Status: Not running"), false);
         publishInfo();
         Q_EMIT dataUpdated(InfoPort);
     }

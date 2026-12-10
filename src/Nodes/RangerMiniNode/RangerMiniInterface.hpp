@@ -24,10 +24,10 @@ namespace Nodes
             mainLayout->setColumnStretch(0, 1);
             mainLayout->setColumnStretch(1, 2);
 
-            motionModeCombo->addItem(QCoreApplication::translate("Nodes::RangerMiniInterface", "阿克曼"), RangerMiniController::Ackermann);
-            motionModeCombo->addItem(QCoreApplication::translate("Nodes::RangerMiniInterface", "斜移"), RangerMiniController::Diagonal);
-            motionModeCombo->addItem(QCoreApplication::translate("Nodes::RangerMiniInterface", "自旋"), RangerMiniController::Spin);
-            motionModeCombo->addItem(QCoreApplication::translate("Nodes::RangerMiniInterface", "驻车"), RangerMiniController::Park);
+            motionModeCombo->addItem(QStringLiteral("Ackermann"), RangerMiniController::Ackermann);
+            motionModeCombo->addItem(QStringLiteral("Crab"), RangerMiniController::Diagonal);
+            motionModeCombo->addItem(QStringLiteral("Spin"), RangerMiniController::Spin);
+            motionModeCombo->addItem(QStringLiteral("Park"), RangerMiniController::Park);
 
             linearSpin->setRange(-2.0, 2.0);
             linearSpin->setDecimals(3);
@@ -65,12 +65,12 @@ namespace Nodes
             mainLayout->addWidget(statusLabel, row++, 0, 1, 2);
 
             connectButton->setCheckable(true);
-            connectButton->setText(QCoreApplication::translate("Nodes::RangerMiniInterface", "未连接"));
+            connectButton->setText(QStringLiteral("Disconnected"));
             connectButton->setStyleSheet(QStringLiteral("color: red; font-weight: bold;"));
 
             enableButton->setCheckable(true);
             enableButton->setEnabled(false);
-            enableButton->setText(QCoreApplication::translate("Nodes::RangerMiniInterface", "控制关闭"));
+            enableButton->setText(QStringLiteral("Control off"));
             enableButton->setStyleSheet(QStringLiteral("color: red; font-weight: bold;"));
 
             statusLabel->setWordWrap(true);
@@ -103,7 +103,7 @@ namespace Nodes
         {
             QSignalBlocker blocker(connectButton);
             connectButton->setChecked(ready);
-            connectButton->setText(ready ? QCoreApplication::translate("Nodes::RangerMiniInterface", "已连接 @500k") : QCoreApplication::translate("Nodes::RangerMiniInterface", "未连接"));
+            connectButton->setText(ready ? QCoreApplication::translate("Nodes::RangerMiniInterface", "已连接 @500k") : QStringLiteral("Disconnected"));
             connectButton->setStyleSheet(ready ? QStringLiteral("color: green; font-weight: bold;")
                                                : QStringLiteral("color: red; font-weight: bold;"));
             enableButton->setEnabled(ready);
@@ -113,14 +113,14 @@ namespace Nodes
         {
             QSignalBlocker blocker(enableButton);
             enableButton->setChecked(armed);
-            enableButton->setText(armed ? QCoreApplication::translate("Nodes::RangerMiniInterface", "控制开启") : QCoreApplication::translate("Nodes::RangerMiniInterface", "控制关闭"));
+            enableButton->setText(armed ? QCoreApplication::translate("Nodes::RangerMiniInterface", "控制开启") : QStringLiteral("Control off"));
             enableButton->setStyleSheet(armed ? QStringLiteral("color: green; font-weight: bold;")
                                               : QStringLiteral("color: red; font-weight: bold;"));
         }
 
         QGridLayout *mainLayout = new QGridLayout(this);
         QComboBox *deviceCombo = new QComboBox();
-        QPushButton *refreshButton = new QPushButton(QCoreApplication::translate("Nodes::RangerMiniInterface", "刷新设备"));
+        QPushButton *refreshButton = new QPushButton(QStringLiteral("Refresh Devices"));
         QPushButton *connectButton = new QPushButton();
         QComboBox *motionModeCombo = new QComboBox();
         FloatDragValueWidget *linearSpin = new FloatDragValueWidget();
@@ -131,10 +131,10 @@ namespace Nodes
         QLabel *statusLabel = new QLabel();
 
     private:
-        QLabel *deviceLabel = new QLabel(QCoreApplication::translate("Nodes::RangerMiniInterface", "设备"));
+        QLabel *deviceLabel = new QLabel(QStringLiteral("Device"));
         QLabel *motionModeLabel = new QLabel(QCoreApplication::translate("Nodes::RangerMiniInterface", "运动模式"));
         QLabel *linearLabel = new QLabel(QCoreApplication::translate("Nodes::RangerMiniInterface", "线速度 Vx"));
         QLabel *steerLabel = new QLabel(QCoreApplication::translate("Nodes::RangerMiniInterface", "转角"));
-        QLabel *spinLabel = new QLabel(QCoreApplication::translate("Nodes::RangerMiniInterface", "自旋"));
+        QLabel *spinLabel = new QLabel(QStringLiteral("Spin"));
     };
 }

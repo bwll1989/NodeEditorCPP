@@ -31,7 +31,7 @@ namespace Nodes {
 
     public:
 
-        BoolVariableDataModel(): button(new QPushButton(QCoreApplication::translate("Nodes::BoolVariableDataModel", "开关"))){
+        BoolVariableDataModel(): button(new QPushButton(QStringLiteral("Switch"))){
             InPortCount =1;
             OutPortCount=1;
             CaptionVisible=true;

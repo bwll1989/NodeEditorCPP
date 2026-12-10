@@ -22,7 +22,7 @@ SnapshotInterface::SnapshotInterface(QWidget *parent)
 
     m_toolbarLayout = new QHBoxLayout();
     m_toolbarLayout->setSpacing(4);
-    m_addButton = new QPushButton(QCoreApplication::translate("Nodes::SnapshotInterface", "添加"), this);
+    m_addButton = new QPushButton(QStringLiteral("Add"), this);
     m_addButton->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     m_addButton->setMinimumHeight(28);
     m_toolbarLayout->addWidget(m_addButton, 1);
@@ -113,7 +113,7 @@ void SnapshotInterface::rebuildButtons(const QStringList &names)
         removeBtn->setIconSize(QSize(16, 16));
         removeBtn->setFixedSize(28, 28);
         removeBtn->setFlat(true);
-        removeBtn->setToolTip(QCoreApplication::translate("Nodes::SnapshotInterface", "删除此预设"));
+        removeBtn->setToolTip(QStringLiteral("Delete preset"));
         connect(removeBtn, &QPushButton::clicked, this, [this, i]() {
             emit presetRemoveRequested(i);
         });

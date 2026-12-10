@@ -236,7 +236,7 @@ QString categoryDisplayLabel(MediaLibrary::Category cat)
     switch (cat) {
     case MediaLibrary::Category::Video:     return QObject::tr("视频");
     case MediaLibrary::Category::Audio:     return QObject::tr("音频");
-    case MediaLibrary::Category::DMX:       return QObject::tr("DMX");
+    case MediaLibrary::Category::DMX:       return QStringLiteral("DMX");
     case MediaLibrary::Category::Image:     return QObject::tr("图片");
     case MediaLibrary::Category::Model:     return QObject::tr("3D 模型");
     case MediaLibrary::Category::Document:  return QObject::tr("文档");

@@ -70,14 +70,14 @@ AudioMatrixInterface::AudioMatrixInterface(int inputCount, int outputCount, QWid
     mMenuButton->setPopupMode(QToolButton::InstantPopup);
     mMenuButton->setFixedSize(24, 24);
     mMenuButton->setFocusPolicy(Qt::NoFocus);
-    mMenuButton->setToolTip(QCoreApplication::translate("Nodes::AudioMatrixInterface", "矩阵操作"));
+    mMenuButton->setToolTip(QStringLiteral("Matrix"));
 
     auto *menu = new QMenu(mMenuButton);
     QAction *identityAct = menu->addAction(makeIdentityIcon(iconColor),
-                                           QCoreApplication::translate("Nodes::AudioMatrixInterface", "1:1 直通"));
+                                           QStringLiteral("1:1 pass-through"));
     identityAct->setToolTip(QCoreApplication::translate("Nodes::AudioMatrixInterface", "对角线 0 dB，其余静音"));
     QAction *muteAct = menu->addAction(QIcon(QStringLiteral(":/icons/icons/clear.png")),
-                                       QCoreApplication::translate("Nodes::AudioMatrixInterface", "全部静音"));
+                                       QStringLiteral("Mute All"));
     muteAct->setToolTip(QCoreApplication::translate("Nodes::AudioMatrixInterface", "全部设为 -60 dB"));
     mMenuButton->setMenu(menu);
 

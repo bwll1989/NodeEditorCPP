@@ -24,10 +24,10 @@ namespace Nodes
             m_urlEdit->setPlaceholderText(QStringLiteral("rtsp://user:pass@host:554/stream"));
             m_urlEdit->setText(QStringLiteral("rtsp://127.0.0.1:8554/live"));
 
-            m_startStopButton = new QPushButton(QCoreApplication::translate("Nodes::RTSPInInterface", "开始"), this);
+            m_startStopButton = new QPushButton(QStringLiteral("Start"), this);
             m_startStopButton->setCheckable(true);
 
-            m_connectionStatusLabel = new QLabel(QCoreApplication::translate("Nodes::RTSPInInterface", "状态: 未连接"), this);
+            m_connectionStatusLabel = new QLabel(QStringLiteral("Status: Disconnected"), this);
             m_connectionStatusLabel->setStyleSheet(QStringLiteral("color: red; font-weight: bold;"));
 
             m_mainLayout = new QVBoxLayout(this);
@@ -64,13 +64,13 @@ namespace Nodes
             QSignalBlocker blocker(m_startStopButton);
             m_startStopButton->setChecked(connected);
             if (connected) {
-                m_connectionStatusLabel->setText(QCoreApplication::translate("Nodes::RTSPInInterface", "状态: 已连接"));
+                m_connectionStatusLabel->setText(QStringLiteral("Status: Connected"));
                 m_connectionStatusLabel->setStyleSheet(QStringLiteral("color: green; font-weight: bold;"));
-                m_startStopButton->setText(QCoreApplication::translate("Nodes::RTSPInInterface", "停止"));
+                m_startStopButton->setText(QStringLiteral("Stop"));
             } else {
-                m_connectionStatusLabel->setText(QCoreApplication::translate("Nodes::RTSPInInterface", "状态: 未连接"));
+                m_connectionStatusLabel->setText(QStringLiteral("Status: Disconnected"));
                 m_connectionStatusLabel->setStyleSheet(QStringLiteral("color: red; font-weight: bold;"));
-                m_startStopButton->setText(QCoreApplication::translate("Nodes::RTSPInInterface", "开始"));
+                m_startStopButton->setText(QStringLiteral("Start"));
             }
         }
 

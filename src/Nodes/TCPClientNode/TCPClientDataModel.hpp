@@ -115,8 +115,8 @@ namespace Nodes
                 
                 // Update UI (Display Status Only)
                 QSignalBlocker blocker(widget->statusButton);
-                widget->statusButton->setText(isReady ? QCoreApplication::translate("Nodes::TCPClientDataModel", "已连接")
-                                                      : QCoreApplication::translate("Nodes::TCPClientDataModel", "已断开"));
+                widget->statusButton->setText(isReady ? QStringLiteral("Connected")
+                                                      : QStringLiteral("Disconnected"));
                 widget->statusButton->setChecked(isReady);
                 widget->statusButton->setStyleSheet(isReady ? "color: green; font-weight: bold;" : "color: red; font-weight: bold;");
                 widget->send->setEnabled(isReady);

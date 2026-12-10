@@ -203,7 +203,7 @@ inline void drawLabelOverlay(cv::Mat& frame, const GestureMatch& match)
                              .arg(static_cast<int>(match.score * 100.f + 0.5f)));
     } else {
         painter.setPen(QColor(160, 160, 160));
-        painter.drawText(16, font.pixelSize() + 16, QCoreApplication::translate("Nodes::GestureDataModel", "未匹配"));
+        painter.drawText(16, font.pixelSize() + 16, QStringLiteral("No match"));
     }
     painter.end();
 }

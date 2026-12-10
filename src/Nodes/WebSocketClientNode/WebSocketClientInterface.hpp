@@ -47,13 +47,13 @@ namespace Nodes
         QGridLayout *main_layout=new QGridLayout(this);
         QLineEdit* valueEdit=new QLineEdit();
         QLineEdit* hostUrlEdit=new QLineEdit("ws://127.0.0.1:2003");
-        QPushButton* send=new QPushButton(QCoreApplication::translate("Nodes::WebSocketClientInterface", "发送"));
+        QPushButton* send=new QPushButton(QStringLiteral("Send"));
         QComboBox* format=new QComboBox();
         QComboBox* messageType=new QComboBox();
-        QPushButton* statusButton=new QPushButton(QCoreApplication::translate("Nodes::WebSocketClientInterface", "已断开"));
+        QPushButton* statusButton=new QPushButton(QStringLiteral("Disconnected"));
     private:
         QLabel *hostLabel=new QLabel("URL  ");
-        QLabel *valueLabel=new QLabel(QCoreApplication::translate("Nodes::WebSocketClientInterface", "值："));
+        QLabel *valueLabel=new QLabel(QStringLiteral("Value:"));
         QLabel *messageLabel=new QLabel(QCoreApplication::translate("Nodes::WebSocketClientInterface", "消息类型"));
 
     };

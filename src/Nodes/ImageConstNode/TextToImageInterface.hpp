@@ -45,21 +45,21 @@ class TextToImageInterface final : public QWidget{
             paddingSpin->setRange(0, 200);
             paddingSpin->setValue(10);
 
-            alignHCombo->addItems({QCoreApplication::translate("Nodes::TextToImageInterface", "左"),
-                                   QCoreApplication::translate("Nodes::TextToImageInterface", "中"),
-                                   QCoreApplication::translate("Nodes::TextToImageInterface", "右")});
+            alignHCombo->addItems({QStringLiteral("Left"),
+                                   QStringLiteral("Center"),
+                                   QStringLiteral("Right")});
             alignHCombo->setCurrentIndex(0);
 
-            alignVCombo->addItems({QCoreApplication::translate("Nodes::TextToImageInterface", "上"),
-                                   QCoreApplication::translate("Nodes::TextToImageInterface", "中"),
-                                   QCoreApplication::translate("Nodes::TextToImageInterface", "下")});
+            alignVCombo->addItems({QStringLiteral("Top"),
+                                   QStringLiteral("Center"),
+                                   QStringLiteral("Bottom")});
             alignVCombo->setCurrentIndex(0);
 
             wrapCheck->setChecked(true);
             antialiasCheck->setChecked(true);
 
-            boldCheck->setText(QCoreApplication::translate("Nodes::TextToImageInterface", "粗体"));
-            italicCheck->setText(QCoreApplication::translate("Nodes::TextToImageInterface", "斜体"));
+            boldCheck->setText(QStringLiteral("Bold"));
+            italicCheck->setText(QStringLiteral("Italic"));
             underlineCheck->setText(QCoreApplication::translate("Nodes::TextToImageInterface", "下划线"));
             wrapCheck->setText(QCoreApplication::translate("Nodes::TextToImageInterface", "换行"));
             antialiasCheck->setText(QCoreApplication::translate("Nodes::TextToImageInterface", "抗锯齿"));
@@ -127,11 +127,11 @@ class TextToImageInterface final : public QWidget{
         QComboBox *alignVCombo = new QComboBox();
         IntDragValueWidget *paddingSpin = new IntDragValueWidget();
 
-        QPushButton *textColorButton = new QPushButton(QCoreApplication::translate("Nodes::TextToImageInterface", "文字颜色"));
-        QPushButton *bgColorButton = new QPushButton(QCoreApplication::translate("Nodes::TextToImageInterface", "背景颜色"));
+        QPushButton *textColorButton = new QPushButton(QStringLiteral("Text color"));
+        QPushButton *bgColorButton = new QPushButton(QStringLiteral("Background color"));
     private:
-        QLabel *sizeWidthLabel=new QLabel(QCoreApplication::translate("Nodes::TextToImageInterface", "宽度："));
-        QLabel *sizeHeightLabel=new QLabel(QCoreApplication::translate("Nodes::TextToImageInterface", "高度："));
+        QLabel *sizeWidthLabel=new QLabel(QStringLiteral("Width:"));
+        QLabel *sizeHeightLabel=new QLabel(QStringLiteral("Height:"));
         QLabel *textLabel = new QLabel(QCoreApplication::translate("Nodes::TextToImageInterface", "文本："));
         QLabel *fontLabel = new QLabel(QCoreApplication::translate("Nodes::TextToImageInterface", "字体："));
         QLabel *fontSizeLabel = new QLabel(QCoreApplication::translate("Nodes::TextToImageInterface", "大小："));

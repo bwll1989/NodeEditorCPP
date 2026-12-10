@@ -65,7 +65,7 @@ JumpClipSection::JumpClipSection(const ClipSectionContext& ctx,
     combo_row->addWidget(new QLabel(tr("跳转目标"), box));
     marker_combo_ = new QComboBox(box);
     marker_combo_->setObjectName("jumpMarker");
-    marker_combo_->addItem(tr("回到起点"), QVariant(static_cast<qlonglong>(0)));
+    marker_combo_->addItem(QStringLiteral("Back to Start"), QVariant(static_cast<qlonglong>(0)));
     combo_row->addWidget(marker_combo_, 1);
     lay->addLayout(combo_row);
     connect(marker_combo_, &QComboBox::activated, this, [this](int idx) {
@@ -118,7 +118,7 @@ void JumpClipSection::refreshMarkerCombo() {
     const QString current = target_name_;
     const QSignalBlocker b(marker_combo_);
     marker_combo_->clear();
-    marker_combo_->addItem(tr("回到起点"),
+    marker_combo_->addItem(QStringLiteral("Back to Start"),
                            QVariant(static_cast<qlonglong>(0)));
     int restore = current.isEmpty() ? 0 : -1;
     int idx = 1;

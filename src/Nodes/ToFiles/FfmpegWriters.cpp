@@ -92,7 +92,7 @@ bool FfmpegImageWriter::saveImage(const cv::Mat& bgr, const QString& filePath, Q
 {
     if (bgr.empty()) {
         if (error) {
-            *error = QCoreApplication::translate("Nodes::FfmpegImageWriter", "图像为空");
+            *error = QStringLiteral("Empty image");
         }
         return false;
     }
@@ -115,7 +115,7 @@ bool FfmpegImageWriter::saveImage(const cv::Mat& bgr, const QString& filePath, Q
     const AVCodec* codec = avcodec_find_encoder(codecId);
     if (!codec) {
         if (error) {
-            *error = QCoreApplication::translate("Nodes::FfmpegImageWriter", "找不到图像编码器");
+            *error = QStringLiteral("No image encoder found");
         }
         return false;
     }
@@ -162,7 +162,7 @@ bool FfmpegImageWriter::saveImage(const cv::Mat& bgr, const QString& filePath, Q
         SWS_BILINEAR, nullptr, nullptr, nullptr);
     if (!swsCtx) {
         if (error) {
-            *error = QCoreApplication::translate("Nodes::FfmpegImageWriter", "图像色彩转换失败");
+            *error = QStringLiteral("Color conversion failed");
         }
         av_frame_free(&frame);
         avcodec_free_context(&codecCtx);
@@ -178,7 +178,7 @@ bool FfmpegImageWriter::saveImage(const cv::Mat& bgr, const QString& filePath, Q
     av_frame_free(&frame);
     if (ret < 0) {
         if (error) {
-            *error = QCoreApplication::translate("Nodes::FfmpegImageWriter", "编码图像失败: %1").arg(avErrorString(ret));
+            *error = QStringLiteral("Encode failed: %1").arg(avErrorString(ret));
         }
         avcodec_free_context(&codecCtx);
         return false;
@@ -198,7 +198,7 @@ bool FfmpegImageWriter::saveImage(const cv::Mat& bgr, const QString& filePath, Q
     QFile file(filePath);
     if (!file.open(QIODevice::WriteOnly)) {
         if (error) {
-            *error = QCoreApplication::translate("Nodes::FfmpegImageWriter", "无法写入文件: %1").arg(filePath);
+            *error = QStringLiteral("Cannot write file: %1").arg(filePath);
         }
         av_packet_free(&packet);
         avcodec_free_context(&codecCtx);
@@ -212,7 +212,7 @@ bool FfmpegImageWriter::saveImage(const cv::Mat& bgr, const QString& filePath, Q
     avcodec_free_context(&codecCtx);
 
     if (!ok && error) {
-        *error = QCoreApplication::translate("Nodes::FfmpegImageWriter", "写入图像文件失败");
+        *error = QStringLiteral("Failed to write image file");
     }
     return ok;
 }

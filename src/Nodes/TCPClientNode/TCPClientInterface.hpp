@@ -54,13 +54,13 @@ namespace Nodes
         QLineEdit* valueEdit=new QLineEdit();
         IntDragValueWidget* portSpinBox=new IntDragValueWidget();
         QLineEdit* hostEdit=new QLineEdit("127.0.0.1");
-        QPushButton* send=new QPushButton(QCoreApplication::translate("Nodes::TCPClientInterface", "发送"));
+        QPushButton* send=new QPushButton(QStringLiteral("Send"));
         QComboBox* format=new QComboBox();
-        QPushButton* statusButton=new QPushButton(QCoreApplication::translate("Nodes::TCPClientInterface", "断开"));
+        QPushButton* statusButton=new QPushButton(QStringLiteral("Disconnect"));
     private:
-        QLabel *hostLabel=new QLabel(QCoreApplication::translate("Nodes::TCPClientInterface", "主机："));
-        QLabel *portLabel=new QLabel(QCoreApplication::translate("Nodes::TCPClientInterface", "端口："));
-        QLabel *valueLabel=new QLabel(QCoreApplication::translate("Nodes::TCPClientInterface", "值："));
+        QLabel *hostLabel=new QLabel(QStringLiteral("Host:"));
+        QLabel *portLabel=new QLabel(QStringLiteral("Port:"));
+        QLabel *valueLabel=new QLabel(QStringLiteral("Value:"));
 
     };
 }

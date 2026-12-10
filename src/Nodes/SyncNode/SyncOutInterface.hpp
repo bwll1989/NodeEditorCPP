@@ -29,13 +29,13 @@ public:
         auto *portLayout = new QHBoxLayout(portRow);
         portLayout->setContentsMargins(0, 0, 0, 0);
         portLayout->setSpacing(8);
-        portLayout->addWidget(new QLabel(QCoreApplication::translate("Nodes::SyncOutInterface", "监听端口：")));
+        portLayout->addWidget(new QLabel(QStringLiteral("Listen port:")));
         portSpin->setRange(1, 65535);
         portSpin->setValue(9100);
         portLayout->addWidget(portSpin, 1);
         layout->addWidget(portRow);
 
-        activeCheck->setText(QCoreApplication::translate("Nodes::SyncOutInterface", "启用"));
+        activeCheck->setText(QStringLiteral("Enable"));
         activeCheck->setChecked(true);
         activeCheck->setToolTip(QCoreApplication::translate("Nodes::SyncOutInterface", "关闭后停止 TCP 监听"));
         layout->addWidget(activeCheck);
@@ -43,7 +43,7 @@ public:
         connectionLabel->setFlat(true);
         connectionLabel->setCheckable(true);
         connectionLabel->setEnabled(false);
-        connectionLabel->setText(QCoreApplication::translate("Nodes::SyncOutInterface", "状态: 未监听"));
+        connectionLabel->setText(QStringLiteral("Status: Not listening"));
         connectionLabel->setStyleSheet(QStringLiteral("color: red; font-weight: bold;"));
         layout->addWidget(connectionLabel);
 
@@ -58,13 +58,13 @@ public:
     {
         if (!listening) {
             connectionLabel->setChecked(false);
-            connectionLabel->setText(QCoreApplication::translate("Nodes::SyncOutInterface", "状态: 未监听"));
+            connectionLabel->setText(QStringLiteral("Status: Not listening"));
             connectionLabel->setStyleSheet(QStringLiteral("color: red; font-weight: bold;"));
             return;
         }
         if (clientCount <= 0) {
             connectionLabel->setChecked(false);
-            connectionLabel->setText(QCoreApplication::translate("Nodes::SyncOutInterface", "状态: 等待连接"));
+            connectionLabel->setText(QStringLiteral("Status: Waiting"));
             connectionLabel->setStyleSheet(QStringLiteral("color: orange; font-weight: bold;"));
             return;
         }

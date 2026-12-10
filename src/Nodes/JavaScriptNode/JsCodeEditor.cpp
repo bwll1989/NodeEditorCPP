@@ -299,7 +299,7 @@ void JsCodeEditor::createWidgets()
     //折叠样式
     m_codeEditor->setFolding(QsciScintilla::BoxedTreeFoldStyle);
 
-    m_readOnlyCheckBox           = new QCheckBox(QCoreApplication::translate("Nodes::JsCodeEditor", "只读"), setupGroup);
+    m_readOnlyCheckBox           = new QCheckBox(QStringLiteral("Read-only"), setupGroup);
     // auto *saveShortcutAction = new QShortcut((QKeySequence::fromString("Ctrl+S")),this);
     // auto *m_actionToggleComment =new QShortcut(QKeySequence::fromString("Ctrl+/"),this);
     // connect(saveShortcutAction , &QShortcut::activated, this, &CodeEditor::saveCode);
@@ -311,7 +311,7 @@ void JsCodeEditor::createWidgets()
 
 void JsCodeEditor::setupWidgets()
 {
-    setWindowTitle(QCoreApplication::translate("Nodes::JsCodeEditor", "代码编辑器"));
+    setWindowTitle(QStringLiteral("Code editor"));
     loadCodeFromCode(m_code);
     
     // 设置初始焦点到编辑器
@@ -366,7 +366,7 @@ void JsCodeEditor::exportCode()
 {
     // 创建插件元数据收集对话框
     QDialog* exportDialog = new QDialog(this);
-    exportDialog->setWindowTitle(QCoreApplication::translate("Nodes::JsCodeEditor", "导出JS插件"));
+    exportDialog->setWindowTitle(QStringLiteral("Export JS Plugin"));
     exportDialog->setModal(true);
     exportDialog->resize(400, 500);
     
@@ -379,10 +379,10 @@ void JsCodeEditor::exportCode()
     // 插件名称
     QLineEdit* nameEdit = new QLineEdit("MyPlugin");
     nameEdit->setToolTip(QCoreApplication::translate("Nodes::JsCodeEditor", "插件的显示名称"));
-    formLayout->addRow(QCoreApplication::translate("Nodes::JsCodeEditor", "插件名称:"), nameEdit);
+    formLayout->addRow(QStringLiteral("Plugin name:"), nameEdit);
     
     // 插件描述
-    QTextEdit* descEdit = new QTextEdit(QCoreApplication::translate("Nodes::JsCodeEditor", "插件描述"));
+    QTextEdit* descEdit = new QTextEdit(QStringLiteral("Plugin description"));
     descEdit->setMaximumHeight(60);
     descEdit->setToolTip(QCoreApplication::translate("Nodes::JsCodeEditor", "插件的功能描述"));
     formLayout->addRow(QCoreApplication::translate("Nodes::JsCodeEditor", "插件描述:"), descEdit);

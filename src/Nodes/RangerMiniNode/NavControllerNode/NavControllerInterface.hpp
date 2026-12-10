@@ -111,7 +111,7 @@ namespace Nodes
             wheelbaseSpin->setSuffix(QStringLiteral(" m"));
             wheelbaseSpin->setValue(0.494);
 
-            pathPreviewButton->setText(QCoreApplication::translate("Nodes::NavControllerInterface", "路径预览…"));
+            pathPreviewButton->setText(QStringLiteral("Path preview…"));
             connect(pathPreviewButton, &QPushButton::clicked, this, &NavControllerInterface::showPathPreview);
 
             int row = 0;
@@ -249,7 +249,7 @@ namespace Nodes
             // 必须无父窗口：节点面板在 QGraphicsProxyWidget 内，
             // 若 parent=window()/this，弹窗会被嵌进节点图而不是系统独立窗。
             m_pathDialog = new QDialog(nullptr);
-            m_pathDialog->setWindowTitle(QCoreApplication::translate("Nodes::NavControllerInterface", "Nav 路径预览"));
+            m_pathDialog->setWindowTitle(QStringLiteral("Nav path preview"));
             m_pathDialog->setWindowFlags(Qt::Window
                                          | Qt::WindowTitleHint
                                          | Qt::WindowSystemMenuHint
@@ -286,15 +286,15 @@ namespace Nodes
             pathPlot->axisRect()->insetLayout()->setInsetAlignment(0, Qt::AlignTop | Qt::AlignRight);
 
             m_fwdGraph = pathPlot->addGraph();
-            m_fwdGraph->setName(QCoreApplication::translate("Nodes::NavControllerInterface", "前进"));
+            m_fwdGraph->setName(QStringLiteral("Forward"));
             m_fwdGraph->setPen(QPen(QColor(30, 120, 220), 2));
 
             m_revGraph = pathPlot->addGraph();
-            m_revGraph->setName(QCoreApplication::translate("Nodes::NavControllerInterface", "倒车"));
+            m_revGraph->setName(QStringLiteral("Reverse"));
             m_revGraph->setPen(QPen(QColor(230, 120, 20), 2, Qt::DashLine));
 
             m_poseGraph = pathPlot->addGraph();
-            m_poseGraph->setName(QCoreApplication::translate("Nodes::NavControllerInterface", "当前"));
+            m_poseGraph->setName(QStringLiteral("Current"));
             m_poseGraph->setLineStyle(QCPGraph::lsNone);
             m_poseGraph->setScatterStyle(
                 QCPScatterStyle(QCPScatterStyle::ssDisc, QColor(220, 40, 40), Qt::white, 9));

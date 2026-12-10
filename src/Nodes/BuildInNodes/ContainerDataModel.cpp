@@ -458,7 +458,7 @@ bool ContainerDataModel::exportChildFlow(QWidget *parent) const
 
     QString fileName = QFileDialog::getSaveFileName(
         parent,
-        tr("Export Child Flow"),
+        QStringLiteral("Export Child Flow"),
         QDir::homePath() + QLatin1Char('/') + baseName + QStringLiteral(".childflow"),
         tr("Flow Scene Files (*.childflow)"));
 

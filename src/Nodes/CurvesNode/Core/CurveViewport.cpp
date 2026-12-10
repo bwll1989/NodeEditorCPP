@@ -57,12 +57,12 @@ struct NavigationBall
 QString navigationName(int index)
 {
     switch (index) {
-    case 0: return QStringLiteral("右视图");
-    case 1: return QStringLiteral("左视图");
-    case 2: return QStringLiteral("前视图");
-    case 3: return QStringLiteral("后视图");
-    case 4: return QStringLiteral("顶视图");
-    case 5: return QStringLiteral("底视图");
+    case 0: return QStringLiteral("Right");
+    case 1: return QStringLiteral("Left");
+    case 2: return QStringLiteral("Front");
+    case 3: return QStringLiteral("Back");
+    case 4: return QStringLiteral("Top");
+    case 5: return QStringLiteral("Bottom");
     default: return {};
     }
 }
@@ -658,7 +658,7 @@ void CurveViewport::paintLegend(QPainter* painter)
         }
         const bool active = (i == m_activeIndex);
         const QColor color = curvePaletteColor(i);
-        const QString name = QStringLiteral("曲线 %1").arg(i + 1);
+        const QString name = QStringLiteral("Curve %1").arg(i + 1);
         const int nameW = fm.horizontalAdvance(name);
         const int rowH = fm.height() + 6;
         const int rowW = 4 + 6 + nameW + 8;
@@ -1335,18 +1335,18 @@ void CurveViewport::showContextMenu(const QPoint& position)
     QAction* deleteAction = menu.addAction(QStringLiteral("删除选中控制点"));
     deleteAction->setEnabled(m_path && m_path->selectedIndex() >= 0 && m_path->points().size() > 1);
     menu.addSeparator();
-    QMenu* views = menu.addMenu(QStringLiteral("视角"));
+    QMenu* views = menu.addMenu(QStringLiteral("View"));
     const auto addView = [this, views](const QString& text, const QVector3D& direction) {
         connect(views->addAction(text), &QAction::triggered, this, [this, direction] { alignView(direction); });
     };
-    addView(QStringLiteral("顶视图"), QVector3D(0, 0, 1));
-    addView(QStringLiteral("底视图"), QVector3D(0, 0, -1));
-    addView(QStringLiteral("前视图"), QVector3D(0, 1, 0));
-    addView(QStringLiteral("后视图"), QVector3D(0, -1, 0));
-    addView(QStringLiteral("右视图"), QVector3D(1, 0, 0));
-    addView(QStringLiteral("左视图"), QVector3D(-1, 0, 0));
+    addView(QStringLiteral("Top"), QVector3D(0, 0, 1));
+    addView(QStringLiteral("Bottom"), QVector3D(0, 0, -1));
+    addView(QStringLiteral("Front"), QVector3D(0, 1, 0));
+    addView(QStringLiteral("Back"), QVector3D(0, -1, 0));
+    addView(QStringLiteral("Right"), QVector3D(1, 0, 0));
+    addView(QStringLiteral("Left"), QVector3D(-1, 0, 0));
     views->addSeparator();
-    QAction* projectionAction = views->addAction(m_orthographic ? QStringLiteral("透视") : QStringLiteral("正交"));
+    QAction* projectionAction = views->addAction(m_orthographic ? QStringLiteral("Perspective") : QStringLiteral("Orthographic"));
     QAction* frameAction = menu.addAction(QStringLiteral("适应视图"));
     QAction* chosen = menu.exec(mapToGlobal(position));
     if (chosen == addAction) {

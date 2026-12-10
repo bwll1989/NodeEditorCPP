@@ -37,7 +37,7 @@ public:
 
         auto* coordRow = new QHBoxLayout();
         coordRow->setContentsMargins(0, 0, 0, 0);
-        auto* coordLabel = new QLabel(QCoreApplication::translate("Nodes::MpcdiInterface", "坐标"), this);
+        auto* coordLabel = new QLabel(QStringLiteral("Coordinates"), this);
         coordModeCombo->addItem(QCoreApplication::translate("Nodes::MpcdiInterface", "自动"));
         coordModeCombo->addItem(QCoreApplication::translate("Nodes::MpcdiInterface", "归一化 [0,1]"));
         coordModeCombo->addItem(QCoreApplication::translate("Nodes::MpcdiInterface", "像素"));

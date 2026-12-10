@@ -49,9 +49,9 @@ class ImageLayoutInterface final : public QWidget{
             this->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 
             // 基本初始化
-            layoutCombo->addItems({QCoreApplication::translate("Nodes::ImageLayoutInterface", "水平"),
-                                   QCoreApplication::translate("Nodes::ImageLayoutInterface", "垂直"),
-                                   QCoreApplication::translate("Nodes::ImageLayoutInterface", "网格")});
+            layoutCombo->addItems({QStringLiteral("Horizontal"),
+                                   QStringLiteral("Vertical"),
+                                   QStringLiteral("Grid")});
             rowsSpin->setRange(1, 64);
             colsSpin->setRange(1, 64);
             spacingSpin->setRange(0, 1024);
@@ -68,14 +68,14 @@ class ImageLayoutInterface final : public QWidget{
         IntDragValueWidget *widthEdit=new IntDragValueWidget();
         IntDragValueWidget *heightEdit=new IntDragValueWidget();
         // QLabel *display=new QLabel();
-        QPushButton *colorEditButton=new QPushButton(QCoreApplication::translate("Nodes::ImageLayoutInterface", "颜色"));
+        QPushButton *colorEditButton=new QPushButton(QStringLiteral("Color"));
         QComboBox *layoutCombo = new QComboBox();
         IntDragValueWidget *rowsSpin = new IntDragValueWidget();
         IntDragValueWidget *colsSpin = new IntDragValueWidget();
         IntDragValueWidget *spacingSpin = new IntDragValueWidget();
     private:
-        QLabel *sizeWidthLabel=new QLabel(QCoreApplication::translate("Nodes::ImageLayoutInterface", "宽度："));
-        QLabel *sizeHeightLabel=new QLabel(QCoreApplication::translate("Nodes::ImageLayoutInterface", "高度："));
+        QLabel *sizeWidthLabel=new QLabel(QStringLiteral("Width:"));
+        QLabel *sizeHeightLabel=new QLabel(QStringLiteral("Height:"));
         QLabel *layoutLabel = new QLabel(QCoreApplication::translate("Nodes::ImageLayoutInterface", "布局："));
         QLabel *rowsLabel = new QLabel(QCoreApplication::translate("Nodes::ImageLayoutInterface", "行数："));
         QLabel *colsLabel = new QLabel(QCoreApplication::translate("Nodes::ImageLayoutInterface", "列数："));

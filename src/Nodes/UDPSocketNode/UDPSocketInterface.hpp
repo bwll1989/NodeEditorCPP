@@ -66,14 +66,14 @@ namespace Nodes
         QLineEdit *targetHostEdit=new QLineEdit();
         IntDragValueWidget *targetPortSpinBox=new IntDragValueWidget();
         QLineEdit *valueEdit=new QLineEdit();
-        QPushButton *sendButton=new QPushButton(QCoreApplication::translate("Nodes::UDPSocketInterface", "发送"));
+        QPushButton *sendButton=new QPushButton(QStringLiteral("Send"));
         QComboBox *format=new QComboBox();
     private:
-        QLabel *listeningHostLabel=new QLabel(QCoreApplication::translate("Nodes::UDPSocketInterface", "监听主机："));
-        QLabel *listeningPortLabel=new QLabel(QCoreApplication::translate("Nodes::UDPSocketInterface", "监听端口："));
-        QLabel *targetHostLabel=new QLabel(QCoreApplication::translate("Nodes::UDPSocketInterface", "目标主机："));
-        QLabel *targetPort=new QLabel(QCoreApplication::translate("Nodes::UDPSocketInterface", "目标端口："));
-        QLabel *valueLabel=new QLabel(QCoreApplication::translate("Nodes::UDPSocketInterface", "值："));
+        QLabel *listeningHostLabel=new QLabel(QStringLiteral("Listen host:"));
+        QLabel *listeningPortLabel=new QLabel(QStringLiteral("Listen port:"));
+        QLabel *targetHostLabel=new QLabel(QStringLiteral("Target host:"));
+        QLabel *targetPort=new QLabel(QStringLiteral("Target port:"));
+        QLabel *valueLabel=new QLabel(QStringLiteral("Value:"));
 
     };
 }

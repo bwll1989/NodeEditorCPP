@@ -26,7 +26,7 @@ public:
         PalmScoreFilter->setSingleStep(0.01);
         PalmScoreFilter->setDecimals(2);
         PalmScoreFilter->setValue(0.3);
-        main_layout->addWidget(new QLabel(QCoreApplication::translate("Nodes::HandPoseEstimationMediaPipeInterface", "手掌检测阈值:"), this), 0, 0);
+        main_layout->addWidget(new QLabel(QStringLiteral("Palm detect:"), this), 0, 0);
         main_layout->addWidget(PalmScoreFilter, 0, 1);
 
         NmsFilter = new FloatDragValueWidget(this);
@@ -34,7 +34,7 @@ public:
         NmsFilter->setSingleStep(0.01);
         NmsFilter->setDecimals(2);
         NmsFilter->setValue(0.3);
-        main_layout->addWidget(new QLabel(QCoreApplication::translate("Nodes::HandPoseEstimationMediaPipeInterface", "NMS阈值:"), this), 1, 0);
+        main_layout->addWidget(new QLabel(QStringLiteral("NMS:"), this), 1, 0);
         main_layout->addWidget(NmsFilter, 1, 1);
 
         ConfidenceFilter = new FloatDragValueWidget(this);
@@ -42,7 +42,7 @@ public:
         ConfidenceFilter->setSingleStep(0.01);
         ConfidenceFilter->setDecimals(2);
         ConfidenceFilter->setValue(0.3);
-        main_layout->addWidget(new QLabel(QCoreApplication::translate("Nodes::HandPoseEstimationMediaPipeInterface", "手部置信度:"), this), 2, 0);
+        main_layout->addWidget(new QLabel(QStringLiteral("Hand conf:"), this), 2, 0);
         main_layout->addWidget(ConfidenceFilter, 2, 1);
 
         MaxFpsFilter = new FloatDragValueWidget(this);
@@ -62,7 +62,7 @@ public:
         main_layout->addWidget(DrawOverlayCheck, 5, 0, 1, 2);
 
         main_layout->addWidget(new QLabel(QCoreApplication::translate("Nodes::HandPoseEstimationMediaPipeInterface", "启停 (ENABLE 端口):"), this), 6, 0);
-        EnableBtn = new QPushButton(QCoreApplication::translate("Nodes::HandPoseEstimationMediaPipeInterface", "启动检测"), this);
+        EnableBtn = new QPushButton(QStringLiteral("Start Detection"), this);
         EnableBtn->setCheckable(true);
         main_layout->addWidget(EnableBtn, 6, 1);
         main_layout->addItem(new QSpacerItem(0, 0, QSizePolicy::Minimum, QSizePolicy::Expanding), 7, 0, 1, 2);

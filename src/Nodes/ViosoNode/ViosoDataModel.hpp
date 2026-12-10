@@ -503,7 +503,7 @@ private:
             [&](QOpenGLFunctions* f) -> bool {
                 for (unsigned int i = 0; i < outCount; ++i) {
                     if (i >= m_warpers.size() || !m_warpers[i]) {
-                        renderError = QCoreApplication::translate("Nodes::ViosoDataModel", "渲染槽 %1 缺失").arg(i);
+                        renderError = QStringLiteral("Render slot %1 missing").arg(i);
                         return false;
                     }
 

@@ -36,7 +36,7 @@ class ImageConstInterface final : public QWidget{
     public:
         QGridLayout *main_layout;
         QLabel *display=new QLabel();
-        QPushButton *colorEditButton=new QPushButton(QCoreApplication::translate("Nodes::ImageConstInterface", "编辑颜色"));
+        QPushButton *colorEditButton=new QPushButton(QStringLiteral("Edit Color"));
         // QComboBox *colorFormatComboBox=new QComboBox();
         // QStringList colorFormatComboBoxItems={"float","uint8"};
 

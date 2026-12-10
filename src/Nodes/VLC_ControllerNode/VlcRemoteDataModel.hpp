@@ -273,7 +273,7 @@ namespace Nodes
             }
             m_pendingPlaylist = true;
             if (!m_connected) {
-                setStatus(QCoreApplication::translate("Nodes::VlcRemoteDataModel", "正在连接..."));
+                setStatus(QStringLiteral("Connecting..."));
             }
             m_playlistClient->sendGet(url, m_password);
         }
@@ -368,7 +368,7 @@ namespace Nodes
             }
 
             m_pendingStop = true;
-            setStatus(QCoreApplication::translate("Nodes::VlcRemoteDataModel", "正在停止..."));
+            setStatus(QStringLiteral("Stopping..."));
             AbstractDelegateModel::stateFeedBack("/stop", true);
             m_statusClient->sendGet(url, m_password);
         }
@@ -406,7 +406,7 @@ namespace Nodes
         {
             m_pendingPlaylist = false;
             setConnected(false);
-            setStatus(QCoreApplication::translate("Nodes::VlcRemoteDataModel", "连接失败: %1").arg(message));
+            setStatus(QStringLiteral("Connection failed: %1").arg(message));
         }
 
         void onStatusResponse(const QJsonObject &json)
@@ -417,7 +417,7 @@ namespace Nodes
                 m_playingPlaylistId.clear();
                 syncPlayingHighlight();
                 publishDone(true);
-                setStatus(QCoreApplication::translate("Nodes::VlcRemoteDataModel", "已停止"));
+                setStatus(QStringLiteral("Stopped"));
                 flushQueuedControl();
                 return;
             }
@@ -451,7 +451,7 @@ namespace Nodes
                 m_pendingStop = false;
                 AbstractDelegateModel::stateFeedBack("/stop", false);
                 publishDone(false);
-                setStatus(QCoreApplication::translate("Nodes::VlcRemoteDataModel", "停止失败: %1").arg(message));
+                setStatus(QStringLiteral("Stop failed: %1").arg(message));
                 flushQueuedControl();
                 return;
             }
@@ -459,7 +459,7 @@ namespace Nodes
                 m_pendingPlay = false;
                 AbstractDelegateModel::stateFeedBack("/play", false);
                 publishDone(false);
-                setStatus(QCoreApplication::translate("Nodes::VlcRemoteDataModel", "切换失败: %1").arg(message));
+                setStatus(QStringLiteral("Switch failed: %1").arg(message));
                 flushQueuedControl();
             }
         }
@@ -525,7 +525,7 @@ namespace Nodes
 
         void setStatus(const QString &text)
         {
-            widget->statusLabel->setText(QCoreApplication::translate("Nodes::VlcRemoteDataModel", "状态: %1").arg(text));
+            widget->statusLabel->setText(QStringLiteral("Status: %1").arg(text));
         }
 
         void setConnected(bool connected)

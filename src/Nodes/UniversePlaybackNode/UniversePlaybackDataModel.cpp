@@ -213,7 +213,7 @@ void UniversePlaybackDataModel::setFileName(const QString& fileName) {
             updateNodeState(QtNodes::NodeValidationState::State::Valid);
         } else {
              updateNodeState(QtNodes::NodeValidationState::State::Error, "cannot open file");
-             widget->showError(QCoreApplication::translate("Nodes::UniversePlaybackDataModel", "无法打开视频文件"));
+             widget->showError(QStringLiteral("Cannot open video file"));
         }
     }
     
@@ -407,7 +407,7 @@ void UniversePlaybackDataModel::load(const QJsonObject &p)
                 updateNodeState(QtNodes::NodeValidationState::State::Valid);
             } else {
                 updateNodeState(QtNodes::NodeValidationState::State::Error, QStringLiteral("cannot open file"));
-                widget->showError(QCoreApplication::translate("Nodes::UniversePlaybackDataModel", "无法打开视频文件"));
+                widget->showError(QStringLiteral("Cannot open video file"));
             }
         }
         emit fileNameChanged(m_fileName);
@@ -593,7 +593,7 @@ bool UniversePlaybackDataModel::openVideo(const QString& filename)
     }
 
     if (avformat_find_stream_info(m_formatContext, nullptr) < 0) {
-        emit errorOccurred(QCoreApplication::translate("Nodes::UniversePlaybackDataModel", "无法获取流信息"));
+        emit errorOccurred(QStringLiteral("Cannot get stream info"));
         return false;
     }
 
@@ -606,7 +606,7 @@ bool UniversePlaybackDataModel::openVideo(const QString& filename)
     }
 
     if (m_videoStreamIndex == -1) {
-        emit errorOccurred(QCoreApplication::translate("Nodes::UniversePlaybackDataModel", "未找到视频流"));
+        emit errorOccurred(QStringLiteral("No video stream found"));
         return false;
     }
 
@@ -645,7 +645,7 @@ bool UniversePlaybackDataModel::openVideo(const QString& filename)
     }
 
     if (avcodec_open2(m_codecContext, m_codec, nullptr) < 0) {
-        emit errorOccurred(QCoreApplication::translate("Nodes::UniversePlaybackDataModel", "无法打开编解码器"));
+        emit errorOccurred(QStringLiteral("Cannot open codec"));
         return false;
     }
 
@@ -653,7 +653,7 @@ bool UniversePlaybackDataModel::openVideo(const QString& filename)
     m_packet = av_packet_alloc();
 
     if (!m_frame || !m_packet) {
-        emit errorOccurred(QCoreApplication::translate("Nodes::UniversePlaybackDataModel", "内存分配失败"));
+        emit errorOccurred(QStringLiteral("Allocation failed"));
         return false;
     }
 

@@ -31,7 +31,7 @@ namespace Nodes {
 
     public:
 
-        TogglePluginDataModel(): button(new QPushButton(QCoreApplication::translate("Nodes::TogglePluginDataModel", "开关"))){
+        TogglePluginDataModel(): button(new QPushButton(QStringLiteral("Switch"))){
             InPortCount =1;
             OutPortCount=1;
             CaptionVisible=true;

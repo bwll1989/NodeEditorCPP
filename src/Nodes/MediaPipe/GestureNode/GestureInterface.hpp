@@ -34,16 +34,16 @@ public:
 
         librarySelector = new SelectorComboBox(MediaLibrary::Category::Gesture, this);
         librarySelector->setPlaceholderText(QCoreApplication::translate("Nodes::GestureInterface", "从媒体库选择 .gesture"));
-        layout->addWidget(new QLabel(QCoreApplication::translate("Nodes::GestureInterface", "动作库:"), this), 1, 0);
+        layout->addWidget(new QLabel(QStringLiteral("Actions:"), this), 1, 0);
         layout->addWidget(librarySelector, 1, 1);
 
         auto* libRow = new QHBoxLayout;
         libRow->addStretch(1);
-        reloadBtn = new QPushButton(QCoreApplication::translate("Nodes::GestureInterface", "重新加载"), this);
+        reloadBtn = new QPushButton(QStringLiteral("Reload"), this);
         libRow->addWidget(reloadBtn);
         layout->addLayout(libRow, 2, 0, 1, 2);
 
-        layout->addWidget(new QLabel(QCoreApplication::translate("Nodes::GestureInterface", "库内标签:"), this), 3, 0);
+        layout->addWidget(new QLabel(QStringLiteral("Labels:"), this), 3, 0);
         gestureList = new QListWidget(this);
         gestureList->setMinimumHeight(64);
         layout->addWidget(gestureList, 4, 0, 1, 2);
@@ -53,7 +53,7 @@ public:
         threshold->setSingleStep(0.01);
         threshold->setDecimals(2);
         threshold->setValue(GestureFeature::kDefaultThreshold);
-        layout->addWidget(new QLabel(QCoreApplication::translate("Nodes::GestureInterface", "相似度阈值:"), this), 5, 0);
+        layout->addWidget(new QLabel(QStringLiteral("Similarity:"), this), 5, 0);
         layout->addWidget(threshold, 5, 1);
 
         stableFrames = new FloatDragValueWidget(this);
@@ -61,7 +61,7 @@ public:
         stableFrames->setSingleStep(1);
         stableFrames->setDecimals(0);
         stableFrames->setValue(3);
-        layout->addWidget(new QLabel(QCoreApplication::translate("Nodes::GestureInterface", "确认帧数:"), this), 6, 0);
+        layout->addWidget(new QLabel(QStringLiteral("Confirm frames:"), this), 6, 0);
         layout->addWidget(stableFrames, 6, 1);
 
         maxFps = new FloatDragValueWidget(this);
@@ -72,7 +72,7 @@ public:
         layout->addWidget(new QLabel(QCoreApplication::translate("Nodes::GestureInterface", "最大帧率 (FPS):"), this), 7, 0);
         layout->addWidget(maxFps, 7, 1);
 
-        drawOverlayCheck = new QCheckBox(QCoreApplication::translate("Nodes::GestureInterface", "绘制手势标签"), this);
+        drawOverlayCheck = new QCheckBox(QStringLiteral("Draw gesture labels"), this);
         drawOverlayCheck->setChecked(true);
         layout->addWidget(drawOverlayCheck, 8, 0, 1, 2);
 

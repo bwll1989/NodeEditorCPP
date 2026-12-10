@@ -329,7 +329,7 @@ namespace Nodes
                 if (widget) {
                     widget->designLabel->setText(QStringLiteral("Design: —"));
                 }
-                setStatus(QCoreApplication::translate("Nodes::QSysQrcDataModel", "已断开"));
+                setStatus(QStringLiteral("Disconnected"));
                 return;
             }
             setStatus(QCoreApplication::translate("Nodes::QSysQrcDataModel", "已连接，初始化…"));
@@ -351,7 +351,7 @@ namespace Nodes
             if (cmd == QLatin1String("sr") && tok.size() >= 5) {
                 // 【i18n】与 QSysQrcInterface 初始文案 tr("设计: —") 同一显示链
                 widget->designLabel->setText(
-                    QCoreApplication::translate("Nodes::QSysQrcDataModel", "设计: %1 | primary=%2 active=%3")
+                    QStringLiteral("Design: %1 | primary=%2 active=%3")
                         .arg(tok.at(1))
                         .arg(tok.at(3), tok.at(4)));
                 return;
@@ -509,7 +509,7 @@ namespace Nodes
             if (m_shuttingDown || !widget) {
                 return;
             }
-            widget->statusLabel->setText(QCoreApplication::translate("Nodes::QSysQrcDataModel", "状态: %1").arg(text));
+            widget->statusLabel->setText(QStringLiteral("Status: %1").arg(text));
         }
 
         void setConnected(bool connected)

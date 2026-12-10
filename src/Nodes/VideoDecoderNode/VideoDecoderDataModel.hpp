@@ -555,8 +555,8 @@ namespace Nodes
                 widget->playButton->blockSignals(false);
             }
             widget->playButton->setText(isPlaying
-                ? QCoreApplication::translate("Nodes::VideoDecoderInterface", "暂停")
-                : QCoreApplication::translate("Nodes::VideoDecoderInterface", "播放"));
+                ? QStringLiteral("Pause")
+                : QStringLiteral("Play"));
         }
         bool getPlay() {
             return isPlaying;

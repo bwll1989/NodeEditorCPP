@@ -33,9 +33,9 @@ namespace Nodes
             bitrateCombo->addItem(QStringLiteral("1000000"), 1000000);
             bitrateCombo->setCurrentIndex(2);
 
-            modeCombo->addItem(QCoreApplication::translate("Nodes::CanBusInterface", "正常"), 0);
-            modeCombo->addItem(QCoreApplication::translate("Nodes::CanBusInterface", "只听"), 1);
-            modeCombo->addItem(QCoreApplication::translate("Nodes::CanBusInterface", "回环"), 2);
+            modeCombo->addItem(QStringLiteral("Normal"), 0);
+            modeCombo->addItem(QStringLiteral("Listen-only"), 1);
+            modeCombo->addItem(QStringLiteral("Loopback"), 2);
 
             channelSpin->setRange(0, 7);
             channelSpin->setValue(0);
@@ -65,7 +65,7 @@ namespace Nodes
             statusButton->setFlat(true);
             statusButton->setCheckable(true);
             statusButton->setEnabled(false);
-            statusButton->setText(QCoreApplication::translate("Nodes::CanBusInterface", "已断开"));
+            statusButton->setText(QStringLiteral("Disconnected"));
             statusButton->setStyleSheet(QStringLiteral("color: red; font-weight: bold;"));
             sendButton->setEnabled(false);
 
@@ -97,23 +97,23 @@ namespace Nodes
 
         QGridLayout *mainLayout = new QGridLayout(this);
         QComboBox *deviceCombo = new QComboBox();
-        QPushButton *refreshButton = new QPushButton(QCoreApplication::translate("Nodes::CanBusInterface", "刷新设备"));
+        QPushButton *refreshButton = new QPushButton(QStringLiteral("Refresh Devices"));
         IntDragValueWidget *channelSpin = new IntDragValueWidget();
         QComboBox *bitrateCombo = new QComboBox();
         QComboBox *modeCombo = new QComboBox();
         QLineEdit *canIdEdit = new QLineEdit();
         QLineEdit *dataEdit = new QLineEdit();
-        QCheckBox *extendedCheck = new QCheckBox(QCoreApplication::translate("Nodes::CanBusInterface", "扩展帧"));
+        QCheckBox *extendedCheck = new QCheckBox(QStringLiteral("Extended frame"));
         QCheckBox *rtrCheck = new QCheckBox(QCoreApplication::translate("Nodes::CanBusInterface", "远程帧"));
         QPushButton *statusButton = new QPushButton();
-        QPushButton *sendButton = new QPushButton(QCoreApplication::translate("Nodes::CanBusInterface", "发送"));
+        QPushButton *sendButton = new QPushButton(QStringLiteral("Send"));
 
     private:
-        QLabel *deviceLabel = new QLabel(QCoreApplication::translate("Nodes::CanBusInterface", "设备"));
+        QLabel *deviceLabel = new QLabel(QStringLiteral("Device"));
         QLabel *channelLabel = new QLabel(QCoreApplication::translate("Nodes::CanBusInterface", "通道"));
-        QLabel *bitrateLabel = new QLabel(QCoreApplication::translate("Nodes::CanBusInterface", "比特率"));
-        QLabel *modeLabel = new QLabel(QCoreApplication::translate("Nodes::CanBusInterface", "模式"));
+        QLabel *bitrateLabel = new QLabel(QStringLiteral("Bitrate"));
+        QLabel *modeLabel = new QLabel(QStringLiteral("Mode"));
         QLabel *canIdLabel = new QLabel(QStringLiteral("CAN ID"));
-        QLabel *dataLabel = new QLabel(QCoreApplication::translate("Nodes::CanBusInterface", "数据 (HEX)"));
+        QLabel *dataLabel = new QLabel(QStringLiteral("Data (HEX)"));
     };
 }

@@ -569,7 +569,7 @@ namespace Nodes
             double yawError = 0.0;
             double crossTrack = 0.0;
             double pathAlignError = 0.0;
-            QString modeText = QCoreApplication::translate("Nodes::NavControllerDataModel", "空闲");
+            QString modeText = QStringLiteral("Idle");
 
             if (!active) {
                 m_arrivedFired = false;
@@ -625,7 +625,7 @@ namespace Nodes
                     }
 
                     if (!m_path.ok || m_path.samples.empty()) {
-                        modeText = QCoreApplication::translate("Nodes::NavControllerDataModel", "规划失败");
+                        modeText = QStringLiteral("Planning failed");
                         vx = 0.0;
                         steer = 0.0;
                     } else {

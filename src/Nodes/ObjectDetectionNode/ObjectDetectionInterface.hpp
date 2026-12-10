@@ -60,7 +60,7 @@ class ObjectDetectionInterface final : public QWidget{
             ConfidenceFilter->setSingleStep(0.01);
             ConfidenceFilter->setDecimals(2);
             ConfidenceFilter->setValue(0.4);
-            main_layout->addWidget(new QLabel(QCoreApplication::translate("Nodes::ObjectDetectionInterface", "置信度阈值:"), this), 0, 0);
+            main_layout->addWidget(new QLabel(QStringLiteral("Confidence:"), this), 0, 0);
             main_layout->addWidget(ConfidenceFilter, 0, 1);
 
             ClassSelectorComboBox = new QComboBox(this);
@@ -68,7 +68,7 @@ class ObjectDetectionInterface final : public QWidget{
                 ClassSelectorComboBox->addItem(QString::fromStdString(name));
             }
             ClassSelectorComboBox->setCurrentIndex(0);
-            main_layout->addWidget(new QLabel(QCoreApplication::translate("Nodes::ObjectDetectionInterface", "检测对象:"), this), 1, 0);
+            main_layout->addWidget(new QLabel(QStringLiteral("Objects:"), this), 1, 0);
             main_layout->addWidget(ClassSelectorComboBox, 1, 1);
 
             MaxFpsFilter = new FloatDragValueWidget(this);
@@ -84,7 +84,7 @@ class ObjectDetectionInterface final : public QWidget{
             main_layout->addWidget(DrawOverlayCheck, 3, 0, 1, 2);
 
             main_layout->addWidget(new QLabel(QCoreApplication::translate("Nodes::ObjectDetectionInterface", "启停 (ENABLE 端口):"), this), 4, 0);
-            EnableBtn = new QPushButton(QCoreApplication::translate("Nodes::ObjectDetectionInterface", "启动检测"), this);
+            EnableBtn = new QPushButton(QStringLiteral("Start Detection"), this);
             EnableBtn->setCheckable(true);
             main_layout->addWidget(EnableBtn, 4, 1);
             main_layout->addItem(new QSpacerItem(0, 0, QSizePolicy::Minimum, QSizePolicy::Expanding), 5, 0, 1, 2);

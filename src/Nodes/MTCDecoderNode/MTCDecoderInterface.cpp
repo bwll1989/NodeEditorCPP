@@ -39,11 +39,11 @@ MTCDecoderInterface::MTCDecoderInterface(QWidget *parent)
     layout->addWidget(timeCodeLabel);
 
     timeCodeStatusLabel->setAlignment(Qt::AlignCenter);
-    timeCodeStatusLabel->setText(QCoreApplication::translate("Nodes::MTCDecoderInterface", "状态: 空闲"));
+    timeCodeStatusLabel->setText(QStringLiteral("Status: Idle"));
     layout->addWidget(timeCodeStatusLabel);
 
-    addRow(QCoreApplication::translate("Nodes::MTCDecoderInterface", "MIDI输入:"), midiDeviceComboBox);
-    addRow(QCoreApplication::translate("Nodes::MTCDecoderInterface", "偏移:"), timeCodeOffsetSpinBox);
+    addRow(QStringLiteral("MIDI in:"), midiDeviceComboBox);
+    addRow(QStringLiteral("Offset:"), timeCodeOffsetSpinBox);
 
     layout->addItem(new QSpacerItem(0, 0, QSizePolicy::Minimum, QSizePolicy::Expanding));
     timeCodeOffsetSpinBox->setRange(-100, 100);

@@ -284,7 +284,7 @@ bool CameraCaptureThread::openDevice(const QString& deviceName)
     m_videoStreamIndex = av_find_best_stream(m_formatContext, AVMEDIA_TYPE_VIDEO, -1, -1, nullptr, 0);
     if (m_videoStreamIndex < 0) {
         cleanupFFmpeg();
-        emit errorOccurred(tr("摄像头无视频流"));
+        emit errorOccurred(QStringLiteral("No video stream from camera"));
         return false;
     }
 
@@ -292,7 +292,7 @@ bool CameraCaptureThread::openDevice(const QString& deviceName)
     const AVCodec* codec = avcodec_find_decoder(codecpar->codec_id);
     if (!codec) {
         cleanupFFmpeg();
-        emit errorOccurred(tr("找不到视频解码器"));
+        emit errorOccurred(QStringLiteral("No video decoder found"));
         return false;
     }
 

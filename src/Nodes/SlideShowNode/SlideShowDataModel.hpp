@@ -256,14 +256,14 @@ namespace Nodes
             QNetworkReply *reply = m_manager->get(request);
             if (!reply) {
                 setConnected(false);
-                setStatus(QCoreApplication::translate("Nodes::SlideShowDataModel", "查询失败"));
+                setStatus(QStringLiteral("Query failed"));
                 return;
             }
 
             reply->setProperty("op", QStringLiteral("content/get"));
             m_pendingFetch = true;
             if (!m_connected) {
-                setStatus(QCoreApplication::translate("Nodes::SlideShowDataModel", "正在连接..."));
+                setStatus(QStringLiteral("Connecting..."));
             }
         }
 
@@ -328,7 +328,7 @@ namespace Nodes
 
             QNetworkReply *reply = m_manager->put(request, QByteArray());
             if (!reply) {
-                setStatus(QCoreApplication::translate("Nodes::SlideShowDataModel", "请求失败"));
+                setStatus(QStringLiteral("Request failed"));
                 publishDone(false);
                 return;
             }
@@ -459,7 +459,7 @@ namespace Nodes
 
         void setStatus(const QString &text)
         {
-            widget->statusLabel->setText(QCoreApplication::translate("Nodes::SlideShowDataModel", "状态: %1").arg(text));
+            widget->statusLabel->setText(QStringLiteral("Status: %1").arg(text));
         }
 
         void setConnected(bool connected)
@@ -502,7 +502,7 @@ namespace Nodes
             if (root.contains(QStringLiteral("success"))
                 && !root.value(QStringLiteral("success")).toBool()) {
                 setConnected(false);
-                setStatus(QCoreApplication::translate("Nodes::SlideShowDataModel", "业务失败"));
+                setStatus(QStringLiteral("Operation failed"));
                 return;
             }
 
@@ -579,7 +579,7 @@ namespace Nodes
             if (!httpOk) {
                 setStatus(QStringLiteral("HTTP %1 %2").arg(statusCode).arg(reply->errorString()));
             } else if (!businessOk) {
-                setStatus(QCoreApplication::translate("Nodes::SlideShowDataModel", "业务失败"));
+                setStatus(QStringLiteral("Operation failed"));
             } else {
                 setStatus(QCoreApplication::translate("Nodes::SlideShowDataModel", "正在播放 \"%1\"").arg(m_playlistName));
             }

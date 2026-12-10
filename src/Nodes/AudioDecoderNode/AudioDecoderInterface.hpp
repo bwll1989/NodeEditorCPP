@@ -45,7 +45,7 @@ namespace Nodes
             volumeSlider->setSuffix(" dB");
              // 音频波形（取代原 progressSlider + timeLabel 两行）
             waveformWidget->setMinimumHeight(90);
-            waveformWidget->setPlaceholderText(QCoreApplication::translate("Nodes::AudioDecoderInterface", "请先选择音频文件"));
+            waveformWidget->setPlaceholderText(QStringLiteral("Select an audio file first"));
             main_layout->addWidget(waveformWidget, 4, 0, 1, 2);
             main_layout->addItem(new QSpacerItem(0, 0, QSizePolicy::Minimum, QSizePolicy::Expanding), 5, 0, 1, 2);
             main_layout->setRowStretch(5, 1);
@@ -58,12 +58,12 @@ namespace Nodes
         // 修正后的成员变量
         QGridLayout *main_layout;
         SelectorComboBox *fileSelectComboBox = new SelectorComboBox(MediaLibrary::Category::Audio, this);
-        QPushButton *playButton = new QPushButton(QCoreApplication::translate("Nodes::AudioDecoderInterface", "播放"));
-        QPushButton *stopButton = new QPushButton(QCoreApplication::translate("Nodes::AudioDecoderInterface", "停止"));
+        QPushButton *playButton = new QPushButton(QStringLiteral("Play"));
+        QPushButton *stopButton = new QPushButton(QStringLiteral("Stop"));
 
         AudioWaveformWidget *waveformWidget = new AudioWaveformWidget(this); ///< 音频波形，同时承担进度条+时间显示
         FloatDragValueWidget *volumeSlider = new FloatDragValueWidget(this);
-        QCheckBox *loopCheckBox = new QCheckBox(QCoreApplication::translate("Nodes::AudioDecoderInterface", "循环"));
+        QCheckBox *loopCheckBox = new QCheckBox(QStringLiteral("Loop"));
 
     };
 }

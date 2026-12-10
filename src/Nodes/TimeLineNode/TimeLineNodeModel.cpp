@@ -29,12 +29,12 @@ void TimeLineNodeModel::load(const QJsonObject& json)
     try {
         m_clock->load(json["clock"].toObject());
     } catch (const std::exception& e) {
-        qCritical() << tr("时钟数据加载失败:\n%1").arg(e.what());
+        qCritical() << "Clock data load failed:\n" << e.what();
     }
     try {
         BaseTimeLineModel::load(json);
     } catch (const std::exception& e) {
-        qCritical() << tr("基础数据加载失败:\n%1").arg(e.what());
+        qCritical() << "Base timeline data load failed:\n" << e.what();
     }
 }
 

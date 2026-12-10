@@ -38,7 +38,7 @@ namespace Nodes
         IntDragValueWidget *netSpinBox = new IntDragValueWidget(this);
         
         // 清空按钮
-        QPushButton *enableButton = new QPushButton(QCoreApplication::translate("Nodes::DMXUniverseInterface", "启用"), this);
+        QPushButton *enableButton = new QPushButton(QStringLiteral("Enable"), this);
 
 
 

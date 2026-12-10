@@ -149,8 +149,8 @@ public:
             auto* kindRow = new QHBoxLayout();
             m_kindBox = new QComboBox(m_widget);
             m_kindBox->addItem(QCoreApplication::translate("Nodes::ScreenCaptureModel", "显示器"), QStringLiteral("display"));
-            m_kindBox->addItem(QCoreApplication::translate("Nodes::ScreenCaptureModel", "窗口"), QStringLiteral("window"));
-            m_refreshButton = new QPushButton(QCoreApplication::translate("Nodes::ScreenCaptureModel", "刷新"), m_widget);
+            m_kindBox->addItem(QStringLiteral("Window"), QStringLiteral("window"));
+            m_refreshButton = new QPushButton(QStringLiteral("Refresh"), m_widget);
             kindRow->addWidget(m_kindBox, 1);
             kindRow->addWidget(m_refreshButton);
             layout->addLayout(kindRow);
@@ -160,7 +160,7 @@ public:
             layout->addWidget(m_sourceBox);
 
             auto* optionRow = new QHBoxLayout();
-            m_cursorBox = new QCheckBox(QCoreApplication::translate("Nodes::ScreenCaptureModel", "鼠标光标"), m_widget);
+            m_cursorBox = new QCheckBox(QStringLiteral("Mouse cursor"), m_widget);
             m_fpsBox = new IntDragValueWidget(m_widget);
             m_fpsBox->setRange(1, 60);
             m_fpsBox->setSingleStep(1);
@@ -171,7 +171,7 @@ public:
             optionRow->addWidget(m_fpsBox);
             layout->addLayout(optionRow);
 
-            m_status = new QLabel(QCoreApplication::translate("Nodes::ScreenCaptureModel", "未采集"), m_widget);
+            m_status = new QLabel(QStringLiteral("Not captured"), m_widget);
             m_status->setWordWrap(true);
             layout->addWidget(m_status);
 
@@ -211,7 +211,7 @@ private slots:
             m_sourceId.clear();
             m_displayName.clear();
             stopCapture();
-            m_lastError = m_kind == ScreenSource::Kind::Window ? QCoreApplication::translate("Nodes::ScreenCaptureModel", "无可用窗口")
+            m_lastError = m_kind == ScreenSource::Kind::Window ? QStringLiteral("No windows available")
                                                               : QCoreApplication::translate("Nodes::ScreenCaptureModel", "无可用显示器");
             updateStatusLabel();
             return;
@@ -355,7 +355,7 @@ private:
         m_listed = m_kind == ScreenSource::Kind::Window ? ScreenCaptureThread::listWindows()
                                                         : ScreenCaptureThread::listDisplays();
         if (m_listed.isEmpty()) {
-            m_sourceBox->addItem(m_kind == ScreenSource::Kind::Window ? QCoreApplication::translate("Nodes::ScreenCaptureModel", "无可用窗口")
+            m_sourceBox->addItem(m_kind == ScreenSource::Kind::Window ? QStringLiteral("No windows available")
                                                                       : QCoreApplication::translate("Nodes::ScreenCaptureModel", "无可用显示器"));
             return;
         }
@@ -527,7 +527,7 @@ private:
             m_status->setText(text);
             return;
         }
-        m_status->setText(m_lastError.isEmpty() ? QCoreApplication::translate("Nodes::ScreenCaptureModel", "未采集") : m_lastError);
+        m_status->setText(m_lastError.isEmpty() ? QStringLiteral("Not captured") : m_lastError);
     }
 
     QPointer<QWidget> m_widget;

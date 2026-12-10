@@ -33,16 +33,16 @@ namespace Nodes
         explicit HoldInterface(QWidget *parent = nullptr)
         {
             // 创建标签
-            auto timeLabel = new QLabel(QCoreApplication::translate("Nodes::HoldInterface", "保持时间："));
+            auto timeLabel = new QLabel(QStringLiteral("Hold time:"));
             auto unitLabel = new QLabel("ms");
-            auto modeLabel = new QLabel(QCoreApplication::translate("Nodes::HoldInterface", "重复信号处理:"));
+            auto modeLabel = new QLabel(QStringLiteral("Duplicate policy:"));
 
             // 设置输入框默认值
             value->setValue(1000);
             value->setToolTip(QCoreApplication::translate("Nodes::HoldInterface", "信号保持时间（毫秒）"));
 
             // 设置重复信号处理模式选择框
-            ignoreRepeatCheckBox->setText(QCoreApplication::translate("Nodes::HoldInterface", "忽略重复信号"));
+            ignoreRepeatCheckBox->setText(QStringLiteral("Ignore duplicates"));
             ignoreRepeatCheckBox->setChecked(true); // 默认忽略重复信号
             ignoreRepeatCheckBox->setToolTip(QCoreApplication::translate("Nodes::HoldInterface", "选中：保持期间忽略新信号\n取消：立即停止当前保持并处理新信号"));
             

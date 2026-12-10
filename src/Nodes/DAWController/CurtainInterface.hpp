@@ -52,7 +52,7 @@ namespace Nodes
          * @param connected 连接状态
          */
         void updateConnectionStatus(bool connected) {
-            connectionStatusLabel->setText(connected?QCoreApplication::translate("Nodes::CurtainInterface", "状态: 已连接") : QCoreApplication::translate("Nodes::CurtainInterface", "状态: 未连接"));
+            connectionStatusLabel->setText(connected?QStringLiteral("Status: Connected") : QStringLiteral("Status: Disconnected"));
             connectionStatusLabel->setStyleSheet(connected?"color: green; font-weight: bold;":"color: red; font-weight: bold;");
             connectionStatusLabel->setChecked(connected);
         }
@@ -80,13 +80,13 @@ namespace Nodes
         }
 
     private:
-        QLabel *hostLabel = new QLabel(QCoreApplication::translate("Nodes::CurtainInterface", "主机地址:"));
-        QLabel *portLabel = new QLabel(QCoreApplication::translate("Nodes::CurtainInterface", "端口:"));
+        QLabel *hostLabel = new QLabel(QStringLiteral("Host:"));
+        QLabel *portLabel = new QLabel(QStringLiteral("Port:"));
     public:
-        QPushButton* openButton = new QPushButton(QCoreApplication::translate("Nodes::CurtainInterface", "打开"));
-        QPushButton* closeButton = new QPushButton(QCoreApplication::translate("Nodes::CurtainInterface", "关闭"));
-        QPushButton* resetButton = new QPushButton(QCoreApplication::translate("Nodes::CurtainInterface", "重置"));
+        QPushButton* openButton = new QPushButton(QStringLiteral("Open"));
+        QPushButton* closeButton = new QPushButton(QStringLiteral("Close"));
+        QPushButton* resetButton = new QPushButton(QStringLiteral("Reset"));
         IntDragValueWidget* portSpinBox = new IntDragValueWidget();
-        QPushButton *connectionStatusLabel = new QPushButton(QCoreApplication::translate("Nodes::CurtainInterface", "断开"));
+        QPushButton *connectionStatusLabel = new QPushButton(QStringLiteral("Disconnect"));
     };
 }

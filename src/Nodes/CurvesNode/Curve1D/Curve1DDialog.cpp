@@ -38,23 +38,23 @@ namespace Nodes
         layout->setSpacing(4);
 
         auto* tools = new QHBoxLayout();
-        m_dialogPlayButton = new QPushButton(QCoreApplication::translate("Nodes::Curve1DDialog", "播放"), this);
+        m_dialogPlayButton = new QPushButton(QStringLiteral("Play"), this);
         m_dialogPlayButton->setCheckable(true);
         m_dialogPlayButton->setChecked(m_model->play());
         if (m_model->play()) {
-            m_dialogPlayButton->setText(QCoreApplication::translate("Nodes::Curve1DDialog", "暂停"));
+            m_dialogPlayButton->setText(QStringLiteral("Pause"));
         }
         // 走带三分（2026-12-09 与 TimeLine 主界面一致）：播放/暂停 toggle + 独立停止（归零）
-        auto* stopButton = new QPushButton(QCoreApplication::translate("Nodes::Curve1DDialog", "停止"), this);
+        auto* stopButton = new QPushButton(QStringLiteral("Stop"), this);
         stopButton->setToolTip(QCoreApplication::translate("Nodes::Curve1DDialog", "停止并归零回起点"));
-        auto* addCurveButton = new QPushButton(QCoreApplication::translate("Nodes::Curve1DDialog", "+曲线"), this);
+        auto* addCurveButton = new QPushButton(QStringLiteral("+Curve"), this);
         addCurveButton->setToolTip(QCoreApplication::translate("Nodes::Curve1DDialog", "新增一条曲线（输出端口 +1）"));
-        auto* removeCurveButton = new QPushButton(QCoreApplication::translate("Nodes::Curve1DDialog", "-曲线"), this);
+        auto* removeCurveButton = new QPushButton(QStringLiteral("-Curve"), this);
         removeCurveButton->setToolTip(QCoreApplication::translate("Nodes::Curve1DDialog", "删除当前选中的曲线（至少保留一条）"));
         auto* addButton = new QPushButton(QCoreApplication::translate("Nodes::Curve1DDialog", "添加点"), this);
         auto* removeButton = new QPushButton(QCoreApplication::translate("Nodes::Curve1DDialog", "删除点"), this);
         auto* frameButton = new QPushButton(QCoreApplication::translate("Nodes::Curve1DDialog", "适应视图"), this);
-        auto* periodLabel = new QLabel(QCoreApplication::translate("Nodes::Curve1DDialog", "周期"), this);
+        auto* periodLabel = new QLabel(QStringLiteral("Period"), this);
         m_periodSpin = new FloatDragValueWidget(this);
         m_periodSpin->setRange(0.1, 3600.0);
         m_periodSpin->setDecimals(2);
@@ -101,8 +101,8 @@ namespace Nodes
             editor->setSuffix(suffix);
             return editor;
         };
-        m_x = makeValueEditor(QCoreApplication::translate("Nodes::Curve1DDialog", "时间"), 0.0, m_model->period());
-        m_y = makeValueEditor(QCoreApplication::translate("Nodes::Curve1DDialog", "数值"), -100000.0, 100000.0);
+        m_x = makeValueEditor(QStringLiteral("Time"), 0.0, m_model->period());
+        m_y = makeValueEditor(QStringLiteral("Value"), -100000.0, 100000.0);
         m_x->setFixedHeight(22);
         m_y->setFixedHeight(22);
         pointRow->addWidget(m_pointLabel);
@@ -196,7 +196,7 @@ namespace Nodes
         connect(m_model, &Curve1DDataModel::playChanged, this, [this](bool playing) {
             const QSignalBlocker blocker(m_dialogPlayButton);
             m_dialogPlayButton->setChecked(playing);
-            m_dialogPlayButton->setText(playing ? QCoreApplication::translate("Nodes::Curve1DDialog", "暂停") : QCoreApplication::translate("Nodes::Curve1DDialog", "播放"));
+            m_dialogPlayButton->setText(playing ? QStringLiteral("Pause") : QStringLiteral("Play"));
         });
 
         syncCurves();
@@ -225,8 +225,8 @@ namespace Nodes
         m_y->setEnabled(enabled);
         if (m_pointLabel) {
             m_pointLabel->setText(enabled
-                ? QCoreApplication::translate("Nodes::Curve1DDialog", "点 %1").arg(index + 1)
-                : QCoreApplication::translate("Nodes::Curve1DDialog", "未选择"));
+                ? QStringLiteral("Point %1").arg(index + 1)
+                : QStringLiteral("None"));
         }
         if (!enabled) {
             return;

@@ -28,7 +28,7 @@ namespace Nodes
             mainGridLayout->setSpacing(6);
 
             // 组播地址行 占据网格第一行的两列
-            auto *addressLabel = new QLabel(QCoreApplication::translate("Nodes::PosiStageNetClientInterface", "组播地址:"));
+            auto *addressLabel = new QLabel(QStringLiteral("Multicast:"));
             mainGridLayout->addWidget(addressLabel, 0, 0);
             multicastAddressEdit->setPlaceholderText(QStringLiteral("236.10.10.10"));
             multicastAddressEdit->setText(QStringLiteral("236.10.10.10"));
@@ -36,7 +36,7 @@ namespace Nodes
             mainGridLayout->addWidget(multicastAddressEdit, 0, 1);
 
             // 端口行 占据网格第二行的两列
-            auto *portLabel = new QLabel(QCoreApplication::translate("Nodes::PosiStageNetClientInterface", "端口:"));
+            auto *portLabel = new QLabel(QStringLiteral("Port:"));
             mainGridLayout->addWidget(portLabel, 1, 0);
             portSpinBox->setRange(1, 65535);
             portSpinBox->setValue(56565);
@@ -46,13 +46,13 @@ namespace Nodes
             mainGridLayout->setColumnStretch(1, 1);
 
             // 启用接收复选框 跨两列放置在第三行
-            enableCheckBox->setText(QCoreApplication::translate("Nodes::PosiStageNetClientInterface", "启用接收"));
+            enableCheckBox->setText(QStringLiteral("Enable Receive"));
             enableCheckBox->setChecked(false);
             enableCheckBox->setToolTip(QCoreApplication::translate("Nodes::PosiStageNetClientInterface", "开启后加入组播并接收PSN数据"));
             mainGridLayout->addWidget(enableCheckBox, 2, 0, 1, 2);
 
             // 状态组框 跨两列放置在第四行，保持内部原有垂直布局不变
-            auto *statusBox = new QGroupBox(QCoreApplication::translate("Nodes::PosiStageNetClientInterface", "状态"));
+            auto *statusBox = new QGroupBox(QStringLiteral("Status"));
             auto *statusLayout = new QVBoxLayout(statusBox);
             statusLayout->setContentsMargins(8, 12, 8, 8);
             statusLayout->setSpacing(4);
@@ -60,11 +60,11 @@ namespace Nodes
             connectionLabel->setFlat(true);
             connectionLabel->setCheckable(true);
             connectionLabel->setEnabled(false);
-            connectionLabel->setText(QCoreApplication::translate("Nodes::PosiStageNetClientInterface", "未连接"));
+            connectionLabel->setText(QStringLiteral("Disconnected"));
             connectionLabel->setStyleSheet(QStringLiteral("color: red; font-weight: bold;"));
             statusLayout->addWidget(connectionLabel);
 
-            systemNameLabel->setText(QCoreApplication::translate("Nodes::PosiStageNetClientInterface", "系统名: —"));
+            systemNameLabel->setText(QStringLiteral("System: —"));
             systemNameLabel->setStyleSheet(QStringLiteral("color: #888;"));
             statusLayout->addWidget(systemNameLabel);
 
@@ -101,7 +101,7 @@ namespace Nodes
             connectionLabel->setChecked(connected);
             connectionLabel->setText(connected
                                          ? QCoreApplication::translate("Nodes::PosiStageNetClientInterface", "已连接 (接收中)")
-                                         : QCoreApplication::translate("Nodes::PosiStageNetClientInterface", "未连接"));
+                                         : QStringLiteral("Disconnected"));
             connectionLabel->setStyleSheet(connected
                                                ? QStringLiteral("color: green; font-weight: bold;")
                                                : QStringLiteral("color: red; font-weight: bold;"));
@@ -114,7 +114,7 @@ namespace Nodes
         void updateSystemName(const QString &name)
         {
             if (name.isEmpty()) {
-                systemNameLabel->setText(QCoreApplication::translate("Nodes::PosiStageNetClientInterface", "系统名: —"));
+                systemNameLabel->setText(QStringLiteral("System: —"));
             } else {
                 systemNameLabel->setText(QCoreApplication::translate("Nodes::PosiStageNetClientInterface", "系统名: %1").arg(name));
             }

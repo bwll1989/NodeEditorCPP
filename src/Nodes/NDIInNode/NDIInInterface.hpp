@@ -76,14 +76,14 @@ namespace Nodes
          */
         void updateConnectionStatus(bool connected) {
             if (connected) {
-                m_connectionStatusLabel->setText(QCoreApplication::translate("Nodes::NDIInInterface", "状态: 已连接"));
+                m_connectionStatusLabel->setText(QStringLiteral("Status: Connected"));
                 m_connectionStatusLabel->setStyleSheet("color: green; font-weight: bold;");
-                m_startStopButton->setText(QCoreApplication::translate("Nodes::NDIInInterface", "停止"));
+                m_startStopButton->setText(QStringLiteral("Stop"));
                 m_isReceiving = true;
             } else {
-                m_connectionStatusLabel->setText(QCoreApplication::translate("Nodes::NDIInInterface", "状态: 未连接"));
+                m_connectionStatusLabel->setText(QStringLiteral("Status: Disconnected"));
                 m_connectionStatusLabel->setStyleSheet("color: red; font-weight: bold;");
-                m_startStopButton->setText(QCoreApplication::translate("Nodes::NDIInInterface", "开始"));
+                m_startStopButton->setText(QStringLiteral("Start"));
                 m_isReceiving = false;
             }
         }
@@ -162,7 +162,7 @@ namespace Nodes
          * @brief 创建发送器选择组
          */
         void createSenderGroup() {
-            m_senderGroup = new QGroupBox(QCoreApplication::translate("Nodes::NDIInInterface", "NDI发送器"), this);
+            m_senderGroup = new QGroupBox(QStringLiteral("NDI sender"), this);
             QVBoxLayout *layout = new QVBoxLayout(m_senderGroup);
             
             // 发送器选择
@@ -177,7 +177,7 @@ namespace Nodes
             // 设置占位符文本
             m_senderComboBox->lineEdit()->setPlaceholderText(QCoreApplication::translate("Nodes::NDIInInterface", "输入NDI发送器名称"));
             
-            m_refreshButton = new QPushButton(QCoreApplication::translate("Nodes::NDIInInterface", "刷新"));
+            m_refreshButton = new QPushButton(QStringLiteral("Refresh"));
             m_refreshButton->setMaximumWidth(50);
             
             senderLayout->addWidget(m_senderComboBox);
@@ -185,9 +185,9 @@ namespace Nodes
 
             layout->addLayout(senderLayout);
 
-            m_startStopButton = new QPushButton(QCoreApplication::translate("Nodes::NDIInInterface", "开始"));
+            m_startStopButton = new QPushButton(QStringLiteral("Start"));
             m_startStopButton->setCheckable(true);
-            m_connectionStatusLabel = new QLabel(QCoreApplication::translate("Nodes::NDIInInterface", "状态: 未连接"));
+            m_connectionStatusLabel = new QLabel(QStringLiteral("Status: Disconnected"));
             layout->addWidget(m_startStopButton);
             layout->addWidget(m_connectionStatusLabel);
         }

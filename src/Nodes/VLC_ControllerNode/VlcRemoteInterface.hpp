@@ -49,25 +49,25 @@ namespace Nodes
             indexSpinBox->setValue(0);
             indexSpinBox->setToolTip(QCoreApplication::translate("Nodes::VlcRemoteInterface", "播放列表排序号（从 0 起）"));
 
-            playButton->setText(QCoreApplication::translate("Nodes::VlcRemoteInterface", "播放"));
+            playButton->setText(QStringLiteral("Play"));
             playButton->setToolTip(QCoreApplication::translate("Nodes::VlcRemoteInterface", "按当前 Index 切换播放"));
-            stopButton->setText(QCoreApplication::translate("Nodes::VlcRemoteInterface", "停止"));
+            stopButton->setText(QStringLiteral("Stop"));
             stopButton->setToolTip(QCoreApplication::translate("Nodes::VlcRemoteInterface", "停止当前播放（不影响 Index）"));
 
             connectionLabel->setFlat(true);
             connectionLabel->setCheckable(true);
             connectionLabel->setEnabled(false);
-            connectionLabel->setText(QCoreApplication::translate("Nodes::VlcRemoteInterface", "连接: 未连接"));
+            connectionLabel->setText(QStringLiteral("Connect: Disconnected"));
             connectionLabel->setStyleSheet(QStringLiteral("color: red; font-weight: bold;"));
 
             statusLabel->setWordWrap(true);
             statusLabel->setStyleSheet(QStringLiteral("color: gray;"));
-            statusLabel->setText(QCoreApplication::translate("Nodes::VlcRemoteInterface", "状态: —"));
+            statusLabel->setText(QStringLiteral("Status: —"));
 
-            addRow(QCoreApplication::translate("Nodes::VlcRemoteInterface", "主机:"), hostEdit);
-            addRow(QCoreApplication::translate("Nodes::VlcRemoteInterface", "端口:"), portSpinBox);
-            addRow(QCoreApplication::translate("Nodes::VlcRemoteInterface", "密码:"), passwordEdit);
-            addRow(QCoreApplication::translate("Nodes::VlcRemoteInterface", "序号："), indexSpinBox);
+            addRow(QStringLiteral("Host:"), hostEdit);
+            addRow(QStringLiteral("Port:"), portSpinBox);
+            addRow(QStringLiteral("Password:"), passwordEdit);
+            addRow(QStringLiteral("Index:"), indexSpinBox);
 
             auto *actionRow = new QWidget();
             auto *actionLayout = new QHBoxLayout(actionRow);
@@ -80,7 +80,7 @@ namespace Nodes
             layout->addWidget(connectionLabel);
             layout->addWidget(statusLabel);
 
-            layout->addWidget(new QLabel(QCoreApplication::translate("Nodes::VlcRemoteInterface", "播放列表:")));
+            layout->addWidget(new QLabel(QStringLiteral("Playlist:")));
             playlistWidget->setMinimumHeight(120);
             layout->addWidget(playlistWidget, 1);
 
@@ -91,8 +91,8 @@ namespace Nodes
         {
             connectionLabel->setChecked(connected);
             connectionLabel->setText(connected
-                                         ? QCoreApplication::translate("Nodes::VlcRemoteInterface", "连接: 已连接")
-                                         : QCoreApplication::translate("Nodes::VlcRemoteInterface", "连接: 未连接"));
+                                         ? QStringLiteral("Connect: Connected")
+                                         : QStringLiteral("Connect: Disconnected"));
             connectionLabel->setStyleSheet(connected
                                                ? QStringLiteral("color: green; font-weight: bold;")
                                                : QStringLiteral("color: red; font-weight: bold;"));

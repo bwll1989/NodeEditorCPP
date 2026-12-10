@@ -164,7 +164,7 @@ void SnapshotModel::setActiveIndex(int index)
 void SnapshotModel::recallPreset(int index)
 {
     if (index < 0 || index >= m_presets.size()) {
-        widget->setStatusText(QCoreApplication::translate("Nodes::SnapshotModel", "预设索引无效"));
+        widget->setStatusText(QStringLiteral("Invalid preset index"));
         return;
     }
 
@@ -189,13 +189,13 @@ void SnapshotModel::recallPreset(int index)
 
     m_activeOutput = std::make_shared<VariableData>(QVariant(index));
     Q_EMIT dataUpdated(0);
-    widget->setStatusText(QCoreApplication::translate("Nodes::SnapshotModel", "已召回预设「%1」").arg(preset.name));
+    widget->setStatusText(QStringLiteral("Recalled preset \"%1\"").arg(preset.name));
 }
 
 void SnapshotModel::updatePreset(int index)
 {
     if (index < 0 || index >= m_presets.size()) {
-        widget->setStatusText(QCoreApplication::translate("Nodes::SnapshotModel", "预设索引无效"));
+        widget->setStatusText(QStringLiteral("Invalid preset index"));
         return;
     }
 
@@ -225,7 +225,7 @@ void SnapshotModel::captureActivePreset()
 void SnapshotModel::addPreset()
 {
     SnapshotPreset preset;
-    preset.name = QCoreApplication::translate("Nodes::SnapshotModel", "预设 %1").arg(m_presets.size() + 1);
+    preset.name = QStringLiteral("Preset %1").arg(m_presets.size() + 1);
     m_presets.append(preset);
     m_activeIndex = m_presets.size() - 1;
     syncUi();
@@ -238,7 +238,7 @@ void SnapshotModel::removePresetAt(int index)
     }
 
     if (m_presets.size() <= 1) {
-        widget->setStatusText(QCoreApplication::translate("Nodes::SnapshotModel", "至少保留一个预设"));
+        widget->setStatusText(QStringLiteral("At least one preset required"));
         return;
     }
 
@@ -250,7 +250,7 @@ void SnapshotModel::removePresetAt(int index)
         m_activeIndex = m_presets.size() - 1;
     }
     syncUi();
-    widget->setStatusText(QCoreApplication::translate("Nodes::SnapshotModel", "已删除「%1」").arg(removedName));
+    widget->setStatusText(QStringLiteral("Deleted \"%1\"").arg(removedName));
 }
 
 void SnapshotModel::onGlobalEvent(const GlobalEvent &ev)

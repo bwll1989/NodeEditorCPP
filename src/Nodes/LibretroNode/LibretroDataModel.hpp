@@ -714,7 +714,7 @@ private:
             m_fifoPrimed = false;
             m_readPos = 0.0;
         }
-        setStatus(QCoreApplication::translate("Nodes::LibretroDataModel", "状态: 未启动"), false);
+        setStatus(QStringLiteral("Status: Not running"), false);
         m_infoTimer.stop();
     }
 

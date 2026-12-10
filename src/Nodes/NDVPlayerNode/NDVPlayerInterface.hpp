@@ -36,24 +36,24 @@ namespace Nodes
                 layout->addWidget(row);
             };
 
-            addRow(QCoreApplication::translate("Nodes::NDVPlayerInterface", "播放器 ID："), PlayerID);
+            addRow(QStringLiteral("Player ID:"), PlayerID);
             PlayerID->setRange(1, 99);
             PlayerID->setValue(1);
 
-            addRow(QCoreApplication::translate("Nodes::NDVPlayerInterface", "文件序号："), FileIndex);
+            addRow(QStringLiteral("File index:"), FileIndex);
             FileIndex->setRange(0, 100);
             FileIndex->setValue(0);
 
             connectionButton->setFlat(true);
             connectionButton->setCheckable(true);
             connectionButton->setEnabled(false);
-            connectionButton->setText(QCoreApplication::translate("Nodes::NDVPlayerInterface", "连接: 离线"));
+            connectionButton->setText(QStringLiteral("Connect: Offline"));
             connectionButton->setStyleSheet(QStringLiteral("color: red; font-weight: bold;"));
 
             hostButton->setFlat(true);
             hostButton->setCheckable(false);
             hostButton->setEnabled(false);
-            hostButton->setText(QCoreApplication::translate("Nodes::NDVPlayerInterface", "主机: —"));
+            hostButton->setText(QStringLiteral("Host: —"));
             hostButton->setStyleSheet(QStringLiteral("color: gray;"));
 
             layout->addWidget(connectionButton);
@@ -70,8 +70,8 @@ namespace Nodes
         {
             connectionButton->setChecked(online);
             connectionButton->setText(online
-                                          ? QCoreApplication::translate("Nodes::NDVPlayerInterface", "连接: 在线")
-                                          : QCoreApplication::translate("Nodes::NDVPlayerInterface", "连接: 离线"));
+                                          ? QStringLiteral("Connect: Online")
+                                          : QStringLiteral("Connect: Offline"));
             connectionButton->setStyleSheet(online
                                                 ? QStringLiteral("color: green; font-weight: bold;")
                                                 : QStringLiteral("color: red; font-weight: bold;"));
@@ -87,8 +87,8 @@ namespace Nodes
         IntDragValueWidget *FileIndex = new IntDragValueWidget(this);
         QPushButton *connectionButton = new QPushButton(this);
         QPushButton *hostButton = new QPushButton(this);
-        QPushButton *Play = new QPushButton(QCoreApplication::translate("Nodes::NDVPlayerInterface", "播放"), this);
-        QPushButton *LoopPlay = new QPushButton(QCoreApplication::translate("Nodes::NDVPlayerInterface", "循环播放"), this);
-        QPushButton *Stop = new QPushButton(QCoreApplication::translate("Nodes::NDVPlayerInterface", "停止"), this);
+        QPushButton *Play = new QPushButton(QStringLiteral("Play"), this);
+        QPushButton *LoopPlay = new QPushButton(QStringLiteral("Loop"), this);
+        QPushButton *Stop = new QPushButton(QStringLiteral("Stop"), this);
     };
 }

@@ -58,7 +58,7 @@ namespace Nodes
          * @param connected 连接状态
          */
         void updateConnectionStatus(bool connected) {
-            connectionStatusLabel->setText(connected ? QCoreApplication::translate("Nodes::PJLinkInterface", "状态: 已连接") : QCoreApplication::translate("Nodes::PJLinkInterface", "状态: 未连接"));
+            connectionStatusLabel->setText(connected ? QStringLiteral("Status: Connected") : QStringLiteral("Status: Disconnected"));
             connectionStatusLabel->setStyleSheet(connected?"color: green; font-weight: bold;":"color: red; font-weight: bold;");
             connectionStatusLabel->setChecked(connected);
         }
@@ -97,11 +97,11 @@ namespace Nodes
         }
 
     private:
-        QLabel *hostLabel = new QLabel(QCoreApplication::translate("Nodes::PJLinkInterface", "主机地址:"));
-        QLabel *portLabel = new QLabel(QCoreApplication::translate("Nodes::PJLinkInterface", "端口:"));
-        QLabel *passwordLabel = new QLabel(QCoreApplication::translate("Nodes::PJLinkInterface", "密码："));
+        QLabel *hostLabel = new QLabel(QStringLiteral("Host:"));
+        QLabel *portLabel = new QLabel(QStringLiteral("Port:"));
+        QLabel *passwordLabel = new QLabel(QStringLiteral("Password:"));
     public:
-        QPushButton* powerOnButton = new QPushButton(QCoreApplication::translate("Nodes::PJLinkInterface", "开机"));
+        QPushButton* powerOnButton = new QPushButton(QStringLiteral("Power On"));
         QPushButton* powerOffButton = new QPushButton(QCoreApplication::translate("Nodes::PJLinkInterface", "关机"));
         QPushButton* muteOnButton = new QPushButton(QCoreApplication::translate("Nodes::PJLinkInterface", "静音开"));
         QPushButton* muteOffButton = new QPushButton(QCoreApplication::translate("Nodes::PJLinkInterface", "静音关"));
@@ -109,6 +109,6 @@ namespace Nodes
         IntDragValueWidget* portSpinBox = new IntDragValueWidget();
         QLineEdit *customCommandLineEdit = new QLineEdit("");
         QPushButton* customCommandButton = new QPushButton(QCoreApplication::translate("Nodes::PJLinkInterface", "自定义命令"));
-        QPushButton *connectionStatusLabel = new QPushButton(QCoreApplication::translate("Nodes::PJLinkInterface", "断开"));
+        QPushButton *connectionStatusLabel = new QPushButton(QStringLiteral("Disconnect"));
     };
 }

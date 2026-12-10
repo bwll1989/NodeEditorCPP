@@ -294,7 +294,7 @@ bool MainWindowHeadLess::loadFileFromPath(const QString &path)
     if (trayIcon) {
         trayIcon->setToolTip(tr("%1").arg(QFileInfo(readResult.absolutePath).fileName()));
     }
-    qDebug() << tr("正在运行 %1").arg(QFileInfo(readResult.absolutePath).fileName());
+    qDebug() << "Running" << QFileInfo(readResult.absolutePath).fileName();
 
     return true;
 }

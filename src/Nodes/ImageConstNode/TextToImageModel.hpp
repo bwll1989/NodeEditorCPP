@@ -270,8 +270,8 @@ public:
     }
 
 public Q_SLOTS:
-    void toggleTextColorEditor() { showColorEditor(m_textColorEditorWidget, QCoreApplication::translate("Nodes::TextToImageModel", "文字颜色")); }
-    void toggleBackgroundColorEditor() { showColorEditor(m_bgColorEditorWidget, QCoreApplication::translate("Nodes::TextToImageModel", "背景颜色")); }
+    void toggleTextColorEditor() { showColorEditor(m_textColorEditorWidget, QStringLiteral("Text color")); }
+    void toggleBackgroundColorEditor() { showColorEditor(m_bgColorEditorWidget, QStringLiteral("Background color")); }
 
 private Q_SLOTS:
     void onInputChanged()

@@ -126,7 +126,7 @@ CurveClipSection::CurveClipSection(const ClipSectionContext& ctx,
 
     auto* btn_row = new QHBoxLayout();
     btn_row->addStretch(1);
-    send_btn_ = new QPushButton(tr("测试发送"), msg_box);
+    send_btn_ = new QPushButton(QStringLiteral("Test Send"), msg_box);
     send_btn_->setObjectName("curveSend");
     send_btn_->setToolTip(tr("按曲线中点（50% 进度）求值一次并全部发送"
                              "（与播放触发同一入口）\n"

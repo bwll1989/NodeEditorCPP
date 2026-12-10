@@ -41,10 +41,10 @@ class ImageConstInterface final : public QWidget{
         IntDragValueWidget *widthEdit=new IntDragValueWidget();
         IntDragValueWidget *heightEdit=new IntDragValueWidget();
         QLabel *display=new QLabel();
-        QPushButton *colorEditButton=new QPushButton(QCoreApplication::translate("Nodes::ImageConstInterface", "颜色"));
+        QPushButton *colorEditButton=new QPushButton(QStringLiteral("Color"));
     private:
-        QLabel *sizeWidthLabel=new QLabel(QCoreApplication::translate("Nodes::ImageConstInterface", "宽度："));
-        QLabel *sizeHeightLabel=new QLabel(QCoreApplication::translate("Nodes::ImageConstInterface", "高度"));
+        QLabel *sizeWidthLabel=new QLabel(QStringLiteral("Width:"));
+        QLabel *sizeHeightLabel=new QLabel(QStringLiteral("Height"));
 
 
     };

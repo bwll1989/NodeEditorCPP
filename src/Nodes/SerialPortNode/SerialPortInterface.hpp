@@ -34,11 +34,11 @@ namespace Nodes
             dataBitsCombo->addItem("8", QSerialPort::Data8);
             dataBitsCombo->setCurrentIndex(3);
 
-            parityCombo->addItem(QCoreApplication::translate("Nodes::SerialPortInterface", "无"), QSerialPort::NoParity);
-            parityCombo->addItem(QCoreApplication::translate("Nodes::SerialPortInterface", "偶校验"), QSerialPort::EvenParity);
-            parityCombo->addItem(QCoreApplication::translate("Nodes::SerialPortInterface", "奇校验"), QSerialPort::OddParity);
-            parityCombo->addItem(QCoreApplication::translate("Nodes::SerialPortInterface", "空格"), QSerialPort::SpaceParity);
-            parityCombo->addItem(QCoreApplication::translate("Nodes::SerialPortInterface", "标记"), QSerialPort::MarkParity);
+            parityCombo->addItem(QStringLiteral("None"), QSerialPort::NoParity);
+            parityCombo->addItem(QStringLiteral("Even"), QSerialPort::EvenParity);
+            parityCombo->addItem(QStringLiteral("Odd"), QSerialPort::OddParity);
+            parityCombo->addItem(QStringLiteral("Space"), QSerialPort::SpaceParity);
+            parityCombo->addItem(QStringLiteral("Mark"), QSerialPort::MarkParity);
 
             stopBitsCombo->addItem("1", QSerialPort::OneStop);
             stopBitsCombo->addItem("1.5", QSerialPort::OneAndHalfStop);
@@ -68,7 +68,7 @@ namespace Nodes
             statusButton->setFlat(true);
             statusButton->setCheckable(true);
             statusButton->setEnabled(false);
-            statusButton->setText(QCoreApplication::translate("Nodes::SerialPortInterface", "断开"));
+            statusButton->setText(QStringLiteral("Disconnect"));
             statusButton->setStyleSheet("color: red; font-weight: bold;");
 
             refreshPorts();
@@ -105,14 +105,14 @@ namespace Nodes
         QLineEdit *valueEdit = new QLineEdit();
         QComboBox *formatCombo = new QComboBox();
         QPushButton *statusButton = new QPushButton();
-        QPushButton *sendButton = new QPushButton(QCoreApplication::translate("Nodes::SerialPortInterface", "发送"));
+        QPushButton *sendButton = new QPushButton(QStringLiteral("Send"));
 
     private:
-        QLabel *portLabel = new QLabel(QCoreApplication::translate("Nodes::SerialPortInterface", "端口"));
+        QLabel *portLabel = new QLabel(QStringLiteral("Port"));
         QLabel *baudRateLabel = new QLabel(QCoreApplication::translate("Nodes::SerialPortInterface", "波特率"));
         QLabel *dataBitsLabel = new QLabel(QCoreApplication::translate("Nodes::SerialPortInterface", "数据位"));
         QLabel *parityLabel = new QLabel(QCoreApplication::translate("Nodes::SerialPortInterface", "校验位"));
         QLabel *stopBitsLabel = new QLabel(QCoreApplication::translate("Nodes::SerialPortInterface", "停止位"));
-        QLabel *valueLabel = new QLabel(QCoreApplication::translate("Nodes::SerialPortInterface", "值"));
+        QLabel *valueLabel = new QLabel(QStringLiteral("Value"));
     };
 }

@@ -39,16 +39,16 @@ public:
         layout->setSpacing(5);
         
         // 创建连接设置组
-        auto connectionGroup = new QGroupBox(QCoreApplication::translate("PLC_ModBusInterface", "连接设置"), this);
+        auto connectionGroup = new QGroupBox(QStringLiteral("Connection"), this);
         auto connectionLayout = new QGridLayout(connectionGroup);
         
         // IP地址设置
-        connectionLayout->addWidget(new QLabel(QCoreApplication::translate("PLC_ModBusInterface", "IP地址:")), 0, 0, 1, 1);
+        connectionLayout->addWidget(new QLabel(QStringLiteral("IP address:")), 0, 0, 1, 1);
         _hostEdit = new QLineEdit("127.0.0.1", this);
         connectionLayout->addWidget(_hostEdit, 0, 1, 1, 1);
         
         // 端口设置
-        connectionLayout->addWidget(new QLabel(QCoreApplication::translate("PLC_ModBusInterface", "端口:")), 1, 0, 1, 1);
+        connectionLayout->addWidget(new QLabel(QStringLiteral("Port:")), 1, 0, 1, 1);
         _portEdit = new IntDragValueWidget(this);
         _portEdit->setRange(1, 65535);
         _portEdit->setValue(8080);  // Modbus TCP默认端口
@@ -74,7 +74,7 @@ public:
         // connectionLayout->addWidget(_baseAddressLabel, 4, 1, 1, 1);
 
         // 连接状态指示器
-        _statusLabel = new QPushButton(QCoreApplication::translate("PLC_ModBusInterface", "状态: 未连接"), this);
+        _statusLabel = new QPushButton(QStringLiteral("Status: Disconnected"), this);
         _statusLabel->setEnabled(false);
         _statusLabel->setCheckable(true);
         _statusLabel->setFlat(true);
@@ -84,7 +84,7 @@ public:
         layout->addWidget(connectionGroup, 0, 0, 1, 1);
 
         // 创建保持寄存器控制组（Z：保持寄存器）
-        _controlGroup = new QGroupBox(QCoreApplication::translate("PLC_ModBusInterface", "控制寄存器"), this);
+        _controlGroup = new QGroupBox(QStringLiteral("Holding Registers"), this);
         auto controlLayout = new QGridLayout(_controlGroup);
 
         for (int i = 0; i < 32; ++i) {
@@ -226,7 +226,7 @@ public:
                 // _statusCheckBoxes[i]->setEnabled(true);
             }
             _statusLabel->setChecked(true);
-            _statusLabel->setText(QCoreApplication::translate("PLC_ModBusInterface", "状态: 已连接"));
+            _statusLabel->setText(QStringLiteral("Status: Connected"));
             _statusLabel->setStyleSheet("color: green; font-weight: bold;");
         } else {
             // 禁用所有控制按钮
@@ -234,7 +234,7 @@ public:
                 _controlButtons[i]->setEnabled(false);
             }
             _statusLabel->setChecked(false);
-            _statusLabel->setText(QCoreApplication::translate("PLC_ModBusInterface", "状态: 未连接"));
+            _statusLabel->setText(QStringLiteral("Status: Disconnected"));
             _statusLabel->setStyleSheet("color: red; font-weight: bold;");
         }
     }

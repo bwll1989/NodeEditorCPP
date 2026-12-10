@@ -261,7 +261,7 @@ namespace Nodes
             const QUrl url = QUrl::fromUserInput(apiRoot() + QStringLiteral("/timelines"));
             if (!url.isValid() || url.host().isEmpty()) {
                 setConnected(false);
-                setStatus(QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "无效的 URL"));
+                setStatus(QStringLiteral("Invalid URL"));
                 return;
             }
 
@@ -271,14 +271,14 @@ namespace Nodes
             QNetworkReply *reply = m_manager->get(request);
             if (!reply) {
                 setConnected(false);
-                setStatus(QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "查询失败"));
+                setStatus(QStringLiteral("Query failed"));
                 return;
             }
 
             reply->setProperty("op", QStringLiteral("timelines"));
             m_pendingPoll = true;
             if (!m_connected) {
-                setStatus(QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "正在连接..."));
+                setStatus(QStringLiteral("Connecting..."));
             }
         }
 
@@ -314,13 +314,13 @@ namespace Nodes
                         applyIndexToControl(index);
                     }
                 }
-                setStatus(QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "已排队..."));
+                setStatus(QStringLiteral("Queued..."));
                 return;
             }
 
             syncParametersFromWidget();
             if (index < 0) {
-                setStatus(QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "无效的时间轴序号"));
+                setStatus(QStringLiteral("Invalid timeline index"));
                 publishDone(false);
                 return;
             }
@@ -340,7 +340,7 @@ namespace Nodes
                 + QStringLiteral("/timelines/") + percentEncode(timelineId)
                 + QStringLiteral("/play"));
             if (!url.isValid() || url.host().isEmpty()) {
-                setStatus(QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "无效的 URL"));
+                setStatus(QStringLiteral("Invalid URL"));
                 publishDone(false);
                 return;
             }
@@ -352,7 +352,7 @@ namespace Nodes
             QNetworkReply *reply = m_manager->post(
                 request, QByteArrayLiteral("{}"));
             if (!reply) {
-                setStatus(QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "请求失败"));
+                setStatus(QStringLiteral("Request failed"));
                 publishDone(false);
                 return;
             }
@@ -373,14 +373,14 @@ namespace Nodes
             if (m_pendingPlay || m_pendingStop) {
                 m_resendStop = true;
                 m_resendPlay = false;
-                setStatus(QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "停止已排队..."));
+                setStatus(QStringLiteral("Stop queued..."));
                 return;
             }
 
             syncParametersFromWidget();
             const QUrl url = QUrl::fromUserInput(apiRoot() + QStringLiteral("/playback/stop"));
             if (!url.isValid() || url.host().isEmpty()) {
-                setStatus(QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "无效的 URL"));
+                setStatus(QStringLiteral("Invalid URL"));
                 publishDone(false);
                 return;
             }
@@ -391,14 +391,14 @@ namespace Nodes
 
             QNetworkReply *reply = m_manager->post(request, QByteArrayLiteral("{}"));
             if (!reply) {
-                setStatus(QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "请求失败"));
+                setStatus(QStringLiteral("Request failed"));
                 publishDone(false);
                 return;
             }
 
             reply->setProperty("op", QStringLiteral("stop"));
             m_pendingStop = true;
-            setStatus(QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "正在停止..."));
+            setStatus(QStringLiteral("Stopping..."));
             AbstractDelegateModel::stateFeedBack("/stop", true);
         }
 
@@ -535,7 +535,7 @@ namespace Nodes
 
         void setStatus(const QString &text)
         {
-            widget->statusLabel->setText(QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "状态: %1").arg(text));
+            widget->statusLabel->setText(QStringLiteral("Status: %1").arg(text));
         }
 
         void setConnected(bool connected)
@@ -672,7 +672,7 @@ namespace Nodes
                 const QString msg = dataOrError.toObject().value(QStringLiteral("message")).toString();
                 setStatus(msg.isEmpty()
                               ? QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "连接失败")
-                              : QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "连接失败: %1").arg(msg));
+                              : QStringLiteral("Connection failed: %1").arg(msg));
                 scheduleNextPoll(false);
                 return;
             }
@@ -757,8 +757,8 @@ namespace Nodes
             if (!ok) {
                 const QString msg = dataOrError.toObject().value(QStringLiteral("message")).toString();
                 setStatus(msg.isEmpty()
-                              ? QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "播放失败")
-                              : QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "播放失败: %1").arg(msg));
+                              ? QStringLiteral("Play failed")
+                              : QStringLiteral("Play failed: %1").arg(msg));
                 publishDone(false);
             } else {
                 // 优先用返回的 data.id
@@ -784,14 +784,14 @@ namespace Nodes
             if (!ok) {
                 const QString msg = dataOrError.toObject().value(QStringLiteral("message")).toString();
                 setStatus(msg.isEmpty()
-                              ? QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "停止失败")
-                              : QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "停止失败: %1").arg(msg));
+                              ? QStringLiteral("Stop failed")
+                              : QStringLiteral("Stop failed: %1").arg(msg));
                 publishDone(false);
             } else {
                 m_activeTimelineId.clear();
                 syncActiveHighlight();
                 publishDone(true);
-                setStatus(QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "已停止"));
+                setStatus(QStringLiteral("Stopped"));
             }
 
             flushQueuedControl();
@@ -807,7 +807,7 @@ namespace Nodes
             const QUrl url = QUrl::fromUserInput(apiRoot()
                 + QStringLiteral("/timelines/") + percentEncode(timelineId));
             if (!url.isValid() || url.host().isEmpty()) {
-                setStatus(QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "无效的 URL"));
+                setStatus(QStringLiteral("Invalid URL"));
                 flushLoopResend();
                 return;
             }
@@ -818,7 +818,7 @@ namespace Nodes
 
             QNetworkReply *reply = m_manager->get(request);
             if (!reply) {
-                setStatus(QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "请求失败"));
+                setStatus(QStringLiteral("Request failed"));
                 flushLoopResend();
                 return;
             }
@@ -859,7 +859,7 @@ namespace Nodes
             const QUrl url = QUrl::fromUserInput(apiRoot()
                 + QStringLiteral("/timelines/") + percentEncode(timelineId));
             if (!url.isValid() || url.host().isEmpty()) {
-                setStatus(QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "无效的 URL"));
+                setStatus(QStringLiteral("Invalid URL"));
                 flushLoopResend();
                 return;
             }
@@ -871,7 +871,7 @@ namespace Nodes
             QNetworkReply *putReply = m_manager->put(
                 request, QJsonDocument(doc).toJson(QJsonDocument::Compact));
             if (!putReply) {
-                setStatus(QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "请求失败"));
+                setStatus(QStringLiteral("Request failed"));
                 flushLoopResend();
                 return;
             }

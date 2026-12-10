@@ -24,7 +24,7 @@ public:
         auto* layout = new QGridLayout(this);
         layout->setContentsMargins(0, 0, 0, 0);
 
-        _statusLabel = new QLabel(QCoreApplication::translate("Nodes::ToAudioFileInterface", "未录制"), this);
+        _statusLabel = new QLabel(QStringLiteral("Not recording"), this);
         _statusLabel->setAlignment(Qt::AlignCenter);
 
         _fileEdit = new QLineEdit(this);
@@ -33,7 +33,7 @@ public:
         _folderButton->setFixedWidth(28);
         _folderButton->setToolTip(defaultOutputDir());
 
-        _recordToggle = new QPushButton(QCoreApplication::translate("Nodes::ToAudioFileInterface", "开始"), this);
+        _recordToggle = new QPushButton(QStringLiteral("Start"), this);
         _recordToggle->setCheckable(true);
 
         layout->addWidget(_statusLabel, 0, 0, 1, 2);
@@ -61,10 +61,10 @@ public:
     void setRecording(bool recording)
     {
         if (recording) {
-            _statusLabel->setText(QCoreApplication::translate("Nodes::ToAudioFileInterface", "录制中"));
+            _statusLabel->setText(QStringLiteral("Recording"));
             _statusLabel->setStyleSheet(QStringLiteral("color: #e74c3c; font-weight: bold;"));
         } else {
-            _statusLabel->setText(QCoreApplication::translate("Nodes::ToAudioFileInterface", "未录制"));
+            _statusLabel->setText(QStringLiteral("Not recording"));
             _statusLabel->setStyleSheet(QStringLiteral("color: #95a5a6; font-weight: bold;"));
         }
         updateRecordToggle(recording);
@@ -88,7 +88,7 @@ private:
         }
         QSignalBlocker blocker(_recordToggle);
         _recordToggle->setChecked(recording);
-        _recordToggle->setText(recording ? QCoreApplication::translate("Nodes::ToAudioFileInterface", "停止") : QCoreApplication::translate("Nodes::ToAudioFileInterface", "开始"));
+        _recordToggle->setText(recording ? QStringLiteral("Stop") : QStringLiteral("Start"));
     }
 
     void updateFolderToolTip()
@@ -99,7 +99,7 @@ private:
 
     void onRecordToggled(bool checked)
     {
-        _recordToggle->setText(checked ? QCoreApplication::translate("Nodes::ToAudioFileInterface", "停止") : QCoreApplication::translate("Nodes::ToAudioFileInterface", "开始"));
+        _recordToggle->setText(checked ? QStringLiteral("Stop") : QStringLiteral("Start"));
         emit recordingToggled(checked);
     }
 

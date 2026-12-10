@@ -457,7 +457,7 @@ void MainWindow::init()
      if (QSystemTrayIcon::isSystemTrayAvailable()) {
         trayIcon = new QSystemTrayIcon(this);
         trayIcon->setIcon(QIcon(":/icons/icons/Flow.png"));
-        trayIcon->setToolTip(tr("Flow"));
+        trayIcon->setToolTip(QStringLiteral("Flow"));
         // 托盘菜单
         trayMenu = new QMenu(this);
         trayMenu->setWindowFlags(trayMenu->windowFlags() | Qt::NoDropShadowWindowHint);

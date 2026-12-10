@@ -375,7 +375,7 @@ public:
             m_widget->enableBtn->setChecked(value);
         }
         if (m_widget) {
-            m_widget->enableBtn->setText(value ? QCoreApplication::translate("Nodes::ObjectTrackDataModel", "停止检测") : QCoreApplication::translate("Nodes::ObjectTrackDataModel", "开始检测"));
+            m_widget->enableBtn->setText(value ? QStringLiteral("Stop Detection") : QStringLiteral("Start Detection"));
         }
         emit enabledChanged(value);
         if (!m_enabled) {

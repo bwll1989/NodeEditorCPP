@@ -4668,7 +4668,7 @@ void SceneCanvasWidget::contextMenuEvent(QContextMenuEvent* ev) {
             // 同函数其他 runtime_ 消费点均有守卫，此处补齐同口径
             if (runtime_)
                 runtime_->setDisplayBlack(QString::fromStdString(pid), !black);
-            statusTip(tr("%1 %2")
+            statusTip(QString("%1 %2")
                           .arg(QString::fromStdString(pid),
                                !black ? tr("已切黑屏") : tr("已恢复显示")));
         } else if (chosen == act_del) {

@@ -43,37 +43,37 @@ namespace Nodes
             usernameEdit->setText(QStringLiteral("admin"));
             passwordEdit->setText(QStringLiteral("admin"));
             passwordEdit->setEchoMode(QLineEdit::Password);
-            zoneNameEdit->setPlaceholderText(QCoreApplication::translate("Nodes::SlideShowInterface", "留空=主分区"));
+            zoneNameEdit->setPlaceholderText(QStringLiteral("Empty = main"));
 
             indexSpinBox->setMinimum(0);
             indexSpinBox->setMaximum(9999);
             indexSpinBox->setValue(0);
             indexSpinBox->setToolTip(QCoreApplication::translate("Nodes::SlideShowInterface", "播放列表排序号（从 0 起）"));
 
-            playButton->setText(QCoreApplication::translate("Nodes::SlideShowInterface", "播放"));
+            playButton->setText(QStringLiteral("Play"));
             playButton->setToolTip(QCoreApplication::translate("Nodes::SlideShowInterface", "按当前 Index 切换播放列表"));
 
             // 连接指示：只读展示
             connectionLabel->setFlat(true);
             connectionLabel->setCheckable(true);
             connectionLabel->setEnabled(false);
-            connectionLabel->setText(QCoreApplication::translate("Nodes::SlideShowInterface", "连接: 未连接"));
+            connectionLabel->setText(QStringLiteral("Connect: Disconnected"));
             connectionLabel->setStyleSheet(QStringLiteral("color: red; font-weight: bold;"));
 
             statusLabel->setWordWrap(true);
             statusLabel->setStyleSheet(QStringLiteral("color: gray;"));
-            statusLabel->setText(QCoreApplication::translate("Nodes::SlideShowInterface", "状态: —"));
+            statusLabel->setText(QStringLiteral("Status: —"));
 
-            addRow(QCoreApplication::translate("Nodes::SlideShowInterface", "基础 URL："), baseUrlEdit);
+            addRow(QStringLiteral("Base URL:"), baseUrlEdit);
             addRow(QCoreApplication::translate("Nodes::SlideShowInterface", "用户名："), usernameEdit);
-            addRow(QCoreApplication::translate("Nodes::SlideShowInterface", "密码："), passwordEdit);
+            addRow(QStringLiteral("Password:"), passwordEdit);
             addRow(QCoreApplication::translate("Nodes::SlideShowInterface", "区域："), zoneNameEdit);
-            addRow(QCoreApplication::translate("Nodes::SlideShowInterface", "序号："), indexSpinBox);
+            addRow(QStringLiteral("Index:"), indexSpinBox);
             layout->addWidget(playButton);
             layout->addWidget(connectionLabel);
             layout->addWidget(statusLabel);
 
-            layout->addWidget(new QLabel(QCoreApplication::translate("Nodes::SlideShowInterface", "播放列表:")));
+            layout->addWidget(new QLabel(QStringLiteral("Playlist:")));
             playlistWidget->setMinimumHeight(120);
             layout->addWidget(playlistWidget, 1);
 
@@ -85,8 +85,8 @@ namespace Nodes
         {
             connectionLabel->setChecked(connected);
             connectionLabel->setText(connected
-                                         ? QCoreApplication::translate("Nodes::SlideShowInterface", "连接: 已连接")
-                                         : QCoreApplication::translate("Nodes::SlideShowInterface", "连接: 未连接"));
+                                         ? QStringLiteral("Connect: Connected")
+                                         : QStringLiteral("Connect: Disconnected"));
             connectionLabel->setStyleSheet(connected
                                                ? QStringLiteral("color: green; font-weight: bold;")
                                                : QStringLiteral("color: red; font-weight: bold;"));

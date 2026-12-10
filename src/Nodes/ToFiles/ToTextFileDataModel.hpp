@@ -217,7 +217,7 @@ public slots:
             return;
         }
         if (m_file.isEmpty()) {
-            updateNodeState(QtNodes::NodeValidationState::State::Error, QCoreApplication::translate("Nodes::ToTextFileDataModel", "请设置输出文件名"));
+            updateNodeState(QtNodes::NodeValidationState::State::Error, QStringLiteral("Output file name not set"));
             _widget->setRecording(false);
             return;
         }
@@ -297,7 +297,7 @@ private Q_SLOTS:
             return;
         }
         if (m_file.isEmpty()) {
-            updateNodeState(QtNodes::NodeValidationState::State::Error, QCoreApplication::translate("Nodes::ToTextFileDataModel", "请设置输出文件名"));
+            updateNodeState(QtNodes::NodeValidationState::State::Error, QStringLiteral("Output file name not set"));
             stopRecording();
             return;
         }
@@ -308,12 +308,12 @@ private Q_SLOTS:
         QFile file(outputPath);
         QString error;
         if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
-            error = QCoreApplication::translate("Nodes::ToTextFileDataModel", "无法写入文件: %1").arg(outputPath);
+            error = QStringLiteral("Cannot write file: %1").arg(outputPath);
         } else {
             const qint64 written = file.write(m_inVariable->toJsonString().toUtf8());
             file.close();
             if (written < 0) {
-                error = QCoreApplication::translate("Nodes::ToTextFileDataModel", "写入文件失败: %1").arg(outputPath);
+                error = QStringLiteral("Write failed: %1").arg(outputPath);
             }
         }
         m_saving = false;

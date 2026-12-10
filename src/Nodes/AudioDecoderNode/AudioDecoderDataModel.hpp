@@ -124,7 +124,7 @@ namespace Nodes
                         isReady = false;
                         widget->waveformWidget->setPeaks(nullptr);
                         widget->waveformWidget->setDurationSec(0.0);
-                        widget->waveformWidget->setPlaceholderText(QCoreApplication::translate("Nodes::AudioDecoderDataModel", "音频初始化失败"));
+                        widget->waveformWidget->setPlaceholderText(QStringLiteral("Audio init failed"));
                         return;
                     }
                     isReady = true;
@@ -139,7 +139,7 @@ namespace Nodes
                     isReady = false;
                     widget->waveformWidget->setPeaks(nullptr);
                     widget->waveformWidget->setDurationSec(0.0);
-                    widget->waveformWidget->setPlaceholderText(QCoreApplication::translate("Nodes::AudioDecoderDataModel", "请先选择音频文件"));
+                    widget->waveformWidget->setPlaceholderText(QStringLiteral("Select an audio file first"));
                     // 换空文件时取消正在进行的解码，避免回调把旧 peaks 写回来
                     abortPeakDecoding();
                 }
@@ -182,8 +182,8 @@ namespace Nodes
                     widget->playButton->setAutoExclusive(false);
                     widget->playButton->setChecked(playing);
                     widget->playButton->setText(playing
-                        ? QCoreApplication::translate("Nodes::AudioDecoderDataModel", "暂停")
-                        : QCoreApplication::translate("Nodes::AudioDecoderDataModel", "播放"));
+                        ? QStringLiteral("Pause")
+                        : QStringLiteral("Play"));
                 }
                 // EOF 复位只同步属性/按钮，避免再次 stopPlay 与线程 wait 纠缠
                 if (m_suppressPlaySideEffects) {
@@ -233,7 +233,7 @@ namespace Nodes
                     QSignalBlocker blocker(widget->playButton);
                     widget->playButton->setAutoExclusive(false);
                     widget->playButton->setChecked(false);
-                    widget->playButton->setText(QCoreApplication::translate("Nodes::AudioDecoderDataModel", "播放"));
+                    widget->playButton->setText(QStringLiteral("Play"));
                 }
                 if (widget->waveformWidget) {
                     widget->waveformWidget->setPlayheadSec(0.0);
@@ -482,7 +482,7 @@ namespace Nodes
                     startPeakDecodingForPath(absPath);
                 } else {
                     widget->waveformWidget->setPeaks(nullptr);
-                    widget->waveformWidget->setPlaceholderText(QCoreApplication::translate("Nodes::AudioDecoderDataModel", "音频初始化失败"));
+                    widget->waveformWidget->setPlaceholderText(QStringLiteral("Audio init failed"));
                 }
             }
 
@@ -917,7 +917,7 @@ namespace Nodes
             if (!m_peakWatcher) return;
             const QFileInfo fi(absoluteFilePath);
             if (!fi.exists()) {
-                widget->waveformWidget->setPlaceholderText(QCoreApplication::translate("Nodes::AudioDecoderDataModel", "文件不存在"));
+                widget->waveformWidget->setPlaceholderText(QStringLiteral("File not found"));
                 return;
             }
             // 1. 缓存命中：直接同步 setPeaks，不走异步
@@ -932,7 +932,7 @@ namespace Nodes
             if (m_peakWatcher->isRunning()) {
                 // QtConcurrent::run 的 future 默认不支持 cancel，我们只靠 ABA 检查在 finished 时丢弃
             }
-            widget->waveformWidget->setPlaceholderText(QCoreApplication::translate("Nodes::AudioDecoderDataModel", "正在生成波形…"));
+            widget->waveformWidget->setPlaceholderText(QStringLiteral("Generating waveform…"));
             m_peakDecodingPath = absoluteFilePath;
 
             QFuture<std::shared_ptr<AudioWaveformPeaks>> future = QtConcurrent::run(

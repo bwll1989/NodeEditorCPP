@@ -4,58 +4,47 @@
 <context>
     <name>AJTGatewayInterface</name>
     <message>
-        <location filename="../../src/Nodes/FT_AJTNode/AJTGatewayInterface.hpp" line="29"/>
         <source>连接设置</source>
-        <translation>Connection Settings</translation>
+        <translation type="vanished">Connection Settings</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FT_AJTNode/AJTGatewayInterface.hpp" line="34"/>
         <source>设备 IP:</source>
-        <translation>Device IP:</translation>
+        <translation type="vanished">Device IP:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FT_AJTNode/AJTGatewayInterface.hpp" line="38"/>
         <source>端口:</source>
-        <translation>Port:</translation>
+        <translation type="vanished">Port:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FT_AJTNode/AJTGatewayInterface.hpp" line="44"/>
         <source>源地址:</source>
-        <translation>Source Address:</translation>
+        <translation type="vanished">Source Address:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FT_AJTNode/AJTGatewayInterface.hpp" line="50"/>
-        <location filename="../../src/Nodes/FT_AJTNode/AJTGatewayInterface.hpp" line="74"/>
         <source>状态: 未连接</source>
-        <translation>Status: Disconnected</translation>
+        <translation type="vanished">Status: Disconnected</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FT_AJTNode/AJTGatewayInterface.hpp" line="57"/>
         <source>设备数: 0</source>
-        <translation>Devices: 0</translation>
+        <translation type="vanished">Devices: 0</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FT_AJTNode/AJTGatewayInterface.hpp" line="70"/>
         <source>状态: 已连接</source>
-        <translation>Status: Connected</translation>
+        <translation type="vanished">Status: Connected</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FT_AJTNode/AJTGatewayInterface.hpp" line="81"/>
         <source>设备数: %1</source>
-        <translation>Devices: %1</translation>
+        <translation type="vanished">Devices: %1</translation>
     </message>
 </context>
 <context>
     <name>AJTNodeInterface</name>
     <message>
-        <location filename="../../src/Nodes/FT_AJTNode/AJTNodeInterface.hpp" line="31"/>
         <source>设备</source>
-        <translation>Device</translation>
+        <translation type="vanished">Device</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FT_AJTNode/AJTNodeInterface.hpp" line="36"/>
         <source>设备 ID:</source>
-        <translation>Device ID:</translation>
+        <translation type="vanished">Device ID:</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/FT_AJTNode/AJTNodeInterface.hpp" line="44"/>
@@ -63,22 +52,19 @@
         <translation>6-Channel Dimming (0–255)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FT_AJTNode/AJTNodeInterface.hpp" line="58"/>
         <source>全开/全关</source>
-        <translation>All On/All Off</translation>
+        <translation type="vanished">All On/All Off</translation>
     </message>
 </context>
 <context>
     <name>AJTRelayInterface</name>
     <message>
-        <location filename="../../src/Nodes/FT_AJTNode/AJTRelayInterface.hpp" line="31"/>
         <source>设备</source>
-        <translation>Device</translation>
+        <translation type="vanished">Device</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FT_AJTNode/AJTRelayInterface.hpp" line="36"/>
         <source>设备 ID:</source>
-        <translation>Device ID:</translation>
+        <translation type="vanished">Device ID:</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/FT_AJTNode/AJTRelayInterface.hpp" line="43"/>
@@ -86,9 +72,8 @@
         <translation>Relays (0=Off 1=On)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FT_AJTNode/AJTRelayInterface.hpp" line="59"/>
         <source>全开/全关</source>
-        <translation>All On/All Off</translation>
+        <translation type="vanished">All On/All Off</translation>
     </message>
 </context>
 <context>
@@ -140,14 +125,12 @@ Error: %2</translation>
         <translation>Loading devices...</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AudioDeviceInNode/AudioDeviceInInterface.hpp" line="34"/>
         <source>输入设备:</source>
-        <translation>Input device:</translation>
+        <translation type="vanished">Input device:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AudioDeviceInNode/AudioDeviceInInterface.hpp" line="36"/>
         <source>音量:</source>
-        <translation>Volume:</translation>
+        <translation type="vanished">Volume:</translation>
     </message>
 </context>
 <context>
@@ -169,34 +152,28 @@ Error: %2</translation>
 <context>
     <name>AuroraSWorker</name>
     <message>
-        <location filename="../../src/Nodes/AuroraSNode/AuroraSWorker.cpp" line="333"/>
         <source>已定位</source>
-        <translation>Localized</translation>
+        <translation type="vanished">Localized</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AuroraSNode/AuroraSWorker.cpp" line="336"/>
         <source>重定位中</source>
-        <translation>Relocalizing</translation>
+        <translation type="vanished">Relocalizing</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AuroraSNode/AuroraSWorker.cpp" line="339"/>
         <source>跟踪丢失</source>
-        <translation>Tracking lost</translation>
+        <translation type="vanished">Tracking lost</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AuroraSNode/AuroraSWorker.cpp" line="342"/>
         <source>重定位失败</source>
-        <translation>Relocalization failed</translation>
+        <translation type="vanished">Relocalization failed</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AuroraSNode/AuroraSWorker.cpp" line="345"/>
         <source>重连中</source>
-        <translation>Reconnecting</translation>
+        <translation type="vanished">Reconnecting</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AuroraSNode/AuroraSWorker.cpp" line="347"/>
         <source>未知</source>
-        <translation>Unknown</translation>
+        <translation type="vanished">Unknown</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/AuroraSNode/AuroraSWorker.cpp" line="409"/>
@@ -204,9 +181,8 @@ Error: %2</translation>
         <translation>Map file not found: %1</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AuroraSNode/AuroraSWorker.cpp" line="425"/>
         <source>启动地图上传失败</source>
-        <translation>Failed to start map upload</translation>
+        <translation type="vanished">Failed to start map upload</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/AuroraSNode/AuroraSWorker.cpp" line="438"/>
@@ -214,14 +190,12 @@ Error: %2</translation>
         <translation>Failed to query map upload progress</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AuroraSNode/AuroraSWorker.cpp" line="456"/>
         <source>地图上传失败</source>
-        <translation>Map upload failed</translation>
+        <translation type="vanished">Map upload failed</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AuroraSNode/AuroraSWorker.cpp" line="516"/>
         <source>设备地址不能为空</source>
-        <translation>Device address cannot be empty</translation>
+        <translation type="vanished">Device address cannot be empty</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/AuroraSNode/AuroraSWorker.cpp" line="556"/>
@@ -229,9 +203,8 @@ Error: %2</translation>
         <translation>Failed to start orientation enhancement, error: %1</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AuroraSNode/AuroraSWorker.cpp" line="586"/>
         <source>重新初始化失败</source>
-        <translation>Reinitialization failed</translation>
+        <translation type="vanished">Reinitialization failed</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/AuroraSNode/AuroraSWorker.cpp" line="605"/>
@@ -386,14 +359,12 @@ Error: %2</translation>
         <translation>Cannot read camera stream info</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CameraNode/CameraCapture.cpp" line="287"/>
         <source>摄像头无视频流</source>
-        <translation>No video stream from camera</translation>
+        <translation type="vanished">No video stream from camera</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CameraNode/CameraCapture.cpp" line="295"/>
         <source>找不到视频解码器</source>
-        <translation>Video decoder not found</translation>
+        <translation type="vanished">Video decoder not found</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/CameraNode/CameraCapture.cpp" line="308"/>
@@ -423,13 +394,11 @@ Error: %2</translation>
     <name>ClipAppearancePanel</name>
     <message>
         <location filename="../../src/Common/ClipPanelBase/ClipAppearancePanel.cpp" line="30"/>
-        <location filename="../../src/Nodes/TimeLineNode/TimelineEngine.cpp" line="383"/>
         <source>片段属性</source>
         <translation>Clip Properties</translation>
     </message>
     <message>
         <location filename="../../src/Common/ClipPanelBase/ClipAppearancePanel.cpp" line="39"/>
-        <location filename="../../src/Nodes/TimeLineNode/TimelineEngine.cpp" line="391"/>
         <source>颜色:</source>
         <translation>Color:</translation>
     </message>
@@ -530,25 +499,21 @@ Error: %2</translation>
     <name>ClipTimePanel</name>
     <message>
         <location filename="../../src/Common/ClipPanelBase/ClipTimePanel.cpp" line="27"/>
-        <location filename="../../src/Nodes/TimeLineNode/TimelineEngine.cpp" line="181"/>
         <source>时间属性</source>
         <translation>Time Properties</translation>
     </message>
     <message>
         <location filename="../../src/Common/ClipPanelBase/ClipTimePanel.cpp" line="32"/>
-        <location filename="../../src/Nodes/TimeLineNode/TimelineEngine.cpp" line="185"/>
         <source>开始帧:</source>
         <translation>Start Frame:</translation>
     </message>
     <message>
         <location filename="../../src/Common/ClipPanelBase/ClipTimePanel.cpp" line="42"/>
-        <location filename="../../src/Nodes/TimeLineNode/TimelineEngine.cpp" line="196"/>
         <source>片段位置:</source>
         <translation>Clip Position:</translation>
     </message>
     <message>
         <location filename="../../src/Common/ClipPanelBase/ClipTimePanel.cpp" line="52"/>
-        <location filename="../../src/Nodes/TimeLineNode/TimelineEngine.cpp" line="206"/>
         <source>结束帧:</source>
         <translation>End Frame:</translation>
     </message>
@@ -556,19 +521,16 @@ Error: %2</translation>
 <context>
     <name>Clips::ArtnetClipModel</name>
     <message>
-        <location filename="../../src/Nodes/TimeLineNode/artnetclipmodel.cpp" line="103"/>
         <source>文件属性</source>
-        <translation>File properties</translation>
+        <translation type="vanished">File properties</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/TimeLineNode/artnetclipmodel.cpp" line="107"/>
         <source>回放起始域:</source>
-        <translation>Playback start universe:</translation>
+        <translation type="vanished">Playback start universe:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/TimeLineNode/artnetclipmodel.cpp" line="117"/>
         <source>目标主机:</source>
-        <translation>Target host:</translation>
+        <translation type="vanished">Target host:</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/TimeLineNode/artnetclipmodel.cpp" line="120"/>
@@ -620,14 +582,12 @@ Error: %2</translation>
         <translation>Output [%1, %2, %3]</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/TimeLineNode/curveclipmodel.hpp" line="273"/>
         <source>点 %1</source>
-        <translation>Point %1</translation>
+        <translation type="vanished">Point %1</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/TimeLineNode/curveclipmodel.hpp" line="274"/>
         <source>未选择</source>
-        <translation>Not selected</translation>
+        <translation type="vanished">Not selected</translation>
     </message>
 </context>
 <context>
@@ -646,9 +606,8 @@ Error: %2</translation>
         <translation>Trigger settings</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/TimeLineNode/triggerclipmodel.hpp" line="83"/>
         <source>测试发送</source>
-        <translation>Test send</translation>
+        <translation type="vanished">Test send</translation>
     </message>
 </context>
 <context>
@@ -729,52 +688,28 @@ Error: %2</translation>
 <context>
     <name>CurveViewport</name>
     <message>
-        <location filename="../../src/Clips/Curve3D/CurveViewport.cpp" line="62"/>
-        <location filename="../../src/Clips/Curve3D/CurveViewport.cpp" line="1349"/>
-        <location filename="../../src/Nodes/TimeLineNode/CurveViewport.cpp" line="62"/>
-        <location filename="../../src/Nodes/TimeLineNode/CurveViewport.cpp" line="1349"/>
         <source>右视图</source>
-        <translation>Right view</translation>
+        <translation type="vanished">Right view</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Curve3D/CurveViewport.cpp" line="63"/>
-        <location filename="../../src/Clips/Curve3D/CurveViewport.cpp" line="1350"/>
-        <location filename="../../src/Nodes/TimeLineNode/CurveViewport.cpp" line="63"/>
-        <location filename="../../src/Nodes/TimeLineNode/CurveViewport.cpp" line="1350"/>
         <source>左视图</source>
-        <translation>Left view</translation>
+        <translation type="vanished">Left view</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Curve3D/CurveViewport.cpp" line="64"/>
-        <location filename="../../src/Clips/Curve3D/CurveViewport.cpp" line="1347"/>
-        <location filename="../../src/Nodes/TimeLineNode/CurveViewport.cpp" line="64"/>
-        <location filename="../../src/Nodes/TimeLineNode/CurveViewport.cpp" line="1347"/>
         <source>前视图</source>
-        <translation>Front view</translation>
+        <translation type="vanished">Front view</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Curve3D/CurveViewport.cpp" line="65"/>
-        <location filename="../../src/Clips/Curve3D/CurveViewport.cpp" line="1348"/>
-        <location filename="../../src/Nodes/TimeLineNode/CurveViewport.cpp" line="65"/>
-        <location filename="../../src/Nodes/TimeLineNode/CurveViewport.cpp" line="1348"/>
         <source>后视图</source>
-        <translation>Back view</translation>
+        <translation type="vanished">Back view</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Curve3D/CurveViewport.cpp" line="66"/>
-        <location filename="../../src/Clips/Curve3D/CurveViewport.cpp" line="1345"/>
-        <location filename="../../src/Nodes/TimeLineNode/CurveViewport.cpp" line="66"/>
-        <location filename="../../src/Nodes/TimeLineNode/CurveViewport.cpp" line="1345"/>
         <source>顶视图</source>
-        <translation>Top view</translation>
+        <translation type="vanished">Top view</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Curve3D/CurveViewport.cpp" line="67"/>
-        <location filename="../../src/Clips/Curve3D/CurveViewport.cpp" line="1346"/>
-        <location filename="../../src/Nodes/TimeLineNode/CurveViewport.cpp" line="67"/>
-        <location filename="../../src/Nodes/TimeLineNode/CurveViewport.cpp" line="1346"/>
         <source>底视图</source>
-        <translation>Bottom view</translation>
+        <translation type="vanished">Bottom view</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Curve3D/CurveViewport.cpp" line="143"/>
@@ -791,10 +726,8 @@ Error: %2</translation>
         <translation>3D curve preview (read-only): click &quot;Edit Curve&quot; to open the editor window</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Curve3D/CurveViewport.cpp" line="664"/>
-        <location filename="../../src/Nodes/TimeLineNode/CurveViewport.cpp" line="664"/>
         <source>曲线 %1</source>
-        <translation>Curve %1</translation>
+        <translation type="vanished">Curve %1</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Curve3D/CurveViewport.cpp" line="1337"/>
@@ -809,22 +742,16 @@ Error: %2</translation>
         <translation>Delete selected control points</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Curve3D/CurveViewport.cpp" line="1341"/>
-        <location filename="../../src/Nodes/TimeLineNode/CurveViewport.cpp" line="1341"/>
         <source>视角</source>
-        <translation>View</translation>
+        <translation type="vanished">View</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Curve3D/CurveViewport.cpp" line="1352"/>
-        <location filename="../../src/Nodes/TimeLineNode/CurveViewport.cpp" line="1352"/>
         <source>透视</source>
-        <translation>Perspective</translation>
+        <translation type="vanished">Perspective</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Curve3D/CurveViewport.cpp" line="1352"/>
-        <location filename="../../src/Nodes/TimeLineNode/CurveViewport.cpp" line="1352"/>
         <source>正交</source>
-        <translation>Orthographic</translation>
+        <translation type="vanished">Orthographic</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Curve3D/CurveViewport.cpp" line="1353"/>
@@ -842,10 +769,9 @@ Error: %2</translation>
         <translation>Node</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/NodeWidget/CustomDataFlowGraphModel.cpp" line="1134"/>
         <source>节点加载失败:
 %1</source>
-        <translation>Failed to load node:
+        <translation type="vanished">Failed to load node:
 %1</translation>
     </message>
     <message>
@@ -855,10 +781,9 @@ Error: %2</translation>
         <translation>Group</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/NodeWidget/CustomDataFlowGraphModel.cpp" line="1164"/>
         <source>分组加载失败:
 %1</source>
-        <translation>Failed to load group:
+        <translation type="vanished">Failed to load group:
 %1</translation>
     </message>
     <message>
@@ -868,10 +793,9 @@ Error: %2</translation>
         <translation>Connection</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/NodeWidget/CustomDataFlowGraphModel.cpp" line="1186"/>
         <source>连接加载失败:
 %1</source>
-        <translation>Failed to load connection:
+        <translation type="vanished">Failed to load connection:
 %1</translation>
     </message>
 </context>
@@ -969,30 +893,24 @@ Error: %2</translation>
 <context>
     <name>FTC040AInterface</name>
     <message>
-        <location filename="../../src/Nodes/FT_C040ANode/FTC040AInterface.hpp" line="34"/>
         <source>从机监听</source>
-        <translation>Slave Listener</translation>
+        <translation type="vanished">Slave Listener</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FT_C040ANode/FTC040AInterface.hpp" line="39"/>
         <source>监听地址:</source>
-        <translation>Listen Address:</translation>
+        <translation type="vanished">Listen Address:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FT_C040ANode/FTC040AInterface.hpp" line="43"/>
         <source>端口:</source>
-        <translation>Port:</translation>
+        <translation type="vanished">Port:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FT_C040ANode/FTC040AInterface.hpp" line="49"/>
         <source>从站ID:</source>
-        <translation>Slave ID:</translation>
+        <translation type="vanished">Slave ID:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FT_C040ANode/FTC040AInterface.hpp" line="55"/>
-        <location filename="../../src/Nodes/FT_C040ANode/FTC040AInterface.hpp" line="107"/>
         <source>状态: 未监听</source>
-        <translation>Status: Not Listening</translation>
+        <translation type="vanished">Status: Not Listening</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/FT_C040ANode/FTC040AInterface.hpp" line="64"/>
@@ -1008,30 +926,24 @@ Error: %2</translation>
 <context>
     <name>FTControlBoxInterface</name>
     <message>
-        <location filename="../../src/Nodes/DAWController/FTControlBoxInterface.hpp" line="34"/>
         <source>连接设置</source>
-        <translation>Connection</translation>
+        <translation type="vanished">Connection</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/DAWController/FTControlBoxInterface.hpp" line="39"/>
         <source>主机:</source>
-        <translation>Host:</translation>
+        <translation type="vanished">Host:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/DAWController/FTControlBoxInterface.hpp" line="43"/>
         <source>端口:</source>
-        <translation>Port:</translation>
+        <translation type="vanished">Port:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/DAWController/FTControlBoxInterface.hpp" line="49"/>
         <source>485地址:</source>
-        <translation>RS-485 address:</translation>
+        <translation type="vanished">RS-485 address:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/DAWController/FTControlBoxInterface.hpp" line="55"/>
-        <location filename="../../src/Nodes/DAWController/FTControlBoxInterface.hpp" line="94"/>
         <source>状态: 未连接</source>
-        <translation>Status: disconnected</translation>
+        <translation type="vanished">Status: disconnected</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/DAWController/FTControlBoxInterface.hpp" line="64"/>
@@ -1039,9 +951,8 @@ Error: %2</translation>
         <translation>IO output ($BB^/$YY^/$KK^)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/DAWController/FTControlBoxInterface.hpp" line="94"/>
         <source>状态: 已连接</source>
-        <translation>Status: connected</translation>
+        <translation type="vanished">Status: connected</translation>
     </message>
 </context>
 <context>
@@ -1155,14 +1066,12 @@ FAP is a proprietary format: third-party software can neither open it nor extrac
 <context>
     <name>HotKeyItem</name>
     <message>
-        <location filename="../../src/Nodes/HotKeyNode/HotKeyItem.hpp" line="45"/>
         <source>删除</source>
-        <translation>Delete</translation>
+        <translation type="vanished">Delete</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/HotKeyNode/HotKeyItem.hpp" line="52"/>
         <source>录制要监视的按键</source>
-        <translation>Record the key to monitor</translation>
+        <translation type="vanished">Record the key to monitor</translation>
     </message>
 </context>
 <context>
@@ -1176,19 +1085,6 @@ FAP is a proprietary format: third-party software can neither open it nor extrac
         <location filename="../../src/Widget/ExternalControl/HttpServer.cpp" line="1170"/>
         <source>默认首页由内置内容提供。如需自定义，请在文档根目录创建 &lt;code&gt;index.html&lt;/code&gt;。</source>
         <translation>The default home page is provided by built-in content. To customize it, create &lt;code&gt;index.html&lt;/code&gt; in the document root.</translation>
-    </message>
-</context>
-<context>
-    <name>JumpClipModel</name>
-    <message>
-        <location filename="../../src/Clips/Jump/JumpClipModel.hpp" line="78"/>
-        <source>JUMP</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../src/Clips/Jump/JumpClipModel.hpp" line="79"/>
-        <source>JUMP %1</source>
-        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -1488,9 +1384,8 @@ FAP is a proprietary format: third-party software can neither open it nor extrac
         <translation>External control initialized</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MainWindow/MainWindow.cpp" line="460"/>
         <source>Flow</source>
-        <translation>Flow</translation>
+        <translation type="vanished">Flow</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/MainWindow.cpp" line="465"/>
@@ -1633,9 +1528,8 @@ FAP is a proprietary format: third-party software can neither open it nor extrac
         <translation>%1</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MainWindow/MainWindowHeadLess.cpp" line="297"/>
         <source>正在运行 %1</source>
-        <translation>Running %1</translation>
+        <translation type="vanished">Running %1</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/MainWindowHeadLess.cpp" line="327"/>
@@ -1975,7 +1869,7 @@ Media files in the storage directory will also be deleted. This action cannot be
         <translation>Failed to open MIDI device: %1</translation>
     </message>
     <message>
-        <location filename="../../src/Common/Devices/MtcDevices/mtcsender.cpp" line="179"/>
+        <location filename="../../src/Common/Devices/MtcDevices/mtcsender.cpp" line="181"/>
         <source>MIDI 输出设备未打开</source>
         <translation>MIDI output device not open</translation>
     </message>
@@ -2026,6 +1920,28 @@ Media files in the storage directory will also be deleted. This action cannot be
         <location filename="../../src/Widget/NodeLibraryWidget/NodeLibraryWidget.cpp" line="23"/>
         <source>搜索</source>
         <translation>Search</translation>
+    </message>
+</context>
+<context>
+    <name>Nodes::ArtnetTimeCodeDecoderInterface</name>
+    <message>
+        <source>偏移:</source>
+        <translation type="obsolete">Offset:</translation>
+    </message>
+</context>
+<context>
+    <name>Nodes::ArtnetTimeCodeGeneratorInterface</name>
+    <message>
+        <source>重置</source>
+        <translation type="obsolete">Reset</translation>
+    </message>
+    <message>
+        <source>偏移:</source>
+        <translation type="obsolete">Offset:</translation>
+    </message>
+    <message>
+        <source>类型:</source>
+        <translation type="obsolete">Type:</translation>
     </message>
 </context>
 <context>
@@ -2091,9 +2007,8 @@ Media files in the storage directory will also be deleted. This action cannot be
         <translation>Band release</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AudioAnalysisNode/AudioAnalysisInterface.hpp" line="105"/>
         <source>启用</source>
-        <translation>Enable</translation>
+        <translation type="vanished">Enable</translation>
     </message>
 </context>
 <context>
@@ -2104,100 +2019,95 @@ Media files in the storage directory will also be deleted. This action cannot be
         <translation>Audio Crossfader</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AudioCrossFaderNode/AudioCrossFaderInterface.cpp" line="23"/>
         <source>声道</source>
-        <translation>Channels</translation>
+        <translation type="vanished">Channels</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AudioCrossFaderNode/AudioCrossFaderInterface.cpp" line="26"/>
         <source>混合 (0=A, 1=B)：</source>
-        <translation>Mix (0=A, 1=B):</translation>
+        <translation type="vanished">Mix (0=A, 1=B):</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AudioCrossFaderNode/AudioCrossFaderInterface.cpp" line="34"/>
         <source>淡变时间（毫秒）：</source>
-        <translation>Fade time (ms):</translation>
+        <translation type="vanished">Fade time (ms):</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AudioCrossFaderNode/AudioCrossFaderInterface.cpp" line="43"/>
         <source>动作：</source>
-        <translation>Action:</translation>
+        <translation type="vanished">Action:</translation>
     </message>
 </context>
 <context>
     <name>Nodes::AudioDecoderDataModel</name>
     <message>
-        <location filename="../../src/Nodes/AudioDecoderNode/AudioDecoderDataModel.hpp" line="125"/>
-        <location filename="../../src/Nodes/AudioDecoderNode/AudioDecoderDataModel.hpp" line="444"/>
         <source>音频初始化失败</source>
-        <translation>Audio initialization failed</translation>
+        <translation type="vanished">Audio initialization failed</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AudioDecoderNode/AudioDecoderDataModel.hpp" line="140"/>
         <source>请先选择音频文件</source>
-        <translation>Select an audio file first</translation>
+        <translation type="vanished">Select an audio file first</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AudioDecoderNode/AudioDecoderDataModel.hpp" line="175"/>
         <source>停止</source>
-        <translation>Stop</translation>
+        <translation type="vanished">Stop</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AudioDecoderNode/AudioDecoderDataModel.hpp" line="176"/>
-        <location filename="../../src/Nodes/AudioDecoderNode/AudioDecoderDataModel.hpp" line="226"/>
+        <source>暂停</source>
+        <translation type="obsolete">Pause</translation>
+    </message>
+    <message>
         <source>播放</source>
-        <translation>Play</translation>
+        <translation type="vanished">Play</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AudioDecoderNode/AudioDecoderDataModel.hpp" line="748"/>
+        <location filename="../../src/Nodes/AudioDecoderNode/AudioDecoderDataModel.hpp" line="905"/>
         <source>波形解码失败，显示占位波形</source>
         <translation>Waveform decoding failed, showing placeholder waveform</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AudioDecoderNode/AudioDecoderDataModel.hpp" line="763"/>
         <source>文件不存在</source>
-        <translation>File does not exist</translation>
+        <translation type="vanished">File does not exist</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AudioDecoderNode/AudioDecoderDataModel.hpp" line="778"/>
         <source>正在生成波形…</source>
-        <translation>Generating waveform…</translation>
+        <translation type="vanished">Generating waveform…</translation>
     </message>
 </context>
 <context>
     <name>Nodes::AudioDecoderInterface</name>
     <message>
-        <location filename="../../src/Nodes/AudioDecoderNode/AudioDecoderInterface.hpp" line="45"/>
+        <location filename="../../src/Nodes/AudioDecoderNode/AudioDecoderInterface.hpp" line="33"/>
+        <source>停止并归零回起点</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>请先选择音频文件</source>
-        <translation>Select an audio file first</translation>
+        <translation type="vanished">Select an audio file first</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AudioDecoderNode/AudioDecoderInterface.hpp" line="58"/>
         <source>播放</source>
-        <translation>Play</translation>
+        <translation type="vanished">Play</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AudioDecoderNode/AudioDecoderInterface.hpp" line="62"/>
+        <source>停止</source>
+        <translation type="obsolete">Stop</translation>
+    </message>
+    <message>
         <source>循环</source>
-        <translation>Loop</translation>
+        <translation type="vanished">Loop</translation>
     </message>
 </context>
 <context>
     <name>Nodes::AudioDelayInterface</name>
     <message>
-        <location filename="../../src/Nodes/AudioDelayNode/AudioDelayInterface.cpp" line="15"/>
         <source>音频延迟</source>
-        <translation>Audio Delay</translation>
+        <translation type="vanished">Audio Delay</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AudioDelayNode/AudioDelayInterface.cpp" line="22"/>
         <source>声道</source>
-        <translation>Channels</translation>
+        <translation type="vanished">Channels</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AudioDelayNode/AudioDelayInterface.cpp" line="33"/>
         <source>延迟</source>
-        <translation>Delay</translation>
+        <translation type="vanished">Delay</translation>
     </message>
 </context>
 <context>
@@ -2216,9 +2126,8 @@ Media files in the storage directory will also be deleted. This action cannot be
         <translation>Select audio driver type</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AudioDeviceOutNode/AudioDeviceOutInterface.hpp" line="28"/>
         <source>所有驱动</source>
-        <translation>All drivers</translation>
+        <translation type="vanished">All drivers</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/AudioDeviceOutNode/AudioDeviceOutInterface.hpp" line="37"/>
@@ -2226,40 +2135,34 @@ Media files in the storage directory will also be deleted. This action cannot be
         <translation>Select audio output device</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AudioDeviceOutNode/AudioDeviceOutInterface.hpp" line="40"/>
         <source>音频驱动：</source>
-        <translation>Audio driver:</translation>
+        <translation type="vanished">Audio driver:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AudioDeviceOutNode/AudioDeviceOutInterface.hpp" line="42"/>
         <source>输出设备：</source>
-        <translation>Output device:</translation>
+        <translation type="vanished">Output device:</translation>
     </message>
 </context>
 <context>
     <name>Nodes::AudioDuckingInterface</name>
     <message>
-        <location filename="../../src/Nodes/AudioDuckingNode/AudioDuckingInterface.cpp" line="15"/>
         <source>音频闪避</source>
-        <translation>Audio Ducking</translation>
+        <translation type="vanished">Audio Ducking</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AudioDuckingNode/AudioDuckingInterface.cpp" line="27"/>
         <source>声道</source>
-        <translation>Channels</translation>
+        <translation type="vanished">Channels</translation>
     </message>
 </context>
 <context>
     <name>Nodes::AudioGateInterface</name>
     <message>
-        <location filename="../../src/Nodes/AudioGate/AudioGateInterface.cpp" line="15"/>
         <source>音频门限</source>
-        <translation>Audio Gate</translation>
+        <translation type="vanished">Audio Gate</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AudioGate/AudioGateInterface.cpp" line="27"/>
         <source>声道</source>
-        <translation>Channels</translation>
+        <translation type="vanished">Channels</translation>
     </message>
 </context>
 <context>
@@ -2270,10 +2173,8 @@ Media files in the storage directory will also be deleted. This action cannot be
         <translation>Playlist index PLAY will use; list edits and auto track switching do not change it</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AudioListDecoderNode/AudioListDecoderInterface.hpp" line="163"/>
-        <location filename="../../src/Nodes/AudioListDecoderNode/AudioListDecoderInterface.hpp" line="231"/>
         <source>播放</source>
-        <translation>Play</translation>
+        <translation type="vanished">Play</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/AudioListDecoderNode/AudioListDecoderInterface.hpp" line="164"/>
@@ -2281,9 +2182,8 @@ Media files in the storage directory will also be deleted. This action cannot be
         <translation>Check to play / uncheck to stop (by current Index)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AudioListDecoderNode/AudioListDecoderInterface.hpp" line="166"/>
         <source>单曲循环</source>
-        <translation>Repeat one</translation>
+        <translation type="vanished">Repeat one</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/AudioListDecoderNode/AudioListDecoderInterface.hpp" line="168"/>
@@ -2291,9 +2191,8 @@ Media files in the storage directory will also be deleted. This action cannot be
         <translation>Loop current track (mutually exclusive with list loop)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AudioListDecoderNode/AudioListDecoderInterface.hpp" line="170"/>
         <source>列表循环</source>
-        <translation>Loop list</translation>
+        <translation type="vanished">Loop list</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/AudioListDecoderNode/AudioListDecoderInterface.hpp" line="172"/>
@@ -2301,14 +2200,12 @@ Media files in the storage directory will also be deleted. This action cannot be
         <translation>Restart from first track after list ends (mutually exclusive with repeat one)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AudioListDecoderNode/AudioListDecoderInterface.hpp" line="176"/>
         <source>状态: —</source>
-        <translation>Status: —</translation>
+        <translation type="vanished">Status: —</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AudioListDecoderNode/AudioListDecoderInterface.hpp" line="178"/>
         <source>添加</source>
-        <translation>Add</translation>
+        <translation type="vanished">Add</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/AudioListDecoderNode/AudioListDecoderInterface.hpp" line="179"/>
@@ -2316,9 +2213,8 @@ Media files in the storage directory will also be deleted. This action cannot be
         <translation>Append a blank track to the end of the list</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AudioListDecoderNode/AudioListDecoderInterface.hpp" line="201"/>
         <source>播放列表:</source>
-        <translation>Playlist:</translation>
+        <translation type="vanished">Playlist:</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/AudioListDecoderNode/AudioListDecoderInterface.hpp" line="213"/>
@@ -2326,27 +2222,23 @@ Media files in the storage directory will also be deleted. This action cannot be
         <translation>Double-click a track to play (Index unchanged)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AudioListDecoderNode/AudioListDecoderInterface.hpp" line="221"/>
         <source>状态: %1</source>
-        <translation>Status: %1</translation>
+        <translation type="vanished">Status: %1</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AudioListDecoderNode/AudioListDecoderInterface.hpp" line="230"/>
         <source>停止</source>
-        <translation>Stop</translation>
+        <translation type="vanished">Stop</translation>
     </message>
 </context>
 <context>
     <name>Nodes::AudioMatrixInterface</name>
     <message>
-        <location filename="../../src/Nodes/AudioMatrixNode/AudioMatrixInterface.cpp" line="73"/>
         <source>矩阵操作</source>
-        <translation>Matrix actions</translation>
+        <translation type="vanished">Matrix actions</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AudioMatrixNode/AudioMatrixInterface.cpp" line="77"/>
         <source>1:1 直通</source>
-        <translation>1:1 passthrough</translation>
+        <translation type="vanished">1:1 passthrough</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/AudioMatrixNode/AudioMatrixInterface.cpp" line="78"/>
@@ -2354,9 +2246,8 @@ Media files in the storage directory will also be deleted. This action cannot be
         <translation>Diagonal 0 dB, others muted</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AudioMatrixNode/AudioMatrixInterface.cpp" line="80"/>
         <source>全部静音</source>
-        <translation>Mute all</translation>
+        <translation type="vanished">Mute all</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/AudioMatrixNode/AudioMatrixInterface.cpp" line="81"/>
@@ -2367,27 +2258,23 @@ Media files in the storage directory will also be deleted. This action cannot be
 <context>
     <name>Nodes::AudioPriorityInterface</name>
     <message>
-        <location filename="../../src/Nodes/AudioPriorityNode/AudioPriorityInterface.cpp" line="15"/>
         <source>优先级闪避器</source>
-        <translation>Priority Ducking</translation>
+        <translation type="vanished">Priority Ducking</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AudioPriorityNode/AudioPriorityInterface.cpp" line="27"/>
         <source>声道</source>
-        <translation>Channels</translation>
+        <translation type="vanished">Channels</translation>
     </message>
 </context>
 <context>
     <name>Nodes::AudioRouterInterface</name>
     <message>
-        <location filename="../../src/Nodes/AudioMatrixNode/AudioRouterInterface.cpp" line="243"/>
         <source>路由操作</source>
-        <translation>Routing actions</translation>
+        <translation type="vanished">Routing actions</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AudioMatrixNode/AudioRouterInterface.cpp" line="247"/>
         <source>1:1 直通</source>
-        <translation>1:1 passthrough</translation>
+        <translation type="vanished">1:1 passthrough</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/AudioMatrixNode/AudioRouterInterface.cpp" line="248"/>
@@ -2395,58 +2282,47 @@ Media files in the storage directory will also be deleted. This action cannot be
         <translation>Diagonal connected, others disconnected</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AudioMatrixNode/AudioRouterInterface.cpp" line="250"/>
         <source>全部断开</source>
-        <translation>Disconnect all</translation>
+        <translation type="vanished">Disconnect all</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AudioMatrixNode/AudioRouterInterface.cpp" line="251"/>
         <source>清除所有路由</source>
-        <translation>Clear all routing</translation>
+        <translation type="vanished">Clear all routing</translation>
     </message>
 </context>
 <context>
     <name>Nodes::AuroraSInterface</name>
     <message>
-        <location filename="../../src/Nodes/AuroraSNode/AuroraSInterface.hpp" line="43"/>
         <source>已连接</source>
-        <translation>Connected</translation>
+        <translation type="vanished">Connected</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AuroraSNode/AuroraSInterface.hpp" line="46"/>
-        <location filename="../../src/Nodes/AuroraSNode/AuroraSInterface.hpp" line="112"/>
         <source>未连接</source>
-        <translation>Disconnected</translation>
+        <translation type="vanished">Disconnected</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AuroraSNode/AuroraSInterface.hpp" line="113"/>
         <source>重新初始化</source>
-        <translation>Reinitialize</translation>
+        <translation type="vanished">Reinitialize</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AuroraSNode/AuroraSInterface.hpp" line="130"/>
         <source>连接设置</source>
-        <translation>Connection</translation>
+        <translation type="vanished">Connection</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AuroraSNode/AuroraSInterface.hpp" line="133"/>
         <source>设备地址:</source>
-        <translation>Device address:</translation>
+        <translation type="vanished">Device address:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AuroraSNode/AuroraSInterface.hpp" line="135"/>
         <source>地图数据:</source>
-        <translation>Map data:</translation>
+        <translation type="vanished">Map data:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AuroraSNode/AuroraSInterface.hpp" line="157"/>
         <source>定位状态</source>
-        <translation>Localization</translation>
+        <translation type="vanished">Localization</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AuroraSNode/AuroraSInterface.hpp" line="161"/>
         <source>状态</source>
-        <translation>Status</translation>
+        <translation type="vanished">Status</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/AuroraSNode/AuroraSInterface.hpp" line="168"/>
@@ -2467,53 +2343,45 @@ Media files in the storage directory will also be deleted. This action cannot be
 <context>
     <name>Nodes::BoolPluginDataModel</name>
     <message>
-        <location filename="../../src/Nodes/BuildInNodes/BoolSourceDataModel.hpp" line="34"/>
         <source>开关</source>
-        <translation>Toggle</translation>
+        <translation type="vanished">Toggle</translation>
     </message>
 </context>
 <context>
     <name>Nodes::BoolVariableDataModel</name>
     <message>
-        <location filename="../../src/Nodes/BuildInNodes/BoolVariableDataModel.hpp" line="34"/>
         <source>开关</source>
-        <translation>Toggle</translation>
+        <translation type="vanished">Toggle</translation>
     </message>
 </context>
 <context>
     <name>Nodes::CanBusDataModel</name>
     <message>
-        <location filename="../../src/Nodes/CanBusNode/CanBusDataModel.hpp" line="102"/>
         <source>已连接</source>
-        <translation>Connected</translation>
+        <translation type="vanished">Connected</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CanBusNode/CanBusDataModel.hpp" line="103"/>
         <source>已断开</source>
-        <translation>Disconnected</translation>
+        <translation type="vanished">Disconnected</translation>
     </message>
 </context>
 <context>
     <name>Nodes::CanBusInterface</name>
     <message>
-        <location filename="../../src/Nodes/CanBusNode/CanBusInterface.hpp" line="36"/>
         <source>正常</source>
-        <translation>Normal</translation>
+        <translation type="vanished">Normal</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CanBusNode/CanBusInterface.hpp" line="37"/>
         <source>只听</source>
-        <translation>Listen-only</translation>
+        <translation type="vanished">Listen-only</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CanBusNode/CanBusInterface.hpp" line="38"/>
         <source>回环</source>
-        <translation>Loopback</translation>
+        <translation type="vanished">Loopback</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CanBusNode/CanBusInterface.hpp" line="68"/>
         <source>已断开</source>
-        <translation>Disconnected</translation>
+        <translation type="vanished">Disconnected</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/CanBusNode/CanBusInterface.hpp" line="89"/>
@@ -2521,14 +2389,12 @@ Media files in the storage directory will also be deleted. This action cannot be
         <translation>(no candleLight device)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CanBusNode/CanBusInterface.hpp" line="100"/>
         <source>刷新设备</source>
-        <translation>Refresh Devices</translation>
+        <translation type="vanished">Refresh Devices</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CanBusNode/CanBusInterface.hpp" line="106"/>
         <source>扩展帧</source>
-        <translation>Extended frame</translation>
+        <translation type="vanished">Extended frame</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/CanBusNode/CanBusInterface.hpp" line="107"/>
@@ -2536,14 +2402,12 @@ Media files in the storage directory will also be deleted. This action cannot be
         <translation>Remote frame</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CanBusNode/CanBusInterface.hpp" line="109"/>
         <source>发送</source>
-        <translation>Send</translation>
+        <translation type="vanished">Send</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CanBusNode/CanBusInterface.hpp" line="112"/>
         <source>设备</source>
-        <translation>Device</translation>
+        <translation type="vanished">Device</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/CanBusNode/CanBusInterface.hpp" line="113"/>
@@ -2551,19 +2415,16 @@ Media files in the storage directory will also be deleted. This action cannot be
         <translation>Channel</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CanBusNode/CanBusInterface.hpp" line="114"/>
         <source>比特率</source>
-        <translation>Bit rate</translation>
+        <translation type="vanished">Bit rate</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CanBusNode/CanBusInterface.hpp" line="115"/>
         <source>模式</source>
-        <translation>Mode</translation>
+        <translation type="vanished">Mode</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CanBusNode/CanBusInterface.hpp" line="117"/>
         <source>数据 (HEX)</source>
-        <translation>Data (HEX)</translation>
+        <translation type="vanished">Data (HEX)</translation>
     </message>
 </context>
 <context>
@@ -2577,9 +2438,8 @@ Media files in the storage directory will also be deleted. This action cannot be
 <context>
     <name>Nodes::ContainerDataModel</name>
     <message>
-        <location filename="../../src/Nodes/BuildInNodes/ContainerDataModel.cpp" line="461"/>
         <source>Export Child Flow</source>
-        <translation>Export Child Flow</translation>
+        <translation type="vanished">Export Child Flow</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/BuildInNodes/ContainerDataModel.cpp" line="463"/>
@@ -2602,62 +2462,51 @@ Media files in the storage directory will also be deleted. This action cannot be
 <context>
     <name>Nodes::CountInterface</name>
     <message>
-        <location filename="../../src/Nodes/CountNode/CountInterface.hpp" line="31"/>
         <source>计数:</source>
-        <translation>Count:</translation>
+        <translation type="vanished">Count:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CountNode/CountInterface.hpp" line="32"/>
         <source>条件:</source>
-        <translation>Condition:</translation>
+        <translation type="vanished">Condition:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CountNode/CountInterface.hpp" line="37"/>
         <source>清空</source>
-        <translation>Clear</translation>
+        <translation type="vanished">Clear</translation>
     </message>
 </context>
 <context>
     <name>Nodes::CurtainInterface</name>
     <message>
-        <location filename="../../src/Nodes/DAWController/CurtainInterface.hpp" line="55"/>
         <source>状态: 已连接</source>
-        <translation>Status: connected</translation>
+        <translation type="vanished">Status: connected</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/DAWController/CurtainInterface.hpp" line="55"/>
         <source>状态: 未连接</source>
-        <translation>Status: disconnected</translation>
+        <translation type="vanished">Status: disconnected</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/DAWController/CurtainInterface.hpp" line="83"/>
         <source>主机地址:</source>
-        <translation>Host address:</translation>
+        <translation type="vanished">Host address:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/DAWController/CurtainInterface.hpp" line="84"/>
         <source>端口:</source>
-        <translation>Port:</translation>
+        <translation type="vanished">Port:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/DAWController/CurtainInterface.hpp" line="86"/>
         <source>打开</source>
-        <translation>Open</translation>
+        <translation type="vanished">Open</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/DAWController/CurtainInterface.hpp" line="87"/>
         <source>关闭</source>
-        <translation>Close</translation>
+        <translation type="vanished">Close</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/DAWController/CurtainInterface.hpp" line="88"/>
         <source>重置</source>
-        <translation>Reset</translation>
+        <translation type="vanished">Reset</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/DAWController/CurtainInterface.hpp" line="90"/>
         <source>断开</source>
-        <translation>Disconnect</translation>
+        <translation type="vanished">Disconnect</translation>
     </message>
 </context>
 <context>
@@ -2668,110 +2517,121 @@ Media files in the storage directory will also be deleted. This action cannot be
         <translation>1D Curve Editor - Curve1D</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve1D/Curve1DDialog.cpp" line="41"/>
-        <location filename="../../src/Nodes/CurvesNode/Curve1D/Curve1DDialog.cpp" line="194"/>
         <source>启动</source>
-        <translation>Play</translation>
+        <translation type="vanished">Play</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve1D/Curve1DDialog.cpp" line="45"/>
-        <location filename="../../src/Nodes/CurvesNode/Curve1D/Curve1DDialog.cpp" line="194"/>
+        <source>播放</source>
+        <translation type="obsolete">Play</translation>
+    </message>
+    <message>
+        <source>暂停</source>
+        <translation type="obsolete">Pause</translation>
+    </message>
+    <message>
         <source>停止</source>
-        <translation>Stop</translation>
+        <translation type="vanished">Stop</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve1D/Curve1DDialog.cpp" line="47"/>
+        <location filename="../../src/Nodes/CurvesNode/Curve1D/Curve1DDialog.cpp" line="49"/>
+        <source>停止并归零回起点</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>+曲线</source>
-        <translation>+Curve</translation>
+        <translation type="vanished">+Curve</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve1D/Curve1DDialog.cpp" line="48"/>
+        <location filename="../../src/Nodes/CurvesNode/Curve1D/Curve1DDialog.cpp" line="51"/>
         <source>新增一条曲线（输出端口 +1）</source>
         <translation>Add a curve (output port +1)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve1D/Curve1DDialog.cpp" line="49"/>
         <source>-曲线</source>
-        <translation>-Curve</translation>
+        <translation type="vanished">-Curve</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve1D/Curve1DDialog.cpp" line="50"/>
+        <location filename="../../src/Nodes/CurvesNode/Curve1D/Curve1DDialog.cpp" line="53"/>
         <source>删除当前选中的曲线（至少保留一条）</source>
         <translation>Remove the selected curve (at least one must remain)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve1D/Curve1DDialog.cpp" line="51"/>
+        <location filename="../../src/Nodes/CurvesNode/Curve1D/Curve1DDialog.cpp" line="54"/>
         <source>添加点</source>
         <translation>Add point</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve1D/Curve1DDialog.cpp" line="52"/>
+        <location filename="../../src/Nodes/CurvesNode/Curve1D/Curve1DDialog.cpp" line="55"/>
         <source>删除点</source>
         <translation>Delete point</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve1D/Curve1DDialog.cpp" line="53"/>
+        <location filename="../../src/Nodes/CurvesNode/Curve1D/Curve1DDialog.cpp" line="56"/>
         <source>适应视图</source>
         <translation>Fit view</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve1D/Curve1DDialog.cpp" line="54"/>
         <source>周期</source>
-        <translation>Period</translation>
+        <translation type="vanished">Period</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve1D/Curve1DDialog.cpp" line="61"/>
+        <location filename="../../src/Nodes/CurvesNode/Curve1D/Curve1DDialog.cpp" line="64"/>
         <source>采样率</source>
         <translation>Sample rate</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve1D/Curve1DDialog.cpp" line="100"/>
         <source>时间</source>
-        <translation>Time</translation>
+        <translation type="vanished">Time</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve1D/Curve1DDialog.cpp" line="101"/>
         <source>数值</source>
-        <translation>Value</translation>
+        <translation type="vanished">Value</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve1D/Curve1DDialog.cpp" line="223"/>
         <source>点 %1</source>
-        <translation>Point %1</translation>
+        <translation type="vanished">Point %1</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve1D/Curve1DDialog.cpp" line="224"/>
         <source>未选择</source>
-        <translation>None selected</translation>
+        <translation type="vanished">None selected</translation>
     </message>
 </context>
 <context>
     <name>Nodes::Curve1DPanel</name>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve1D/Curve1DPanel.cpp" line="43"/>
-        <location filename="../../src/Nodes/CurvesNode/Curve1D/Curve1DPanel.cpp" line="65"/>
         <source>启动</source>
-        <translation>Play</translation>
+        <translation type="vanished">Play</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve1D/Curve1DPanel.cpp" line="46"/>
+        <source>播放</source>
+        <translation type="obsolete">Play</translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/CurvesNode/Curve1D/Curve1DPanel.cpp" line="48"/>
+        <source>停止并归零回起点</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>循环</source>
-        <translation>Loop</translation>
+        <translation type="vanished">Loop</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve1D/Curve1DPanel.cpp" line="52"/>
+        <location filename="../../src/Nodes/CurvesNode/Curve1D/Curve1DPanel.cpp" line="56"/>
         <source>编辑曲线</source>
         <translation>Edit curves</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve1D/Curve1DPanel.cpp" line="53"/>
+        <location filename="../../src/Nodes/CurvesNode/Curve1D/Curve1DPanel.cpp" line="57"/>
         <source>打开一维曲线编辑窗口</source>
         <translation>Open the 1D curve editor window</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve1D/Curve1DPanel.cpp" line="65"/>
+        <source>暂停</source>
+        <translation type="obsolete">Pause</translation>
+    </message>
+    <message>
         <source>停止</source>
-        <translation>Stop</translation>
+        <translation type="vanished">Stop</translation>
     </message>
 </context>
 <context>
@@ -2782,110 +2642,123 @@ Media files in the storage directory will also be deleted. This action cannot be
         <translation>2D Curve Editor - Curve2D</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve2D/Curve2DDialog.cpp" line="38"/>
-        <location filename="../../src/Nodes/CurvesNode/Curve2D/Curve2DDialog.cpp" line="164"/>
         <source>启动</source>
-        <translation>Play</translation>
+        <translation type="vanished">Play</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve2D/Curve2DDialog.cpp" line="42"/>
-        <location filename="../../src/Nodes/CurvesNode/Curve2D/Curve2DDialog.cpp" line="164"/>
+        <source>播放</source>
+        <translation type="obsolete">Play</translation>
+    </message>
+    <message>
+        <source>暂停</source>
+        <translation type="obsolete">Pause</translation>
+    </message>
+    <message>
         <source>停止</source>
-        <translation>Stop</translation>
+        <translation type="vanished">Stop</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve2D/Curve2DDialog.cpp" line="44"/>
+        <location filename="../../src/Nodes/CurvesNode/Curve2D/Curve2DDialog.cpp" line="46"/>
+        <source>停止并归零回起点</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>+曲线</source>
-        <translation>+Curve</translation>
+        <translation type="vanished">+Curve</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve2D/Curve2DDialog.cpp" line="45"/>
+        <location filename="../../src/Nodes/CurvesNode/Curve2D/Curve2DDialog.cpp" line="48"/>
         <source>新增一条曲线（输出端口 +1）</source>
         <translation>Add a curve (output port +1)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve2D/Curve2DDialog.cpp" line="46"/>
         <source>-曲线</source>
-        <translation>-Curve</translation>
+        <translation type="vanished">-Curve</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve2D/Curve2DDialog.cpp" line="47"/>
+        <location filename="../../src/Nodes/CurvesNode/Curve2D/Curve2DDialog.cpp" line="50"/>
         <source>删除当前选中的曲线（至少保留一条）</source>
         <translation>Remove the selected curve (at least one must remain)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve2D/Curve2DDialog.cpp" line="48"/>
+        <location filename="../../src/Nodes/CurvesNode/Curve2D/Curve2DDialog.cpp" line="51"/>
         <source>闭合</source>
         <translation>Closed</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve2D/Curve2DDialog.cpp" line="49"/>
+        <location filename="../../src/Nodes/CurvesNode/Curve2D/Curve2DDialog.cpp" line="52"/>
         <source>闭合/开放当前选中的曲线</source>
         <translation>Close/open the selected curve</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve2D/Curve2DDialog.cpp" line="50"/>
+        <location filename="../../src/Nodes/CurvesNode/Curve2D/Curve2DDialog.cpp" line="53"/>
         <source>添加点</source>
         <translation>Add point</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve2D/Curve2DDialog.cpp" line="51"/>
+        <location filename="../../src/Nodes/CurvesNode/Curve2D/Curve2DDialog.cpp" line="54"/>
         <source>删除点</source>
         <translation>Delete point</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve2D/Curve2DDialog.cpp" line="52"/>
+        <location filename="../../src/Nodes/CurvesNode/Curve2D/Curve2DDialog.cpp" line="55"/>
         <source>适应视图</source>
         <translation>Fit view</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve2D/Curve2DDialog.cpp" line="53"/>
         <source>周期</source>
-        <translation>Period</translation>
+        <translation type="vanished">Period</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve2D/Curve2DDialog.cpp" line="60"/>
+        <location filename="../../src/Nodes/CurvesNode/Curve2D/Curve2DDialog.cpp" line="63"/>
         <source>采样率</source>
         <translation>Sample rate</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve2D/Curve2DDialog.cpp" line="204"/>
         <source>点 %1</source>
-        <translation>Point %1</translation>
+        <translation type="vanished">Point %1</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve2D/Curve2DDialog.cpp" line="205"/>
         <source>未选择</source>
-        <translation>None selected</translation>
+        <translation type="vanished">None selected</translation>
     </message>
 </context>
 <context>
     <name>Nodes::Curve2DPanel</name>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve2D/Curve2DPanel.cpp" line="43"/>
-        <location filename="../../src/Nodes/CurvesNode/Curve2D/Curve2DPanel.cpp" line="65"/>
         <source>启动</source>
-        <translation>Play</translation>
+        <translation type="vanished">Play</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve2D/Curve2DPanel.cpp" line="46"/>
+        <source>播放</source>
+        <translation type="obsolete">Play</translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/CurvesNode/Curve2D/Curve2DPanel.cpp" line="48"/>
+        <source>停止并归零回起点</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>循环</source>
-        <translation>Loop</translation>
+        <translation type="vanished">Loop</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve2D/Curve2DPanel.cpp" line="52"/>
+        <location filename="../../src/Nodes/CurvesNode/Curve2D/Curve2DPanel.cpp" line="56"/>
         <source>编辑曲线</source>
         <translation>Edit curves</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve2D/Curve2DPanel.cpp" line="53"/>
+        <location filename="../../src/Nodes/CurvesNode/Curve2D/Curve2DPanel.cpp" line="57"/>
         <source>打开二维曲线编辑窗口</source>
         <translation>Open the 2D curve editor window</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve2D/Curve2DPanel.cpp" line="65"/>
+        <source>暂停</source>
+        <translation type="obsolete">Pause</translation>
+    </message>
+    <message>
         <source>停止</source>
-        <translation>Stop</translation>
+        <translation type="vanished">Stop</translation>
     </message>
 </context>
 <context>
@@ -2896,183 +2769,230 @@ Media files in the storage directory will also be deleted. This action cannot be
         <translation>3D Curve Editor - Curve3D</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve3D/Curve3DDialog.cpp" line="38"/>
-        <location filename="../../src/Nodes/CurvesNode/Curve3D/Curve3DDialog.cpp" line="167"/>
         <source>启动</source>
-        <translation>Play</translation>
+        <translation type="vanished">Play</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve3D/Curve3DDialog.cpp" line="42"/>
-        <location filename="../../src/Nodes/CurvesNode/Curve3D/Curve3DDialog.cpp" line="167"/>
+        <source>播放</source>
+        <translation type="obsolete">Play</translation>
+    </message>
+    <message>
+        <source>暂停</source>
+        <translation type="obsolete">Pause</translation>
+    </message>
+    <message>
         <source>停止</source>
-        <translation>Stop</translation>
+        <translation type="vanished">Stop</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve3D/Curve3DDialog.cpp" line="44"/>
+        <location filename="../../src/Nodes/CurvesNode/Curve3D/Curve3DDialog.cpp" line="46"/>
+        <source>停止并归零回起点</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>+曲线</source>
-        <translation>+Curve</translation>
+        <translation type="vanished">+Curve</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve3D/Curve3DDialog.cpp" line="45"/>
+        <location filename="../../src/Nodes/CurvesNode/Curve3D/Curve3DDialog.cpp" line="48"/>
         <source>新增一条曲线（输出端口 +1）</source>
         <translation>Add a curve (output port +1)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve3D/Curve3DDialog.cpp" line="46"/>
         <source>-曲线</source>
-        <translation>-Curve</translation>
+        <translation type="vanished">-Curve</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve3D/Curve3DDialog.cpp" line="47"/>
+        <location filename="../../src/Nodes/CurvesNode/Curve3D/Curve3DDialog.cpp" line="50"/>
         <source>删除当前选中的曲线（至少保留一条）</source>
         <translation>Remove the selected curve (at least one must remain)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve3D/Curve3DDialog.cpp" line="48"/>
+        <location filename="../../src/Nodes/CurvesNode/Curve3D/Curve3DDialog.cpp" line="51"/>
         <source>闭合</source>
         <translation>Closed</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve3D/Curve3DDialog.cpp" line="49"/>
+        <location filename="../../src/Nodes/CurvesNode/Curve3D/Curve3DDialog.cpp" line="52"/>
         <source>闭合/开放当前选中的曲线</source>
         <translation>Close/open the selected curve</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve3D/Curve3DDialog.cpp" line="50"/>
+        <location filename="../../src/Nodes/CurvesNode/Curve3D/Curve3DDialog.cpp" line="53"/>
         <source>添加点</source>
         <translation>Add point</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve3D/Curve3DDialog.cpp" line="51"/>
+        <location filename="../../src/Nodes/CurvesNode/Curve3D/Curve3DDialog.cpp" line="54"/>
         <source>删除点</source>
         <translation>Delete point</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve3D/Curve3DDialog.cpp" line="52"/>
+        <location filename="../../src/Nodes/CurvesNode/Curve3D/Curve3DDialog.cpp" line="55"/>
         <source>适应视图</source>
         <translation>Fit view</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve3D/Curve3DDialog.cpp" line="53"/>
         <source>周期</source>
-        <translation>Period</translation>
+        <translation type="vanished">Period</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve3D/Curve3DDialog.cpp" line="60"/>
+        <location filename="../../src/Nodes/CurvesNode/Curve3D/Curve3DDialog.cpp" line="63"/>
         <source>采样率</source>
         <translation>Sample rate</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve3D/Curve3DDialog.cpp" line="208"/>
         <source>点 %1</source>
-        <translation>Point %1</translation>
+        <translation type="vanished">Point %1</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve3D/Curve3DDialog.cpp" line="209"/>
         <source>未选择</source>
-        <translation>None selected</translation>
+        <translation type="vanished">None selected</translation>
     </message>
 </context>
 <context>
     <name>Nodes::Curve3DPanel</name>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve3D/Curve3DPanel.cpp" line="43"/>
-        <location filename="../../src/Nodes/CurvesNode/Curve3D/Curve3DPanel.cpp" line="65"/>
         <source>启动</source>
-        <translation>Play</translation>
+        <translation type="vanished">Play</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve3D/Curve3DPanel.cpp" line="46"/>
+        <source>播放</source>
+        <translation type="obsolete">Play</translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/CurvesNode/Curve3D/Curve3DPanel.cpp" line="48"/>
+        <source>停止并归零回起点</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>循环</source>
-        <translation>Loop</translation>
+        <translation type="vanished">Loop</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve3D/Curve3DPanel.cpp" line="52"/>
+        <location filename="../../src/Nodes/CurvesNode/Curve3D/Curve3DPanel.cpp" line="56"/>
         <source>编辑曲线</source>
         <translation>Edit curves</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve3D/Curve3DPanel.cpp" line="53"/>
+        <location filename="../../src/Nodes/CurvesNode/Curve3D/Curve3DPanel.cpp" line="57"/>
         <source>打开三维曲线编辑窗口</source>
         <translation>Open the 3D curve editor window</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CurvesNode/Curve3D/Curve3DPanel.cpp" line="65"/>
+        <source>暂停</source>
+        <translation type="obsolete">Pause</translation>
+    </message>
+    <message>
         <source>停止</source>
-        <translation>Stop</translation>
+        <translation type="vanished">Stop</translation>
     </message>
 </context>
 <context>
     <name>Nodes::DAWControllerDataModel</name>
     <message>
-        <location filename="../../src/Nodes/DAWController/DAWControllerDataModel.hpp" line="412"/>
         <source>主机地址无效</source>
-        <translation>Invalid host address</translation>
+        <translation type="vanished">Invalid host address</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/DAWController/DAWControllerDataModel.hpp" line="422"/>
+        <location filename="../../src/Nodes/DAWController/DAWControllerDataModel.hpp" line="421"/>
         <source>正在请求 %1 ...</source>
         <translation>Requesting %1 ...</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/DAWController/DAWControllerDataModel.hpp" line="454"/>
+        <location filename="../../src/Nodes/DAWController/DAWControllerDataModel.hpp" line="457"/>
         <source>请求失败: %1 (HTTP %2)</source>
         <translation>Request failed: %1 (HTTP %2)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/DAWController/DAWControllerDataModel.hpp" line="468"/>
+        <location filename="../../src/Nodes/DAWController/DAWControllerDataModel.hpp" line="471"/>
         <source>JSON 解析失败: %1</source>
         <translation>JSON parse failed: %1</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/DAWController/DAWControllerDataModel.hpp" line="479"/>
+        <location filename="../../src/Nodes/DAWController/DAWControllerDataModel.hpp" line="482"/>
+        <source>已加载 %1 个播放器 / %2 个通道</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/DAWController/DAWControllerDataModel.hpp" line="490"/>
+        <source>指令发送失败: %1 (%2)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/DAWController/DAWControllerDataModel.hpp" line="507"/>
+        <source>指令被拒绝: %1 (HTTP %2 %3)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/DAWController/DAWControllerDataModel.hpp" line="928"/>
+        <source>stop_all（全部播放器）</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/DAWController/DAWControllerDataModel.hpp" line="955"/>
+        <source>已发送: %1 ...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/DAWController/DAWControllerDataModel.hpp" line="1118"/>
+        <source>
+[点播按钮]</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/DAWController/DAWControllerDataModel.hpp" line="1125"/>
+        <source>  ▶播放中</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/DAWController/DAWControllerDataModel.hpp" line="1160"/>
+        <source>
+状态: 播放中</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/DAWController/DAWControllerDataModel.hpp" line="1161"/>
+        <source>
+状态: 已停止</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>已加载 %1 个播放器</source>
-        <translation>Loaded %1 player(s)</translation>
+        <translation type="vanished">Loaded %1 player(s)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/DAWController/DAWControllerDataModel.hpp" line="666"/>
-        <location filename="../../src/Nodes/DAWController/DAWControllerDataModel.hpp" line="677"/>
-        <location filename="../../src/Nodes/DAWController/DAWControllerDataModel.hpp" line="747"/>
         <source>播放中，点击停止</source>
-        <translation>Playing, click to stop</translation>
+        <translation type="vanished">Playing, click to stop</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/DAWController/DAWControllerDataModel.hpp" line="667"/>
         <source>暂停，点击播放</source>
-        <translation>Paused, click to play</translation>
+        <translation type="vanished">Paused, click to play</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/DAWController/DAWControllerDataModel.hpp" line="667"/>
-        <location filename="../../src/Nodes/DAWController/DAWControllerDataModel.hpp" line="678"/>
-        <location filename="../../src/Nodes/DAWController/DAWControllerDataModel.hpp" line="748"/>
         <source>停止，点击播放</source>
-        <translation>Stopped, click to play</translation>
+        <translation type="vanished">Stopped, click to play</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/DAWController/DAWControllerDataModel.hpp" line="784"/>
-        <location filename="../../src/Nodes/DAWController/DAWControllerDataModel.hpp" line="798"/>
         <source>请先选择一个播放器</source>
-        <translation>Select a player first</translation>
+        <translation type="vanished">Select a player first</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/DAWController/DAWControllerDataModel.hpp" line="831"/>
+        <location filename="../../src/Nodes/DAWController/DAWControllerDataModel.hpp" line="882"/>
         <source>序号 %1 无对应播放器</source>
         <translation>No player for index %1</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/DAWController/DAWControllerDataModel.hpp" line="856"/>
         <source>FTDAWController 未就绪</source>
-        <translation>FTDAWController not ready</translation>
+        <translation type="vanished">FTDAWController not ready</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/DAWController/DAWControllerDataModel.hpp" line="868"/>
         <source>已发送: %1 player #%2</source>
-        <translation>Sent: %1 player #%2</translation>
+        <translation type="vanished">Sent: %1 player #%2</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/DAWController/DAWControllerDataModel.hpp" line="953"/>
         <source>状态: %1</source>
-        <translation>Status: %1</translation>
+        <translation type="vanished">Status: %1</translation>
     </message>
 </context>
 <context>
@@ -3083,58 +3003,63 @@ Media files in the storage directory will also be deleted. This action cannot be
         <translation>DAW Player Controller</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/DAWController/DAWControllerInterface.hpp" line="64"/>
         <source>刷新列表</source>
-        <translation>Refresh list</translation>
+        <translation type="vanished">Refresh list</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/DAWController/DAWControllerInterface.hpp" line="65"/>
         <source>GET /players 获取当前播放列表</source>
-        <translation>GET /players to fetch the current playlist</translation>
+        <translation type="vanished">GET /players to fetch the current playlist</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/DAWController/DAWControllerInterface.hpp" line="70"/>
-        <location filename="../../src/Nodes/DAWController/DAWControllerInterface.hpp" line="109"/>
+        <location filename="../../src/Nodes/DAWController/DAWControllerInterface.hpp" line="55"/>
+        <source>GET /api/daily/playlist 获取当天播放列表</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/DAWController/DAWControllerInterface.hpp" line="58"/>
+        <source>POST /api/player/control {&quot;operate&quot;:&quot;stop_all&quot;}
+停止当天全部播放器</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>连接: 未连接</source>
-        <translation>Connection: disconnected</translation>
+        <translation type="vanished">Connection: disconnected</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/DAWController/DAWControllerInterface.hpp" line="75"/>
         <source>状态: —</source>
-        <translation>Status: —</translation>
+        <translation type="vanished">Status: —</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/DAWController/DAWControllerInterface.hpp" line="81"/>
         <source>主机:</source>
-        <translation>Host:</translation>
+        <translation type="vanished">Host:</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/DAWController/DAWControllerInterface.hpp" line="90"/>
+        <source>播放器列表 (每行一个控制通道, 点击图标播放/停止):</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>播放器列表 (点击图标切换播放/停止):</source>
-        <translation>Players (click the icon to toggle play/stop):</translation>
+        <translation type="vanished">Players (click the icon to toggle play/stop):</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/DAWController/DAWControllerInterface.hpp" line="108"/>
         <source>连接: 已连接</source>
-        <translation>Connection: connected</translation>
+        <translation type="vanished">Connection: connected</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/DAWController/DAWControllerInterface.hpp" line="116"/>
         <source>主机地址:</source>
-        <translation>Host address:</translation>
+        <translation type="vanished">Host address:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/DAWController/DAWControllerInterface.hpp" line="120"/>
         <source>断开</source>
-        <translation>Disconnect</translation>
+        <translation type="vanished">Disconnect</translation>
     </message>
 </context>
 <context>
     <name>Nodes::DMXDeviceInterface</name>
     <message>
-        <location filename="../../src/Nodes/DMXDeviceNode/DMXDeviceInterface.hpp" line="44"/>
         <source>地址范围: %1-%2</source>
-        <translation>Address range: %1-%2</translation>
+        <translation type="vanished">Address range: %1-%2</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/DMXDeviceNode/DMXDeviceInterface.hpp" line="59"/>
@@ -3142,14 +3067,12 @@ Media files in the storage directory will also be deleted. This action cannot be
         <translation>Channel controls (%1 channels)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/DMXDeviceNode/DMXDeviceInterface.hpp" line="129"/>
         <source>通道配置</source>
-        <translation>Channel configuration</translation>
+        <translation type="vanished">Channel configuration</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/DMXDeviceNode/DMXDeviceInterface.hpp" line="133"/>
         <source>启用输出</source>
-        <translation>Enable output</translation>
+        <translation type="vanished">Enable output</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/DMXDeviceNode/DMXDeviceInterface.hpp" line="135"/>
@@ -3157,9 +3080,8 @@ Media files in the storage directory will also be deleted. This action cannot be
         <translation>Send current values when enabled, send zeros when disabled</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/DMXDeviceNode/DMXDeviceInterface.hpp" line="143"/>
         <source>起始地址:</source>
-        <translation>Start address:</translation>
+        <translation type="vanished">Start address:</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/DMXDeviceNode/DMXDeviceInterface.hpp" line="146"/>
@@ -3167,9 +3089,8 @@ Media files in the storage directory will also be deleted. This action cannot be
         <translation>DMX start address (1-512)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/DMXDeviceNode/DMXDeviceInterface.hpp" line="150"/>
         <source>通道数:</source>
-        <translation>Channel count:</translation>
+        <translation type="vanished">Channel count:</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/DMXDeviceNode/DMXDeviceInterface.hpp" line="153"/>
@@ -3182,17 +3103,15 @@ Media files in the storage directory will also be deleted. This action cannot be
         <translation>Address range: 1-5</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/DMXDeviceNode/DMXDeviceInterface.hpp" line="172"/>
         <source>通道控制</source>
-        <translation>Channel controls</translation>
+        <translation type="vanished">Channel controls</translation>
     </message>
 </context>
 <context>
     <name>Nodes::DMXUniverseInterface</name>
     <message>
-        <location filename="../../src/Nodes/DMXUniverseNode/DMXUniverseInterface.hpp" line="41"/>
         <source>启用</source>
-        <translation>Enable</translation>
+        <translation type="vanished">Enable</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/DMXUniverseNode/DMXUniverseInterface.hpp" line="72"/>
@@ -3228,27 +3147,23 @@ Media files in the storage directory will also be deleted. This action cannot be
 <context>
     <name>Nodes::DataInfoDataModel</name>
     <message>
-        <location filename="../../src/Nodes/DataInfoNode/DataInfoDataModel.hpp" line="39"/>
         <source>查看</source>
-        <translation>View</translation>
+        <translation type="vanished">View</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/DataInfoNode/DataInfoDataModel.hpp" line="108"/>
         <source>数据信息</source>
-        <translation>Data Info</translation>
+        <translation type="vanished">Data Info</translation>
     </message>
 </context>
 <context>
     <name>Nodes::DelayInterface</name>
     <message>
-        <location filename="../../src/Nodes/DelayNode/DelayInterface.hpp" line="124"/>
         <source>添加输出延迟行</source>
-        <translation>Add output delay row</translation>
+        <translation type="vanished">Add output delay row</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/DelayNode/DelayInterface.hpp" line="127"/>
         <source>忽略重复</source>
-        <translation>Ignore repeats</translation>
+        <translation type="vanished">Ignore repeats</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/DelayNode/DelayInterface.hpp" line="130"/>
@@ -3258,18 +3173,15 @@ Media files in the storage directory will also be deleted. This action cannot be
 Unchecked: stop the current hold immediately and handle new signals</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/DelayNode/DelayInterface.hpp" line="136"/>
-        <location filename="../../src/Nodes/DelayNode/DelayInterface.hpp" line="276"/>
         <source>空闲</source>
-        <translation>Idle</translation>
+        <translation type="vanished">Idle</translation>
     </message>
 </context>
 <context>
     <name>Nodes::DelayRuleRow</name>
     <message>
-        <location filename="../../src/Nodes/DelayNode/DelayInterface.hpp" line="64"/>
         <source>删除</source>
-        <translation>Delete</translation>
+        <translation type="vanished">Delete</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/DelayNode/DelayInterface.hpp" line="74"/>
@@ -3280,17 +3192,15 @@ Unchecked: stop the current hold immediately and handle new signals</translation
 <context>
     <name>Nodes::DistributeInterface</name>
     <message>
-        <location filename="../../src/Nodes/InjectNode/DistributeInterface.hpp" line="107"/>
         <source>添加</source>
-        <translation>Add</translation>
+        <translation type="vanished">Add</translation>
     </message>
 </context>
 <context>
     <name>Nodes::DistributeRuleRow</name>
     <message>
-        <location filename="../../src/Nodes/InjectNode/DistributeInterface.hpp" line="50"/>
         <source>删除</source>
-        <translation>Delete</translation>
+        <translation type="vanished">Delete</translation>
     </message>
 </context>
 <context>
@@ -3311,14 +3221,12 @@ Unchecked: stop the current hold immediately and handle new signals</translation
         <translation>1 → 0 (falling edge)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ConditionNode/EdgeTriggerInterface.hpp" line="24"/>
         <source>触发沿:</source>
-        <translation>Edge:</translation>
+        <translation type="vanished">Edge:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ConditionNode/EdgeTriggerInterface.hpp" line="26"/>
         <source>输入值:</source>
-        <translation>Input value:</translation>
+        <translation type="vanished">Input value:</translation>
     </message>
 </context>
 <context>
@@ -3332,14 +3240,12 @@ Unchecked: stop the current hold immediately and handle new signals</translation
 <context>
     <name>Nodes::FaceDetectionInterface</name>
     <message>
-        <location filename="../../src/Nodes/FaceDetectionNode/FaceDetectionInterface.hpp" line="32"/>
         <source>置信度阈值:</source>
-        <translation>Confidence threshold:</translation>
+        <translation type="vanished">Confidence threshold:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FaceDetectionNode/FaceDetectionInterface.hpp" line="40"/>
         <source>NMS阈值:</source>
-        <translation>NMS threshold:</translation>
+        <translation type="vanished">NMS threshold:</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/FaceDetectionNode/FaceDetectionInterface.hpp" line="48"/>
@@ -3357,9 +3263,8 @@ Unchecked: stop the current hold immediately and handle new signals</translation
         <translation>Start/Stop (ENABLE port):</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FaceDetectionNode/FaceDetectionInterface.hpp" line="56"/>
         <source>启动检测</source>
-        <translation>Start Detection</translation>
+        <translation type="vanished">Start Detection</translation>
     </message>
 </context>
 <context>
@@ -3370,9 +3275,8 @@ Unchecked: stop the current hold immediately and handle new signals</translation
         <translation>Not found in media library: %1</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FaustNode/FaustDataModel.hpp" line="267"/>
         <source>无法打开: %1</source>
-        <translation>Cannot open: %1</translation>
+        <translation type="vanished">Cannot open: %1</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/FaustNode/FaustDataModel.hpp" line="343"/>
@@ -3395,14 +3299,12 @@ Unchecked: stop the current hold immediately and handle new signals</translation
         <translation>Load a .dsp file to start</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FaustNode/FaustDataModel.hpp" line="397"/>
         <source>编译失败: %1</source>
-        <translation>Compile failed: %1</translation>
+        <translation type="vanished">Compile failed: %1</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FaustNode/FaustDataModel.hpp" line="398"/>
         <source>未知错误</source>
-        <translation>Unknown error</translation>
+        <translation type="vanished">Unknown error</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/FaustNode/FaustDataModel.hpp" line="409"/>
@@ -3506,9 +3408,8 @@ Unchecked: stop the current hold immediately and handle new signals</translation
 <context>
     <name>Nodes::FfmpegImageWriter</name>
     <message>
-        <location filename="../../src/Nodes/ToFiles/FfmpegWriters.cpp" line="95"/>
         <source>图像为空</source>
-        <translation>Image is empty</translation>
+        <translation type="vanished">Image is empty</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/ToFiles/FfmpegWriters.cpp" line="109"/>
@@ -3516,9 +3417,8 @@ Unchecked: stop the current hold immediately and handle new signals</translation
         <translation>Unsupported image channel count</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ToFiles/FfmpegWriters.cpp" line="118"/>
         <source>找不到图像编码器</source>
-        <translation>Image encoder not found</translation>
+        <translation type="vanished">Image encoder not found</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/ToFiles/FfmpegWriters.cpp" line="126"/>
@@ -3536,14 +3436,12 @@ Unchecked: stop the current hold immediately and handle new signals</translation
         <translation>Failed to allocate image frame: %1</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ToFiles/FfmpegWriters.cpp" line="165"/>
         <source>图像色彩转换失败</source>
-        <translation>Image color conversion failed</translation>
+        <translation type="vanished">Image color conversion failed</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ToFiles/FfmpegWriters.cpp" line="181"/>
         <source>编码图像失败: %1</source>
-        <translation>Failed to encode image: %1</translation>
+        <translation type="vanished">Failed to encode image: %1</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/ToFiles/FfmpegWriters.cpp" line="191"/>
@@ -3551,14 +3449,12 @@ Unchecked: stop the current hold immediately and handle new signals</translation
         <translation>Failed to receive image packet: %1</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ToFiles/FfmpegWriters.cpp" line="201"/>
         <source>无法写入文件: %1</source>
-        <translation>Unable to write file: %1</translation>
+        <translation type="vanished">Unable to write file: %1</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ToFiles/FfmpegWriters.cpp" line="215"/>
         <source>写入图像文件失败</source>
-        <translation>Failed to write image file</translation>
+        <translation type="vanished">Failed to write image file</translation>
     </message>
 </context>
 <context>
@@ -3637,33 +3533,24 @@ Unchecked: stop the current hold immediately and handle new signals</translation
 <context>
     <name>Nodes::FlowDisplayControllerDataModel</name>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="264"/>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="343"/>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="383"/>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="810"/>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="862"/>
         <source>无效的 URL</source>
-        <translation>Invalid URL</translation>
+        <translation type="vanished">Invalid URL</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="274"/>
         <source>查询失败</source>
-        <translation>Query failed</translation>
+        <translation type="vanished">Query failed</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="281"/>
         <source>正在连接...</source>
-        <translation>Connecting...</translation>
+        <translation type="vanished">Connecting...</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="317"/>
         <source>已排队...</source>
-        <translation>Queued...</translation>
+        <translation type="vanished">Queued...</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="323"/>
         <source>无效的时间轴序号</source>
-        <translation>Invalid timeline index</translation>
+        <translation type="vanished">Invalid timeline index</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="334"/>
@@ -3671,12 +3558,8 @@ Unchecked: stop the current hold immediately and handle new signals</translation
         <translation>Index %1 has no matching timeline</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="355"/>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="394"/>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="821"/>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="874"/>
         <source>请求失败</source>
-        <translation>Request failed</translation>
+        <translation type="vanished">Request failed</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="366"/>
@@ -3684,14 +3567,12 @@ Unchecked: stop the current hold immediately and handle new signals</translation
         <translation>Switching to [%1] &quot;%2&quot;...</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="376"/>
         <source>停止已排队...</source>
-        <translation>Stop queued...</translation>
+        <translation type="vanished">Stop queued...</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="401"/>
         <source>正在停止...</source>
-        <translation>Stopping...</translation>
+        <translation type="vanished">Stopping...</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="412"/>
@@ -3704,9 +3585,8 @@ Unchecked: stop the current hold immediately and handle new signals</translation
         <translation>Loop change queued...</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="538"/>
         <source>状态: %1</source>
-        <translation>Status: %1</translation>
+        <translation type="vanished">Status: %1</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="674"/>
@@ -3714,9 +3594,8 @@ Unchecked: stop the current hold immediately and handle new signals</translation
         <translation>Connection failed</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="675"/>
         <source>连接失败: %1</source>
-        <translation>Connection failed: %1</translation>
+        <translation type="vanished">Connection failed: %1</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="718"/>
@@ -3735,14 +3614,12 @@ loop=%4</translation>
         <translation>Loaded %1 timelines</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="760"/>
         <source>播放失败</source>
-        <translation>Play failed</translation>
+        <translation type="vanished">Play failed</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="761"/>
         <source>播放失败: %1</source>
-        <translation>Play failed: %1</translation>
+        <translation type="vanished">Play failed: %1</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="771"/>
@@ -3750,19 +3627,16 @@ loop=%4</translation>
         <translation>Playing &quot;%1&quot;</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="787"/>
         <source>停止失败</source>
-        <translation>Stop failed</translation>
+        <translation type="vanished">Stop failed</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="788"/>
         <source>停止失败: %1</source>
-        <translation>Stop failed: %1</translation>
+        <translation type="vanished">Stop failed: %1</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="794"/>
         <source>已停止</source>
-        <translation>Stopped</translation>
+        <translation type="vanished">Stopped</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="830"/>
@@ -3830,9 +3704,8 @@ loop=%4</translation>
         <translation>Timeline sort index (starting from 0)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerInterface.hpp" line="49"/>
         <source>播放</source>
-        <translation>Play</translation>
+        <translation type="vanished">Play</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerInterface.hpp" line="50"/>
@@ -3840,9 +3713,8 @@ loop=%4</translation>
         <translation>Play the timeline at the current Index</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerInterface.hpp" line="51"/>
         <source>停止</source>
-        <translation>Stop</translation>
+        <translation type="vanished">Stop</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerInterface.hpp" line="52"/>
@@ -3850,9 +3722,8 @@ loop=%4</translation>
         <translation>Stop playback and return to standby (playhead resets)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerInterface.hpp" line="54"/>
         <source>循环</source>
-        <translation>Loop</translation>
+        <translation type="vanished">Loop</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerInterface.hpp" line="56"/>
@@ -3860,35 +3731,28 @@ loop=%4</translation>
         <translation>Checked = loop the timeline at current Index; unchecked = play once (writes back the timeline document&apos;s loop field)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerInterface.hpp" line="61"/>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerInterface.hpp" line="95"/>
         <source>连接: 未连接</source>
-        <translation>Connection: disconnected</translation>
+        <translation type="vanished">Connection: disconnected</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerInterface.hpp" line="66"/>
         <source>状态: —</source>
-        <translation>Status: —</translation>
+        <translation type="vanished">Status: —</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerInterface.hpp" line="68"/>
         <source>基础 URL：</source>
-        <translation>Base URL:</translation>
+        <translation type="vanished">Base URL:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerInterface.hpp" line="69"/>
         <source>序号：</source>
-        <translation>Index:</translation>
+        <translation type="vanished">Index:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerInterface.hpp" line="83"/>
         <source>时间轴列表:</source>
-        <translation>Timeline list:</translation>
+        <translation type="vanished">Timeline list:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerInterface.hpp" line="94"/>
         <source>连接: 已连接</source>
-        <translation>Connection: connected</translation>
+        <translation type="vanished">Connection: connected</translation>
     </message>
 </context>
 <context>
@@ -3899,14 +3763,12 @@ loop=%4</translation>
         <translation>FMOD bank directory</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FmodNode/FmodDecoderInterface.hpp" line="50"/>
         <source>选择</source>
-        <translation>Select</translation>
+        <translation type="vanished">Select</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FmodNode/FmodDecoderInterface.hpp" line="83"/>
         <source>播放</source>
-        <translation>Play</translation>
+        <translation type="vanished">Play</translation>
     </message>
 </context>
 <context>
@@ -3922,37 +3784,31 @@ loop=%4</translation>
         <translation>DMX start address (1-512); subsequent breakpoints continue in footprint order</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/GDTFNode/GDTFInterface.hpp" line="55"/>
         <source>起始</source>
-        <translation>Start</translation>
+        <translation type="vanished">Start</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/GDTFNode/GDTFInterface.hpp" line="59"/>
         <source>模式</source>
-        <translation>Mode</translation>
+        <translation type="vanished">Mode</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/GDTFNode/GDTFInterface.hpp" line="66"/>
         <source>无缩略图</source>
-        <translation>No thumbnail</translation>
+        <translation type="vanished">No thumbnail</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/GDTFNode/GDTFInterface.hpp" line="70"/>
         <source>通道控制</source>
-        <translation>Channel controls</translation>
+        <translation type="vanished">Channel controls</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/GDTFNode/GDTFInterface.hpp" line="127"/>
         <source>DMX 地址 %1</source>
-        <translation>DMX address %1</translation>
+        <translation type="vanished">DMX address %1</translation>
     </message>
 </context>
 <context>
     <name>Nodes::GestureDataModel</name>
     <message>
-        <location filename="../../src/Nodes/MediaPipe/GestureNode/GestureDataModel.hpp" line="206"/>
         <source>未匹配</source>
-        <translation>No match</translation>
+        <translation type="vanished">No match</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/MediaPipe/GestureNode/GestureDataModel.hpp" line="568"/>
@@ -3993,29 +3849,24 @@ loop=%4</translation>
         <translation>Select .gesture from media library</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MediaPipe/GestureNode/GestureInterface.hpp" line="37"/>
         <source>动作库:</source>
-        <translation>Gesture library:</translation>
+        <translation type="vanished">Gesture library:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MediaPipe/GestureNode/GestureInterface.hpp" line="42"/>
         <source>重新加载</source>
-        <translation>Reload</translation>
+        <translation type="vanished">Reload</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MediaPipe/GestureNode/GestureInterface.hpp" line="46"/>
         <source>库内标签:</source>
-        <translation>Library labels:</translation>
+        <translation type="vanished">Library labels:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MediaPipe/GestureNode/GestureInterface.hpp" line="56"/>
         <source>相似度阈值:</source>
-        <translation>Similarity threshold:</translation>
+        <translation type="vanished">Similarity threshold:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MediaPipe/GestureNode/GestureInterface.hpp" line="64"/>
         <source>确认帧数:</source>
-        <translation>Confirm frames:</translation>
+        <translation type="vanished">Confirm frames:</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/MediaPipe/GestureNode/GestureInterface.hpp" line="72"/>
@@ -4023,9 +3874,8 @@ loop=%4</translation>
         <translation>Max FPS:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MediaPipe/GestureNode/GestureInterface.hpp" line="75"/>
         <source>绘制手势标签</source>
-        <translation>Draw gesture labels</translation>
+        <translation type="vanished">Draw gesture labels</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/MediaPipe/GestureNode/GestureInterface.hpp" line="79"/>
@@ -4046,19 +3896,16 @@ loop=%4</translation>
 <context>
     <name>Nodes::HandPoseEstimationMediaPipeInterface</name>
     <message>
-        <location filename="../../src/Nodes/MediaPipe/HandPoseEstimationMediaPipeNode/HandPoseEstimationMediaPipeInterface.hpp" line="29"/>
         <source>手掌检测阈值:</source>
-        <translation>Palm detection threshold:</translation>
+        <translation type="vanished">Palm detection threshold:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MediaPipe/HandPoseEstimationMediaPipeNode/HandPoseEstimationMediaPipeInterface.hpp" line="37"/>
         <source>NMS阈值:</source>
-        <translation>NMS threshold:</translation>
+        <translation type="vanished">NMS threshold:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MediaPipe/HandPoseEstimationMediaPipeNode/HandPoseEstimationMediaPipeInterface.hpp" line="45"/>
         <source>手部置信度:</source>
-        <translation>Hand confidence:</translation>
+        <translation type="vanished">Hand confidence:</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/MediaPipe/HandPoseEstimationMediaPipeNode/HandPoseEstimationMediaPipeInterface.hpp" line="53"/>
@@ -4081,22 +3928,19 @@ loop=%4</translation>
         <translation>Start/stop (ENABLE port):</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MediaPipe/HandPoseEstimationMediaPipeNode/HandPoseEstimationMediaPipeInterface.hpp" line="65"/>
         <source>启动检测</source>
-        <translation>Start detection</translation>
+        <translation type="vanished">Start detection</translation>
     </message>
 </context>
 <context>
     <name>Nodes::HoldInterface</name>
     <message>
-        <location filename="../../src/Nodes/HoldNode/HoldInterface.hpp" line="36"/>
         <source>保持时间：</source>
-        <translation>Hold time:</translation>
+        <translation type="vanished">Hold time:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/HoldNode/HoldInterface.hpp" line="38"/>
         <source>重复信号处理:</source>
-        <translation>Repeat handling:</translation>
+        <translation type="vanished">Repeat handling:</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/HoldNode/HoldInterface.hpp" line="42"/>
@@ -4104,9 +3948,8 @@ loop=%4</translation>
         <translation>Signal hold time (ms)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/HoldNode/HoldInterface.hpp" line="45"/>
         <source>忽略重复信号</source>
-        <translation>Ignore repeated signals</translation>
+        <translation type="vanished">Ignore repeated signals</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/HoldNode/HoldInterface.hpp" line="47"/>
@@ -4119,9 +3962,8 @@ Unchecked: stop current hold and process the new signal</translation>
 <context>
     <name>Nodes::HotKeyInterface</name>
     <message>
-        <location filename="../../src/Nodes/HotKeyNode/HotKeyInterface.hpp" line="62"/>
         <source>添加输出按键行</source>
-        <translation>Add output key row</translation>
+        <translation type="vanished">Add output key row</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/HotKeyNode/HotKeyInterface.hpp" line="65"/>
@@ -4134,90 +3976,74 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Enable keyboard monitoring (same state as ENABLE input)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/HotKeyNode/HotKeyInterface.hpp" line="70"/>
         <source>修饰键</source>
-        <translation>Modifier keys</translation>
+        <translation type="vanished">Modifier keys</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/HotKeyNode/HotKeyInterface.hpp" line="73"/>
         <source>忽略</source>
-        <translation>Ignore</translation>
+        <translation type="vanished">Ignore</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/HotKeyNode/HotKeyInterface.hpp" line="74"/>
         <source>无</source>
-        <translation>None</translation>
+        <translation type="vanished">None</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/HotKeyNode/HotKeyInterface.hpp" line="82"/>
         <source>修饰键过滤</source>
-        <translation>Modifier filter</translation>
+        <translation type="vanished">Modifier filter</translation>
     </message>
 </context>
 <context>
     <name>Nodes::HttpClientDataModel</name>
     <message>
-        <location filename="../../src/Nodes/HttpClientNode/HttpClientDataModel.hpp" line="428"/>
         <source>已排队...</source>
-        <translation>Queued...</translation>
+        <translation type="vanished">Queued...</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/HttpClientNode/HttpClientDataModel.hpp" line="436"/>
         <source>无效的 URL</source>
-        <translation>Invalid URL</translation>
+        <translation type="vanished">Invalid URL</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/HttpClientNode/HttpClientDataModel.hpp" line="469"/>
         <source>请求失败</source>
-        <translation>Request failed</translation>
+        <translation type="vanished">Request failed</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/HttpClientNode/HttpClientDataModel.hpp" line="475"/>
         <source>发送中 %1 %2</source>
-        <translation>Sending %1 %2</translation>
+        <translation type="vanished">Sending %1 %2</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/HttpClientNode/HttpClientDataModel.hpp" line="527"/>
         <source>错误 %1: %2</source>
-        <translation>Error %1: %2</translation>
+        <translation type="vanished">Error %1: %2</translation>
     </message>
 </context>
 <context>
     <name>Nodes::HttpClientInterface</name>
     <message>
-        <location filename="../../src/Nodes/HttpClientNode/HttpClientInterface.hpp" line="35"/>
         <source>基础 URL：</source>
-        <translation>Base URL:</translation>
+        <translation type="vanished">Base URL:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/HttpClientNode/HttpClientInterface.hpp" line="37"/>
         <source>方法：</source>
-        <translation>Method:</translation>
+        <translation type="vanished">Method:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/HttpClientNode/HttpClientInterface.hpp" line="39"/>
         <source>路径：</source>
-        <translation>Path:</translation>
+        <translation type="vanished">Path:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/HttpClientNode/HttpClientInterface.hpp" line="41"/>
         <source>请求头：</source>
-        <translation>Headers:</translation>
+        <translation type="vanished">Headers:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/HttpClientNode/HttpClientInterface.hpp" line="43"/>
         <source>请求体：</source>
-        <translation>Body:</translation>
+        <translation type="vanished">Body:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/HttpClientNode/HttpClientInterface.hpp" line="63"/>
         <source>就绪</source>
-        <translation>Ready</translation>
+        <translation type="vanished">Ready</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/HttpClientNode/HttpClientInterface.hpp" line="64"/>
         <source>发送</source>
-        <translation>Send</translation>
+        <translation type="vanished">Send</translation>
     </message>
 </context>
 <context>
@@ -4238,9 +4064,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Start/stop (ENABLE port):</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MediaPipe/HumanSegmentationPPHumanSegNode/HumanSegmentationPPHumanSegInterface.hpp" line="37"/>
         <source>启动分割</source>
-        <translation>Start segmentation</translation>
+        <translation type="vanished">Start segmentation</translation>
     </message>
 </context>
 <context>
@@ -4251,14 +4076,12 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Select .fs from media library</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ISFNode/ISFInterface.hpp" line="60"/>
         <source>重新加载</source>
-        <translation>Reload</translation>
+        <translation type="vanished">Reload</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ISFNode/ISFInterface.hpp" line="115"/>
         <source>（端口）</source>
-        <translation>(port)</translation>
+        <translation type="vanished">(port)</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/ISFNode/ISFInterface.hpp" line="119"/>
@@ -4302,24 +4125,20 @@ Unchecked: stop current hold and process the new signal</translation>
 <context>
     <name>Nodes::ImageConstInterface</name>
     <message>
-        <location filename="../../src/Nodes/ColorNode/ColorInterface.hpp" line="39"/>
         <source>编辑颜色</source>
-        <translation>Edit Color</translation>
+        <translation type="vanished">Edit Color</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ImageConstNode/ImageConstInterface.hpp" line="44"/>
         <source>颜色</source>
-        <translation>Color</translation>
+        <translation type="vanished">Color</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ImageConstNode/ImageConstInterface.hpp" line="46"/>
         <source>宽度：</source>
-        <translation>Width:</translation>
+        <translation type="vanished">Width:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ImageConstNode/ImageConstInterface.hpp" line="47"/>
         <source>高度</source>
-        <translation>Height</translation>
+        <translation type="vanished">Height</translation>
     </message>
 </context>
 <context>
@@ -4333,34 +4152,28 @@ Unchecked: stop current hold and process the new signal</translation>
 <context>
     <name>Nodes::ImageLayoutInterface</name>
     <message>
-        <location filename="../../src/Nodes/ImageConstNode/ImageLayoutInterface.hpp" line="52"/>
         <source>水平</source>
-        <translation>Horizontal</translation>
+        <translation type="vanished">Horizontal</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ImageConstNode/ImageLayoutInterface.hpp" line="53"/>
         <source>垂直</source>
-        <translation>Vertical</translation>
+        <translation type="vanished">Vertical</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ImageConstNode/ImageLayoutInterface.hpp" line="54"/>
         <source>网格</source>
-        <translation>Grid</translation>
+        <translation type="vanished">Grid</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ImageConstNode/ImageLayoutInterface.hpp" line="71"/>
         <source>颜色</source>
-        <translation>Color</translation>
+        <translation type="vanished">Color</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ImageConstNode/ImageLayoutInterface.hpp" line="77"/>
         <source>宽度：</source>
-        <translation>Width:</translation>
+        <translation type="vanished">Width:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ImageConstNode/ImageLayoutInterface.hpp" line="78"/>
         <source>高度：</source>
-        <translation>Height:</translation>
+        <translation type="vanished">Height:</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/ImageConstNode/ImageLayoutInterface.hpp" line="79"/>
@@ -4399,48 +4212,41 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Value output after trigger</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/InjectNode/InjectInterface.hpp" line="109"/>
         <source>添加</source>
-        <translation>Add</translation>
+        <translation type="vanished">Add</translation>
     </message>
 </context>
 <context>
     <name>Nodes::InjectPresetRow</name>
     <message>
-        <location filename="../../src/Nodes/InjectNode/InjectInterface.hpp" line="57"/>
         <source>删除</source>
-        <translation>Delete</translation>
+        <translation type="vanished">Delete</translation>
     </message>
 </context>
 <context>
     <name>Nodes::JavaScriptInterface</name>
     <message>
-        <location filename="../../src/Nodes/JavaScriptNode/JavaScriptInterface.hpp" line="37"/>
         <source>编辑脚本</source>
-        <translation>Edit script</translation>
+        <translation type="vanished">Edit script</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/JavaScriptNode/JavaScriptInterface.hpp" line="64"/>
         <source>JS脚本编辑器</source>
-        <translation>JS Script Editor</translation>
+        <translation type="vanished">JS Script Editor</translation>
     </message>
 </context>
 <context>
     <name>Nodes::JsCodeEditor</name>
     <message>
-        <location filename="../../src/Nodes/JavaScriptNode/JsCodeEditor.cpp" line="302"/>
         <source>只读</source>
-        <translation>Read-only</translation>
+        <translation type="vanished">Read-only</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/JavaScriptNode/JsCodeEditor.cpp" line="314"/>
         <source>代码编辑器</source>
-        <translation>Code Editor</translation>
+        <translation type="vanished">Code Editor</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/JavaScriptNode/JsCodeEditor.cpp" line="369"/>
         <source>导出JS插件</source>
-        <translation>Export JS Plugin</translation>
+        <translation type="vanished">Export JS Plugin</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/JavaScriptNode/JsCodeEditor.cpp" line="381"/>
@@ -4448,14 +4254,12 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Plugin display name</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/JavaScriptNode/JsCodeEditor.cpp" line="382"/>
         <source>插件名称:</source>
-        <translation>Plugin name:</translation>
+        <translation type="vanished">Plugin name:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/JavaScriptNode/JsCodeEditor.cpp" line="385"/>
         <source>插件描述</source>
-        <translation>Plugin description</translation>
+        <translation type="vanished">Plugin description</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/JavaScriptNode/JsCodeEditor.cpp" line="387"/>
@@ -4615,14 +4419,12 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Cannot write file:/n%1/n/nError: %2</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/JavaScriptNode/JsCodeEditor.h" line="45"/>
         <source>保存</source>
-        <translation>Save</translation>
+        <translation type="vanished">Save</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/JavaScriptNode/JsCodeEditor.h" line="46"/>
         <source>导出为节点</source>
-        <translation>Export as Node</translation>
+        <translation type="vanished">Export as Node</translation>
     </message>
 </context>
 <context>
@@ -4633,14 +4435,12 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Limit cycles</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/LFONode/LFOInterface.hpp" line="237"/>
         <source>播放</source>
-        <translation>Play</translation>
+        <translation type="vanished">Play</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/LFONode/LFOInterface.hpp" line="240"/>
         <source>重置</source>
-        <translation>Reset</translation>
+        <translation type="vanished">Reset</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/LFONode/LFOInterface.hpp" line="243"/>
@@ -4724,52 +4524,43 @@ Unchecked: stop current hold and process the new signal</translation>
 <context>
     <name>Nodes::LTCDecoderInterface</name>
     <message>
-        <location filename="../../src/Nodes/LTCDecoderNode/LTCDecoderInterface.cpp" line="38"/>
         <source>类型：</source>
-        <translation>Type:</translation>
+        <translation type="vanished">Type:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/LTCDecoderNode/LTCDecoderInterface.cpp" line="40"/>
         <source>状态：</source>
-        <translation>Status:</translation>
+        <translation type="vanished">Status:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/LTCDecoderNode/LTCDecoderInterface.cpp" line="41"/>
         <source>偏移：</source>
-        <translation>Offset:</translation>
+        <translation type="vanished">Offset:</translation>
     </message>
 </context>
 <context>
     <name>Nodes::LTCGeneratorInterface</name>
     <message>
-        <location filename="../../src/Nodes/LTCGeneratorNode/LTCGeneratorInterface.cpp" line="16"/>
         <source>启动</source>
-        <translation>Start</translation>
+        <translation type="vanished">Start</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/LTCGeneratorNode/LTCGeneratorInterface.cpp" line="17"/>
         <source>重置</source>
-        <translation>Reset</translation>
+        <translation type="vanished">Reset</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/LTCGeneratorNode/LTCGeneratorInterface.cpp" line="43"/>
         <source>状态: 空闲</source>
-        <translation>Status: idle</translation>
+        <translation type="vanished">Status: idle</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/LTCGeneratorNode/LTCGeneratorInterface.cpp" line="46"/>
         <source>偏移：</source>
-        <translation>Offset:</translation>
+        <translation type="vanished">Offset:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/LTCGeneratorNode/LTCGeneratorInterface.cpp" line="47"/>
         <source>类型：</source>
-        <translation>Type:</translation>
+        <translation type="vanished">Type:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/LTCGeneratorNode/LTCGeneratorInterface.cpp" line="48"/>
         <source>音量：</source>
-        <translation>Volume:</translation>
+        <translation type="vanished">Volume:</translation>
     </message>
 </context>
 <context>
@@ -4825,17 +4616,15 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Status: emulating (%1)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/LibretroNode/LibretroDataModel.hpp" line="717"/>
         <source>状态: 未启动</source>
-        <translation>Status: not started</translation>
+        <translation type="vanished">Status: not started</translation>
     </message>
 </context>
 <context>
     <name>Nodes::LibretroInterface</name>
     <message>
-        <location filename="../../src/Nodes/LibretroNode/LibretroInterface.hpp" line="36"/>
         <source>激活</source>
-        <translation>Activate</translation>
+        <translation type="vanished">Activate</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/LibretroNode/LibretroInterface.hpp" line="39"/>
@@ -4843,29 +4632,24 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Select .gba from media library</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/LibretroNode/LibretroInterface.hpp" line="95"/>
         <source>重置</source>
-        <translation>Reset</translation>
+        <translation type="vanished">Reset</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/LibretroNode/LibretroInterface.hpp" line="96"/>
         <source>保存状态</source>
-        <translation>Save State</translation>
+        <translation type="vanished">Save State</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/LibretroNode/LibretroInterface.hpp" line="97"/>
         <source>加载状态</source>
-        <translation>Load State</translation>
+        <translation type="vanished">Load State</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/LibretroNode/LibretroInterface.hpp" line="104"/>
         <source>状态: 未启动</source>
-        <translation>Status: not started</translation>
+        <translation type="vanished">Status: not started</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/LibretroNode/LibretroInterface.hpp" line="112"/>
         <source>音量</source>
-        <translation>Volume</translation>
+        <translation type="vanished">Volume</translation>
     </message>
 </context>
 <context>
@@ -4879,88 +4663,73 @@ Unchecked: stop current hold and process the new signal</translation>
 <context>
     <name>Nodes::MTCDecoderInterface</name>
     <message>
-        <location filename="../../src/Nodes/MTCDecoderNode/MTCDecoderInterface.cpp" line="42"/>
         <source>状态: 空闲</source>
-        <translation>Status: Idle</translation>
+        <translation type="vanished">Status: Idle</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MTCDecoderNode/MTCDecoderInterface.cpp" line="45"/>
         <source>MIDI输入:</source>
-        <translation>MIDI input:</translation>
+        <translation type="vanished">MIDI input:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MTCDecoderNode/MTCDecoderInterface.cpp" line="46"/>
         <source>偏移:</source>
-        <translation>Offset:</translation>
+        <translation type="vanished">Offset:</translation>
     </message>
 </context>
 <context>
     <name>Nodes::MTCGeneratorInterface</name>
     <message>
-        <location filename="../../src/Nodes/MTCGeneratorNode/MTCGeneratorInterface.cpp" line="19"/>
         <source>启动</source>
-        <translation>Start</translation>
+        <translation type="vanished">Start</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MTCGeneratorNode/MTCGeneratorInterface.cpp" line="20"/>
         <source>重置</source>
-        <translation>Reset</translation>
+        <translation type="vanished">Reset</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MTCGeneratorNode/MTCGeneratorInterface.cpp" line="45"/>
         <source>状态: 空闲</source>
-        <translation>Status: Idle</translation>
+        <translation type="vanished">Status: Idle</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MTCGeneratorNode/MTCGeneratorInterface.cpp" line="48"/>
         <source>MIDI输出:</source>
-        <translation>MIDI Output:</translation>
+        <translation type="vanished">MIDI Output:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MTCGeneratorNode/MTCGeneratorInterface.cpp" line="49"/>
         <source>偏移:</source>
-        <translation>Offset:</translation>
+        <translation type="vanished">Offset:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MTCGeneratorNode/MTCGeneratorInterface.cpp" line="50"/>
         <source>类型:</source>
-        <translation>Type:</translation>
+        <translation type="vanished">Type:</translation>
     </message>
 </context>
 <context>
     <name>Nodes::MergeInterface</name>
     <message>
-        <location filename="../../src/Nodes/MergeNode/MergeInterface.hpp" line="44"/>
         <source>名称</source>
-        <translation>Name</translation>
+        <translation type="vanished">Name</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MergeNode/MergeInterface.hpp" line="52"/>
         <source>重命名</source>
-        <translation>Rename</translation>
+        <translation type="vanished">Rename</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MergeNode/MergeInterface.hpp" line="65"/>
         <source>删除</source>
-        <translation>Delete</translation>
+        <translation type="vanished">Delete</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MergeNode/MergeInterface.hpp" line="126"/>
         <source>添加</source>
-        <translation>Add</translation>
+        <translation type="vanished">Add</translation>
     </message>
 </context>
 <context>
     <name>Nodes::MetronomeInterface</name>
     <message>
-        <location filename="../../src/Nodes/LFONode/MetronomeInterface.hpp" line="28"/>
         <source>嗒</source>
-        <translation>Tick</translation>
+        <translation type="vanished">Tick</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/LFONode/MetronomeInterface.hpp" line="31"/>
         <source>启动</source>
-        <translation>Start</translation>
+        <translation type="vanished">Start</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/LFONode/MetronomeInterface.hpp" line="33"/>
@@ -4968,17 +4737,15 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Interval (ms)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/LFONode/MetronomeInterface.hpp" line="37"/>
         <source>信号值</source>
-        <translation>Signal value</translation>
+        <translation type="vanished">Signal value</translation>
     </message>
 </context>
 <context>
     <name>Nodes::MissionSequencerDataModel</name>
     <message>
-        <location filename="../../src/Nodes/MissionNode/MissionSequencerDataModel.hpp" line="397"/>
         <source>空闲</source>
-        <translation>Idle</translation>
+        <translation type="vanished">Idle</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/MissionNode/MissionSequencerDataModel.hpp" line="399"/>
@@ -4996,9 +4763,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Executing step %1/%2 (%3)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MissionNode/MissionSequencerDataModel.hpp" line="408"/>
         <source>状态：%1</source>
-        <translation>Status: %1</translation>
+        <translation type="vanished">Status: %1</translation>
     </message>
 </context>
 <context>
@@ -5059,10 +4825,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Wait</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MissionNode/MissionSequencerInterface.hpp" line="87"/>
-        <location filename="../../src/Nodes/MissionNode/MissionSequencerInterface.hpp" line="181"/>
         <source>动作</source>
-        <translation>Action</translation>
+        <translation type="vanished">Action</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/MissionNode/MissionSequencerInterface.hpp" line="89"/>
@@ -5090,9 +4854,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Action %1</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MissionNode/MissionSequencerInterface.hpp" line="323"/>
         <source>添加</source>
-        <translation>Add</translation>
+        <translation type="vanished">Add</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/MissionNode/MissionSequencerInterface.hpp" line="324"/>
@@ -5100,53 +4863,43 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Apply</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MissionNode/MissionSequencerInterface.hpp" line="325"/>
         <source>删除</source>
-        <translation>Delete</translation>
+        <translation type="vanished">Delete</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MissionNode/MissionSequencerInterface.hpp" line="326"/>
         <source>上移</source>
-        <translation>Move up</translation>
+        <translation type="vanished">Move up</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MissionNode/MissionSequencerInterface.hpp" line="327"/>
         <source>下移</source>
-        <translation>Move down</translation>
+        <translation type="vanished">Move down</translation>
     </message>
 </context>
 <context>
     <name>Nodes::ModBusMasterCoilControllerInterface</name>
     <message>
-        <location filename="../../src/Nodes/ModBusMaster/ModBusMasterCoilControllerInterface.hpp" line="43"/>
         <source>连接设置</source>
-        <translation>Connection settings</translation>
+        <translation type="vanished">Connection settings</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ModBusMaster/ModBusMasterCoilControllerInterface.hpp" line="48"/>
         <source>IP地址:</source>
-        <translation>IP address:</translation>
+        <translation type="vanished">IP address:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ModBusMaster/ModBusMasterCoilControllerInterface.hpp" line="52"/>
         <source>端口:</source>
-        <translation>Port:</translation>
+        <translation type="vanished">Port:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ModBusMaster/ModBusMasterCoilControllerInterface.hpp" line="58"/>
         <source>服务器 ID：</source>
-        <translation>Server ID:</translation>
+        <translation type="vanished">Server ID:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ModBusMaster/ModBusMasterCoilControllerInterface.hpp" line="64"/>
-        <location filename="../../src/Nodes/ModBusMaster/ModBusMasterCoilControllerInterface.hpp" line="219"/>
         <source>状态: 未连接</source>
-        <translation>Status: disconnected</translation>
+        <translation type="vanished">Status: disconnected</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ModBusMaster/ModBusMasterCoilControllerInterface.hpp" line="73"/>
         <source>线圈配置</source>
-        <translation>Coil configuration</translation>
+        <translation type="vanished">Coil configuration</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/ModBusMaster/ModBusMasterCoilControllerInterface.hpp" line="78"/>
@@ -5190,43 +4943,35 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Coils (C0~C%1, addresses %2~%3)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ModBusMaster/ModBusMasterCoilControllerInterface.hpp" line="215"/>
         <source>状态: 已连接</source>
-        <translation>Status: connected</translation>
+        <translation type="vanished">Status: connected</translation>
     </message>
 </context>
 <context>
     <name>Nodes::ModBusMasterDiscreteInputInterface</name>
     <message>
-        <location filename="../../src/Nodes/ModBusMaster/ModBusMasterDiscreteInputInterface.hpp" line="43"/>
         <source>连接设置</source>
-        <translation>Connection settings</translation>
+        <translation type="vanished">Connection settings</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ModBusMaster/ModBusMasterDiscreteInputInterface.hpp" line="48"/>
         <source>IP地址:</source>
-        <translation>IP address:</translation>
+        <translation type="vanished">IP address:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ModBusMaster/ModBusMasterDiscreteInputInterface.hpp" line="52"/>
         <source>端口:</source>
-        <translation>Port:</translation>
+        <translation type="vanished">Port:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ModBusMaster/ModBusMasterDiscreteInputInterface.hpp" line="58"/>
         <source>服务器 ID：</source>
-        <translation>Server ID:</translation>
+        <translation type="vanished">Server ID:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ModBusMaster/ModBusMasterDiscreteInputInterface.hpp" line="64"/>
-        <location filename="../../src/Nodes/ModBusMaster/ModBusMasterDiscreteInputInterface.hpp" line="220"/>
         <source>状态: 未连接</source>
-        <translation>Status: disconnected</translation>
+        <translation type="vanished">Status: disconnected</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ModBusMaster/ModBusMasterDiscreteInputInterface.hpp" line="73"/>
         <source>离散输入配置</source>
-        <translation>Discrete input configuration</translation>
+        <translation type="vanished">Discrete input configuration</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/ModBusMaster/ModBusMasterDiscreteInputInterface.hpp" line="78"/>
@@ -5270,43 +5015,35 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Discrete inputs (DI0~DI%1, addresses %2~%3)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ModBusMaster/ModBusMasterDiscreteInputInterface.hpp" line="216"/>
         <source>状态: 已连接</source>
-        <translation>Status: connected</translation>
+        <translation type="vanished">Status: connected</translation>
     </message>
 </context>
 <context>
     <name>Nodes::ModBusSlaveCoilInterface</name>
     <message>
-        <location filename="../../src/Nodes/ModBusSlave/ModBusSlaveCoilInterface.hpp" line="42"/>
         <source>从机监听</source>
-        <translation>Slave listening</translation>
+        <translation type="vanished">Slave listening</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ModBusSlave/ModBusSlaveCoilInterface.hpp" line="47"/>
         <source>监听地址:</source>
-        <translation>Listen address:</translation>
+        <translation type="vanished">Listen address:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ModBusSlave/ModBusSlaveCoilInterface.hpp" line="51"/>
         <source>端口:</source>
-        <translation>Port:</translation>
+        <translation type="vanished">Port:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ModBusSlave/ModBusSlaveCoilInterface.hpp" line="57"/>
         <source>从站ID:</source>
-        <translation>Slave ID:</translation>
+        <translation type="vanished">Slave ID:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ModBusSlave/ModBusSlaveCoilInterface.hpp" line="63"/>
-        <location filename="../../src/Nodes/ModBusSlave/ModBusSlaveCoilInterface.hpp" line="219"/>
         <source>状态: 未监听</source>
-        <translation>Status: not listening</translation>
+        <translation type="vanished">Status: not listening</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ModBusSlave/ModBusSlaveCoilInterface.hpp" line="72"/>
         <source>线圈配置</source>
-        <translation>Coil configuration</translation>
+        <translation type="vanished">Coil configuration</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/ModBusSlave/ModBusSlaveCoilInterface.hpp" line="77"/>
@@ -5358,24 +5095,20 @@ Unchecked: stop current hold and process the new signal</translation>
 <context>
     <name>Nodes::MouseInInterface</name>
     <message>
-        <location filename="../../src/Nodes/HotKeyNode/MouseInInterface.hpp" line="50"/>
         <source>激活</source>
-        <translation>Activate</translation>
+        <translation type="vanished">Activate</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/HotKeyNode/MouseInInterface.hpp" line="51"/>
         <source>开启后监视鼠标</source>
-        <translation>When on, monitor the mouse</translation>
+        <translation type="vanished">When on, monitor the mouse</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/HotKeyNode/MouseInInterface.hpp" line="53"/>
         <source>绝对</source>
-        <translation>Absolute</translation>
+        <translation type="vanished">Absolute</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/HotKeyNode/MouseInInterface.hpp" line="54"/>
         <source>归一化</source>
-        <translation>Normalized</translation>
+        <translation type="vanished">Normalized</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/HotKeyNode/MouseInInterface.hpp" line="55"/>
@@ -5383,9 +5116,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Coordinates: pixels / primary-screen normalized 0–1</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/HotKeyNode/MouseInInterface.hpp" line="71"/>
         <source>坐标</source>
-        <translation>Coordinates</translation>
+        <translation type="vanished">Coordinates</translation>
     </message>
 </context>
 <context>
@@ -5396,9 +5128,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Select .mpcdi from media library</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MpcdiNode/MpcdiInterface.hpp" line="40"/>
         <source>坐标</source>
-        <translation>Coordinates</translation>
+        <translation type="vanished">Coordinates</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/MpcdiNode/MpcdiInterface.hpp" line="41"/>
@@ -5494,19 +5225,16 @@ Unchecked: stop current hold and process the new signal</translation>
 <context>
     <name>Nodes::MpvControllerDataModel</name>
     <message>
-        <location filename="../../src/Nodes/MpvControllerNode/MpvControllerDataModel.hpp" line="265"/>
         <source>查询失败</source>
-        <translation>Query failed</translation>
+        <translation type="vanished">Query failed</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MpvControllerNode/MpvControllerDataModel.hpp" line="272"/>
         <source>正在连接...</source>
-        <translation>Connecting...</translation>
+        <translation type="vanished">Connecting...</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MpvControllerNode/MpvControllerDataModel.hpp" line="307"/>
         <source>无效的媒体序号</source>
-        <translation>Invalid media index</translation>
+        <translation type="vanished">Invalid media index</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/MpvControllerNode/MpvControllerDataModel.hpp" line="318"/>
@@ -5514,11 +5242,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>No media for index %1</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MpvControllerNode/MpvControllerDataModel.hpp" line="340"/>
-        <location filename="../../src/Nodes/MpvControllerNode/MpvControllerDataModel.hpp" line="379"/>
-        <location filename="../../src/Nodes/MpvControllerNode/MpvControllerDataModel.hpp" line="418"/>
         <source>请求失败</source>
-        <translation>Request failed</translation>
+        <translation type="vanished">Request failed</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/MpvControllerNode/MpvControllerDataModel.hpp" line="351"/>
@@ -5526,9 +5251,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Switching to [%1] &quot;%2&quot;...</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MpvControllerNode/MpvControllerDataModel.hpp" line="386"/>
         <source>正在停止...</source>
-        <translation>Stopping...</translation>
+        <translation type="vanished">Stopping...</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/MpvControllerNode/MpvControllerDataModel.hpp" line="426"/>
@@ -5536,9 +5260,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Setting loop: %1...</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MpvControllerNode/MpvControllerDataModel.hpp" line="539"/>
         <source>状态: %1</source>
-        <translation>Status: %1</translation>
+        <translation type="vanished">Status: %1</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/MpvControllerNode/MpvControllerDataModel.hpp" line="653"/>
@@ -5546,9 +5269,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Connection failed</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MpvControllerNode/MpvControllerDataModel.hpp" line="654"/>
         <source>连接失败: %1</source>
-        <translation>Connection failed: %1</translation>
+        <translation type="vanished">Connection failed: %1</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/MpvControllerNode/MpvControllerDataModel.hpp" line="700"/>
@@ -5556,14 +5278,12 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Loaded %1 media items</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MpvControllerNode/MpvControllerDataModel.hpp" line="713"/>
         <source>播放失败</source>
-        <translation>Play failed</translation>
+        <translation type="vanished">Play failed</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MpvControllerNode/MpvControllerDataModel.hpp" line="714"/>
         <source>播放失败: %1</source>
-        <translation>Play failed: %1</translation>
+        <translation type="vanished">Play failed: %1</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/MpvControllerNode/MpvControllerDataModel.hpp" line="726"/>
@@ -5571,19 +5291,16 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Playing &quot;%1&quot;</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MpvControllerNode/MpvControllerDataModel.hpp" line="742"/>
         <source>停止失败</source>
-        <translation>Stop failed</translation>
+        <translation type="vanished">Stop failed</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MpvControllerNode/MpvControllerDataModel.hpp" line="743"/>
         <source>停止失败: %1</source>
-        <translation>Stop failed: %1</translation>
+        <translation type="vanished">Stop failed: %1</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MpvControllerNode/MpvControllerDataModel.hpp" line="749"/>
         <source>已停止</source>
-        <translation>Stopped</translation>
+        <translation type="vanished">Stopped</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/MpvControllerNode/MpvControllerDataModel.hpp" line="764"/>
@@ -5609,9 +5326,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Media library order number (starting from 0)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MpvControllerNode/MpvControllerInterface.hpp" line="49"/>
         <source>播放</source>
-        <translation>Play</translation>
+        <translation type="vanished">Play</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/MpvControllerNode/MpvControllerInterface.hpp" line="50"/>
@@ -5619,9 +5335,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Play media by current Index</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MpvControllerNode/MpvControllerInterface.hpp" line="51"/>
         <source>停止</source>
-        <translation>Stop</translation>
+        <translation type="vanished">Stop</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/MpvControllerNode/MpvControllerInterface.hpp" line="52"/>
@@ -5629,9 +5344,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Stop current playback (does not affect Index)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MpvControllerNode/MpvControllerInterface.hpp" line="54"/>
         <source>循环</source>
-        <translation>Loop</translation>
+        <translation type="vanished">Loop</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/MpvControllerNode/MpvControllerInterface.hpp" line="56"/>
@@ -5639,25 +5353,20 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Single-file loop (file); off when disabled</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MpvControllerNode/MpvControllerInterface.hpp" line="61"/>
-        <location filename="../../src/Nodes/MpvControllerNode/MpvControllerInterface.hpp" line="95"/>
         <source>连接: 未连接</source>
-        <translation>Connection: disconnected</translation>
+        <translation type="vanished">Connection: disconnected</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MpvControllerNode/MpvControllerInterface.hpp" line="66"/>
         <source>状态: —</source>
-        <translation>Status: —</translation>
+        <translation type="vanished">Status: —</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MpvControllerNode/MpvControllerInterface.hpp" line="68"/>
         <source>基础 URL：</source>
-        <translation>Base URL:</translation>
+        <translation type="vanished">Base URL:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MpvControllerNode/MpvControllerInterface.hpp" line="69"/>
         <source>序号：</source>
-        <translation>Index:</translation>
+        <translation type="vanished">Index:</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/MpvControllerNode/MpvControllerInterface.hpp" line="83"/>
@@ -5665,18 +5374,15 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Media list:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MpvControllerNode/MpvControllerInterface.hpp" line="94"/>
         <source>连接: 已连接</source>
-        <translation>Connection: connected</translation>
+        <translation type="vanished">Connection: connected</translation>
     </message>
 </context>
 <context>
     <name>Nodes::MqttInterface</name>
     <message>
-        <location filename="../../src/Nodes/MqttClientNode/MqttInterface.hpp" line="36"/>
-        <location filename="../../src/Nodes/MqttClientNode/MqttInterface.hpp" line="70"/>
         <source>断开</source>
-        <translation>Disconnect</translation>
+        <translation type="vanished">Disconnect</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/MqttClientNode/MqttInterface.hpp" line="69"/>
@@ -5684,19 +5390,16 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Publish</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MqttClientNode/MqttInterface.hpp" line="72"/>
         <source>主机</source>
-        <translation>Host</translation>
+        <translation type="vanished">Host</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MqttClientNode/MqttInterface.hpp" line="73"/>
         <source>端口</source>
-        <translation>Port</translation>
+        <translation type="vanished">Port</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MqttClientNode/MqttInterface.hpp" line="74"/>
         <source>用户名</source>
-        <translation>Username</translation>
+        <translation type="vanished">Username</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/MqttClientNode/MqttInterface.hpp" line="75"/>
@@ -5717,26 +5420,20 @@ Unchecked: stop current hold and process the new signal</translation>
 <context>
     <name>Nodes::NDIInInterface</name>
     <message>
-        <location filename="../../src/Nodes/NDIInNode/NDIInInterface.hpp" line="79"/>
         <source>状态: 已连接</source>
-        <translation>Status: connected</translation>
+        <translation type="vanished">Status: connected</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/NDIInNode/NDIInInterface.hpp" line="81"/>
         <source>停止</source>
-        <translation>Stop</translation>
+        <translation type="vanished">Stop</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/NDIInNode/NDIInInterface.hpp" line="84"/>
-        <location filename="../../src/Nodes/NDIInNode/NDIInInterface.hpp" line="190"/>
         <source>状态: 未连接</source>
-        <translation>Status: disconnected</translation>
+        <translation type="vanished">Status: disconnected</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/NDIInNode/NDIInInterface.hpp" line="86"/>
-        <location filename="../../src/Nodes/NDIInNode/NDIInInterface.hpp" line="188"/>
         <source>开始</source>
-        <translation>Start</translation>
+        <translation type="vanished">Start</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/NDIInNode/NDIInInterface.hpp" line="140"/>
@@ -5745,9 +5442,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Enter or select a sender name</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/NDIInNode/NDIInInterface.hpp" line="165"/>
         <source>NDI发送器</source>
-        <translation>NDI sender</translation>
+        <translation type="vanished">NDI sender</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/NDIInNode/NDIInInterface.hpp" line="178"/>
@@ -5755,9 +5451,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Enter NDI sender name</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/NDIInNode/NDIInInterface.hpp" line="180"/>
         <source>刷新</source>
-        <translation>Refresh</translation>
+        <translation type="vanished">Refresh</translation>
     </message>
 </context>
 <context>
@@ -5776,26 +5471,20 @@ Unchecked: stop current hold and process the new signal</translation>
 <context>
     <name>Nodes::NDIOutInterface</name>
     <message>
-        <location filename="../../src/Nodes/NDIOutNode/NDIOutInterface.hpp" line="76"/>
         <source>状态: 正在发送</source>
-        <translation>Status: sending</translation>
+        <translation type="vanished">Status: sending</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/NDIOutNode/NDIOutInterface.hpp" line="78"/>
         <source>停止</source>
-        <translation>Stop</translation>
+        <translation type="vanished">Stop</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/NDIOutNode/NDIOutInterface.hpp" line="81"/>
-        <location filename="../../src/Nodes/NDIOutNode/NDIOutInterface.hpp" line="135"/>
         <source>状态: 已停止</source>
-        <translation>Status: stopped</translation>
+        <translation type="vanished">Status: stopped</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/NDIOutNode/NDIOutInterface.hpp" line="83"/>
-        <location filename="../../src/Nodes/NDIOutNode/NDIOutInterface.hpp" line="133"/>
         <source>开始</source>
-        <translation>Start</translation>
+        <translation type="vanished">Start</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/NDIOutNode/NDIOutInterface.hpp" line="93"/>
@@ -5803,9 +5492,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Error: </translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/NDIOutNode/NDIOutInterface.hpp" line="123"/>
         <source>发送器设置</source>
-        <translation>Sender settings</translation>
+        <translation type="vanished">Sender settings</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/NDIOutNode/NDIOutInterface.hpp" line="129"/>
@@ -5816,30 +5504,24 @@ Unchecked: stop current hold and process the new signal</translation>
 <context>
     <name>Nodes::NDVPlayerInterface</name>
     <message>
-        <location filename="../../src/Nodes/NDVPlayerNode/NDVPlayerInterface.hpp" line="39"/>
         <source>播放器 ID：</source>
-        <translation>Player ID:</translation>
+        <translation type="vanished">Player ID:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/NDVPlayerNode/NDVPlayerInterface.hpp" line="43"/>
         <source>文件序号：</source>
-        <translation>File index:</translation>
+        <translation type="vanished">File index:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/NDVPlayerNode/NDVPlayerInterface.hpp" line="50"/>
-        <location filename="../../src/Nodes/NDVPlayerNode/NDVPlayerInterface.hpp" line="74"/>
         <source>连接: 离线</source>
-        <translation>Connection: offline</translation>
+        <translation type="vanished">Connection: offline</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/NDVPlayerNode/NDVPlayerInterface.hpp" line="56"/>
         <source>主机: —</source>
-        <translation>Host: —</translation>
+        <translation type="vanished">Host: —</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/NDVPlayerNode/NDVPlayerInterface.hpp" line="73"/>
         <source>连接: 在线</source>
-        <translation>Connection: online</translation>
+        <translation type="vanished">Connection: online</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/NDVPlayerNode/NDVPlayerInterface.hpp" line="80"/>
@@ -5847,27 +5529,23 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Host: %1</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/NDVPlayerNode/NDVPlayerInterface.hpp" line="90"/>
         <source>播放</source>
-        <translation>Play</translation>
+        <translation type="vanished">Play</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/NDVPlayerNode/NDVPlayerInterface.hpp" line="91"/>
         <source>循环播放</source>
-        <translation>Loop playback</translation>
+        <translation type="vanished">Loop playback</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/NDVPlayerNode/NDVPlayerInterface.hpp" line="92"/>
         <source>停止</source>
-        <translation>Stop</translation>
+        <translation type="vanished">Stop</translation>
     </message>
 </context>
 <context>
     <name>Nodes::NavControllerDataModel</name>
     <message>
-        <location filename="../../src/Nodes/RangerMiniNode/NavControllerNode/NavControllerDataModel.hpp" line="572"/>
         <source>空闲</source>
-        <translation>Idle</translation>
+        <translation type="vanished">Idle</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/RangerMiniNode/NavControllerNode/NavControllerDataModel.hpp" line="608"/>
@@ -5875,9 +5553,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Arrived</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/RangerMiniNode/NavControllerNode/NavControllerDataModel.hpp" line="628"/>
         <source>规划失败</source>
-        <translation>Planning failed</translation>
+        <translation type="vanished">Planning failed</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/RangerMiniNode/NavControllerNode/NavControllerDataModel.hpp" line="635"/>
@@ -5913,9 +5590,8 @@ Unchecked: stop current hold and process the new signal</translation>
 <context>
     <name>Nodes::NavControllerInterface</name>
     <message>
-        <location filename="../../src/Nodes/RangerMiniNode/NavControllerNode/NavControllerInterface.hpp" line="114"/>
         <source>路径预览…</source>
-        <translation>Path preview…</translation>
+        <translation type="vanished">Path preview…</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/RangerMiniNode/NavControllerNode/NavControllerInterface.hpp" line="147"/>
@@ -5928,9 +5604,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Mirror coordinates (negate Y and heading together)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/RangerMiniNode/NavControllerNode/NavControllerInterface.hpp" line="252"/>
         <source>Nav 路径预览</source>
-        <translation>Nav path preview</translation>
+        <translation type="vanished">Nav path preview</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/RangerMiniNode/NavControllerNode/NavControllerInterface.hpp" line="269"/>
@@ -5938,19 +5613,16 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Blue=forward&#x3000;orange=reverse&#x3000;red=current&#x3000;green=target&#x3000;drag / scroll to zoom</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/RangerMiniNode/NavControllerNode/NavControllerInterface.hpp" line="289"/>
         <source>前进</source>
-        <translation>Forward</translation>
+        <translation type="vanished">Forward</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/RangerMiniNode/NavControllerNode/NavControllerInterface.hpp" line="293"/>
         <source>倒车</source>
-        <translation>Reverse</translation>
+        <translation type="vanished">Reverse</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/RangerMiniNode/NavControllerNode/NavControllerInterface.hpp" line="297"/>
         <source>当前</source>
-        <translation>Current</translation>
+        <translation type="vanished">Current</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/RangerMiniNode/NavControllerNode/NavControllerInterface.hpp" line="309"/>
@@ -6021,51 +5693,42 @@ Unchecked: stop current hold and process the new signal</translation>
 <context>
     <name>Nodes::NoiseGeneratorDataModel</name>
     <message>
-        <location filename="../../src/Nodes/NoiseGeneratorNode/NoiseGeneratorDataModel.hpp" line="63"/>
-        <location filename="../../src/Nodes/NoiseGeneratorNode/NoiseGeneratorDataModel.hpp" line="284"/>
         <source>启动</source>
-        <translation>Start</translation>
+        <translation type="vanished">Start</translation>
     </message>
 </context>
 <context>
     <name>Nodes::NoiseGeneratorInterface</name>
     <message>
-        <location filename="../../src/Nodes/NoiseGeneratorNode/NoiseGeneratorInterface.hpp" line="32"/>
         <source>白噪音</source>
-        <translation>White noise</translation>
+        <translation type="vanished">White noise</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/NoiseGeneratorNode/NoiseGeneratorInterface.hpp" line="33"/>
         <source>粉噪音</source>
-        <translation>Pink noise</translation>
+        <translation type="vanished">Pink noise</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/NoiseGeneratorNode/NoiseGeneratorInterface.hpp" line="36"/>
         <source>噪音类型:</source>
-        <translation>Noise type:</translation>
+        <translation type="vanished">Noise type:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/NoiseGeneratorNode/NoiseGeneratorInterface.hpp" line="38"/>
         <source>音量(dB):</source>
-        <translation>Volume (dB):</translation>
+        <translation type="vanished">Volume (dB):</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/NoiseGeneratorNode/NoiseGeneratorInterface.hpp" line="65"/>
         <source>启动</source>
-        <translation>Start</translation>
+        <translation type="vanished">Start</translation>
     </message>
 </context>
 <context>
     <name>Nodes::ObjectDetectionInterface</name>
     <message>
-        <location filename="../../src/Nodes/ObjectDetectionNode/ObjectDetectionInterface.hpp" line="63"/>
         <source>置信度阈值:</source>
-        <translation>Confidence threshold:</translation>
+        <translation type="vanished">Confidence threshold:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ObjectDetectionNode/ObjectDetectionInterface.hpp" line="71"/>
         <source>检测对象:</source>
-        <translation>Detect objects:</translation>
+        <translation type="vanished">Detect objects:</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/ObjectDetectionNode/ObjectDetectionInterface.hpp" line="79"/>
@@ -6083,9 +5746,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Start/stop (ENABLE port):</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ObjectDetectionNode/ObjectDetectionInterface.hpp" line="87"/>
         <source>启动检测</source>
-        <translation>Start detection</translation>
+        <translation type="vanished">Start detection</translation>
     </message>
 </context>
 <context>
@@ -6101,14 +5763,12 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Select objects first</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ObjectTrackNode/ObjectTrackDataModel.hpp" line="378"/>
         <source>停止检测</source>
-        <translation>Stop detection</translation>
+        <translation type="vanished">Stop detection</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ObjectTrackNode/ObjectTrackDataModel.hpp" line="378"/>
         <source>开始检测</source>
-        <translation>Start detection</translation>
+        <translation type="vanished">Start detection</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/ObjectTrackNode/ObjectTrackDataModel.hpp" line="658"/>
@@ -6233,19 +5893,16 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Enter ID; leave empty to auto-number</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ObjectTrackNode/ObjectTrackInterface.hpp" line="145"/>
         <source>目标 ID:</source>
-        <translation>Target ID:</translation>
+        <translation type="vanished">Target ID:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ObjectTrackNode/ObjectTrackInterface.hpp" line="148"/>
         <source>删除选中</source>
-        <translation>Delete selected</translation>
+        <translation type="vanished">Delete selected</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ObjectTrackNode/ObjectTrackInterface.hpp" line="161"/>
         <source>相似度阈值:</source>
-        <translation>Similarity threshold:</translation>
+        <translation type="vanished">Similarity threshold:</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/ObjectTrackNode/ObjectTrackInterface.hpp" line="169"/>
@@ -6258,19 +5915,16 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Lost hold (frames):</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ObjectTrackNode/ObjectTrackInterface.hpp" line="180"/>
         <source>绘制跟踪框</source>
-        <translation>Draw tracking boxes</translation>
+        <translation type="vanished">Draw tracking boxes</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ObjectTrackNode/ObjectTrackInterface.hpp" line="184"/>
         <source>开始检测:</source>
-        <translation>Start detection:</translation>
+        <translation type="vanished">Start detection:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ObjectTrackNode/ObjectTrackInterface.hpp" line="185"/>
         <source>开始检测</source>
-        <translation>Start detection</translation>
+        <translation type="vanished">Start detection</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/ObjectTrackNode/ObjectTrackInterface.hpp" line="189"/>
@@ -6281,108 +5935,89 @@ Unchecked: stop current hold and process the new signal</translation>
 <context>
     <name>Nodes::OscInInterface</name>
     <message>
-        <location filename="../../src/Nodes/OscInNode/OscInInterface.hpp" line="55"/>
         <source>端口：</source>
-        <translation>Port:</translation>
+        <translation type="vanished">Port:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/OscInNode/OscInInterface.hpp" line="56"/>
         <source>值：</source>
-        <translation>Value:</translation>
+        <translation type="vanished">Value:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/OscInNode/OscInInterface.hpp" line="57"/>
         <source>地址：</source>
-        <translation>Address:</translation>
+        <translation type="vanished">Address:</translation>
     </message>
 </context>
 <context>
     <name>Nodes::OscOutInterface</name>
     <message>
-        <location filename="../../src/Nodes/OscOutNode/OscOutInterface.hpp" line="38"/>
         <source>整数</source>
-        <translation>Integer</translation>
+        <translation type="vanished">Integer</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/OscOutNode/OscOutInterface.hpp" line="39"/>
         <source>浮点</source>
-        <translation>Float</translation>
+        <translation type="vanished">Float</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/OscOutNode/OscOutInterface.hpp" line="40"/>
         <source>字符串</source>
-        <translation>String</translation>
+        <translation type="vanished">String</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/OscOutNode/OscOutInterface.hpp" line="73"/>
         <source>发送</source>
-        <translation>Send</translation>
+        <translation type="vanished">Send</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/OscOutNode/OscOutInterface.hpp" line="76"/>
         <source>主机：</source>
-        <translation>Host:</translation>
+        <translation type="vanished">Host:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/OscOutNode/OscOutInterface.hpp" line="77"/>
         <source>端口：</source>
-        <translation>Port:</translation>
+        <translation type="vanished">Port:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/OscOutNode/OscOutInterface.hpp" line="78"/>
         <source>地址：</source>
-        <translation>Address:</translation>
+        <translation type="vanished">Address:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/OscOutNode/OscOutInterface.hpp" line="79"/>
         <source>类型：</source>
-        <translation>Type:</translation>
+        <translation type="vanished">Type:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/OscOutNode/OscOutInterface.hpp" line="80"/>
         <source>值：</source>
-        <translation>Value:</translation>
+        <translation type="vanished">Value:</translation>
     </message>
 </context>
 <context>
     <name>Nodes::PJLinkDataModel</name>
     <message>
-        <location filename="../../src/Nodes/PJLinkNode/PJLinkDataModel.hpp" line="568"/>
         <source>连接错误</source>
-        <translation>Connection error</translation>
+        <translation type="vanished">Connection error</translation>
     </message>
 </context>
 <context>
     <name>Nodes::PJLinkInterface</name>
     <message>
-        <location filename="../../src/Nodes/PJLinkNode/PJLinkInterface.hpp" line="61"/>
         <source>状态: 已连接</source>
-        <translation>Status: connected</translation>
+        <translation type="vanished">Status: connected</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/PJLinkNode/PJLinkInterface.hpp" line="61"/>
         <source>状态: 未连接</source>
-        <translation>Status: disconnected</translation>
+        <translation type="vanished">Status: disconnected</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/PJLinkNode/PJLinkInterface.hpp" line="100"/>
         <source>主机地址:</source>
-        <translation>Host address:</translation>
+        <translation type="vanished">Host address:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/PJLinkNode/PJLinkInterface.hpp" line="101"/>
         <source>端口:</source>
-        <translation>Port:</translation>
+        <translation type="vanished">Port:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/PJLinkNode/PJLinkInterface.hpp" line="102"/>
         <source>密码：</source>
-        <translation>Password:</translation>
+        <translation type="vanished">Password:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/PJLinkNode/PJLinkInterface.hpp" line="104"/>
         <source>开机</source>
-        <translation>Power On</translation>
+        <translation type="vanished">Power On</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/PJLinkNode/PJLinkInterface.hpp" line="105"/>
@@ -6405,22 +6040,19 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Custom Command</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/PJLinkNode/PJLinkInterface.hpp" line="112"/>
         <source>断开</source>
-        <translation>Disconnect</translation>
+        <translation type="vanished">Disconnect</translation>
     </message>
 </context>
 <context>
     <name>Nodes::PingInterface</name>
     <message>
-        <location filename="../../src/Nodes/PingNode/PingInterface.hpp" line="31"/>
         <source>主机：</source>
-        <translation>Host:</translation>
+        <translation type="vanished">Host:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/PingNode/PingInterface.hpp" line="37"/>
         <source>启用</source>
-        <translation>Enable</translation>
+        <translation type="vanished">Enable</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/PingNode/PingInterface.hpp" line="39"/>
@@ -6428,61 +6060,50 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>When on, ping every 10 seconds (same as ENABLE input)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/PingNode/PingInterface.hpp" line="45"/>
-        <location filename="../../src/Nodes/PingNode/PingInterface.hpp" line="57"/>
         <source>状态: 不可达</source>
-        <translation>Status: unreachable</translation>
+        <translation type="vanished">Status: unreachable</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/PingNode/PingInterface.hpp" line="56"/>
         <source>状态: 可达</source>
-        <translation>Status: reachable</translation>
+        <translation type="vanished">Status: reachable</translation>
     </message>
 </context>
 <context>
     <name>Nodes::PlaylistTrackRowWidget</name>
     <message>
-        <location filename="../../src/Nodes/AudioListDecoderNode/AudioListDecoderInterface.hpp" line="53"/>
         <source>上移</source>
-        <translation>Move up</translation>
+        <translation type="vanished">Move up</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AudioListDecoderNode/AudioListDecoderInterface.hpp" line="59"/>
         <source>下移</source>
-        <translation>Move down</translation>
+        <translation type="vanished">Move down</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AudioListDecoderNode/AudioListDecoderInterface.hpp" line="63"/>
         <source>选择音频…</source>
-        <translation>Select audio…</translation>
+        <translation type="vanished">Select audio…</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AudioListDecoderNode/AudioListDecoderInterface.hpp" line="77"/>
         <source>曲目增益</source>
-        <translation>Track gain</translation>
+        <translation type="vanished">Track gain</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AudioListDecoderNode/AudioListDecoderInterface.hpp" line="85"/>
         <source>删除</source>
-        <translation>Remove</translation>
+        <translation type="vanished">Remove</translation>
     </message>
 </context>
 <context>
     <name>Nodes::PoseEstimationMediaPipeInterface</name>
     <message>
-        <location filename="../../src/Nodes/MediaPipe/PoseEstimationMediaPipeNode/PoseEstimationMediaPipeInterface.hpp" line="29"/>
         <source>人体检测阈值:</source>
-        <translation>Body detection threshold:</translation>
+        <translation type="vanished">Body detection threshold:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MediaPipe/PoseEstimationMediaPipeNode/PoseEstimationMediaPipeInterface.hpp" line="37"/>
         <source>NMS阈值:</source>
-        <translation>NMS threshold:</translation>
+        <translation type="vanished">NMS threshold:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MediaPipe/PoseEstimationMediaPipeNode/PoseEstimationMediaPipeInterface.hpp" line="45"/>
         <source>姿态置信度:</source>
-        <translation>Pose confidence:</translation>
+        <translation type="vanished">Pose confidence:</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/MediaPipe/PoseEstimationMediaPipeNode/PoseEstimationMediaPipeInterface.hpp" line="53"/>
@@ -6505,17 +6126,15 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Start/stop (ENABLE port):</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/MediaPipe/PoseEstimationMediaPipeNode/PoseEstimationMediaPipeInterface.hpp" line="65"/>
         <source>启动检测</source>
-        <translation>Start detection</translation>
+        <translation type="vanished">Start detection</translation>
     </message>
 </context>
 <context>
     <name>Nodes::PosiStageNetClientInterface</name>
     <message>
-        <location filename="../../src/Nodes/PosiStageNetClient/PosiStageNetClientInterface.hpp" line="31"/>
         <source>组播地址:</source>
-        <translation>Multicast address:</translation>
+        <translation type="vanished">Multicast address:</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/PosiStageNetClient/PosiStageNetClientInterface.hpp" line="35"/>
@@ -6523,9 +6142,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>PSN default multicast address 236.10.10.10</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/PosiStageNetClient/PosiStageNetClientInterface.hpp" line="39"/>
         <source>端口:</source>
-        <translation>Port:</translation>
+        <translation type="vanished">Port:</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/PosiStageNetClient/PosiStageNetClientInterface.hpp" line="43"/>
@@ -6533,9 +6151,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>PSN default port 56565</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/PosiStageNetClient/PosiStageNetClientInterface.hpp" line="49"/>
         <source>启用接收</source>
-        <translation>Enable receive</translation>
+        <translation type="vanished">Enable receive</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/PosiStageNetClient/PosiStageNetClientInterface.hpp" line="51"/>
@@ -6543,21 +6160,16 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>When on, join the multicast group and receive PSN data</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/PosiStageNetClient/PosiStageNetClientInterface.hpp" line="55"/>
         <source>状态</source>
-        <translation>Status</translation>
+        <translation type="vanished">Status</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/PosiStageNetClient/PosiStageNetClientInterface.hpp" line="63"/>
-        <location filename="../../src/Nodes/PosiStageNetClient/PosiStageNetClientInterface.hpp" line="104"/>
         <source>未连接</source>
-        <translation>Disconnected</translation>
+        <translation type="vanished">Disconnected</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/PosiStageNetClient/PosiStageNetClientInterface.hpp" line="67"/>
-        <location filename="../../src/Nodes/PosiStageNetClient/PosiStageNetClientInterface.hpp" line="117"/>
         <source>系统名: —</source>
-        <translation>System name: —</translation>
+        <translation type="vanished">System name: —</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/PosiStageNetClient/PosiStageNetClientInterface.hpp" line="71"/>
@@ -6589,9 +6201,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Error: %1</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/QSysQrcNode/QSysQrcDataModel.hpp" line="332"/>
         <source>已断开</source>
-        <translation>Disconnected</translation>
+        <translation type="vanished">Disconnected</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/QSysQrcNode/QSysQrcDataModel.hpp" line="335"/>
@@ -6599,9 +6210,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Connected, initializing…</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/QSysQrcNode/QSysQrcDataModel.hpp" line="354"/>
         <source>设计: %1 | primary=%2 active=%3</source>
-        <translation>Design: %1 | primary=%2 active=%3</translation>
+        <translation type="vanished">Design: %1 | primary=%2 active=%3</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/QSysQrcNode/QSysQrcDataModel.hpp" line="364"/>
@@ -6654,9 +6264,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Disconnect requested</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/QSysQrcNode/QSysQrcDataModel.hpp" line="512"/>
         <source>状态: %1</source>
-        <translation>Status: %1</translation>
+        <translation type="vanished">Status: %1</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/QSysQrcNode/QSysQrcDataModel.hpp" line="560"/>
@@ -6742,30 +6351,24 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Named Controls XML from media library</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/QSysQrcNode/QSysQrcInterface.hpp" line="57"/>
-        <location filename="../../src/Nodes/QSysQrcNode/QSysQrcInterface.hpp" line="107"/>
         <source>未连接</source>
-        <translation>Disconnected</translation>
+        <translation type="vanished">Disconnected</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/QSysQrcNode/QSysQrcInterface.hpp" line="62"/>
         <source>设计: —</source>
-        <translation>Design: —</translation>
+        <translation type="vanished">Design: —</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/QSysQrcNode/QSysQrcInterface.hpp" line="66"/>
         <source>状态: —</source>
-        <translation>Status: —</translation>
+        <translation type="vanished">Status: —</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/QSysQrcNode/QSysQrcInterface.hpp" line="86"/>
         <source>主机:</source>
-        <translation>Host:</translation>
+        <translation type="vanished">Host:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/QSysQrcNode/QSysQrcInterface.hpp" line="87"/>
         <source>用户:</source>
-        <translation>User:</translation>
+        <translation type="vanished">User:</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/QSysQrcNode/QSysQrcInterface.hpp" line="89"/>
@@ -6778,9 +6381,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Named Controls (port count auto-syncs with XML):</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/QSysQrcNode/QSysQrcInterface.hpp" line="106"/>
         <source>已连接</source>
-        <translation>Connected</translation>
+        <translation type="vanished">Connected</translation>
     </message>
 </context>
 <context>
@@ -6831,54 +6433,43 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>RTSP stream</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/RTSPNode/RTSPInInterface.hpp" line="27"/>
-        <location filename="../../src/Nodes/RTSPNode/RTSPInInterface.hpp" line="73"/>
         <source>开始</source>
-        <translation>Start</translation>
+        <translation type="vanished">Start</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/RTSPNode/RTSPInInterface.hpp" line="30"/>
-        <location filename="../../src/Nodes/RTSPNode/RTSPInInterface.hpp" line="71"/>
         <source>状态: 未连接</source>
-        <translation>Status: disconnected</translation>
+        <translation type="vanished">Status: disconnected</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/RTSPNode/RTSPInInterface.hpp" line="67"/>
         <source>状态: 已连接</source>
-        <translation>Status: connected</translation>
+        <translation type="vanished">Status: connected</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/RTSPNode/RTSPInInterface.hpp" line="69"/>
         <source>停止</source>
-        <translation>Stop</translation>
+        <translation type="vanished">Stop</translation>
     </message>
 </context>
 <context>
     <name>Nodes::RangeMapInterface</name>
     <message>
-        <location filename="../../src/Nodes/CountNode/RangeMapInterface.hpp" line="22"/>
         <source>输入最小:</source>
-        <translation>Input min:</translation>
+        <translation type="vanished">Input min:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CountNode/RangeMapInterface.hpp" line="27"/>
         <source>输入最大:</source>
-        <translation>Input max:</translation>
+        <translation type="vanished">Input max:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CountNode/RangeMapInterface.hpp" line="32"/>
         <source>输出最小:</source>
-        <translation>Output min:</translation>
+        <translation type="vanished">Output min:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CountNode/RangeMapInterface.hpp" line="37"/>
         <source>输出最大:</source>
-        <translation>Output max:</translation>
+        <translation type="vanished">Output max:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CountNode/RangeMapInterface.hpp" line="42"/>
         <source>输入值:</source>
-        <translation>Input value:</translation>
+        <translation type="vanished">Input value:</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/CountNode/RangeMapInterface.hpp" line="43"/>
@@ -6886,9 +6477,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Leave empty to use the default key</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/CountNode/RangeMapInterface.hpp" line="61"/>
         <source>限制在输出范围内</source>
-        <translation>Clamp to output range</translation>
+        <translation type="vanished">Clamp to output range</translation>
     </message>
 </context>
 <context>
@@ -6912,37 +6502,28 @@ Unchecked: stop current hold and process the new signal</translation>
 <context>
     <name>Nodes::RangerMiniInterface</name>
     <message>
-        <location filename="../../src/Nodes/RangerMiniNode/RangerMiniInterface.hpp" line="27"/>
         <source>阿克曼</source>
-        <translation>Ackermann</translation>
+        <translation type="vanished">Ackermann</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/RangerMiniNode/RangerMiniInterface.hpp" line="28"/>
         <source>斜移</source>
-        <translation>Diagonal</translation>
+        <translation type="vanished">Diagonal</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/RangerMiniNode/RangerMiniInterface.hpp" line="29"/>
-        <location filename="../../src/Nodes/RangerMiniNode/RangerMiniInterface.hpp" line="138"/>
         <source>自旋</source>
-        <translation>Spin</translation>
+        <translation type="vanished">Spin</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/RangerMiniNode/RangerMiniInterface.hpp" line="30"/>
         <source>驻车</source>
-        <translation>Park</translation>
+        <translation type="vanished">Park</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/RangerMiniNode/RangerMiniInterface.hpp" line="68"/>
-        <location filename="../../src/Nodes/RangerMiniNode/RangerMiniInterface.hpp" line="106"/>
         <source>未连接</source>
-        <translation>Disconnected</translation>
+        <translation type="vanished">Disconnected</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/RangerMiniNode/RangerMiniInterface.hpp" line="73"/>
-        <location filename="../../src/Nodes/RangerMiniNode/RangerMiniInterface.hpp" line="116"/>
         <source>控制关闭</source>
-        <translation>Control off</translation>
+        <translation type="vanished">Control off</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/RangerMiniNode/RangerMiniInterface.hpp" line="77"/>
@@ -6965,9 +6546,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Control on</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/RangerMiniNode/RangerMiniInterface.hpp" line="123"/>
         <source>刷新设备</source>
-        <translation>Refresh devices</translation>
+        <translation type="vanished">Refresh devices</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/RangerMiniNode/RangerMiniInterface.hpp" line="129"/>
@@ -6975,9 +6555,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Clear faults</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/RangerMiniNode/RangerMiniInterface.hpp" line="134"/>
         <source>设备</source>
-        <translation>Device</translation>
+        <translation type="vanished">Device</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/RangerMiniNode/RangerMiniInterface.hpp" line="135"/>
@@ -7008,24 +6587,20 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Loaded %1 playlists</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SPlayControllerNode/SPlayControllerDataModel.hpp" line="316"/>
         <source>已发送全部播放</source>
-        <translation>Play-all sent</translation>
+        <translation type="vanished">Play-all sent</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SPlayControllerNode/SPlayControllerDataModel.hpp" line="318"/>
         <source>已发送全停</source>
-        <translation>Stop-all sent</translation>
+        <translation type="vanished">Stop-all sent</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SPlayControllerNode/SPlayControllerDataModel.hpp" line="320"/>
         <source>命令成功: %1</source>
-        <translation>Command succeeded: %1</translation>
+        <translation type="vanished">Command succeeded: %1</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SPlayControllerNode/SPlayControllerDataModel.hpp" line="336"/>
         <source>连接失败: %1</source>
-        <translation>Connection failed: %1</translation>
+        <translation type="vanished">Connection failed: %1</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/SPlayControllerNode/SPlayControllerDataModel.hpp" line="338"/>
@@ -7038,9 +6613,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Command failed (%1): %2</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SPlayControllerNode/SPlayControllerDataModel.hpp" line="384"/>
         <source>状态: %1</source>
-        <translation>Status: %1</translation>
+        <translation type="vanished">Status: %1</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/SPlayControllerNode/SPlayControllerDataModel.hpp" line="479"/>
@@ -7048,9 +6622,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>No playlist for index %1</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SPlayControllerNode/SPlayControllerDataModel.hpp" line="522"/>
         <source>发送 %1...</source>
-        <translation>Sending %1...</translation>
+        <translation type="vanished">Sending %1...</translation>
     </message>
 </context>
 <context>
@@ -7061,30 +6634,24 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>IP or IP:port, e.g. 127.0.0.1:8080</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SPlayControllerNode/SPlayControllerInterface.hpp" line="46"/>
         <source>全部播放</source>
-        <translation>Play all</translation>
+        <translation type="vanished">Play all</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SPlayControllerNode/SPlayControllerInterface.hpp" line="48"/>
         <source>全停</source>
-        <translation>Stop all</translation>
+        <translation type="vanished">Stop all</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SPlayControllerNode/SPlayControllerInterface.hpp" line="54"/>
-        <location filename="../../src/Nodes/SPlayControllerNode/SPlayControllerInterface.hpp" line="87"/>
         <source>连接: 未连接</source>
-        <translation>Connection: disconnected</translation>
+        <translation type="vanished">Connection: disconnected</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SPlayControllerNode/SPlayControllerInterface.hpp" line="59"/>
         <source>状态: —</source>
-        <translation>Status: —</translation>
+        <translation type="vanished">Status: —</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SPlayControllerNode/SPlayControllerInterface.hpp" line="61"/>
         <source>主机:</source>
-        <translation>Host:</translation>
+        <translation type="vanished">Host:</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/SPlayControllerNode/SPlayControllerInterface.hpp" line="74"/>
@@ -7092,9 +6659,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Playlists (check to follow device state, click to control):</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SPlayControllerNode/SPlayControllerInterface.hpp" line="86"/>
         <source>连接: 已连接</source>
-        <translation>Connection: connected</translation>
+        <translation type="vanished">Connection: connected</translation>
     </message>
 </context>
 <context>
@@ -7105,31 +6671,24 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Display</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ScreenCaptureNode/ScreenCaptureModel.hpp" line="152"/>
         <source>窗口</source>
-        <translation>Window</translation>
+        <translation type="vanished">Window</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ScreenCaptureNode/ScreenCaptureModel.hpp" line="153"/>
         <source>刷新</source>
-        <translation>Refresh</translation>
+        <translation type="vanished">Refresh</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ScreenCaptureNode/ScreenCaptureModel.hpp" line="163"/>
         <source>鼠标光标</source>
-        <translation>Mouse cursor</translation>
+        <translation type="vanished">Mouse cursor</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ScreenCaptureNode/ScreenCaptureModel.hpp" line="174"/>
-        <location filename="../../src/Nodes/ScreenCaptureNode/ScreenCaptureModel.hpp" line="530"/>
         <source>未采集</source>
-        <translation>Not capturing</translation>
+        <translation type="vanished">Not capturing</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ScreenCaptureNode/ScreenCaptureModel.hpp" line="214"/>
-        <location filename="../../src/Nodes/ScreenCaptureNode/ScreenCaptureModel.hpp" line="358"/>
         <source>无可用窗口</source>
-        <translation>No window available</translation>
+        <translation type="vanished">No window available</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/ScreenCaptureNode/ScreenCaptureModel.hpp" line="215"/>
@@ -7156,47 +6715,39 @@ Unchecked: stop current hold and process the new signal</translation>
 <context>
     <name>Nodes::SerialPortDataModel</name>
     <message>
-        <location filename="../../src/Nodes/SerialPortNode/SerialPortDataModel.hpp" line="90"/>
         <source>已连接</source>
-        <translation>Connected</translation>
+        <translation type="vanished">Connected</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SerialPortNode/SerialPortDataModel.hpp" line="91"/>
         <source>已断开</source>
-        <translation>Disconnected</translation>
+        <translation type="vanished">Disconnected</translation>
     </message>
 </context>
 <context>
     <name>Nodes::SerialPortInterface</name>
     <message>
-        <location filename="../../src/Nodes/SerialPortNode/SerialPortInterface.hpp" line="37"/>
         <source>无</source>
-        <translation>None</translation>
+        <translation type="vanished">None</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SerialPortNode/SerialPortInterface.hpp" line="38"/>
         <source>偶校验</source>
-        <translation>Even</translation>
+        <translation type="vanished">Even</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SerialPortNode/SerialPortInterface.hpp" line="39"/>
         <source>奇校验</source>
-        <translation>Odd</translation>
+        <translation type="vanished">Odd</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SerialPortNode/SerialPortInterface.hpp" line="40"/>
         <source>空格</source>
-        <translation>Space</translation>
+        <translation type="vanished">Space</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SerialPortNode/SerialPortInterface.hpp" line="41"/>
         <source>标记</source>
-        <translation>Mark</translation>
+        <translation type="vanished">Mark</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SerialPortNode/SerialPortInterface.hpp" line="71"/>
         <source>断开</source>
-        <translation>Disconnect</translation>
+        <translation type="vanished">Disconnect</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/SerialPortNode/SerialPortInterface.hpp" line="100"/>
@@ -7204,14 +6755,12 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Refresh Ports</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SerialPortNode/SerialPortInterface.hpp" line="108"/>
         <source>发送</source>
-        <translation>Send</translation>
+        <translation type="vanished">Send</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SerialPortNode/SerialPortInterface.hpp" line="111"/>
         <source>端口</source>
-        <translation>Port</translation>
+        <translation type="vanished">Port</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/SerialPortNode/SerialPortInterface.hpp" line="112"/>
@@ -7234,22 +6783,19 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Stop Bits</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SerialPortNode/SerialPortInterface.hpp" line="116"/>
         <source>值</source>
-        <translation>Value</translation>
+        <translation type="vanished">Value</translation>
     </message>
 </context>
 <context>
     <name>Nodes::SlideShowDataModel</name>
     <message>
-        <location filename="../../src/Nodes/SlideShowNode/SlideShowDataModel.hpp" line="259"/>
         <source>查询失败</source>
-        <translation>Query failed</translation>
+        <translation type="vanished">Query failed</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SlideShowNode/SlideShowDataModel.hpp" line="266"/>
         <source>正在连接...</source>
-        <translation>Connecting...</translation>
+        <translation type="vanished">Connecting...</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/SlideShowNode/SlideShowDataModel.hpp" line="301"/>
@@ -7262,9 +6808,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>No playlist for index %1</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SlideShowNode/SlideShowDataModel.hpp" line="331"/>
         <source>请求失败</source>
-        <translation>Request failed</translation>
+        <translation type="vanished">Request failed</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/SlideShowNode/SlideShowDataModel.hpp" line="342"/>
@@ -7272,9 +6817,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Switching to [%1] &quot;%2&quot;...</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SlideShowNode/SlideShowDataModel.hpp" line="462"/>
         <source>状态: %1</source>
-        <translation>Status: %1</translation>
+        <translation type="vanished">Status: %1</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/SlideShowNode/SlideShowDataModel.hpp" line="490"/>
@@ -7287,10 +6831,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Returned invalid JSON</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SlideShowNode/SlideShowDataModel.hpp" line="505"/>
-        <location filename="../../src/Nodes/SlideShowNode/SlideShowDataModel.hpp" line="582"/>
         <source>业务失败</source>
-        <translation>Business error</translation>
+        <translation type="vanished">Business error</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/SlideShowNode/SlideShowDataModel.hpp" line="558"/>
@@ -7306,9 +6848,8 @@ Unchecked: stop current hold and process the new signal</translation>
 <context>
     <name>Nodes::SlideShowInterface</name>
     <message>
-        <location filename="../../src/Nodes/SlideShowNode/SlideShowInterface.hpp" line="46"/>
         <source>留空=主分区</source>
-        <translation>Leave empty = main zone</translation>
+        <translation type="vanished">Leave empty = main zone</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/SlideShowNode/SlideShowInterface.hpp" line="51"/>
@@ -7316,9 +6857,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Playlist order number (starting from 0)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SlideShowNode/SlideShowInterface.hpp" line="53"/>
         <source>播放</source>
-        <translation>Play</translation>
+        <translation type="vanished">Play</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/SlideShowNode/SlideShowInterface.hpp" line="54"/>
@@ -7326,20 +6866,16 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Switch playlist by current Index</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SlideShowNode/SlideShowInterface.hpp" line="60"/>
-        <location filename="../../src/Nodes/SlideShowNode/SlideShowInterface.hpp" line="89"/>
         <source>连接: 未连接</source>
-        <translation>Connection: disconnected</translation>
+        <translation type="vanished">Connection: disconnected</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SlideShowNode/SlideShowInterface.hpp" line="65"/>
         <source>状态: —</source>
-        <translation>Status: —</translation>
+        <translation type="vanished">Status: —</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SlideShowNode/SlideShowInterface.hpp" line="67"/>
         <source>基础 URL：</source>
-        <translation>Base URL:</translation>
+        <translation type="vanished">Base URL:</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/SlideShowNode/SlideShowInterface.hpp" line="68"/>
@@ -7347,9 +6883,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Username:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SlideShowNode/SlideShowInterface.hpp" line="69"/>
         <source>密码：</source>
-        <translation>Password:</translation>
+        <translation type="vanished">Password:</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/SlideShowNode/SlideShowInterface.hpp" line="70"/>
@@ -7357,27 +6892,23 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Region:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SlideShowNode/SlideShowInterface.hpp" line="71"/>
         <source>序号：</source>
-        <translation>Index:</translation>
+        <translation type="vanished">Index:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SlideShowNode/SlideShowInterface.hpp" line="76"/>
         <source>播放列表:</source>
-        <translation>Playlists:</translation>
+        <translation type="vanished">Playlists:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SlideShowNode/SlideShowInterface.hpp" line="88"/>
         <source>连接: 已连接</source>
-        <translation>Connection: connected</translation>
+        <translation type="vanished">Connection: connected</translation>
     </message>
 </context>
 <context>
     <name>Nodes::SnapshotInterface</name>
     <message>
-        <location filename="../../src/Nodes/InternalCommandsNode/SnapshotInterface.cpp" line="25"/>
         <source>添加</source>
-        <translation>Add</translation>
+        <translation type="vanished">Add</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/InternalCommandsNode/SnapshotInterface.cpp" line="43"/>
@@ -7390,18 +6921,15 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Update: write the current states of the selected nodes into this preset</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/InternalCommandsNode/SnapshotInterface.cpp" line="116"/>
         <source>删除此预设</source>
-        <translation>Delete this preset</translation>
+        <translation type="vanished">Delete this preset</translation>
     </message>
 </context>
 <context>
     <name>Nodes::SnapshotModel</name>
     <message>
-        <location filename="../../src/Nodes/InternalCommandsNode/SnapshotModel.cpp" line="167"/>
-        <location filename="../../src/Nodes/InternalCommandsNode/SnapshotModel.cpp" line="198"/>
         <source>预设索引无效</source>
-        <translation>Invalid preset index</translation>
+        <translation type="vanished">Invalid preset index</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/InternalCommandsNode/SnapshotModel.cpp" line="175"/>
@@ -7420,9 +6948,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Recall failed: matching dataflow not found</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/InternalCommandsNode/SnapshotModel.cpp" line="192"/>
         <source>已召回预设「%1」</source>
-        <translation>Recalled preset &quot;%1&quot;</translation>
+        <translation type="vanished">Recalled preset &quot;%1&quot;</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/InternalCommandsNode/SnapshotModel.cpp" line="210"/>
@@ -7435,19 +6962,16 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Updated %1 node(s) into &quot;%2&quot;</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/InternalCommandsNode/SnapshotModel.cpp" line="228"/>
         <source>预设 %1</source>
-        <translation>Preset %1</translation>
+        <translation type="vanished">Preset %1</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/InternalCommandsNode/SnapshotModel.cpp" line="241"/>
         <source>至少保留一个预设</source>
-        <translation>Keep at least one preset</translation>
+        <translation type="vanished">Keep at least one preset</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/InternalCommandsNode/SnapshotModel.cpp" line="253"/>
         <source>已删除「%1」</source>
-        <translation>Deleted &quot;%1&quot;</translation>
+        <translation type="vanished">Deleted &quot;%1&quot;</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/InternalCommandsNode/SnapshotModel.cpp" line="292"/>
@@ -7466,38 +6990,28 @@ Unchecked: stop current hold and process the new signal</translation>
 <context>
     <name>Nodes::SpoutInInterface</name>
     <message>
-        <location filename="../../src/Nodes/SpoutInNode/SpoutInInterface.hpp" line="39"/>
         <source>Spout发送器</source>
-        <translation>Spout sender</translation>
+        <translation type="vanished">Spout sender</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SpoutInNode/SpoutInInterface.hpp" line="79"/>
         <source>状态: 已连接</source>
-        <translation>Status: connected</translation>
+        <translation type="vanished">Status: connected</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SpoutInNode/SpoutInInterface.hpp" line="81"/>
         <source>停止</source>
-        <translation>Stop</translation>
+        <translation type="vanished">Stop</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SpoutInNode/SpoutInInterface.hpp" line="84"/>
-        <location filename="../../src/Nodes/SpoutInNode/SpoutInInterface.hpp" line="167"/>
         <source>状态: 未连接</source>
-        <translation>Status: disconnected</translation>
+        <translation type="vanished">Status: disconnected</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SpoutInNode/SpoutInInterface.hpp" line="86"/>
-        <location filename="../../src/Nodes/SpoutInNode/SpoutInInterface.hpp" line="165"/>
         <source>开始</source>
-        <translation>Start</translation>
+        <translation type="vanished">Start</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SpoutInNode/SpoutInInterface.hpp" line="101"/>
-        <location filename="../../src/Nodes/SpoutInNode/SpoutInInterface.hpp" line="147"/>
-        <location filename="../../src/Nodes/SpoutInNode/SpoutInInterface.hpp" line="159"/>
         <source>无可用发送器</source>
-        <translation>No sender available</translation>
+        <translation type="vanished">No sender available</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/SpoutInNode/SpoutInInterface.hpp" line="162"/>
@@ -7505,33 +7019,27 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Enter or select a sender name</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SpoutInNode/SpoutInInterface.hpp" line="163"/>
         <source>刷新</source>
-        <translation>Refresh</translation>
+        <translation type="vanished">Refresh</translation>
     </message>
 </context>
 <context>
     <name>Nodes::SpoutOutInterface</name>
     <message>
-        <location filename="../../src/Nodes/SpoutOutNode/SpoutOutInterface.hpp" line="74"/>
         <source>状态: 发送中</source>
-        <translation>Status: sending</translation>
+        <translation type="vanished">Status: sending</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SpoutOutNode/SpoutOutInterface.hpp" line="76"/>
         <source>停止</source>
-        <translation>Stop</translation>
+        <translation type="vanished">Stop</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SpoutOutNode/SpoutOutInterface.hpp" line="80"/>
         <source>状态: 已停止</source>
-        <translation>Status: stopped</translation>
+        <translation type="vanished">Status: stopped</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SpoutOutNode/SpoutOutInterface.hpp" line="82"/>
-        <location filename="../../src/Nodes/SpoutOutNode/SpoutOutInterface.hpp" line="149"/>
         <source>开始</source>
-        <translation>Start</translation>
+        <translation type="vanished">Start</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/SpoutOutNode/SpoutOutInterface.hpp" line="129"/>
@@ -7539,48 +7047,41 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Spout sender settings</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SpoutOutNode/SpoutOutInterface.hpp" line="139"/>
         <source>发送器名称:</source>
-        <translation>Sender name:</translation>
+        <translation type="vanished">Sender name:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SpoutOutNode/SpoutOutInterface.hpp" line="153"/>
         <source>状态: 未发送</source>
-        <translation>Status: not sending</translation>
+        <translation type="vanished">Status: not sending</translation>
     </message>
 </context>
 <context>
     <name>Nodes::StepperInterface</name>
     <message>
-        <location filename="../../src/Nodes/DelayNode/StepperInterface.hpp" line="21"/>
         <source>重置</source>
-        <translation>Reset</translation>
+        <translation type="vanished">Reset</translation>
     </message>
 </context>
 <context>
     <name>Nodes::StyleTransferONNXInterface</name>
     <message>
-        <location filename="../../src/Nodes/StyleTransferONNXNode/StyleTransferONNXInterface.hpp" line="26"/>
         <source>启用</source>
-        <translation>Enable</translation>
+        <translation type="vanished">Enable</translation>
     </message>
 </context>
 <context>
     <name>Nodes::SyncInInterface</name>
     <message>
-        <location filename="../../src/Nodes/SyncNode/SyncInInterface.hpp" line="33"/>
         <source>主机：</source>
-        <translation>Host:</translation>
+        <translation type="vanished">Host:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SyncNode/SyncInInterface.hpp" line="43"/>
         <source>端口：</source>
-        <translation>Port:</translation>
+        <translation type="vanished">Port:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SyncNode/SyncInInterface.hpp" line="49"/>
         <source>启用</source>
-        <translation>Enable</translation>
+        <translation type="vanished">Enable</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/SyncNode/SyncInInterface.hpp" line="51"/>
@@ -7588,21 +7089,16 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>When off, disconnect TCP and stop reconnecting</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SyncNode/SyncInInterface.hpp" line="57"/>
-        <location filename="../../src/Nodes/SyncNode/SyncInInterface.hpp" line="74"/>
         <source>状态: 未连接</source>
-        <translation>Status: disconnected</translation>
+        <translation type="vanished">Status: disconnected</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SyncNode/SyncInInterface.hpp" line="61"/>
-        <location filename="../../src/Nodes/SyncNode/SyncInInterface.hpp" line="83"/>
         <source>对端: —</source>
-        <translation>Peer: —</translation>
+        <translation type="vanished">Peer: —</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SyncNode/SyncInInterface.hpp" line="73"/>
         <source>状态: 已连接</source>
-        <translation>Status: connected</translation>
+        <translation type="vanished">Status: connected</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/SyncNode/SyncInInterface.hpp" line="84"/>
@@ -7613,14 +7109,12 @@ Unchecked: stop current hold and process the new signal</translation>
 <context>
     <name>Nodes::SyncOutInterface</name>
     <message>
-        <location filename="../../src/Nodes/SyncNode/SyncOutInterface.hpp" line="32"/>
         <source>监听端口：</source>
-        <translation>Listen port:</translation>
+        <translation type="vanished">Listen port:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SyncNode/SyncOutInterface.hpp" line="38"/>
         <source>启用</source>
-        <translation>Enable</translation>
+        <translation type="vanished">Enable</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/SyncNode/SyncOutInterface.hpp" line="40"/>
@@ -7628,10 +7122,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>When off, TCP listening stops</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SyncNode/SyncOutInterface.hpp" line="46"/>
-        <location filename="../../src/Nodes/SyncNode/SyncOutInterface.hpp" line="61"/>
         <source>状态: 未监听</source>
-        <translation>Status: not listening</translation>
+        <translation type="vanished">Status: not listening</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/SyncNode/SyncOutInterface.hpp" line="50"/>
@@ -7644,9 +7136,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Resend port count and cached values to all connected Sync In</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/SyncNode/SyncOutInterface.hpp" line="67"/>
         <source>状态: 等待连接</source>
-        <translation>Status: waiting for connection</translation>
+        <translation type="vanished">Status: waiting for connection</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/SyncNode/SyncOutInterface.hpp" line="72"/>
@@ -7657,102 +7148,81 @@ Unchecked: stop current hold and process the new signal</translation>
 <context>
     <name>Nodes::TCPClientDataModel</name>
     <message>
-        <location filename="../../src/Nodes/TCPClientNode/TCPClientDataModel.hpp" line="118"/>
         <source>已连接</source>
-        <translation>Connected</translation>
+        <translation type="vanished">Connected</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/TCPClientNode/TCPClientDataModel.hpp" line="119"/>
         <source>已断开</source>
-        <translation>Disconnected</translation>
+        <translation type="vanished">Disconnected</translation>
     </message>
 </context>
 <context>
     <name>Nodes::TCPClientInterface</name>
     <message>
-        <location filename="../../src/Nodes/TCPClientNode/TCPClientInterface.hpp" line="57"/>
         <source>发送</source>
-        <translation>Send</translation>
+        <translation type="vanished">Send</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/TCPClientNode/TCPClientInterface.hpp" line="59"/>
         <source>断开</source>
-        <translation>Disconnect</translation>
+        <translation type="vanished">Disconnect</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/TCPClientNode/TCPClientInterface.hpp" line="61"/>
         <source>主机：</source>
-        <translation>Host:</translation>
+        <translation type="vanished">Host:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/TCPClientNode/TCPClientInterface.hpp" line="62"/>
         <source>端口：</source>
-        <translation>Port:</translation>
+        <translation type="vanished">Port:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/TCPClientNode/TCPClientInterface.hpp" line="63"/>
         <source>值：</source>
-        <translation>Value:</translation>
+        <translation type="vanished">Value:</translation>
     </message>
 </context>
 <context>
     <name>Nodes::TCPServerInterface</name>
     <message>
-        <location filename="../../src/Nodes/TCPServerNode/TCPServerInterface.hpp" line="67"/>
         <source>发送</source>
-        <translation>Send</translation>
+        <translation type="vanished">Send</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/TCPServerNode/TCPServerInterface.hpp" line="70"/>
         <source>主机：</source>
-        <translation>Host:</translation>
+        <translation type="vanished">Host:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/TCPServerNode/TCPServerInterface.hpp" line="71"/>
         <source>端口：</source>
-        <translation>Port:</translation>
+        <translation type="vanished">Port:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/TCPServerNode/TCPServerInterface.hpp" line="72"/>
         <source>值：</source>
-        <translation>Value:</translation>
+        <translation type="vanished">Value:</translation>
     </message>
 </context>
 <context>
     <name>Nodes::TSETLInterface</name>
     <message>
-        <location filename="../../src/Nodes/TSETLNode/TSETLInterface.hpp" line="72"/>
         <source>已连接</source>
-        <translation>Connected</translation>
+        <translation type="vanished">Connected</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/TSETLNode/TSETLInterface.hpp" line="75"/>
-        <location filename="../../src/Nodes/TSETLNode/TSETLInterface.hpp" line="100"/>
         <source>未连接</source>
-        <translation>Disconnected</translation>
+        <translation type="vanished">Disconnected</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/TSETLNode/TSETLInterface.hpp" line="78"/>
-        <location filename="../../src/Nodes/TSETLNode/TSETLInterface.hpp" line="101"/>
         <source>最新信号: --</source>
-        <translation>Last signal: --</translation>
+        <translation type="vanished">Last signal: --</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/TSETLNode/TSETLInterface.hpp" line="79"/>
-        <location filename="../../src/Nodes/TSETLNode/TSETLInterface.hpp" line="102"/>
         <source>最新时间: --</source>
-        <translation>Last time: --</translation>
+        <translation type="vanished">Last time: --</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/TSETLNode/TSETLInterface.hpp" line="80"/>
-        <location filename="../../src/Nodes/TSETLNode/TSETLInterface.hpp" line="103"/>
         <source>信号计数: 0</source>
-        <translation>Signal count: 0</translation>
+        <translation type="vanished">Signal count: 0</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/TSETLNode/TSETLInterface.hpp" line="90"/>
         <source>最新信号: %1</source>
-        <translation>Last signal: %1</translation>
+        <translation type="vanished">Last signal: %1</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/TSETLNode/TSETLInterface.hpp" line="91"/>
@@ -7765,19 +7235,16 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Signal count: %1</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/TSETLNode/TSETLInterface.hpp" line="108"/>
         <source>主机地址:</source>
-        <translation>Host address:</translation>
+        <translation type="vanished">Host address:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/TSETLNode/TSETLInterface.hpp" line="109"/>
         <source>端口:</source>
-        <translation>Port:</translation>
+        <translation type="vanished">Port:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/TSETLNode/TSETLInterface.hpp" line="124"/>
         <source>连接设置</source>
-        <translation>Connection settings</translation>
+        <translation type="vanished">Connection settings</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/TSETLNode/TSETLInterface.hpp" line="139"/>
@@ -7788,40 +7255,32 @@ Unchecked: stop current hold and process the new signal</translation>
 <context>
     <name>Nodes::TextToImageInterface</name>
     <message>
-        <location filename="../../src/Nodes/ImageConstNode/TextToImageInterface.hpp" line="48"/>
         <source>左</source>
-        <translation>Left</translation>
+        <translation type="vanished">Left</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ImageConstNode/TextToImageInterface.hpp" line="49"/>
-        <location filename="../../src/Nodes/ImageConstNode/TextToImageInterface.hpp" line="54"/>
         <source>中</source>
-        <translation>Mid</translation>
+        <translation type="vanished">Mid</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ImageConstNode/TextToImageInterface.hpp" line="50"/>
         <source>右</source>
-        <translation>Right</translation>
+        <translation type="vanished">Right</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ImageConstNode/TextToImageInterface.hpp" line="53"/>
         <source>上</source>
-        <translation>Up</translation>
+        <translation type="vanished">Up</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ImageConstNode/TextToImageInterface.hpp" line="55"/>
         <source>下</source>
-        <translation>Down</translation>
+        <translation type="vanished">Down</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ImageConstNode/TextToImageInterface.hpp" line="61"/>
         <source>粗体</source>
-        <translation>Bold</translation>
+        <translation type="vanished">Bold</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ImageConstNode/TextToImageInterface.hpp" line="62"/>
         <source>斜体</source>
-        <translation>Italic</translation>
+        <translation type="vanished">Italic</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/ImageConstNode/TextToImageInterface.hpp" line="63"/>
@@ -7844,24 +7303,20 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Enter text, line breaks supported</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ImageConstNode/TextToImageInterface.hpp" line="130"/>
         <source>文字颜色</source>
-        <translation>Text Color</translation>
+        <translation type="vanished">Text Color</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ImageConstNode/TextToImageInterface.hpp" line="131"/>
         <source>背景颜色</source>
-        <translation>Background Color</translation>
+        <translation type="vanished">Background Color</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ImageConstNode/TextToImageInterface.hpp" line="133"/>
         <source>宽度：</source>
-        <translation>Width:</translation>
+        <translation type="vanished">Width:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ImageConstNode/TextToImageInterface.hpp" line="134"/>
         <source>高度：</source>
-        <translation>Height:</translation>
+        <translation type="vanished">Height:</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/ImageConstNode/TextToImageInterface.hpp" line="135"/>
@@ -7902,85 +7357,83 @@ Unchecked: stop current hold and process the new signal</translation>
 <context>
     <name>Nodes::TextToImageModel</name>
     <message>
-        <location filename="../../src/Nodes/ImageConstNode/TextToImageModel.hpp" line="273"/>
         <source>文字颜色</source>
-        <translation>Text color</translation>
+        <translation type="vanished">Text color</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ImageConstNode/TextToImageModel.hpp" line="274"/>
         <source>背景颜色</source>
-        <translation>Background color</translation>
+        <translation type="vanished">Background color</translation>
     </message>
 </context>
 <context>
     <name>Nodes::TimelineInterface</name>
     <message>
-        <location filename="../../src/Nodes/TimeLineNode/TimelineInterface.hpp" line="32"/>
-        <location filename="../../src/Nodes/TimeLineNode/TimelineInterface.hpp" line="129"/>
-        <location filename="../../src/Nodes/TimeLineNode/TimelineInterface.hpp" line="135"/>
         <source>启动</source>
-        <translation>Start</translation>
+        <translation type="vanished">Start</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/TimeLineNode/TimelineInterface.hpp" line="48"/>
-        <location filename="../../src/Nodes/TimeLineNode/TimelineInterface.hpp" line="146"/>
+        <source>播放</source>
+        <translation type="obsolete">Play</translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/TimeLineNode/TimelineInterface.hpp" line="34"/>
+        <source>停止并归零回起点</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/TimeLineNode/TimelineInterface.hpp" line="54"/>
+        <location filename="../../src/Nodes/TimeLineNode/TimelineInterface.hpp" line="170"/>
         <source>显示编辑器</source>
         <translation>Show Editor</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/TimeLineNode/TimelineInterface.hpp" line="49"/>
+        <location filename="../../src/Nodes/TimeLineNode/TimelineInterface.hpp" line="55"/>
         <source>打开时间轴编辑窗口</source>
         <translation>Open the timeline editor window</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/TimeLineNode/TimelineInterface.hpp" line="77"/>
+        <location filename="../../src/Nodes/TimeLineNode/TimelineInterface.hpp" line="88"/>
         <source>时间轴编辑器</source>
         <translation>Timeline Editor</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/TimeLineNode/TimelineInterface.hpp" line="85"/>
+        <location filename="../../src/Nodes/TimeLineNode/TimelineInterface.hpp" line="96"/>
         <source>隐藏编辑器</source>
         <translation>Hide Editor</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/TimeLineNode/TimelineInterface.hpp" line="129"/>
+        <source>暂停</source>
+        <translation type="obsolete">Pause</translation>
+    </message>
+    <message>
         <source>停止</source>
-        <translation>Stop</translation>
+        <translation type="vanished">Stop</translation>
     </message>
 </context>
 <context>
     <name>Nodes::ToAudioFileDataModel</name>
     <message>
-        <location filename="../../src/Nodes/ToFiles/ToAudioFileDataModel.hpp" line="229"/>
         <source>请设置输出文件名</source>
-        <translation>Please set the output file name</translation>
+        <translation type="vanished">Please set the output file name</translation>
     </message>
 </context>
 <context>
     <name>Nodes::ToAudioFileInterface</name>
     <message>
-        <location filename="../../src/Nodes/ToFiles/ToAudioFileInterface.hpp" line="27"/>
-        <location filename="../../src/Nodes/ToFiles/ToAudioFileInterface.hpp" line="67"/>
         <source>未录制</source>
-        <translation>Not recording</translation>
+        <translation type="vanished">Not recording</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ToFiles/ToAudioFileInterface.hpp" line="36"/>
-        <location filename="../../src/Nodes/ToFiles/ToAudioFileInterface.hpp" line="91"/>
-        <location filename="../../src/Nodes/ToFiles/ToAudioFileInterface.hpp" line="102"/>
         <source>开始</source>
-        <translation>Start</translation>
+        <translation type="vanished">Start</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ToFiles/ToAudioFileInterface.hpp" line="64"/>
         <source>录制中</source>
-        <translation>Recording</translation>
+        <translation type="vanished">Recording</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ToFiles/ToAudioFileInterface.hpp" line="91"/>
-        <location filename="../../src/Nodes/ToFiles/ToAudioFileInterface.hpp" line="102"/>
         <source>停止</source>
-        <translation>Stop</translation>
+        <translation type="vanished">Stop</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/ToFiles/ToAudioFileInterface.hpp" line="97"/>
@@ -7991,45 +7444,34 @@ Unchecked: stop current hold and process the new signal</translation>
 <context>
     <name>Nodes::ToFilePath</name>
     <message>
-        <location filename="../../src/Nodes/ToFiles/ToFilePath.hpp" line="16"/>
         <source>选择输出文件夹</source>
-        <translation>Select output folder</translation>
+        <translation type="vanished">Select output folder</translation>
     </message>
 </context>
 <context>
     <name>Nodes::ToImageFileDataModel</name>
     <message>
-        <location filename="../../src/Nodes/ToFiles/ToImageFileDataModel.hpp" line="242"/>
-        <location filename="../../src/Nodes/ToFiles/ToImageFileDataModel.hpp" line="353"/>
         <source>请设置输出文件名</source>
-        <translation>Please set the output file name</translation>
+        <translation type="vanished">Please set the output file name</translation>
     </message>
 </context>
 <context>
     <name>Nodes::ToImageFileInterface</name>
     <message>
-        <location filename="../../src/Nodes/ToFiles/ToImageFileInterface.hpp" line="27"/>
-        <location filename="../../src/Nodes/ToFiles/ToImageFileInterface.hpp" line="67"/>
         <source>未录制</source>
-        <translation>Not recording</translation>
+        <translation type="vanished">Not recording</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ToFiles/ToImageFileInterface.hpp" line="36"/>
-        <location filename="../../src/Nodes/ToFiles/ToImageFileInterface.hpp" line="91"/>
-        <location filename="../../src/Nodes/ToFiles/ToImageFileInterface.hpp" line="102"/>
         <source>开始</source>
-        <translation>Start</translation>
+        <translation type="vanished">Start</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ToFiles/ToImageFileInterface.hpp" line="64"/>
         <source>录制中</source>
-        <translation>Recording</translation>
+        <translation type="vanished">Recording</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ToFiles/ToImageFileInterface.hpp" line="91"/>
-        <location filename="../../src/Nodes/ToFiles/ToImageFileInterface.hpp" line="102"/>
         <source>停止</source>
-        <translation>Stop</translation>
+        <translation type="vanished">Stop</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/ToFiles/ToImageFileInterface.hpp" line="97"/>
@@ -8040,47 +7482,35 @@ Unchecked: stop current hold and process the new signal</translation>
 <context>
     <name>Nodes::ToTextFileDataModel</name>
     <message>
-        <location filename="../../src/Nodes/ToFiles/ToTextFileDataModel.hpp" line="220"/>
-        <location filename="../../src/Nodes/ToFiles/ToTextFileDataModel.hpp" line="300"/>
         <source>请设置输出文件名</source>
-        <translation>Please set the output file name</translation>
+        <translation type="vanished">Please set the output file name</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ToFiles/ToTextFileDataModel.hpp" line="311"/>
         <source>无法写入文件: %1</source>
-        <translation>Cannot write file: %1</translation>
+        <translation type="vanished">Cannot write file: %1</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ToFiles/ToTextFileDataModel.hpp" line="316"/>
         <source>写入文件失败: %1</source>
-        <translation>Failed to write file: %1</translation>
+        <translation type="vanished">Failed to write file: %1</translation>
     </message>
 </context>
 <context>
     <name>Nodes::ToTextFileInterface</name>
     <message>
-        <location filename="../../src/Nodes/ToFiles/ToTextFileInterface.hpp" line="27"/>
-        <location filename="../../src/Nodes/ToFiles/ToTextFileInterface.hpp" line="67"/>
         <source>未录制</source>
-        <translation>Not recording</translation>
+        <translation type="vanished">Not recording</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ToFiles/ToTextFileInterface.hpp" line="36"/>
-        <location filename="../../src/Nodes/ToFiles/ToTextFileInterface.hpp" line="91"/>
-        <location filename="../../src/Nodes/ToFiles/ToTextFileInterface.hpp" line="102"/>
         <source>开始</source>
-        <translation>Start</translation>
+        <translation type="vanished">Start</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ToFiles/ToTextFileInterface.hpp" line="64"/>
         <source>录制中</source>
-        <translation>Recording</translation>
+        <translation type="vanished">Recording</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ToFiles/ToTextFileInterface.hpp" line="91"/>
-        <location filename="../../src/Nodes/ToFiles/ToTextFileInterface.hpp" line="102"/>
         <source>停止</source>
-        <translation>Stop</translation>
+        <translation type="vanished">Stop</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/ToFiles/ToTextFileInterface.hpp" line="97"/>
@@ -8091,36 +7521,27 @@ Unchecked: stop current hold and process the new signal</translation>
 <context>
     <name>Nodes::ToVideoFileDataModel</name>
     <message>
-        <location filename="../../src/Nodes/ToFiles/ToVideoFileDataModel.hpp" line="276"/>
         <source>请设置输出文件名</source>
-        <translation>Please set the output file name</translation>
+        <translation type="vanished">Please set the output file name</translation>
     </message>
 </context>
 <context>
     <name>Nodes::ToVideoFileInterface</name>
     <message>
-        <location filename="../../src/Nodes/ToFiles/ToVideoFileInterface.hpp" line="28"/>
-        <location filename="../../src/Nodes/ToFiles/ToVideoFileInterface.hpp" line="84"/>
         <source>未录制</source>
-        <translation>Not recording</translation>
+        <translation type="vanished">Not recording</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ToFiles/ToVideoFileInterface.hpp" line="44"/>
-        <location filename="../../src/Nodes/ToFiles/ToVideoFileInterface.hpp" line="112"/>
-        <location filename="../../src/Nodes/ToFiles/ToVideoFileInterface.hpp" line="123"/>
         <source>开始</source>
-        <translation>Start</translation>
+        <translation type="vanished">Start</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ToFiles/ToVideoFileInterface.hpp" line="81"/>
         <source>录制中</source>
-        <translation>Recording</translation>
+        <translation type="vanished">Recording</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ToFiles/ToVideoFileInterface.hpp" line="112"/>
-        <location filename="../../src/Nodes/ToFiles/ToVideoFileInterface.hpp" line="123"/>
         <source>停止</source>
-        <translation>Stop</translation>
+        <translation type="vanished">Stop</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/ToFiles/ToVideoFileInterface.hpp" line="118"/>
@@ -8131,17 +7552,15 @@ Unchecked: stop current hold and process the new signal</translation>
 <context>
     <name>Nodes::TogglePluginDataModel</name>
     <message>
-        <location filename="../../src/Nodes/BuildInNodes/ToggleSourceDataModel.hpp" line="34"/>
         <source>开关</source>
-        <translation>Toggle</translation>
+        <translation type="vanished">Toggle</translation>
     </message>
 </context>
 <context>
     <name>Nodes::ToggleVariableDataModel</name>
     <message>
-        <location filename="../../src/Nodes/BuildInNodes/ToggleVariableDataModel.hpp" line="34"/>
         <source>开关</source>
-        <translation>Toggle</translation>
+        <translation type="vanished">Toggle</translation>
     </message>
 </context>
 <context>
@@ -8152,124 +7571,107 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Waiting for frame; click to select an object</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ObjectTrackNode/ObjectTrackInterface.hpp" line="76"/>
         <source>检测中</source>
-        <translation>Detecting</translation>
+        <translation type="vanished">Detecting</translation>
     </message>
 </context>
 <context>
     <name>Nodes::UDPSocketInterface</name>
     <message>
-        <location filename="../../src/Nodes/UDPSocketNode/UDPSocketInterface.hpp" line="69"/>
         <source>发送</source>
-        <translation>Send</translation>
+        <translation type="vanished">Send</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/UDPSocketNode/UDPSocketInterface.hpp" line="72"/>
         <source>监听主机：</source>
-        <translation>Listen host:</translation>
+        <translation type="vanished">Listen host:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/UDPSocketNode/UDPSocketInterface.hpp" line="73"/>
         <source>监听端口：</source>
-        <translation>Listen port:</translation>
+        <translation type="vanished">Listen port:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/UDPSocketNode/UDPSocketInterface.hpp" line="74"/>
         <source>目标主机：</source>
-        <translation>Target host:</translation>
+        <translation type="vanished">Target host:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/UDPSocketNode/UDPSocketInterface.hpp" line="75"/>
         <source>目标端口：</source>
-        <translation>Target port:</translation>
+        <translation type="vanished">Target port:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/UDPSocketNode/UDPSocketInterface.hpp" line="76"/>
         <source>值：</source>
-        <translation>Value:</translation>
+        <translation type="vanished">Value:</translation>
     </message>
 </context>
 <context>
     <name>Nodes::UniversePlaybackDataModel</name>
     <message>
-        <location filename="../../src/Nodes/UniversePlaybackNode/UniversePlaybackDataModel.cpp" line="215"/>
-        <location filename="../../src/Nodes/UniversePlaybackNode/UniversePlaybackDataModel.cpp" line="383"/>
         <source>无法打开视频文件</source>
-        <translation>Cannot open video file</translation>
+        <translation type="vanished">Cannot open video file</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/UniversePlaybackNode/UniversePlaybackDataModel.cpp" line="561"/>
+        <location filename="../../src/Nodes/UniversePlaybackNode/UniversePlaybackDataModel.cpp" line="591"/>
         <source>无法打开视频文件: %1</source>
         <translation>Cannot open video file: %1</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/UniversePlaybackNode/UniversePlaybackDataModel.cpp" line="566"/>
         <source>无法获取流信息</source>
-        <translation>Cannot get stream info</translation>
+        <translation type="vanished">Cannot get stream info</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/UniversePlaybackNode/UniversePlaybackDataModel.cpp" line="579"/>
         <source>未找到视频流</source>
-        <translation>No video stream found</translation>
+        <translation type="vanished">No video stream found</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/UniversePlaybackNode/UniversePlaybackDataModel.cpp" line="589"/>
+        <location filename="../../src/Nodes/UniversePlaybackNode/UniversePlaybackDataModel.cpp" line="619"/>
         <source>尺寸必须为512x1，当前尺寸: %1x%2</source>
         <translation>Size must be 512x1, current: %1x%2</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/UniversePlaybackNode/UniversePlaybackDataModel.cpp" line="597"/>
+        <location filename="../../src/Nodes/UniversePlaybackNode/UniversePlaybackDataModel.cpp" line="627"/>
         <source>未找到合适的解码器</source>
         <translation>No suitable decoder found</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/UniversePlaybackNode/UniversePlaybackDataModel.cpp" line="602"/>
+        <location filename="../../src/Nodes/UniversePlaybackNode/UniversePlaybackDataModel.cpp" line="632"/>
         <source>视频必须使用FFV1编码</source>
         <translation>Video must use FFV1 encoding</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/UniversePlaybackNode/UniversePlaybackDataModel.cpp" line="608"/>
+        <location filename="../../src/Nodes/UniversePlaybackNode/UniversePlaybackDataModel.cpp" line="638"/>
         <source>无法分配编解码器上下文</source>
         <translation>Cannot allocate codec context</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/UniversePlaybackNode/UniversePlaybackDataModel.cpp" line="613"/>
+        <location filename="../../src/Nodes/UniversePlaybackNode/UniversePlaybackDataModel.cpp" line="643"/>
         <source>无法复制编解码器参数</source>
         <translation>Cannot copy codec parameters</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/UniversePlaybackNode/UniversePlaybackDataModel.cpp" line="618"/>
         <source>无法打开编解码器</source>
-        <translation>Cannot open codec</translation>
+        <translation type="vanished">Cannot open codec</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/UniversePlaybackNode/UniversePlaybackDataModel.cpp" line="626"/>
         <source>内存分配失败</source>
-        <translation>Memory allocation failed</translation>
+        <translation type="vanished">Memory allocation failed</translation>
     </message>
 </context>
 <context>
     <name>Nodes::UniversePlaybackInterface</name>
     <message>
-        <location filename="../../src/Nodes/UniversePlaybackNode/UniversePlaybackInterface.hpp" line="39"/>
         <source>清空数据</source>
-        <translation>Clear data</translation>
+        <translation type="vanished">Clear data</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/UniversePlaybackNode/UniversePlaybackInterface.hpp" line="41"/>
         <source>播放</source>
-        <translation>Play</translation>
+        <translation type="vanished">Play</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/UniversePlaybackNode/UniversePlaybackInterface.hpp" line="43"/>
         <source>循环播放</source>
-        <translation>Loop playback</translation>
+        <translation type="vanished">Loop playback</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/UniversePlaybackNode/UniversePlaybackInterface.hpp" line="48"/>
         <source>就绪</source>
-        <translation>Ready</translation>
+        <translation type="vanished">Ready</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/UniversePlaybackNode/UniversePlaybackInterface.hpp" line="62"/>
@@ -8277,9 +7679,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Duration: %1s, FPS: %2, universes: %3</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/UniversePlaybackNode/UniversePlaybackInterface.hpp" line="72"/>
         <source>已停止</source>
-        <translation>Stopped</translation>
+        <translation type="vanished">Stopped</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/UniversePlaybackNode/UniversePlaybackInterface.hpp" line="80"/>
@@ -8335,9 +7736,8 @@ Unchecked: stop current hold and process the new signal</translation>
 <context>
     <name>Nodes::VST3PluginInterface</name>
     <message>
-        <location filename="../../src/Nodes/VST3PluginNode/VST3PluginInterface.hpp" line="20"/>
         <source>控制器</source>
-        <translation>Controller</translation>
+        <translation type="vanished">Controller</translation>
     </message>
 </context>
 <context>
@@ -8348,19 +7748,16 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>JS Expression (e.g. &quot;input[&apos;key&apos;]&quot;)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ValueLookupNode/ValueLookupInterface.hpp" line="217"/>
         <source>条件</source>
-        <translation>Condition</translation>
+        <translation type="vanished">Condition</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ValueLookupNode/ValueLookupInterface.hpp" line="217"/>
         <source>值</source>
-        <translation>Value</translation>
+        <translation type="vanished">Value</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ValueLookupNode/ValueLookupInterface.hpp" line="217"/>
         <source>动作</source>
-        <translation>Action</translation>
+        <translation type="vanished">Action</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/ValueLookupNode/ValueLookupInterface.hpp" line="232"/>
@@ -8368,30 +7765,39 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Add rule</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ValueLookupNode/ValueLookupInterface.hpp" line="261"/>
         <source>删除</source>
-        <translation>Delete</translation>
+        <translation type="vanished">Delete</translation>
     </message>
 </context>
 <context>
     <name>Nodes::VideoDecoderInterface</name>
     <message>
-        <location filename="../../src/Nodes/VideoDecoderNode/VideoDecoderInterface.hpp" line="69"/>
-        <source>播放</source>
-        <translation>Play</translation>
+        <source>暂停</source>
+        <translation type="obsolete">Pause</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/VideoDecoderNode/VideoDecoderInterface.hpp" line="74"/>
+        <source>播放</source>
+        <translation type="vanished">Play</translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/VideoDecoderNode/VideoDecoderInterface.hpp" line="38"/>
+        <source>停止并归零回起点</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>停止</source>
+        <translation type="obsolete">Stop</translation>
+    </message>
+    <message>
         <source>循环</source>
-        <translation>Loop</translation>
+        <translation type="vanished">Loop</translation>
     </message>
 </context>
 <context>
     <name>Nodes::ViosoDataModel</name>
     <message>
-        <location filename="../../src/Nodes/ViosoNode/ViosoDataModel.hpp" line="506"/>
         <source>渲染槽 %1 缺失</source>
-        <translation>Warper slot %1 missing</translation>
+        <translation type="vanished">Warper slot %1 missing</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/ViosoNode/ViosoDataModel.hpp" line="534"/>
@@ -8412,9 +7818,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Pairing code (32 hex digits or 16 bytes, empty = disabled)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ViosoNode/ViosoInterface.hpp" line="41"/>
         <source>重新加载</source>
-        <translation>Reload</translation>
+        <translation type="vanished">Reload</translation>
     </message>
 </context>
 <context>
@@ -8433,9 +7838,8 @@ Unchecked: stop current hold and process the new signal</translation>
 <context>
     <name>Nodes::VlcRemoteDataModel</name>
     <message>
-        <location filename="../../src/Nodes/VLC_ControllerNode/VlcRemoteDataModel.hpp" line="276"/>
         <source>正在连接...</source>
-        <translation>Connecting...</translation>
+        <translation type="vanished">Connecting...</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/VLC_ControllerNode/VlcRemoteDataModel.hpp" line="312"/>
@@ -8453,9 +7857,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Switching [%1] id=%2...</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/VLC_ControllerNode/VlcRemoteDataModel.hpp" line="371"/>
         <source>正在停止...</source>
-        <translation>Stopping...</translation>
+        <translation type="vanished">Stopping...</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/VLC_ControllerNode/VlcRemoteDataModel.hpp" line="402"/>
@@ -8463,14 +7866,12 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Loaded %1 playlist items</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/VLC_ControllerNode/VlcRemoteDataModel.hpp" line="409"/>
         <source>连接失败: %1</source>
-        <translation>Connection failed: %1</translation>
+        <translation type="vanished">Connection failed: %1</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/VLC_ControllerNode/VlcRemoteDataModel.hpp" line="420"/>
         <source>已停止</source>
-        <translation>Stopped</translation>
+        <translation type="vanished">Stopped</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/VLC_ControllerNode/VlcRemoteDataModel.hpp" line="431"/>
@@ -8478,19 +7879,16 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Playing [%1] id=%2</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/VLC_ControllerNode/VlcRemoteDataModel.hpp" line="454"/>
         <source>停止失败: %1</source>
-        <translation>Stop failed: %1</translation>
+        <translation type="vanished">Stop failed: %1</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/VLC_ControllerNode/VlcRemoteDataModel.hpp" line="462"/>
         <source>切换失败: %1</source>
-        <translation>Switch failed: %1</translation>
+        <translation type="vanished">Switch failed: %1</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/VLC_ControllerNode/VlcRemoteDataModel.hpp" line="528"/>
         <source>状态: %1</source>
-        <translation>Status: %1</translation>
+        <translation type="vanished">Status: %1</translation>
     </message>
 </context>
 <context>
@@ -8506,9 +7904,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Playlist order number (starting from 0)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/VLC_ControllerNode/VlcRemoteInterface.hpp" line="52"/>
         <source>播放</source>
-        <translation>Play</translation>
+        <translation type="vanished">Play</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/VLC_ControllerNode/VlcRemoteInterface.hpp" line="53"/>
@@ -8516,9 +7913,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Switch playback by current Index</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/VLC_ControllerNode/VlcRemoteInterface.hpp" line="54"/>
         <source>停止</source>
-        <translation>Stop</translation>
+        <translation type="vanished">Stop</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/VLC_ControllerNode/VlcRemoteInterface.hpp" line="55"/>
@@ -8526,86 +7922,70 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Stop current playback (does not affect Index)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/VLC_ControllerNode/VlcRemoteInterface.hpp" line="60"/>
-        <location filename="../../src/Nodes/VLC_ControllerNode/VlcRemoteInterface.hpp" line="95"/>
         <source>连接: 未连接</source>
-        <translation>Connection: disconnected</translation>
+        <translation type="vanished">Connection: disconnected</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/VLC_ControllerNode/VlcRemoteInterface.hpp" line="65"/>
         <source>状态: —</source>
-        <translation>Status: —</translation>
+        <translation type="vanished">Status: —</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/VLC_ControllerNode/VlcRemoteInterface.hpp" line="67"/>
         <source>主机:</source>
-        <translation>Host:</translation>
+        <translation type="vanished">Host:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/VLC_ControllerNode/VlcRemoteInterface.hpp" line="68"/>
         <source>端口:</source>
-        <translation>Port:</translation>
+        <translation type="vanished">Port:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/VLC_ControllerNode/VlcRemoteInterface.hpp" line="69"/>
         <source>密码:</source>
-        <translation>Password:</translation>
+        <translation type="vanished">Password:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/VLC_ControllerNode/VlcRemoteInterface.hpp" line="70"/>
         <source>序号：</source>
-        <translation>Index:</translation>
+        <translation type="vanished">Index:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/VLC_ControllerNode/VlcRemoteInterface.hpp" line="83"/>
         <source>播放列表:</source>
-        <translation>Playlists:</translation>
+        <translation type="vanished">Playlists:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/VLC_ControllerNode/VlcRemoteInterface.hpp" line="94"/>
         <source>连接: 已连接</source>
-        <translation>Connection: connected</translation>
+        <translation type="vanished">Connection: connected</translation>
     </message>
 </context>
 <context>
     <name>Nodes::WebMicDataModel</name>
     <message>
-        <location filename="../../src/Nodes/WebMicNode/WebMicDataModel.hpp" line="295"/>
         <source>说话中</source>
-        <translation>Talking</translation>
+        <translation type="vanished">Talking</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/WebMicNode/WebMicDataModel.hpp" line="297"/>
         <source>监听中</source>
-        <translation>Listening</translation>
+        <translation type="vanished">Listening</translation>
     </message>
 </context>
 <context>
     <name>Nodes::WebMicInterface</name>
     <message>
-        <location filename="../../src/Nodes/WebMicNode/WebMicInterface.cpp" line="17"/>
         <source>Web 麦克风</source>
-        <translation>Web Microphone</translation>
+        <translation type="vanished">Web Microphone</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/WebMicNode/WebMicInterface.cpp" line="24"/>
         <source>端口</source>
-        <translation>Port</translation>
+        <translation type="vanished">Port</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/WebMicNode/WebMicInterface.cpp" line="33"/>
         <source>增益</source>
-        <translation>Gain</translation>
+        <translation type="vanished">Gain</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/WebMicNode/WebMicInterface.cpp" line="36"/>
         <source>监听中</source>
-        <translation>Listening</translation>
+        <translation type="vanished">Listening</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/WebMicNode/WebMicInterface.cpp" line="38"/>
         <source>状态</source>
-        <translation>Status</translation>
+        <translation type="vanished">Status</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/WebMicNode/WebMicInterface.cpp" line="42"/>
@@ -8621,9 +8001,8 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Status: loaded / rendering</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/WebRenderNode/WebRenderDataModel.hpp" line="597"/>
         <source>页面加载失败</source>
-        <translation>Page load failed</translation>
+        <translation type="vanished">Page load failed</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/WebRenderNode/WebRenderDataModel.hpp" line="598"/>
@@ -8651,22 +8030,19 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>Offscreen browser creation failed</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/WebRenderNode/WebRenderDataModel.hpp" line="710"/>
         <source>状态: 未启动</source>
-        <translation>Status: not started</translation>
+        <translation type="vanished">Status: not started</translation>
     </message>
 </context>
 <context>
     <name>Nodes::WebRenderInterface</name>
     <message>
-        <location filename="../../src/Nodes/WebRenderNode/WebRenderInterface.hpp" line="37"/>
         <source>激活</source>
-        <translation>Activate</translation>
+        <translation type="vanished">Activate</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/WebRenderNode/WebRenderInterface.hpp" line="39"/>
         <source>URL 或文件</source>
-        <translation>URL or file</translation>
+        <translation type="vanished">URL or file</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/WebRenderNode/WebRenderInterface.hpp" line="43"/>
@@ -8674,19 +8050,16 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation>https://… or file:///…</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/WebRenderNode/WebRenderInterface.hpp" line="75"/>
         <source>仅加载后更新</source>
-        <translation>Update only after load</translation>
+        <translation type="vanished">Update only after load</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/WebRenderNode/WebRenderInterface.hpp" line="77"/>
         <source>进程退出后重启</source>
-        <translation>Restart after process exit</translation>
+        <translation type="vanished">Restart after process exit</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/WebRenderNode/WebRenderInterface.hpp" line="80"/>
         <source>重新加载</source>
-        <translation>Reload</translation>
+        <translation type="vanished">Reload</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/WebRenderNode/WebRenderInterface.hpp" line="81"/>
@@ -8696,9 +8069,8 @@ Unchecked: stop current hold and process the new signal</translation>
 Shift+click = rebuild browser instance</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/WebRenderNode/WebRenderInterface.hpp" line="85"/>
         <source>状态: 未启动</source>
-        <translation>Status: not started</translation>
+        <translation type="vanished">Status: not started</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/WebRenderNode/WebRenderInterface.hpp" line="97"/>
@@ -8724,19 +8096,16 @@ Shift+click = rebuild browser instance</translation>
 <context>
     <name>Nodes::WebSocketClientInterface</name>
     <message>
-        <location filename="../../src/Nodes/WebSocketClientNode/WebSocketClientInterface.hpp" line="50"/>
         <source>发送</source>
-        <translation>Send</translation>
+        <translation type="vanished">Send</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/WebSocketClientNode/WebSocketClientInterface.hpp" line="53"/>
         <source>已断开</source>
-        <translation>Disconnected</translation>
+        <translation type="vanished">Disconnected</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/WebSocketClientNode/WebSocketClientInterface.hpp" line="56"/>
         <source>值：</source>
-        <translation>Value:</translation>
+        <translation type="vanished">Value:</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/WebSocketClientNode/WebSocketClientInterface.hpp" line="57"/>
@@ -8747,19 +8116,16 @@ Shift+click = rebuild browser instance</translation>
 <context>
     <name>Nodes::WebSocketServerInterface</name>
     <message>
-        <location filename="../../src/Nodes/WebSocketServerNode/WebSocketServerInterface.hpp" line="60"/>
         <source>发送</source>
-        <translation>Send</translation>
+        <translation type="vanished">Send</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/WebSocketServerNode/WebSocketServerInterface.hpp" line="64"/>
         <source>端口：</source>
-        <translation>Port:</translation>
+        <translation type="vanished">Port:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/WebSocketServerNode/WebSocketServerInterface.hpp" line="65"/>
         <source>值：</source>
-        <translation>Value:</translation>
+        <translation type="vanished">Value:</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/WebSocketServerNode/WebSocketServerInterface.hpp" line="66"/>
@@ -8770,44 +8136,36 @@ Shift+click = rebuild browser instance</translation>
 <context>
     <name>Nodes::WindowDisplayModel</name>
     <message>
-        <location filename="../../src/Nodes/BuildInNodes/WindowDisplayModel.cpp" line="102"/>
         <source>标题:</source>
-        <translation>Title:</translation>
+        <translation type="vanished">Title:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/BuildInNodes/WindowDisplayModel.cpp" line="106"/>
         <source>显示器:</source>
-        <translation>Monitor:</translation>
+        <translation type="vanished">Monitor:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/BuildInNodes/WindowDisplayModel.cpp" line="110"/>
         <source>填满显示器</source>
-        <translation>Fill display</translation>
+        <translation type="vanished">Fill display</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/BuildInNodes/WindowDisplayModel.cpp" line="111"/>
         <source>自定义尺寸</source>
-        <translation>Custom size</translation>
+        <translation type="vanished">Custom size</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/BuildInNodes/WindowDisplayModel.cpp" line="112"/>
         <source>尺寸:</source>
-        <translation>Size:</translation>
+        <translation type="vanished">Size:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/BuildInNodes/WindowDisplayModel.cpp" line="123"/>
         <source>宽高:</source>
-        <translation>W x H:</translation>
+        <translation type="vanished">W x H:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/BuildInNodes/WindowDisplayModel.cpp" line="128"/>
         <source>居中</source>
-        <translation>Center</translation>
+        <translation type="vanished">Center</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/BuildInNodes/WindowDisplayModel.cpp" line="129"/>
         <source>左上</source>
-        <translation>Top-left</translation>
+        <translation type="vanished">Top-left</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/BuildInNodes/WindowDisplayModel.cpp" line="130"/>
@@ -8815,14 +8173,12 @@ Shift+click = rebuild browser instance</translation>
         <translation>Custom</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/BuildInNodes/WindowDisplayModel.cpp" line="131"/>
         <source>位置:</source>
-        <translation>Position:</translation>
+        <translation type="vanished">Position:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/BuildInNodes/WindowDisplayModel.cpp" line="142"/>
         <source>坐标:</source>
-        <translation>Coordinates:</translation>
+        <translation type="vanished">Coordinates:</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/BuildInNodes/WindowDisplayModel.cpp" line="147"/>
@@ -8860,33 +8216,23 @@ Shift+click = rebuild browser instance</translation>
         <translation>Close with Esc</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/BuildInNodes/WindowDisplayModel.cpp" line="162"/>
         <source>忽略任务栏</source>
-        <translation>Skip taskbar</translation>
+        <translation type="vanished">Skip taskbar</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/BuildInNodes/WindowDisplayModel.cpp" line="167"/>
-        <location filename="../../src/Nodes/BuildInNodes/WindowDisplayModel.cpp" line="284"/>
-        <location filename="../../src/Nodes/BuildInNodes/WindowDisplayModel.cpp" line="306"/>
-        <location filename="../../src/Nodes/BuildInNodes/WindowDisplayModel.cpp" line="445"/>
-        <location filename="../../src/Nodes/BuildInNodes/WindowDisplayModel.cpp" line="504"/>
-        <location filename="../../src/Nodes/BuildInNodes/WindowDisplayModel.cpp" line="517"/>
         <source>打开窗口</source>
-        <translation>Open window</translation>
+        <translation type="vanished">Open window</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/BuildInNodes/WindowDisplayModel.cpp" line="445"/>
-        <location filename="../../src/Nodes/BuildInNodes/WindowDisplayModel.cpp" line="490"/>
         <source>关闭窗口</source>
-        <translation>Close window</translation>
+        <translation type="vanished">Close window</translation>
     </message>
 </context>
 <context>
     <name>Nodes::showStoreGBxDataModel</name>
     <message>
-        <location filename="../../src/Nodes/showStoreGBxNode/showStoreGBxDataModel.cpp" line="148"/>
         <source>STOP</source>
-        <translation>STOP</translation>
+        <translation type="vanished">STOP</translation>
     </message>
 </context>
 <context>
@@ -8947,19 +8293,16 @@ Shift+click = rebuild browser instance</translation>
 <context>
     <name>PLC_ModBusInterface</name>
     <message>
-        <location filename="../../src/Nodes/PLC-ModBus/PLC_ModBusInterface.hpp" line="42"/>
         <source>连接设置</source>
-        <translation>Connection settings</translation>
+        <translation type="vanished">Connection settings</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/PLC-ModBus/PLC_ModBusInterface.hpp" line="46"/>
         <source>IP地址:</source>
-        <translation>IP address:</translation>
+        <translation type="vanished">IP address:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/PLC-ModBus/PLC_ModBusInterface.hpp" line="51"/>
         <source>端口:</source>
-        <translation>Port:</translation>
+        <translation type="vanished">Port:</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/PLC-ModBus/PLC_ModBusInterface.hpp" line="58"/>
@@ -8972,15 +8315,12 @@ Shift+click = rebuild browser instance</translation>
         <translation>PLC type:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/PLC-ModBus/PLC_ModBusInterface.hpp" line="77"/>
-        <location filename="../../src/Nodes/PLC-ModBus/PLC_ModBusInterface.hpp" line="237"/>
         <source>状态: 未连接</source>
-        <translation>Status: disconnected</translation>
+        <translation type="vanished">Status: disconnected</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/PLC-ModBus/PLC_ModBusInterface.hpp" line="87"/>
         <source>控制寄存器</source>
-        <translation>Holding registers</translation>
+        <translation type="vanished">Holding registers</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/PLC-ModBus/PLC_ModBusInterface.hpp" line="103"/>
@@ -8988,9 +8328,8 @@ Shift+click = rebuild browser instance</translation>
         <translation>Input registers</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/PLC-ModBus/PLC_ModBusInterface.hpp" line="229"/>
         <source>状态: 已连接</source>
-        <translation>Status: connected</translation>
+        <translation type="vanished">Status: connected</translation>
     </message>
 </context>
 <context>
@@ -9655,6 +8994,16 @@ Shift+click = rebuild browser instance</translation>
         <source>（等待片段无需媒体文件）</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <location filename="../../src/Nodes/ArtnetTimeCodeDecoderNode/PluginDefinition.hpp" line="18"/>
+        <source>Art-Net 时间码解码（ArtTimeCode）</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/ArtnetTimeCodeGeneratorNode/PluginDefinition.hpp" line="18"/>
+        <source>Art-Net 时间码生成（ArtTimeCode）</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>PluginsManagerWidget</name>
@@ -9952,9 +9301,8 @@ Restore the autosaved version?</translation>
         <translation>Audio</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="239"/>
         <source>DMX</source>
-        <translation>DMX</translation>
+        <translation type="vanished">DMX</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MediaLibraryWidget/MediaLibraryWidget.cpp" line="240"/>
@@ -10427,9 +9775,8 @@ Restore the autosaved version?</translation>
 <context>
     <name>ScreenCaptureThread</name>
     <message>
-        <location filename="../../src/Nodes/ScreenCaptureNode/ScreenCapture.cpp" line="162"/>
         <source>  主屏</source>
-        <translation>  Primary</translation>
+        <translation type="vanished">  Primary</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/ScreenCaptureNode/ScreenCapture.cpp" line="394"/>
@@ -10437,25 +9784,20 @@ Restore the autosaved version?</translation>
         <translation>Cannot determine the display of the capture source</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ScreenCaptureNode/ScreenCapture.cpp" line="408"/>
-        <location filename="../../src/Nodes/ScreenCaptureNode/ScreenCapture.cpp" line="763"/>
         <source>窗口已关闭</source>
-        <translation>Window closed</translation>
+        <translation type="vanished">Window closed</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ScreenCaptureNode/ScreenCapture.cpp" line="416"/>
         <source>捕获源尺寸无效</source>
-        <translation>Capture source size invalid</translation>
+        <translation type="vanished">Capture source size invalid</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ScreenCaptureNode/ScreenCapture.cpp" line="443"/>
         <source>捕获源已关闭</source>
-        <translation>Capture source closed</translation>
+        <translation type="vanished">Capture source closed</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/ScreenCaptureNode/ScreenCapture.cpp" line="620"/>
         <source>显示器 %1  </source>
-        <translation>Display %1  </translation>
+        <translation type="vanished">Display %1  </translation>
     </message>
     <message>
         <location filename="../../src/Nodes/ScreenCaptureNode/ScreenCapture.cpp" line="728"/>
@@ -11287,101 +10629,79 @@ Please submit this file to the vendor to complete offline activation. After down
 <context>
     <name>TimeLineNodeModel</name>
     <message>
-        <location filename="../../src/Nodes/TimeLineNode/TimeLineNodeModel.cpp" line="32"/>
         <source>时钟数据加载失败:
 %1</source>
-        <translation>Failed to load clock data:
+        <translation type="vanished">Failed to load clock data:
 %1</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/TimeLineNode/TimeLineNodeModel.cpp" line="37"/>
         <source>基础数据加载失败:
 %1</source>
-        <translation>Failed to load base data:
+        <translation type="vanished">Failed to load base data:
 %1</translation>
     </message>
 </context>
 <context>
     <name>TimeLineNodeToolBar</name>
     <message>
-        <location filename="../../src/Nodes/TimeLineNode/TimeLineNodeToolbar.cpp" line="54"/>
-        <location filename="../../src/Nodes/TimeLineNode/TimeLineNodeToolbar.cpp" line="59"/>
-        <location filename="../../src/Nodes/TimeLineNode/TimeLineNodeToolbar.cpp" line="75"/>
-        <location filename="../../src/Nodes/TimeLineNode/TimeLineNodeToolbar.cpp" line="227"/>
         <source>播放</source>
-        <translation>Play</translation>
+        <translation type="vanished">Play</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/TimeLineNode/TimeLineNodeToolbar.cpp" line="59"/>
-        <location filename="../../src/Nodes/TimeLineNode/TimeLineNodeToolbar.cpp" line="227"/>
         <source>暂停</source>
-        <translation>Pause</translation>
+        <translation type="vanished">Pause</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/TimeLineNode/TimeLineNodeToolbar.cpp" line="70"/>
         <source>停止</source>
-        <translation>Stop</translation>
+        <translation type="vanished">Stop</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/TimeLineNode/TimeLineNodeToolbar.cpp" line="84"/>
-        <location filename="../../src/Nodes/TimeLineNode/TimeLineNodeToolbar.cpp" line="240"/>
         <source>循环</source>
-        <translation>Loop</translation>
+        <translation type="vanished">Loop</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/TimeLineNode/TimeLineNodeToolbar.cpp" line="92"/>
         <source>下一帧</source>
-        <translation>Next Frame</translation>
+        <translation type="vanished">Next Frame</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/TimeLineNode/TimeLineNodeToolbar.cpp" line="100"/>
         <source>上一帧</source>
-        <translation>Previous Frame</translation>
+        <translation type="vanished">Previous Frame</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/TimeLineNode/TimeLineNodeToolbar.cpp" line="106"/>
         <source>下一条素材</source>
-        <translation>Next Media</translation>
+        <translation type="vanished">Next Media</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/TimeLineNode/TimeLineNodeToolbar.cpp" line="112"/>
         <source>上一条素材</source>
-        <translation>Previous Media</translation>
+        <translation type="vanished">Previous Media</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/TimeLineNode/TimeLineNodeToolbar.cpp" line="136"/>
         <source>片段左移 1 帧</source>
-        <translation>Move Clip Left 1 Frame</translation>
+        <translation type="vanished">Move Clip Left 1 Frame</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/TimeLineNode/TimeLineNodeToolbar.cpp" line="144"/>
         <source>片段右移 1 帧</source>
-        <translation>Move Clip Right 1 Frame</translation>
+        <translation type="vanished">Move Clip Right 1 Frame</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/TimeLineNode/TimeLineNodeToolbar.cpp" line="152"/>
         <source>删除片段</source>
-        <translation>Delete Clip</translation>
+        <translation type="vanished">Delete Clip</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/TimeLineNode/TimeLineNodeToolbar.cpp" line="157"/>
         <source>放大</source>
-        <translation>Zoom In</translation>
+        <translation type="vanished">Zoom In</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/TimeLineNode/TimeLineNodeToolbar.cpp" line="162"/>
         <source>缩小</source>
-        <translation>Zoom Out</translation>
+        <translation type="vanished">Zoom Out</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/TimeLineNode/TimeLineNodeToolbar.cpp" line="210"/>
         <source>当前帧</source>
-        <translation>Current Frame</translation>
+        <translation type="vanished">Current Frame</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/TimeLineNode/TimeLineNodeToolbar.cpp" line="240"/>
         <source>取消循环</source>
-        <translation>Disable Loop</translation>
+        <translation type="vanished">Disable Loop</translation>
     </message>
 </context>
 <context>
@@ -11485,19 +10805,16 @@ Please submit this file to the vendor to complete offline activation. After down
 <context>
     <name>USR_IO424Interface</name>
     <message>
-        <location filename="../../src/Nodes/USR_IO808Node/USR-IO424Interface.hpp" line="35"/>
         <source>连接设置</source>
-        <translation>Connection settings</translation>
+        <translation type="vanished">Connection settings</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/USR_IO808Node/USR-IO424Interface.hpp" line="40"/>
         <source>IP地址:</source>
-        <translation>IP address:</translation>
+        <translation type="vanished">IP address:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/USR_IO808Node/USR-IO424Interface.hpp" line="44"/>
         <source>端口:</source>
-        <translation>Port:</translation>
+        <translation type="vanished">Port:</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/USR_IO808Node/USR-IO424Interface.hpp" line="50"/>
@@ -11505,15 +10822,12 @@ Please submit this file to the vendor to complete offline activation. After down
         <translation>Server ID (invalid): </translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/USR_IO808Node/USR-IO424Interface.hpp" line="56"/>
-        <location filename="../../src/Nodes/USR_IO808Node/USR-IO424Interface.hpp" line="156"/>
         <source>状态: 未连接</source>
-        <translation>Status: disconnected</translation>
+        <translation type="vanished">Status: disconnected</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/USR_IO808Node/USR-IO424Interface.hpp" line="65"/>
         <source>全部读取</source>
-        <translation>Read All</translation>
+        <translation type="vanished">Read All</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/USR_IO808Node/USR-IO424Interface.hpp" line="70"/>
@@ -11521,9 +10835,8 @@ Please submit this file to the vendor to complete offline activation. After down
         <translation>DI status (0x0020~0x0023)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/USR_IO808Node/USR-IO424Interface.hpp" line="76"/>
         <source>DI%1: 关</source>
-        <translation>DI%1: Off</translation>
+        <translation type="vanished">DI%1: Off</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/USR_IO808Node/USR-IO424Interface.hpp" line="85"/>
@@ -11539,19 +10852,16 @@ Please submit this file to the vendor to complete offline activation. After down
 <context>
     <name>USR_IO808Interface</name>
     <message>
-        <location filename="../../src/Nodes/USR_IO808Node/USR-IO808Interface.hpp" line="37"/>
         <source>连接设置</source>
-        <translation>Connection settings</translation>
+        <translation type="vanished">Connection settings</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/USR_IO808Node/USR-IO808Interface.hpp" line="42"/>
         <source>IP地址:</source>
-        <translation>IP address:</translation>
+        <translation type="vanished">IP address:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/USR_IO808Node/USR-IO808Interface.hpp" line="46"/>
         <source>端口:</source>
-        <translation>Port:</translation>
+        <translation type="vanished">Port:</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/USR_IO808Node/USR-IO808Interface.hpp" line="52"/>
@@ -11559,15 +10869,12 @@ Please submit this file to the vendor to complete offline activation. After down
         <translation>Server ID (invalid): </translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/USR_IO808Node/USR-IO808Interface.hpp" line="58"/>
-        <location filename="../../src/Nodes/USR_IO808Node/USR-IO808Interface.hpp" line="197"/>
         <source>状态: 未连接</source>
-        <translation>Status: disconnected</translation>
+        <translation type="vanished">Status: disconnected</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/USR_IO808Node/USR-IO808Interface.hpp" line="67"/>
         <source>全部读取</source>
-        <translation>Read All</translation>
+        <translation type="vanished">Read All</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/USR_IO808Node/USR-IO808Interface.hpp" line="73"/>
@@ -11575,9 +10882,8 @@ Please submit this file to the vendor to complete offline activation. After down
         <translation>DI status (0x0020~0x0027)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/USR_IO808Node/USR-IO808Interface.hpp" line="79"/>
         <source>DI%1: 关</source>
-        <translation>DI%1: Off</translation>
+        <translation type="vanished">DI%1: Off</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/USR_IO808Node/USR-IO808Interface.hpp" line="89"/>
@@ -11590,9 +10896,8 @@ Please submit this file to the vendor to complete offline activation. After down
         <translation>Off</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/USR_IO808Node/USR-IO808Interface.hpp" line="188"/>
         <source>状态: 已连接</source>
-        <translation>Status: connected</translation>
+        <translation type="vanished">Status: connected</translation>
     </message>
 </context>
 <context>
@@ -11636,9 +10941,8 @@ Please submit this file to the vendor to complete offline activation. After down
         <translation>Start universe:</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Artnet/ArtnetClipSection.cpp" line="77"/>
         <source>目标主机:</source>
-        <translation>Target host:</translation>
+        <translation type="vanished">Target host:</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Artnet/ArtnetClipSection.cpp" line="85"/>
@@ -11781,11 +11085,6 @@ Please submit this file to the vendor to complete offline activation. After down
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Curve1D/Curve1DClipSection.cpp" line="122"/>
-        <source>测试发送</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>点 %1</source>
         <translation type="obsolete">Point %1</translation>
     </message>
@@ -11831,11 +11130,6 @@ Please submit this file to the vendor to complete offline activation. After down
         <location filename="../../src/Clips/Curve2D/Curve2DClipSection.cpp" line="123"/>
         <source>按曲线中点（50% 进度）求值一次并全部发送（与播放触发同一入口）
 表达式可用 $x/$y（曲线坐标）、$percent（片段内进度 0~1）、$frame（片段内相对帧号）；表达式留空 = 发送列表 [x,y]</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../src/Clips/Curve2D/Curve2DClipSection.cpp" line="121"/>
-        <source>测试发送</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -11887,11 +11181,6 @@ Please submit this file to the vendor to complete offline activation. After down
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Curve3D/CurveClipSection.cpp" line="129"/>
-        <source>测试发送</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>输出 [%1, %2, %3]</source>
         <translation type="obsolete">Output [%1, %2, %3]</translation>
     </message>
@@ -11918,12 +11207,6 @@ Please submit this file to the vendor to complete offline activation. After down
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Jump/JumpClipSection.cpp" line="68"/>
-        <location filename="../../src/Clips/Jump/JumpClipSection.cpp" line="121"/>
-        <source>回到起点</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../../src/Clips/Jump/JumpClipSection.cpp" line="82"/>
         <source>目标时刻</source>
         <translation type="unfinished"></translation>
@@ -11947,10 +11230,8 @@ Please submit this file to the vendor to complete offline activation. After down
         <translation>Live Source</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Live/LiveClipSection.cpp" line="111"/>
-        <location filename="../../src/Clips/Live/LiveClipSection.cpp" line="273"/>
         <source>启用</source>
-        <translation>Enable</translation>
+        <translation type="vanished">Enable</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Live/LiveClipSection.cpp" line="114"/>
@@ -11960,9 +11241,8 @@ Please submit this file to the vendor to complete offline activation. After down
 Disable: stop capture and multicast (displays hold a placeholder); sources unlock for switching.</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Live/LiveClipSection.cpp" line="154"/>
         <source>刷新</source>
-        <translation>Refresh</translation>
+        <translation type="vanished">Refresh</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Live/LiveClipSection.cpp" line="156"/>
@@ -11970,9 +11250,8 @@ Disable: stop capture and multicast (displays hold a placeholder); sources unloc
         <translation>Re-enumerate sources for the current capture mode (filters this machine&apos;s own republished streams)</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Live/LiveClipSection.cpp" line="164"/>
         <source>帧同步</source>
-        <translation>Frame Sync</translation>
+        <translation type="vanished">Frame Sync</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Live/LiveClipSection.cpp" line="168"/>
@@ -11980,9 +11259,8 @@ Disable: stop capture and multicast (displays hold a placeholder); sources unloc
         <translation>Schedule display by frame timestamp plus this delay: displays choosing the same value stay frame-synced across machines. Recommended 80-200 ms.</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Live/LiveClipSection.cpp" line="188"/>
         <source>发送网卡</source>
-        <translation>Send NIC</translation>
+        <translation type="vanished">Send NIC</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Live/LiveClipSection.cpp" line="192"/>
@@ -11992,19 +11270,16 @@ Disable: stop capture and multicast (displays hold a placeholder); sources unloc
 on multi-NIC machines, if displays receive no stream, pick the NIC on the display&apos;s subnet.</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Live/LiveClipSection.cpp" line="195"/>
         <source>自动（推荐）</source>
-        <translation>Auto (recommended)</translation>
+        <translation type="vanished">Auto (recommended)</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Live/LiveClipSection.cpp" line="273"/>
         <source>停止</source>
-        <translation>Stop</translation>
+        <translation type="vanished">Stop</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Live/LiveClipSection.cpp" line="392"/>
         <source>组播地址: </source>
-        <translation>Multicast address: </translation>
+        <translation type="vanished">Multicast address: </translation>
     </message>
 </context>
 <context>
@@ -12251,9 +11526,8 @@ on multi-NIC machines, if displays receive no stream, pick the NIC on the displa
         <translation>Delete Screen</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4671"/>
         <source>%1 %2</source>
-        <translation>%1 %2</translation>
+        <translation type="vanished">%1 %2</translation>
     </message>
     <message>
         <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4673"/>
@@ -12596,35 +11870,28 @@ When non-zero, framing uses a perspective homography (content is not scaled; sem
         <translation>Text content; Enter for explicit line breaks (no auto-wrap - stretching goes through the clip transform width/height)</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Text/TextClipSection.cpp" line="137"/>
-        <location filename="../../src/Clips/Text/TextClipSection.cpp" line="161"/>
         <source>选色…</source>
-        <translation>Pick color...</translation>
+        <translation type="vanished">Pick color...</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Text/TextClipSection.cpp" line="142"/>
         <source>粗体</source>
-        <translation>Bold</translation>
+        <translation type="vanished">Bold</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Text/TextClipSection.cpp" line="145"/>
         <source>斜体</source>
-        <translation>Italic</translation>
+        <translation type="vanished">Italic</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Text/TextClipSection.cpp" line="151"/>
         <source>左对齐</source>
-        <translation>Align Left</translation>
+        <translation type="vanished">Align Left</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Text/TextClipSection.cpp" line="152"/>
         <source>居中</source>
-        <translation>Center</translation>
+        <translation type="vanished">Center</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Text/TextClipSection.cpp" line="153"/>
         <source>右对齐</source>
-        <translation>Align Right</translation>
+        <translation type="vanished">Align Right</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Text/TextClipSection.cpp" line="155"/>
@@ -12632,45 +11899,36 @@ When non-zero, framing uses a perspective homography (content is not scaled; sem
         <translation>Horizontal alignment between lines of multi-line text (frame size is natural; line alignment is the only horizontal freedom)</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Text/TextClipSection.cpp" line="158"/>
         <source>背景色块</source>
-        <translation>Background swatch</translation>
+        <translation type="vanished">Background swatch</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Text/TextClipSection.cpp" line="170"/>
         <source>字号</source>
-        <translation>Font Size</translation>
+        <translation type="vanished">Font Size</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Text/TextClipSection.cpp" line="185"/>
         <source>字体</source>
-        <translation>Font</translation>
+        <translation type="vanished">Font</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Text/TextClipSection.cpp" line="186"/>
-        <location filename="../../src/Clips/Text/TextClipSection.cpp" line="267"/>
         <source>文字颜色</source>
-        <translation>Text Color</translation>
+        <translation type="vanished">Text Color</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Text/TextClipSection.cpp" line="187"/>
         <source>字型</source>
-        <translation>Typeface</translation>
+        <translation type="vanished">Typeface</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Text/TextClipSection.cpp" line="188"/>
         <source>水平对齐</source>
-        <translation>Alignment</translation>
+        <translation type="vanished">Alignment</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Text/TextClipSection.cpp" line="189"/>
         <source>背景</source>
-        <translation>Background</translation>
+        <translation type="vanished">Background</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Text/TextClipSection.cpp" line="277"/>
         <source>背景颜色</source>
-        <translation>Background Color</translation>
+        <translation type="vanished">Background Color</translation>
     </message>
 </context>
 <context>
@@ -12684,11 +11942,6 @@ When non-zero, framing uses a perspective homography (content is not scaled; sem
         <location filename="../../src/Clips/Trigger/TriggerClipSection.cpp" line="68"/>
         <source>播放头进入片段时按顺序发送以下指令（上升沿触发一次）</source>
         <translation type="unfinished">These commands are sent in order when the playhead enters the clip (rising edge, fired once)</translation>
-    </message>
-    <message>
-        <location filename="../../src/Clips/Trigger/TriggerClipSection.cpp" line="83"/>
-        <source>测试发送</source>
-        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/Clips/Trigger/TriggerClipSection.cpp" line="85"/>
@@ -12964,20 +12217,16 @@ Invert: keep colors near the target and remove the rest — e.g. pick black then
 <context>
     <name>showStoreGBxInterface</name>
     <message>
-        <location filename="../../src/Nodes/showStoreGBxNode/showStoreGBxInterface.hpp" line="25"/>
         <source>停止</source>
-        <translation>Stop</translation>
+        <translation type="vanished">Stop</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/showStoreGBxNode/showStoreGBxInterface.hpp" line="26"/>
-        <location filename="../../src/Nodes/showStoreGBxNode/showStoreGBxInterface.hpp" line="104"/>
         <source>已断开</source>
-        <translation>Disconnected</translation>
+        <translation type="vanished">Disconnected</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/showStoreGBxNode/showStoreGBxInterface.hpp" line="33"/>
         <source>主机：</source>
-        <translation>Host:</translation>
+        <translation type="vanished">Host:</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/showStoreGBxNode/showStoreGBxInterface.hpp" line="42"/>
@@ -12985,9 +12234,8 @@ Invert: keep colors near the target and remove the rest — e.g. pick black then
         <translation>Show %1</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/showStoreGBxNode/showStoreGBxInterface.hpp" line="103"/>
         <source>已连接</source>
-        <translation>Connected</translation>
+        <translation type="vanished">Connected</translation>
     </message>
 </context>
 </TS>

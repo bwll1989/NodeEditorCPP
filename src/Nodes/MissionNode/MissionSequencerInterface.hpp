@@ -84,7 +84,7 @@ namespace Nodes
             formLayout->addWidget(goalYawSpin, row++, 1);
             formLayout->addWidget(new QLabel(QCoreApplication::translate("Nodes::MissionSequencerInterface", "等待")), row, 0);
             formLayout->addWidget(waitSpin, row++, 1);
-            formLayout->addWidget(new QLabel(QCoreApplication::translate("Nodes::MissionSequencerInterface", "动作")), row, 0);
+            formLayout->addWidget(new QLabel(QStringLiteral("Action")), row, 0);
             formLayout->addWidget(actionEdit, row++, 1);
             formLayout->addWidget(new QLabel(QCoreApplication::translate("Nodes::MissionSequencerInterface", "参数")), row, 0);
             formLayout->addWidget(paramsEdit, row++, 1);
@@ -178,7 +178,7 @@ namespace Nodes
                            .arg(s.value(QStringLiteral("seconds")).toDouble(1.0), 0, 'f', 2);
             } else {
                 const QString act = s.value(QStringLiteral("action")).toString();
-                body = act.isEmpty() ? QCoreApplication::translate("Nodes::MissionSequencerInterface", "动作") : QCoreApplication::translate("Nodes::MissionSequencerInterface", "动作 %1").arg(act);
+                body = act.isEmpty() ? QStringLiteral("Action") : QCoreApplication::translate("Nodes::MissionSequencerInterface", "动作 %1").arg(act);
             }
             if (!label.isEmpty()) {
                 body += QStringLiteral(" — ") + label;
@@ -320,11 +320,11 @@ namespace Nodes
         FloatDragValueWidget *waitSpin = new FloatDragValueWidget();
         QLineEdit *actionEdit = new QLineEdit();
         QLineEdit *paramsEdit = new QLineEdit();
-        QPushButton *addButton = new QPushButton(QCoreApplication::translate("Nodes::MissionSequencerInterface", "添加"));
+        QPushButton *addButton = new QPushButton(QStringLiteral("Add"));
         QPushButton *applyButton = new QPushButton(QCoreApplication::translate("Nodes::MissionSequencerInterface", "应用"));
-        QPushButton *removeButton = new QPushButton(QCoreApplication::translate("Nodes::MissionSequencerInterface", "删除"));
-        QPushButton *upButton = new QPushButton(QCoreApplication::translate("Nodes::MissionSequencerInterface", "上移"));
-        QPushButton *downButton = new QPushButton(QCoreApplication::translate("Nodes::MissionSequencerInterface", "下移"));
+        QPushButton *removeButton = new QPushButton(QStringLiteral("Delete"));
+        QPushButton *upButton = new QPushButton(QStringLiteral("Move Up"));
+        QPushButton *downButton = new QPushButton(QStringLiteral("Move Down"));
         QLabel *statusLabel = new QLabel();
 
         QJsonArray m_steps;

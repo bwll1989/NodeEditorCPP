@@ -43,22 +43,22 @@ namespace Nodes
             hostEdit->setText(QStringLiteral("192.168.1.13"));
             hostEdit->setPlaceholderText(QCoreApplication::translate("Nodes::SPlayControllerInterface", "IP 或 IP:端口，如 127.0.0.1:8080"));
 
-            playAllButton->setText(QCoreApplication::translate("Nodes::SPlayControllerInterface", "全部播放"));
+            playAllButton->setText(QStringLiteral("Play All"));
             playAllButton->setToolTip(QStringLiteral("PLAY_ALL_PLAYLISTS（command 5）"));
-            stopAllButton->setText(QCoreApplication::translate("Nodes::SPlayControllerInterface", "全停"));
+            stopAllButton->setText(QStringLiteral("Stop All"));
             stopAllButton->setToolTip(QStringLiteral("STOP_ALL_PLAYLISTS（command 7）"));
 
             connectionLabel->setFlat(true);
             connectionLabel->setCheckable(true);
             connectionLabel->setEnabled(false);
-            connectionLabel->setText(QCoreApplication::translate("Nodes::SPlayControllerInterface", "连接: 未连接"));
+            connectionLabel->setText(QStringLiteral("Connect: Disconnected"));
             connectionLabel->setStyleSheet(QStringLiteral("color: red; font-weight: bold;"));
 
             statusLabel->setWordWrap(true);
             statusLabel->setStyleSheet(QStringLiteral("color: gray;"));
-            statusLabel->setText(QCoreApplication::translate("Nodes::SPlayControllerInterface", "状态: —"));
+            statusLabel->setText(QStringLiteral("Status: —"));
 
-            addRow(QCoreApplication::translate("Nodes::SPlayControllerInterface", "主机:"), hostEdit);
+            addRow(QStringLiteral("Host:"), hostEdit);
 
             auto *actionRow = new QWidget();
             auto *actionLayout = new QHBoxLayout(actionRow);
@@ -83,8 +83,8 @@ namespace Nodes
         {
             connectionLabel->setChecked(connected);
             connectionLabel->setText(connected
-                                         ? QCoreApplication::translate("Nodes::SPlayControllerInterface", "连接: 已连接")
-                                         : QCoreApplication::translate("Nodes::SPlayControllerInterface", "连接: 未连接"));
+                                         ? QStringLiteral("Connect: Connected")
+                                         : QStringLiteral("Connect: Disconnected"));
             connectionLabel->setStyleSheet(connected
                                                ? QStringLiteral("color: green; font-weight: bold;")
                                                : QStringLiteral("color: red; font-weight: bold;"));

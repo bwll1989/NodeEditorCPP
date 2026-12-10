@@ -74,7 +74,7 @@ ArtnetClipSection::ArtnetClipSection(const ClipSectionContext& ctx,
     lay->addWidget(universe_, 1, 1);
 
     // ---- 目标主机（IPv4，含 .255 广播）--------------------------------------
-    lay->addWidget(new QLabel(tr("目标主机:"), box), 2, 0);
+    lay->addWidget(new QLabel(QStringLiteral("Target host:"), box), 2, 0);
     host_ = new QLineEdit(box);
     host_->setObjectName("artnetHost");
     host_->setValidator(new QRegularExpressionValidator(

@@ -425,7 +425,7 @@ namespace Nodes
         {
             if (m_pendingRequest) {
                 m_resendPending = true;
-                widget->statusLabel->setText(QCoreApplication::translate("Nodes::HttpClientDataModel", "已排队..."));
+                widget->statusLabel->setText(QStringLiteral("Queued..."));
                 return;
             }
 
@@ -433,7 +433,7 @@ namespace Nodes
 
             const QUrl url = buildUrl();
             if (!url.isValid() || url.host().isEmpty()) {
-                widget->statusLabel->setText(QCoreApplication::translate("Nodes::HttpClientDataModel", "无效的 URL"));
+                widget->statusLabel->setText(QStringLiteral("Invalid URL"));
                 publishError(QStringLiteral("Invalid URL: ") + url.toString());
                 return;
             }
@@ -466,13 +466,13 @@ namespace Nodes
             }
 
             if (!reply) {
-                widget->statusLabel->setText(QCoreApplication::translate("Nodes::HttpClientDataModel", "请求失败"));
+                widget->statusLabel->setText(QStringLiteral("Request failed"));
                 publishError(QStringLiteral("Failed to create request"));
                 return;
             }
 
             m_pendingRequest = true;
-            widget->statusLabel->setText(QCoreApplication::translate("Nodes::HttpClientDataModel", "发送中 %1 %2").arg(widget->method->currentText(), url.toString()));
+            widget->statusLabel->setText(QStringLiteral("Sending %1 %2").arg(widget->method->currentText(), url.toString()));
             widget->sendButton->setEnabled(false);
             AbstractDelegateModel::stateFeedBack("/send", true);
         }
@@ -524,7 +524,7 @@ namespace Nodes
 
             widget->statusLabel->setText(
                 success ? QStringLiteral("OK %1").arg(statusCode)
-                        : QCoreApplication::translate("Nodes::HttpClientDataModel", "错误 %1: %2").arg(statusCode).arg(reply->errorString()));
+                        : QStringLiteral("Error %1: %2").arg(statusCode).arg(reply->errorString()));
 
             reply->deleteLater();
 

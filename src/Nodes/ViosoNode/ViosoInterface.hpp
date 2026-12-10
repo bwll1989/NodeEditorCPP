@@ -38,7 +38,7 @@ public:
         passkeyEdit->setClearButtonEnabled(true);
         layout->addWidget(passkeyEdit);
 
-        reloadButton->setText(QCoreApplication::translate("Nodes::ViosoInterface", "重新加载"));
+        reloadButton->setText(QStringLiteral("Reload"));
         layout->addWidget(reloadButton);
 
         layout->addStretch(1);

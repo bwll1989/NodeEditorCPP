@@ -80,7 +80,7 @@ namespace Clips
             playLayout->setContentsMargins(0, 0, 0, 0);
             playLayout->addWidget(m_listWidget);
             // 测试按钮
-            sendButton = new QPushButton(QCoreApplication::translate("Clips::TriggerClipModel", "测试发送"), m_editor);
+            sendButton = new QPushButton(QStringLiteral("Test Send"), m_editor);
             connect(sendButton, &QPushButton::clicked, [=]() {
                 trigger();
             });

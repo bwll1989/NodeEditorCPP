@@ -34,7 +34,7 @@ public:
         main_layout->addWidget(UseGpuCheck, 1, 0, 1, 2);
 
         main_layout->addWidget(new QLabel(QCoreApplication::translate("Nodes::HumanSegmentationPPHumanSegInterface", "启停 (ENABLE 端口):"), this), 2, 0);
-        EnableBtn = new QPushButton(QCoreApplication::translate("Nodes::HumanSegmentationPPHumanSegInterface", "启动分割"), this);
+        EnableBtn = new QPushButton(QStringLiteral("Start Segmentation"), this);
         EnableBtn->setCheckable(true);
         main_layout->addWidget(EnableBtn, 2, 1);
         main_layout->addItem(new QSpacerItem(0, 0, QSizePolicy::Minimum, QSizePolicy::Expanding), 3, 0, 1, 2);

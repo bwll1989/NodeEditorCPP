@@ -313,11 +313,11 @@ namespace Nodes
             if (kind == QLatin1String("play") || kind == QLatin1String("stop")
                 || kind == QLatin1String("playAll") || kind == QLatin1String("stopAll")) {
                 if (kind == QLatin1String("playAll")) {
-                    setStatus(QCoreApplication::translate("Nodes::SPlayControllerDataModel", "已发送全部播放"));
+                    setStatus(QStringLiteral("Sent play-all"));
                 } else if (kind == QLatin1String("stopAll")) {
-                    setStatus(QCoreApplication::translate("Nodes::SPlayControllerDataModel", "已发送全停"));
+                    setStatus(QStringLiteral("Sent stop-all"));
                 } else {
-                    setStatus(QCoreApplication::translate("Nodes::SPlayControllerDataModel", "命令成功: %1").arg(kind));
+                    setStatus(QStringLiteral("Command OK: %1").arg(kind));
                 }
                 QTimer::singleShot(200, this, &SPlayControllerDataModel::fetchPlaylists);
             }
@@ -333,7 +333,7 @@ namespace Nodes
                 // 已连接时单次迟到超时不立刻断开，避免「先已连接再被旧请求打成未连接」
                 if (!m_connected || m_pollFailStreak >= 2) {
                     setConnected(false);
-                    setStatus(QCoreApplication::translate("Nodes::SPlayControllerDataModel", "连接失败: %1").arg(message));
+                    setStatus(QStringLiteral("Connection failed: %1").arg(message));
                 } else {
                     setStatus(QCoreApplication::translate("Nodes::SPlayControllerDataModel", "轮询异常，稍后重试: %1").arg(message));
                 }
@@ -381,7 +381,7 @@ namespace Nodes
 
         void setStatus(const QString &text)
         {
-            widget->statusLabel->setText(QCoreApplication::translate("Nodes::SPlayControllerDataModel", "状态: %1").arg(text));
+            widget->statusLabel->setText(QStringLiteral("Status: %1").arg(text));
         }
 
         void setConnected(bool connected)
@@ -519,7 +519,7 @@ namespace Nodes
 
             const PendingCommand cmd = m_commandQueue.dequeue();
             m_commandBusy = true;
-            setStatus(QCoreApplication::translate("Nodes::SPlayControllerDataModel", "发送 %1...").arg(cmd.kind));
+            setStatus(QStringLiteral("Send %1...").arg(cmd.kind));
             m_client->postJson(url, cmd.body, cmd.kind);
         }
 

@@ -102,7 +102,7 @@ namespace Nodes
             mainLayout->addWidget(bandGroup);
             mainLayout->addWidget(detectGroup);
 
-            enableButton->setText(QCoreApplication::translate("Nodes::AudioAnalysisInterface", "启用"));
+            enableButton->setText(QStringLiteral("Enable"));
             enableButton->setCheckable(true);
             enableButton->setChecked(false);
             enableButton->setMinimumWidth(80);

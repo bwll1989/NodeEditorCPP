@@ -67,12 +67,12 @@ namespace Nodes
         // 修正后的成员变量
         QGridLayout *main_layout;  // 统一使用网格布局
         SelectorComboBox *fileSelectComboBox = new SelectorComboBox(MediaLibrary::Category::Video,this);
-        QPushButton *playButton=new QPushButton(QCoreApplication::translate("Nodes::VideoDecoderInterface", "播放"));
-        QPushButton *stopButton = new QPushButton(QCoreApplication::translate("Nodes::VideoDecoderInterface", "停止")); ///< 独立停止：归零回起点（走带三分）
+        QPushButton *playButton=new QPushButton(QStringLiteral("Play"));
+        QPushButton *stopButton = new QPushButton(QStringLiteral("Stop")); ///< 独立停止：归零回起点（走带三分）
         QSlider *progressSlider = new QSlider(this);
         QLabel *timeLabel = new QLabel(this);
         FloatDragValueWidget *volumeSlider = new FloatDragValueWidget(this);
-        QCheckBox *loopCheckBox = new QCheckBox(QCoreApplication::translate("Nodes::VideoDecoderInterface", "循环"));
+        QCheckBox *loopCheckBox = new QCheckBox(QStringLiteral("Loop"));
 
     };
 }

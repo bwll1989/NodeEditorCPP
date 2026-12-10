@@ -25,16 +25,16 @@ namespace Nodes
             interval->setValue(1000);
             interval->setRange(1, 3600000);
 
-            signalValue->setText(tr("嗒"));
+            signalValue->setText(QStringLiteral("Tick"));
 
             start->setCheckable(true);
-            start->setText(QCoreApplication::translate("Nodes::MetronomeInterface", "启动"));
+            start->setText(QStringLiteral("Start"));
 
             auto labelInterval = new QLabel(QCoreApplication::translate("Nodes::MetronomeInterface", "间隔 (ms)"), this);
             main_layout->addWidget(labelInterval, 0, 0, 1, 1);
             main_layout->addWidget(interval, 0, 1, 1, 2);
 
-            auto labelSignal = new QLabel(QCoreApplication::translate("Nodes::MetronomeInterface", "信号值"), this);
+            auto labelSignal = new QLabel(QStringLiteral("Signal value"), this);
             main_layout->addWidget(labelSignal, 1, 0, 1, 1);
             main_layout->addWidget(signalValue, 1, 1, 1, 2);
 

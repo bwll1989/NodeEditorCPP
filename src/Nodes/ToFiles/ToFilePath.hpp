@@ -13,7 +13,7 @@ inline QString pickOutputDirectory(const QString& currentDir)
 {
     return QFileDialog::getExistingDirectory(
         QApplication::activeWindow(),
-        QCoreApplication::translate("Nodes::ToFilePath", "选择输出文件夹"),
+        QStringLiteral("Choose output folder"),
         currentDir);
 }
 

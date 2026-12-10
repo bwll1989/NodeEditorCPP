@@ -42,14 +42,14 @@ public:
         m_deleteBtn->setFlat(true);
         m_deleteBtn->setFocusPolicy(Qt::NoFocus);
         m_deleteBtn->setCursor(Qt::PointingHandCursor);
-        m_deleteBtn->setToolTip(QCoreApplication::translate("HotKeyItem", "删除"));
+        m_deleteBtn->setToolTip(QStringLiteral("Delete"));
         connect(m_deleteBtn, &QPushButton::clicked, this, &HotKeyItem::deleteRequested);
 
         m_keyEdit = new QKeySequenceEdit(this);
         m_keyEdit->setMaximumSequenceLength(1);
         m_keyEdit->setFixedHeight(inner);
         m_keyEdit->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
-        m_keyEdit->setToolTip(QCoreApplication::translate("HotKeyItem", "录制要监视的按键"));
+        m_keyEdit->setToolTip(QStringLiteral("Record hotkey"));
         connect(m_keyEdit, &QKeySequenceEdit::keySequenceChanged,
                 this, [this](const QKeySequence &) { Q_EMIT configChanged(); });
 

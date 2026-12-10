@@ -47,7 +47,7 @@ public:
         pathRow->setSpacing(4);
         fileSelectComboBox->setPlaceholderText(QCoreApplication::translate("Nodes::FmodDecoderInterface", "FMOD Bank 目录"));
         pathRow->addWidget(fileSelectComboBox, 1);
-        selectButton->setText(QCoreApplication::translate("Nodes::FmodDecoderInterface", "选择"));
+        selectButton->setText(QStringLiteral("Select"));
         pathRow->addWidget(selectButton);
         root->addLayout(pathRow);
 
@@ -80,7 +80,7 @@ public:
         }
 
         for (const QString& eventPath : events) {
-            auto* playBtn = new QPushButton(QCoreApplication::translate("Nodes::FmodDecoderInterface", "播放"), paramsHost);
+            auto* playBtn = new QPushButton(QStringLiteral("Play"), paramsHost);
             playBtn->setToolTip(eventPath);
             connect(playBtn, &QPushButton::clicked, this, [this, eventPath]() {
                 Q_EMIT eventTriggered(eventPath);

@@ -239,7 +239,7 @@ public slots:
             return;
         }
         if (m_file.isEmpty()) {
-            updateNodeState(QtNodes::NodeValidationState::State::Error, QCoreApplication::translate("Nodes::ToImageFileDataModel", "请设置输出文件名"));
+            updateNodeState(QtNodes::NodeValidationState::State::Error, QStringLiteral("Output file name not set"));
             if (ToImageFileInterface* widget = _widget.data()) {
                 widget->setRecording(false);
             }
@@ -350,7 +350,7 @@ private Q_SLOTS:
         }
 
         if (m_file.isEmpty()) {
-            updateNodeState(QtNodes::NodeValidationState::State::Error, QCoreApplication::translate("Nodes::ToImageFileDataModel", "请设置输出文件名"));
+            updateNodeState(QtNodes::NodeValidationState::State::Error, QStringLiteral("Output file name not set"));
             stopRecording();
             return;
         }

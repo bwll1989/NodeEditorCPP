@@ -33,7 +33,7 @@ namespace Nodes
             statusButton->setFlat(true);
             statusButton->setCheckable(true);
             statusButton->setEnabled(false);
-            statusButton->setText(QCoreApplication::translate("Nodes::MqttInterface", "断开"));
+            statusButton->setText(QStringLiteral("Disconnect"));
             statusButton->setStyleSheet("color: red; font-weight: bold;");
 
             main_layout->addWidget(hostLabel, 0, 0);
@@ -67,11 +67,11 @@ namespace Nodes
         QLineEdit *payloadEdit = new QLineEdit(this);
         QComboBox *qosCombo = new QComboBox(this);
         QPushButton *publishButton = new QPushButton(QCoreApplication::translate("Nodes::MqttInterface", "发布"), this);
-        QPushButton *statusButton = new QPushButton(QCoreApplication::translate("Nodes::MqttInterface", "断开"), this);
+        QPushButton *statusButton = new QPushButton(QStringLiteral("Disconnect"), this);
     private:
-        QLabel *hostLabel = new QLabel(QCoreApplication::translate("Nodes::MqttInterface", "主机"), this);
-        QLabel *portLabel = new QLabel(QCoreApplication::translate("Nodes::MqttInterface", "端口"), this);
-        QLabel *userLabel = new QLabel(QCoreApplication::translate("Nodes::MqttInterface", "用户名"), this);
+        QLabel *hostLabel = new QLabel(QStringLiteral("Host"), this);
+        QLabel *portLabel = new QLabel(QStringLiteral("Port"), this);
+        QLabel *userLabel = new QLabel(QStringLiteral("Username"), this);
         QLabel *passLabel = new QLabel(QCoreApplication::translate("Nodes::MqttInterface", "密码"), this);
         QLabel *topicLabel = new QLabel(QCoreApplication::translate("Nodes::MqttInterface", "主题"), this);
         QLabel *payloadLabel = new QLabel(QCoreApplication::translate("Nodes::MqttInterface", "负载"), this);
