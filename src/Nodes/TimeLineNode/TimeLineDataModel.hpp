@@ -99,6 +99,16 @@ public:
                 return dm;
             });
 
+        // 【v2 resolve 落空重试拍】源 v1 快照未 write 过时 SyncAutoBridge 尚未
+        // 建通道（通道只在 write/setActive/析构咽喉点 ensure）——连线事件拍
+        // resolve 落空不能锁死：本 timer 40ms 重试，源首写后收敛即停。
+        //（Curve×3 源构造期 publishOutputs 首写有保底不触发；TimeLineNode
+        // 源构造后零 write，窗口真实存在。）
+        m_syncRetryTimer = new QTimer(this);
+        m_syncRetryTimer->setInterval(40);
+        connect(m_syncRetryTimer, &QTimer::timeout,
+                this, &TimeLineDataModel::retrySyncAttach);
+
         widget = new Nodes::TimelineInterface(model);
         if (model && model->getClock()) {
             m_currentFrame = model->getClock()->getCurrentFrame();
@@ -125,7 +135,10 @@ public:
 
     ~TimeLineDataModel() override
     {
-        // v2 从机退订先于成员析构（通道连接先于 follower 释放）
+        // v2 从机退订先于成员析构（通道连接先于 follower 释放）；重试拍先停
+        if (m_syncRetryTimer) {
+            m_syncRetryTimer->stop();
+        }
         if (m_follower) {
             m_follower->detach();
         }
@@ -345,12 +358,18 @@ public:
             if (!v1Source && m_follower && m_follower->isFollowing() && m_playing) {
                 syncFreezePause();
             }
+            m_syncSource = v1Source;   // 重试基准（拔线清空）
+            m_syncRetryTimer->stop();
             if (m_follower) {
                 m_follower->detach();
                 if (v1Source) {
                     if (auto channel = NodeDataTypes::syncv2::SyncChannelRegistry::instance()
                                            .resolve(v1Source.get())) {
                         m_follower->attach(channel);
+                    } else {
+                        // 源尚未 write 过（桥未建通道）：不锁死，40ms 重试至
+                        // 源首写后 resolve 成功收敛（防连线早于源首写的窗口）
+                        m_syncRetryTimer->start();
                     }
                 }
             }
@@ -506,6 +525,25 @@ private slots:
 
 private slots:
     /**
+     * 【v2 resolve 落空重试拍】源 v1 快照首写前 SyncAutoBridge 未建通道，
+     * 连线拍 resolve 落空——40ms 重试直到源首写建通道（成功即停）；拔线
+     * （m_syncSource 清空）即停。attach 幂等（内部先 detach），重复进入安全。
+     */
+    void retrySyncAttach() {
+        if (!m_syncSource || !m_follower) {
+            m_syncRetryTimer->stop();
+            return;
+        }
+        auto channel = NodeDataTypes::syncv2::SyncChannelRegistry::instance()
+                           .resolve(m_syncSource.get());
+        if (!channel) {
+            return;   // 源尚未 write（通道未建）：下拍重试
+        }
+        m_follower->attach(channel);   // attach 内部先 detach，重复调用安全
+        m_syncRetryTimer->stop();
+    }
+
+    /**
      * 【v2 Clocked 从机四命令动作】（经 SyncFollowerAdapter 装配，决策在基类）：
      * - applySyncPlay：EOF 待命守卫（非循环且恢复点超时长拒收，基类重试状态机
      *   等源回拉 Locate）→ committed==恢复点直接起播（零定位零跳变）→ 否则
@@ -610,6 +648,8 @@ private:
 
     // ---- 节点间同步（SyncData 体系）----
     std::shared_ptr<SyncSharedState> m_syncPublisher;  ///< 主机：发布时间线播放头
+    std::shared_ptr<SyncSharedState> m_syncSource;     ///< 从机：待/已 attach 的源句柄（resolve 落空重试基准）
+    QTimer* m_syncRetryTimer = nullptr;                ///< resolve 落空重试拍（源首写建通道后收敛即停）
     std::unique_ptr<NodeDataTypes::syncv2::SyncFollowerAdapter> m_follower;  ///< 【v2 Clocked 伺服从机】决策在基类
     bool m_syncCmdGuard = false;   ///< v2 命令路径触发本地走带时置位（防 Play 自挂起）
     // unordered_map<unsigned int, QVariant> in_dictionary;

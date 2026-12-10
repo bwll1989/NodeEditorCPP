@@ -113,6 +113,22 @@ namespace Nodes
                     return dm;
                 });
 
+            // 【v2 resolve 落空重试拍】源未首写过时桥未建通道，连线拍 resolve
+            // 落空不能锁死：40ms 重试待源首写后收敛即停（Curve 源构造期
+            // publishOutputs 首写有保底；decoder 等未播源窗口真实存在）
+            m_syncRetryTimer = new QTimer(this);
+            m_syncRetryTimer->setInterval(40);
+            connect(m_syncRetryTimer, &QTimer::timeout,
+                    this, &Curve2DDataModel::retrySyncAttach);
+
+            // 【v2 resolve 落空重试拍】源未首写过时桥未建通道，连线拍 resolve
+            // 落空不能锁死：40ms 重试待源首写后收敛即停（Curve 源构造期
+            // publishOutputs 首写有保底；decoder 等未播源窗口真实存在）
+            m_syncRetryTimer = new QTimer(this);
+            m_syncRetryTimer->setInterval(40);
+            connect(m_syncRetryTimer, &QTimer::timeout,
+                    this, &Curve2DDataModel::retrySyncAttach);
+
             // 【v2 桥】已下沉至 DataTypes SyncSharedState::write 咽喉点自动转写
             //（SyncAutoBridge），源侧零改动；此处无需显式桥。
 
@@ -154,7 +170,10 @@ namespace Nodes
         ~Curve2DDataModel() override
         {
             // v2 从机退订随成员析构自动（SyncFollowerBase 析构 detach）；
-            // 此处先显式 detach 保证通道连接先于成员析构释放
+            // 此处先显式 detach 保证通道连接先于成员析构释放；重试拍先停
+            if (m_syncRetryTimer) {
+                m_syncRetryTimer->stop();
+            }
             if (m_follower) {
                 m_follower->detach();
             }
@@ -247,17 +266,24 @@ namespace Nodes
                 // 断线（data == nullptr）detach——跟随中原地定格零 seek（先停
                 // 后清源），本地接管态不打断。换源必须重新 resolve+attach
                 //（R1 教训：句柄不换、沿基准残留 → 换线幽灵态）。
+                // resolve 落空（源 v1 快照未 write 过，通道未建）：不锁死，
+                // 40ms 重试拍待源首写后收敛（Curve 源构造期 publishOutputs
+                // 首写有保底；decoder 等未播源窗口真实存在）。
                 auto sd = data ? std::dynamic_pointer_cast<SyncData>(data) : nullptr;
                 auto v1Source = sd ? sd->getSharedState() : nullptr;
                 if (!v1Source && m_follower && m_follower->isFollowing() && m_play) {
                     freezeAtSource();
                 }
+                m_syncSource = v1Source;   // resolve 落空重试基准（拔线清空）
+                m_syncRetryTimer->stop();
                 if (m_follower) {
                     m_follower->detach();
                     if (v1Source) {
                         // 指针键控：源实例地址即通道身份（同类型多实例天然隔离）
                         if (auto channel = syncv2::SyncChannelRegistry::instance().resolve(v1Source.get())) {
                             m_follower->attach(channel);
+                        } else {
+                            m_syncRetryTimer->start();   // 源首写后下拍重试
                         }
                     }
                 }
@@ -877,6 +903,24 @@ namespace Nodes
         }
 
         /**
+         * 【v2 resolve 落空重试拍】源 v1 快照首写前 SyncAutoBridge 未建通道，
+         * 连线拍 resolve 落空——40ms 重试直到源首写建通道（成功即停）；拔线
+         * （m_syncSource 清空）即停。attach 幂等（内部先 detach），重复安全。
+         */
+        void retrySyncAttach()
+        {
+            if (!m_syncSource || !m_follower) {
+                m_syncRetryTimer->stop();
+                return;
+            }
+            if (auto channel = syncv2::SyncChannelRegistry::instance()
+                                   .resolve(m_syncSource.get())) {
+                m_follower->attach(channel);   // attach 内部先 detach，重复安全
+                m_syncRetryTimer->stop();
+            }
+        }
+
+        /**
          * 【v2 无钟从机四命令动作】（经 SyncFollowerAdapter 装配，决策在基类）：
          * - applySyncPlay：committed==恢复点直接起播（零 seek）；否则先对齐
          *   格点再起播（忠实，非回跳）；EOF 待命（非循环且恢复点超周期）拒收，
@@ -932,6 +976,8 @@ namespace Nodes
         QPointer<Curve2DPanel> m_nodePanel;     // 节点体内嵌面板（GUI 类，节点图拥有）
         QPointer<Curve2DDialog> m_dialog;       // 编辑弹窗（GUI 类，懒创建；模型析构时同步销毁）
         QTimer* m_playTimer = nullptr;          // 播放推进
+        QTimer* m_syncRetryTimer = nullptr;     // resolve 落空重试拍（源首写建通道后收敛即停）
+        std::shared_ptr<SyncSharedState> m_syncSource;  // 待/已 attach 的源句柄（重试基准）
         std::unique_ptr<syncv2::SyncFollowerAdapter> m_follower;   // 【v2 无钟从机】基类适配器（决策在基类）
         QElapsedTimer m_tickClock;              // 播放步长计时
         qint64 m_slotCursor = -1;               // 连续采样格点游标（不回绕；-1=未对齐），阻塞后逐格补推用
