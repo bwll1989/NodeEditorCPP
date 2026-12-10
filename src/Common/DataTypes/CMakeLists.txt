@@ -37,6 +37,12 @@ set(DataTypes_sources
         VariableData.cpp
         SyncData.h
         SyncData.cpp
+        Sync/SyncChannel.h
+        Sync/SyncChannel.cpp
+        Sync/SyncFollowerBase.h
+        Sync/SyncFollowerBase.cpp
+        Sync/SmpteCodec.h
+        Sync/SmpteCodec.cpp
         TimelineAudioBusRegistry.h
         TimelineAudioBusRegistry.cpp
         DataConvert.hpp
