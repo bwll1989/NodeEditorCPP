@@ -151,6 +151,11 @@ namespace NodeDataTypes
     public:
         SyncSharedState() = default;
         explicit SyncSharedState(const QString &sourceId);
+        /**
+         * @brief 【v2 桥过渡件】析构清 v2 推断账目（防指针地址复用串台）
+         * 仅新增声明，无成员布局变更；v1 源全部迁 v2 原生后随桥一并还原。
+         */
+        ~SyncSharedState();
 
         /**
          * @brief 发布端写入一次快照（version 自增，active 置 true）

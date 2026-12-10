@@ -20,8 +20,6 @@
 #include "TimelineInterface.hpp"
 #include "Common/BaseClass/AbstractDelegateModel.h"
 #include "Common/DataTypes/SyncData.h"
-#include "Common/DataTypes/Sync/SyncV1Bridge.h"
-#include <memory>
 #include <QElapsedTimer>
 #include <QPointer>
 #include "Common/Devices/TimestampGenerator/TimestampGenerator.hpp"
@@ -70,11 +68,8 @@ public:
         // ── SYNC 双角色 ──
         // 主机侧：时钟源发布状态（播放头位置 + 全局帧锚点，供下游解码节点跟随）
         m_syncPublisher = std::make_shared<SyncSharedState>(QStringLiteral("TimeLineNode"));
-        // 【v2 桥接】v1 写入同步转写 v2 协议（快照 + Play/Stop/Locate 命令），
-        // 通道经 SyncChannelRegistry 注册（sourceId 沿用 v1 标识"TimeLineNode"）。
-        // 过渡脚手架：v1 源全部迁 v2 原生命令后随 SyncV1Bridge 一起删除。
-        m_syncBridge = std::make_unique<NodeDataTypes::syncv2::SyncV1Bridge>(
-            QStringLiteral("TimeLineNode"));
+        // 【v2 桥】已下沉至 DataTypes SyncSharedState::write 咽喉点自动转写
+        //（SyncAutoBridge），源侧零改动；此处无需显式桥。
 
         // 从机侧：轮询同步源播放态并驱动播放头（时间线作为从机跟随外部时钟）
         m_syncWatcher = new QTimer(this);
@@ -448,14 +443,7 @@ private slots:
         m_syncPublisher->write(sec,
                                TimestampGenerator::getInstance()->getCurrentFrameCount(),
                                m_playing);
-        // 【v2 桥接】v1 快照同步转写 v2 通道（桥内沿推断：Play/Stop/Locate）
-        if (m_syncBridge) {
-            m_syncBridge->publish(sec,
-                                  TimestampGenerator::getInstance()
-                                      ? TimestampGenerator::getInstance()->getCurrentFrameCount()
-                                      : 0,
-                                  m_playing);
-        }
+        // 【v2 桥】write 内部已自动转写 v2（SyncAutoBridge 咽喉点钩子）。
     }
 
     /**
@@ -643,7 +631,6 @@ private:
 
     // ---- 节点间同步（SyncData 体系）----
     std::shared_ptr<SyncSharedState> m_syncPublisher;  ///< 主机：发布时间线播放头
-    std::unique_ptr<NodeDataTypes::syncv2::SyncV1Bridge> m_syncBridge; ///< 【v2 过渡桥】v1 写入转写 v2 通道（迁 v2 原生后删除）
     std::shared_ptr<SyncSharedState> m_syncSource;     ///< 从机：外部同步源句柄
     QTimer* m_syncWatcher = nullptr;                   ///< 源轮询（v3 降级为兜底）
     quint64 m_syncEdgeListenerId = 0;                  ///< 【v3】沿事件订阅 id（0=未订阅）

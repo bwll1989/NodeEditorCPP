@@ -4,7 +4,7 @@
 #include "Common/DataTypes/SyncData.h"
 #include "Common/DataTypes/Sync/SyncFollowerAdapter.h"
 #include "Common/DataTypes/Sync/SyncChannelRegistry.h"
-#include "Common/DataTypes/Sync/SyncV1Bridge.h"
+#include "Common/DataTypes/Sync/SyncFollowerAdapter.h"
 #include "Common/Devices/TimestampGenerator/TimestampGenerator.hpp"
 #include "Common/BaseClass/AbstractDelegateModel.h"
 #include "StatusContainer/GlobalEventBus.hpp"
@@ -113,9 +113,8 @@ namespace Nodes
                     return dm;
                 });
 
-            // 【v2 过渡桥】本节点作为 SYNC 源：v1 写入同步转写 v2 通道
-            //（sourceId 沿用 v1 标识；v1 源迁 v2 原生后随 SyncV1Bridge 删除）
-            m_v2Bridge = std::make_unique<syncv2::SyncV1Bridge>(QStringLiteral("Curve2D"));
+            // 【v2 桥】已下沉至 DataTypes SyncSharedState::write 咽喉点自动转写
+            //（SyncAutoBridge），源侧零改动；此处无需显式桥。
 
             // 初始输出推送（进度条/时间读数随 publishOutputs 同步，UI 侧细节见 Curve2DPanel）
             publishOutputs();
@@ -243,7 +242,8 @@ namespace Nodes
                 break;
             case SyncPort: {
                 // 【v2 从机】连线即经 SyncChannelRegistry 解析 v2 通道（源侧
-                // SyncV1Bridge 已注册，sourceId 取自 v1 快照现成 sourceId 字段）；
+                // 桥已下沉至 DataTypes SyncSharedState::write 咽喉点自动转写
+                // SyncAutoBridge）；从机按源实例地址（指针键控）resolve。
                 // 断线（data == nullptr）detach——跟随中原地定格零 seek（先停
                 // 后清源），本地接管态不打断。换源必须重新 resolve+attach
                 //（R1 教训：句柄不换、沿基准残留 → 换线幽灵态）。
@@ -255,8 +255,8 @@ namespace Nodes
                 if (m_follower) {
                     m_follower->detach();
                     if (v1Source) {
-                        const QString sourceId = v1Source->read().sourceId;
-                        if (auto channel = syncv2::SyncChannelRegistry::instance().resolve(sourceId)) {
+                        // 指针键控：源实例地址即通道身份（同类型多实例天然隔离）
+                        if (auto channel = syncv2::SyncChannelRegistry::instance().resolve(v1Source.get())) {
                             m_follower->attach(channel);
                         }
                     }
@@ -692,10 +692,7 @@ namespace Nodes
                 const double positionSec = m_progress * qMax(0.1, m_period);
                 const qint64 anchor = generator ? generator->getCurrentFrameCount() : 0;
                 m_syncState->write(positionSec, anchor, m_play);
-                // 【v2 过渡桥】v1 写入同步转写 v2 通道（桥内沿推断）
-                if (m_v2Bridge) {
-                    m_v2Bridge->publish(positionSec, anchor, m_play);
-                }
+                // 【v2 桥】write 咽喉点已自动转写 v2（SyncAutoBridge）。
             }
 
             for (unsigned int i = 0; i < OutPortCount; ++i) {
@@ -936,7 +933,6 @@ namespace Nodes
         QPointer<Curve2DDialog> m_dialog;       // 编辑弹窗（GUI 类，懒创建；模型析构时同步销毁）
         QTimer* m_playTimer = nullptr;          // 播放推进
         std::unique_ptr<syncv2::SyncFollowerAdapter> m_follower;   // 【v2 无钟从机】基类适配器（决策在基类）
-        std::unique_ptr<syncv2::SyncV1Bridge> m_v2Bridge;          // 【v2 过渡桥】本节点作为源（迁 v2 原生后删除）
         QElapsedTimer m_tickClock;              // 播放步长计时
         qint64 m_slotCursor = -1;               // 连续采样格点游标（不回绕；-1=未对齐），阻塞后逐格补推用
         std::shared_ptr<SyncSharedState> m_syncState = std::make_shared<SyncSharedState>(QStringLiteral("Curve2D")); // 本节点作为同步源的状态（SYNC 输出端口）

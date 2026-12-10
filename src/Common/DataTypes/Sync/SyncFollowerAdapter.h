@@ -15,7 +15,8 @@
 //              .onLocate([this](const SyncCommand& c) { ...; })
 //              .onCorrection([this](double err, SyncFollowerBase::Correct how) { ...; })
 //              .domainFn([this]{ return DomainMap{...}; });
-//   连线建立：m_follower->attach(SyncChannelRegistry::instance().resolve(sourceId));
+//   连线建立：m_follower->attach(SyncChannelRegistry::instance().resolve(v1Source.get()));
+//             （指针键控：源 SyncSharedState 实例地址即通道身份）
 //   输入清空：m_follower->detach();
 // ============================================================================
 #pragma once

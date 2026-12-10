@@ -41,8 +41,8 @@ set(DataTypes_sources
         Sync/SyncChannel.cpp
         Sync/SyncChannelRegistry.h
         Sync/SyncChannelRegistry.cpp
-        Sync/SyncV1Bridge.h
-        Sync/SyncV1Bridge.cpp
+        Sync/SyncAutoBridge.h
+        Sync/SyncAutoBridge.cpp
         Sync/SyncFollowerBase.h
         Sync/SyncFollowerBase.cpp
         Sync/SyncFollowerAdapter.h
