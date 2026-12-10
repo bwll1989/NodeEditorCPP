@@ -161,26 +161,34 @@ void TimelineSyncFollower::poll() {
         NodeDataTypes::kSyncSampleBudgetMs, QDateTime::currentMSecsSinceEpoch())));
     auto* registry = NodeDataTypes::TimelineAudioBusRegistry::instance();
     const auto source = registry->externalSyncSource();
+
+    // 【基准语义=已成功 attach 的源】resolve 成功才记入 subscribed_source_；
+    // 落空不记不短路——下一拍自动重试（源首写后 SyncAutoBridge 才在
+    // SyncChannelRegistry 建通道：连线早于源首写时本拍 resolve 必落空，
+    // 「先记后 resolve」会从此短路锁死，源开播后跟随永久失效——回归根因）。
     if (source == subscribed_source_) return;
 
-    // 句柄变化：换源必须重新 resolve+attach（R1 教训：句柄不换、沿基准
-    // 残留 → 换线幽灵态）。拔线（source 为空）：跟随中在播先即时暂停定格
-    // 本地不跳回（12-08 语义；本地接管态不打断），再 detach——本拍起脱离
-    // 跟随（本地完全自主）。
-    subscribed_source_ = source;
-    if (!follower_) return;
-    const bool wasFollowing = follower_->isFollowing();
-    follower_->detach();
-    if (source) {
-        if (auto channel = NodeDataTypes::syncv2::SyncChannelRegistry::instance()
-                               .resolve(source.get())) {
-            follower_->attach(channel);
+    // 句柄变化：仅此时 detach 一次（resolve 落空不反复 detach，避免抖动；
+    // follower 保持 detached 等待，重试收敛后再 attach）。拔线（source 为
+    // 空）：跟随中在播先即时暂停定格本地不跳回（12-08 语义；本地接管态
+    // 不打断），再 detach——本拍起脱离跟随（本地完全自主）。
+    const bool wasFollowing = follower_ ? follower_->isFollowing() : false;
+    if (follower_) follower_->detach();
+    if (!source) {
+        subscribed_source_.reset();
+        if (wasFollowing && controller_->isPlaying()) {
+            controller_->setSyncDriveGuard(true);
+            controller_->pause();   // 拔线定格：原地暂停零 seek，不跳回
+            controller_->setSyncDriveGuard(false);
         }
-    } else if (wasFollowing && controller_->isPlaying()) {
-        controller_->setSyncDriveGuard(true);
-        controller_->pause();   // 拔线定格：原地暂停零 seek，不跳回
-        controller_->setSyncDriveGuard(false);
+        return;
     }
+    if (auto channel = NodeDataTypes::syncv2::SyncChannelRegistry::instance()
+                           .resolve(source.get())) {
+        subscribed_source_ = source;
+        follower_->attach(channel);
+    }
+    // resolve 落空（源尚未 write 过，通道未建）：不记基准，下拍重试
 }
 
 } // namespace ms
