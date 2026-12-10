@@ -141,11 +141,12 @@ public:
     // ── 节点间同步（SyncData 体系）────────────────────────────────────────
 
     /**
-     * @brief 设置同步源（从机角色）。视频播放中每解码一帧读取共享状态，
-     *        外推期望位置，超出死区时经 pendingSeek 通道对音/视频双路纠偏。
-     * @param src 共享同步状态（nullptr 断开从机跟随）
+     * @brief 标记从机角色（SyncData v2：位置纠偏决策已上收 SyncFollowerBase，
+     *        引擎只保留「从机模式下禁用本地回绕」的角色标记——从机+Loop 时
+     *        EOF 按自然结束处理，防跟随纠偏与本地回绕打架）。
+     * @param linked true=挂接 v2 跟随通道（DataModel attach 时置位）
      */
-    void setSyncSource(std::shared_ptr<NodeDataTypes::SyncSharedState> src);
+    void setFollowerLinked(bool linked);
 
     /**
      * @brief 设置同步发布状态（主机角色）。视频播放中每解码一帧将当前
@@ -154,9 +155,6 @@ public:
      * @param pub 共享同步状态（nullptr 关闭发布）
      */
     void setSyncPublisher(std::shared_ptr<NodeDataTypes::SyncSharedState> pub);
-
-    /** @brief 设置从机跟随死区（秒）。估计位置与期望位置偏差小于该值时不纠正。 */
-    void setSyncDeadZoneSec(double sec);
 
     /**
      * @brief 定位播放头（秒）。播放中写 pendingSeek 通道由解码线程执行
@@ -170,8 +168,8 @@ public:
     /** @brief 媒体总时长（秒）；未成功加载时为 0（watcher 超限判断用） */
     double getDurationSec() const { return m_durationSec; }
 
-    /** @brief 是否绑定了外部同步源（从机角色；从机模式下本地 Loop 回绕失效） */
-    bool hasSyncSource();
+    /** @brief 从机角色标记（v2：仅用于禁用本地 Loop 回绕；atomic 跨线程读写） */
+    bool isFollowerLinked();
 
 signals:
     /** @brief 音频固定帧块就绪；DirectConnection 到 handleAudioFrame 做声道分离 */
@@ -233,18 +231,6 @@ private:
     void videoLoop();
 
     // ── 节点间同步（SyncData 体系，播放线程内调用）──────────────────────
-
-    /**
-     * @brief 从机跟随（视频侧）：以最近解码帧 pts 为本地播放头估计，
-     *        与同步源期望位置比较，超死区写 pendingSeek 通道（音/视频双路纠偏）
-     * @param curPtsSec 本帧的 pts（秒）
-     */
-    void pollSyncTargetVideo(double curPtsSec);
-
-    /**
-     * @brief 从机跟随（音频侧，仅纯音频文件使用）：以音频切片锚点外推本地播放头
-     */
-    void pollSyncTargetAudio();
 
     /**
      * @brief 主机发布（视频侧）：将当前帧 pts + 全局帧计数写入共享状态
@@ -366,10 +352,9 @@ private:
     uint64_t lastTimestamp_ = 0;              ///< 音频 emit 递增帧号基准
 
     // ── 节点间同步（SyncData 体系）────────────────────────────────────────
-    std::shared_ptr<NodeDataTypes::SyncSharedState> syncSource_;     ///< 从机：外部同步源
     std::shared_ptr<NodeDataTypes::SyncSharedState> syncPublisher_;  ///< 主机：对外发布播放头
-    QMutex syncPtrMutex_;             ///< 保护两个共享状态指针的跨线程交换
-    double syncDeadZoneSec_ = 0.04;   ///< 从机纠偏死区（秒）
+    QMutex syncPtrMutex_;             ///< 保护发布状态指针的跨线程交换
+    std::atomic<bool> m_followerLinked_{false};  ///< 从机角色标记（DataModel attach/detach 维护）
     double m_durationSec = 0.0;       ///< 媒体总时长（initializeFFmpeg 时记录，钳制 seek 范围）
     double m_startPositionSec = 0.0;  ///< startPlay 定位起点（seekTo 未播放时记录，默认 0 从头）
 

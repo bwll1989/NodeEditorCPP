@@ -634,22 +634,20 @@ void VideoDecoder::setVideoImageBuffer(std::shared_ptr<NodeDataTypes::ImageTimes
 // 节点间同步（SyncData 体系）：从机跟随 / 主机发布 / seek 通道
 // ═══════════════════════════════════════════════════════════════════════════
 
-void VideoDecoder::setSyncSource(std::shared_ptr<NodeDataTypes::SyncSharedState> src)
+void VideoDecoder::setFollowerLinked(bool linked)
 {
-    QMutexLocker locker(&syncPtrMutex_);
-    syncSource_ = std::move(src);
+    m_followerLinked_.store(linked, std::memory_order_relaxed);
+}
+
+bool VideoDecoder::isFollowerLinked()
+{
+    return m_followerLinked_.load(std::memory_order_relaxed);
 }
 
 void VideoDecoder::setSyncPublisher(std::shared_ptr<NodeDataTypes::SyncSharedState> pub)
 {
     QMutexLocker locker(&syncPtrMutex_);
     syncPublisher_ = std::move(pub);
-}
-
-void VideoDecoder::setSyncDeadZoneSec(double sec)
-{
-    // 钳制到 [10ms, 500ms]，避免极端值导致纠偏失效或 seek 风暴
-    syncDeadZoneSec_ = qBound(0.01, sec, 0.5);
 }
 
 double VideoDecoder::getPositionSec() const
@@ -699,95 +697,6 @@ void VideoDecoder::seekTo(double sec)
         }
         m_startPositionSec = v;
         m_lastKnownSec.store(v);
-    }
-}
-
-bool VideoDecoder::hasSyncSource()
-{
-    std::shared_ptr<NodeDataTypes::SyncSharedState> src;
-    {
-        QMutexLocker locker(&syncPtrMutex_);
-        src = syncSource_;
-    }
-    return src != nullptr;
-}
-
-/**
- * @brief 从机跟随（视频侧）：以本帧 pts 为本地播放头，与源期望位置比较
- * 在 videoLoop 线程、每个解码帧后调用；超死区写 pendingSeek 通道（双路纠偏）
- */
-void VideoDecoder::pollSyncTargetVideo(double curPtsSec)
-{
-    std::shared_ptr<NodeDataTypes::SyncSharedState> src;
-    {
-        QMutexLocker locker(&syncPtrMutex_);
-        src = syncSource_;
-    }
-    if (!src) {
-        return;
-    }
-    const NodeDataTypes::SyncState snap = src->read();
-    if (!snap.active || !snap.playing) {
-        return; // 源暂停/失效：保持当前播放状态，由 DataModel 层做启停联动
-    }
-
-    const double targetSec = src->expectedNowSec(); // 源此刻期望位置（读取+按全局时钟外推）
-    if (std::fabs(targetSec - curPtsSec) > syncDeadZoneSec_) {
-        // 源位置已超出媒体末尾：不再反复 seek 到 duration（解码线程每帧空 seek）；
-        // EOF 停止交给主循环，恢复跟随由 DataModel watcher 的超时保护负责
-        if (m_durationSec > 0.0 && targetSec >= m_durationSec - 0.05) {
-            return;
-        }
-        double v = targetSec;
-        if (v < 0.0) v = 0.0;
-        if (m_durationSec > 0.0 && v > m_durationSec) v = m_durationSec;
-        m_pendingSeekSec.store(v);
-        m_seekVersion.fetch_add(1);
-
-        m_audioPendingRecalib.store(true);
-    }
-}
-
-/**
- * @brief 从机跟随（音频侧，仅纯音频文件）：以音频切片锚点外推本地播放头
- * 在 audioLoop 线程、每个固定切片发出后调用；模式与 AudioDecoder::pollSyncTarget 相同
- */
-void VideoDecoder::pollSyncTargetAudio()
-{
-    std::shared_ptr<NodeDataTypes::SyncSharedState> src;
-    {
-        QMutexLocker locker(&syncPtrMutex_);
-        src = syncSource_;
-    }
-    if (!src) {
-        return;
-    }
-    const NodeDataTypes::SyncState snap = src->read();
-    if (!snap.active || !snap.playing) {
-        return;
-    }
-
-    const double chunkSec = double(SAMPLES_PER_CHANNEL) / double(SAMPLE_RATE);
-    const double targetSec = src->expectedNowSec();
-    const double curSec = audioAnchorSec_
-        + double(lastTimestamp_ - audioAnchorTick_) * chunkSec;
-
-    // 至少已发出一个切片再判，避免启动瞬间的锚点噪声
-    if (qint64(lastTimestamp_) <= audioAnchorTick_) {
-        return;
-    }
-    if (std::fabs(targetSec - curSec) > syncDeadZoneSec_) {
-        // 源位置已超出媒体末尾：不再反复 seek 到 duration（同 pollSyncTargetVideo）
-        if (m_durationSec > 0.0 && targetSec >= m_durationSec - 0.05) {
-            return;
-        }
-        double v = targetSec;
-        if (v < 0.0) v = 0.0;
-        if (m_durationSec > 0.0 && v > m_durationSec) v = m_durationSec;
-        m_pendingSeekSec.store(v);
-        m_seekVersion.fetch_add(1);
-
-        m_audioPendingRecalib.store(true);
     }
 }
 
@@ -1057,7 +966,7 @@ void VideoDecoder::audioLoop() {
     // 循环播放的主循环（从机模式下本地回绕失效，跟随纠偏为准）
     do {
         // 重置文件指针到开始位置（用于循环播放）
-        if (frameCount > 0 && isLooping.load() && !hasSyncSource()) {
+        if (frameCount > 0 && isLooping.load() && !isFollowerLinked()) {
             av_seek_frame(formatContext, audioStreamIndex, 0, AVSEEK_FLAG_BACKWARD);
             if (codecContext) {
                 avcodec_flush_buffers(codecContext);
@@ -1197,14 +1106,14 @@ void VideoDecoder::audioLoop() {
                 }
             }
 
-            // 纯音频文件：由音频切片驱动 SYNC 发布与从机对齐（有视频时发布由 videoLoop 负责）
+            // 纯音频文件：由音频切片驱动 SYNC 发布（有视频时发布由 videoLoop 负责）。
+            // （v2 迁移）从机位置纠偏已上收 SyncFollowerBase，引擎侧消费退役。
             if (!hasVideoStream() && packet.stream_index == audioStreamIndex) {
-                pollSyncTargetAudio();
                 publishAudioAnchor(true);
             }
             av_packet_unref(&packet);
         }
-    } while (audioRunning.load() && isPlaying.load() && isLooping.load() && !hasSyncSource()); // 循环播放条件（从机模式除外）
+    } while (audioRunning.load() && isPlaying.load() && isLooping.load() && !isFollowerLinked()); // 循环播放条件（从机模式除外）
 
     // 清理资源
     if (audioFrame) {
@@ -1215,7 +1124,7 @@ void VideoDecoder::audioLoop() {
     }
     const bool endedByEof = audioRunning.load() && isPlaying.load();
     // 从机模式下即使 Loop 开启，EOF 也按自然结束处理（跟随启停联动接管后续行为）
-    const bool finishedNaturally = endedByEof && (!isLooping.load() || hasSyncSource());
+    const bool finishedNaturally = endedByEof && (!isLooping.load() || isFollowerLinked());
     audioRunning.store(false);
     if (finishedNaturally) {
         isPlaying.store(false);
@@ -1253,7 +1162,7 @@ void VideoDecoder::videoLoop() {
         if (ret < 0) {
             // 本地 Loop 回绕仅在自由播放（无非机同步源）时生效：
             // 从机模式下回绕会与跟随纠偏互相打架（跳回开头闪帧），EOF 直接结束、交给启停联动
-            if (isLooping.load() && !hasSyncSource()) {
+            if (isLooping.load() && !isFollowerLinked()) {
                 av_seek_frame(formatContextVideo, videoStreamIndex, 0, AVSEEK_FLAG_BACKWARD);
                 if (videoCodecContext) {
                     avcodec_flush_buffers(videoCodecContext);
@@ -1299,9 +1208,10 @@ void VideoDecoder::videoLoop() {
                         }
                     }
 
-                    // ---- 节点间同步：从机跟随 + 主机发布（每个解码帧，帧率级心跳）----
+                    // ---- 节点间同步：主机发布（每个解码帧，帧率级心跳）。
+                    // （v2 迁移）从机位置纠偏已上收 SyncFollowerBase 伺服律，
+                    // 引擎内 v1 pollSyncTargetVideo/expectedNowSec 消费块退役。
                     if (ptsSec >= 0.0) {
-                        pollSyncTargetVideo(ptsSec);
                         publishVideoPts(ptsSec, true);
                     }
 
@@ -1316,7 +1226,7 @@ void VideoDecoder::videoLoop() {
     }
     const bool endedByEof = videoRunning.load() && isPlaying.load();
     // 从机模式下即使 Loop 开启，EOF 也按自然结束处理（跟随启停联动接管后续行为）
-    const bool finishedNaturally = endedByEof && (!isLooping.load() || hasSyncSource());
+    const bool finishedNaturally = endedByEof && (!isLooping.load() || isFollowerLinked());
     videoRunning.store(false);
     // 纯视频：播放结束时由 videoLoop 发出 finished（有音频时由 audioLoop 负责）
     if (finishedNaturally && !hasAudioStream()) {

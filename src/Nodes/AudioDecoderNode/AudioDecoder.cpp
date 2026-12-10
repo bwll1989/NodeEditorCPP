@@ -306,11 +306,6 @@ double AudioDecoder::durationSec() const
     return m_durationSec;
 }
 
-bool AudioDecoder::hasSyncSource()
-{
-    QMutexLocker locker(&syncPtrMutex_);
-    return syncSource_ != nullptr;
-}
 
 void AudioDecoder::startPlay(){
     // 轻量停止后的快速恢复防护：线程若仍在退出中，先等它退出（通常<1帧，
@@ -443,67 +438,20 @@ bool AudioDecoder::getPlaying() const
     return isPlaying;
 }
 
-void AudioDecoder::setSyncSource(std::shared_ptr<NodeDataTypes::SyncSharedState> src)
+void AudioDecoder::setFollowerLinked(bool linked)
 {
-    QMutexLocker locker(&syncPtrMutex_);
-    syncSource_ = std::move(src);
+    m_followerLinked_.store(linked, std::memory_order_relaxed);
+}
+
+bool AudioDecoder::isFollowerLinked()
+{
+    return m_followerLinked_.load(std::memory_order_relaxed);
 }
 
 void AudioDecoder::setSyncPublisher(std::shared_ptr<NodeDataTypes::SyncSharedState> pub)
 {
     QMutexLocker locker(&syncPtrMutex_);
     syncPublisher_ = std::move(pub);
-}
-
-void AudioDecoder::setSyncDeadZoneSec(double sec)
-{
-    // 钳制到 [10ms, 500ms]，避免极端值导致纠偏失效或 seek 风暴
-    syncDeadZoneSec_ = qBound(0.01, sec, 0.5);
-}
-
-/**
- * @brief 从机跟随：读取同步源快照，外推期望位置，超出死区时经 pendingSeek 纠偏
- * 在播放线程调用；复用 m_pendingSeekSec 通道（含清 PCM 缓冲），与用户拖拽 seek 共用执行路径
- */
-void AudioDecoder::pollSyncTarget()
-{
-    std::shared_ptr<NodeDataTypes::SyncSharedState> src;
-    {
-        QMutexLocker locker(&syncPtrMutex_);
-        src = syncSource_;
-    }
-    if (!src) {
-        return;
-    }
-    const NodeDataTypes::SyncState snap = src->read();
-    if (!snap.active || !snap.playing) {
-        return; // 源暂停/失效：保持当前播放状态，由 DataModel 层做启停联动
-    }
-
-    const double chunkSec = double(samplesPerChannelForTimestampFrame()) / double(SAMPLE_RATE);
-    const double targetSec = src->expectedNowSec(); // 源此刻期望位置（读取+按全局时钟外推）
-    const double curSec = syncAnchorSec_
-        + double(lastTimestamp_ - syncAnchorTick_) * chunkSec; // 本机播放头估计
-
-    // 至少已发出一个切片再判，避免启动瞬间的锚点噪声
-    if (lastTimestamp_ <= syncAnchorTick_) {
-        return;
-    }
-    if (std::fabs(targetSec - curSec) > syncDeadZoneSec_) {
-        QMutexLocker locker(&mutex);
-        // 源位置已超出媒体末尾：不再反复 seek 到 duration（否则源每外推一步就空 seek 一次）；
-        // 停止动作交给 DataModel 层 EOF 联动 / watcher 超时保护
-        if (m_durationSec > 0.0 && targetSec >= m_durationSec - 0.05) {
-            return;
-        }
-        double v = targetSec;
-        if (v < 0.0) v = 0.0;
-        if (m_durationSec > 0.0 && v > m_durationSec) v = m_durationSec;
-        m_startPositionSec = v;
-        m_pendingSeekSec = m_startPositionSec;
-        // seek 执行后用实际解码出的 packet.pts 重锚，消除 BACKWARD 落点回退误差
-        m_pendingAnchorRecalib = true;
-    }
 }
 
 /**
@@ -623,7 +571,7 @@ void AudioDecoder::playAudio() {
     do {
         // 重置文件指针到开始位置（用于循环播放；无额外间隔，避免听感中断）
         // 从机模式禁用本地回绕：以同步源为准，EOF 按自然结束处理
-        if (frameCount > 0 && isLooping && !hasSyncSource()) {
+        if (frameCount > 0 && isLooping && !isFollowerLinked()) {
             double loopTotalSec = 0.0;
             {
                 QMutexLocker locker(&mutex);
@@ -641,8 +589,9 @@ void AudioDecoder::playAudio() {
         }
 
         while (isPlaying) {
-            // ---- 从机跟随：先检查同步源是否要求纠偏（写入 m_pendingSeekSec）----
-            pollSyncTarget();
+            // （v2 迁移）从机位置纠偏已上收 SyncFollowerBase 伺服律：
+            // DataModel 层 40ms 网格拍决策、经 applyCorrection→seekTo 生效，
+            // 引擎内 v1 pollSyncTarget/expectedNowSec 消费块退役。
 
             // 处理拖拽 seek（播放中）
             double seekProgressSec = -1.0;
@@ -800,12 +749,12 @@ void AudioDecoder::playAudio() {
             av_packet_unref(&packet);
         }
 
-        if (isPlaying && (!isLooping || hasSyncSource())) {
+        if (isPlaying && (!isLooping || isFollowerLinked())) {
             // 从机模式下禁用本地回绕：EOF 按"自然结束"处理，
             // 否则从机 + Loop 会卡死在 isPlaying=true 但解码线程已退出
             endedByEof = true;
         }
-    } while (isPlaying && isLooping && !hasSyncSource()); // 循环播放条件
+    } while (isPlaying && isLooping && !isFollowerLinked()); // 循环播放条件
 
     if (endedByEof) {
         const double totalSec = m_durationSec > 0.0 ? m_durationSec

@@ -2,6 +2,7 @@
 #include <QDebug>
 #include <queue>
 #include <mutex>
+#include <atomic>
 #include <condition_variable>
 #include <QtCore/QObject>
 #include "QJsonObject"
@@ -108,11 +109,12 @@ public:
     bool getPlaying() const;
 
     /**
-     * @brief 设置同步源（从机角色）。播放中持续读取共享状态，
-     *        外推期望位置，超出死区时经 pendingSeek 通道纠偏。
-     * @param src 共享同步状态（nullptr 断开从机跟随）
+     * @brief 标记从机角色（SyncData v2：位置纠偏决策已上收 SyncFollowerBase，
+     *        引擎只保留「从机模式下禁用本地回绕」的角色标记——从机+Loop 时
+     *        EOF 按自然结束处理，防解码线程退出后从机卡死）。
+     * @param linked true=挂接 v2 跟随通道（DataModel attach 时置位）
      */
-    void setSyncSource(std::shared_ptr<NodeDataTypes::SyncSharedState> src);
+    void setFollowerLinked(bool linked);
 
     /**
      * @brief 设置同步发布状态（主机角色）。播放中每个固定切片（约40ms）
@@ -120,11 +122,6 @@ public:
      * @param pub 共享同步状态（nullptr 关闭发布）
      */
     void setSyncPublisher(std::shared_ptr<NodeDataTypes::SyncSharedState> pub);
-
-    /**
-     * @brief 设置从机跟随死区（秒）。估计位置与期望位置偏差小于该值时不纠正。
-     */
-    void setSyncDeadZoneSec(double sec);
 
 signals:
     void audioFrameReady(AudioFrame frame);
@@ -181,11 +178,6 @@ private:
     void clearPcmAndChannelBuffers();
 
     /**
-     * @brief 从机跟随：读取同步源，外推期望位置，超死区经 pendingSeek 纠偏（播放线程调用）
-     */
-    void pollSyncTarget();
-
-    /**
      * @brief 主机发布：把当前播放头写入共享状态（播放线程调用）
      */
     void publishSyncState(bool playing);
@@ -222,14 +214,14 @@ private:
     double m_pendingSeekSec = -1.0;   // >=0 表示播放线程需执行的 seek
 
     // ---- 节点间同步（SyncData 体系）----
-    std::shared_ptr<NodeDataTypes::SyncSharedState> syncSource_;     // 从机：外部同步源
     std::shared_ptr<NodeDataTypes::SyncSharedState> syncPublisher_;  // 主机：对外发布播放头
-    QMutex syncPtrMutex_;             // 保护两个共享状态指针的跨线程交换
+    QMutex syncPtrMutex_;             // 保护发布状态指针的跨线程交换
     double syncAnchorSec_ = 0.0;      // 锚定位置：syncAnchorTick_ 时刻解码所处的文件位置（秒）
     qint64 syncAnchorTick_ = 0;       // 锚定时刻的全局帧计数（与 positionSec 配对外推）
-    double syncDeadZoneSec_ = 0.04;   // 从机纠偏死区（秒）
     bool m_pendingAnchorRecalib = false; // seek 后待用首个解码 packet.pts 重锚（消除 BACKWARD 落点误差）
 
-    /** @brief 是否已绑定 SYNC 从机源（跟随模式；跨线程安全读取指针） */
-    bool hasSyncSource();
+    /** @brief 从机角色标记（v2：仅用于禁用本地回绕；atomic 跨线程读写） */
+    bool isFollowerLinked();
+
+    std::atomic<bool> m_followerLinked_{false};   ///< 从机角色标记（DataModel attach/detach 维护）
 };
