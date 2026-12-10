@@ -52,6 +52,7 @@ void SyncFollowerBase::attach(ChannelHandle ch)
     m_lastSeq  = 0;
     m_hadCommand    = false;
     m_following     = false;
+    m_suspended     = false;
     m_retryActive   = false;
     m_lastObservedSeq = 0;
 
@@ -72,7 +73,27 @@ void SyncFollowerBase::detach()
     stopWatch();
     m_channel.reset();
     m_following   = false;
+    m_suspended   = false;
     m_retryActive = false;
+}
+
+void SyncFollowerBase::suspendFollowing()
+{
+    m_suspended   = true;
+    m_following   = false;   // committed 属主权转本地：reportEnginePosition 任意方向合法
+    m_retryActive = false;   // 挂起的 Play 重试作废：恢复后需源重新下发
+}
+
+void SyncFollowerBase::resumeFollowing()
+{
+    if (!m_suspended) return;
+    m_suspended   = false;
+    m_following   = false;
+    m_retryActive = false;
+    // 强制下拍 pollTranslate 走「首见活跃源」再同步分支：源播放中→伪 Play
+    // 跳源位；源暂停中→仅重建基准等沿。水位（m_lastSeq/m_lastObservedSeq）
+    // 与 m_basis 保持：接管期间命令照常推进，旧命令不重放。
+    m_basis.hadSource = false;
 }
 
 void SyncFollowerBase::startWatch()
@@ -144,6 +165,14 @@ void SyncFollowerBase::dispatchCommand(const SyncCommand& cmd)
     m_lastSeq  = cmd.env.seq;
     m_hadCommand = true;
     if (m_gridClock.isValid()) m_lastSeqMs = m_gridClock.msecsSinceReference();
+
+    // 接管态拦截（水位已推进，恢复后旧命令不重放）：白名单——Play 放行并
+    // 自动结束接管（本地播放中源恢复播放=重新跟随，v1 恢复沿语义忠实映射）；
+    // Stop/Locate 只推水位不 dispatch（12-08：接管中源停不打断本地播放）。
+    if (m_suspended) {
+        if (cmd.kind != SyncCommand::Kind::Play) return;
+        m_suspended = false;
+    }
 
     switch (cmd.kind) {
     case SyncCommand::Kind::Play: {
@@ -273,6 +302,18 @@ void SyncFollowerBase::onWatchTick()
 
     if (!m_channel) return;
     const SyncState snap = m_channel->read();
+
+    // ---- 本地接管态（suspended）：观察水位照常推进，失联守卫与伺服跳过 ----
+    // 伪命令转译仍运转：Play 伪命令经 dispatchCommand 白名单放行=自动重新
+    // 跟随（v1 恢复沿语义）；Stop/Locate 伪命令被拦截，只推水位。
+    if (m_suspended) {
+        if (snap.env.seq != m_lastObservedSeq) {
+            m_lastObservedSeq = snap.env.seq;
+            m_lastSeqMs = nowMs;
+        }
+        pollTranslate(snap);
+        return;
+    }
 
     // ---- 失联静默守卫（复用 v1 常量：160ms 静默 + 40ms 采样 ≤200ms 判定）----
     // 静默仅在源声称播放中判定（播放中源有持续心跳义务）；源暂停时允许静默。

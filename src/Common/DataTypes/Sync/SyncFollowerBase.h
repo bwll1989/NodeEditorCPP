@@ -75,14 +75,14 @@ public:
     double committedSec() const { return m_committedSec; }
     bool   isFollowing() const { return m_following; }
 
-protected:
-    /// Play：committed==positionSec 直接起播（零 seek）；否则先定位再起播（忠实，非回跳）。
-    /// 返回拒收（EOF 待命/引擎忙）时基类按同 seq 语义重试。
-    virtual expected<void, Refusal> applyPlay(const SyncCommand& cmd) = 0;
-    /// Stop：引擎停推 + 定格（setCommitted 由基类按命令权威位对齐，零可见跳变）
-    virtual void applyStop(const SyncCommand& cmd) = 0;
-    /// Locate：忠实跳到新位（唯一合法的「无 Play 的位置突变」来源）
-    virtual void applyLocate(const SyncCommand& cmd) = 0;
+    /// 本地接管：脱离跟随（committed 属主权转本地，reportEnginePosition 任意
+    /// 方向合法；订阅保留，命令消费暂停但 (term,seq) 水位照常推进——恢复后
+    /// 旧命令不重放）。拦截白名单：Play 放行并自动 resume（本地播放中源恢复
+    /// =重新跟随，v1 恢复沿语义忠实映射）；Stop/Locate 只推水位不 dispatch
+    /// （接管中源停不打断本地播放）。失联守卫与伺服在接管期间暂停。
+    void suspendFollowing();
+    /// 回归跟随（下拍轮询伪命令转译首见再同步；源播放中→Play 伪命令跳源位）
+    void resumeFollowing();
 
     enum class Correct : quint8 { None, Slew, Step, Seek };
     /// 纠偏动作物理实现（决策在基类伺服律）：Slew 连续微速逼近 /
@@ -101,9 +101,20 @@ protected:
 
     /// Clocked 从机引擎积分位上报：节点自主推进/纠偏/用户接管后，回报引擎
     /// 实际位置，基类经 setCommitted 写入（面板读数与伺服基准同源推进）。
+    /// public：组合式从机宿主（非 SyncFollowerBase 子类，如主时间轴
+    /// TimelineSyncFollower）经引擎 tick 信号驱动上报（v2 Clocked 挂点）。
     /// 跟随中倒退被守卫拒绝（协议：伺服期收敛靠源位逼近，不回拉；
     /// 节点超前时用降速/冻结逼近，禁止回拉）；接管态（!following）允许任意方向。
     void reportEnginePosition(double sec);
+
+protected:
+    /// Play：committed==positionSec 直接起播（零 seek）；否则先定位再起播（忠实，非回跳）。
+    /// 返回拒收（EOF 待命/引擎忙）时基类按同 seq 语义重试。
+    virtual expected<void, Refusal> applyPlay(const SyncCommand& cmd) = 0;
+    /// Stop：引擎停推 + 定格（setCommitted 由基类按命令权威位对齐，零可见跳变）
+    virtual void applyStop(const SyncCommand& cmd) = 0;
+    /// Locate：忠实跳到新位（唯一合法的「无 Play 的位置突变」来源）
+    virtual void applyLocate(const SyncCommand& cmd) = 0;
 
 private slots:
     void onCommand(NodeDataTypes::syncv2::SyncCommand cmd);  ///< 命令主路（Qt Queued）
@@ -140,6 +151,7 @@ private:
 
     double m_committedSec = 0;      ///< committed 三位一体权威位
     bool   m_following   = false;   ///< 跟随态（源命令起、Stop/Lost 止）
+    bool   m_suspended   = false;   ///< 本地接管态（suspendFollowing 置位：命令消费暂停、伺服暂停）
     Mode   m_mode;
     ChannelHandle m_channel;
     QMetaObject::Connection m_cmdConn, m_stateConn;
