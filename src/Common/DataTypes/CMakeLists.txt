@@ -39,8 +39,13 @@ set(DataTypes_sources
         SyncData.cpp
         Sync/SyncChannel.h
         Sync/SyncChannel.cpp
+        Sync/SyncChannelRegistry.h
+        Sync/SyncChannelRegistry.cpp
+        Sync/SyncV1Bridge.h
+        Sync/SyncV1Bridge.cpp
         Sync/SyncFollowerBase.h
         Sync/SyncFollowerBase.cpp
+        Sync/SyncFollowerAdapter.h
         Sync/SmpteCodec.h
         Sync/SmpteCodec.cpp
         TimelineAudioBusRegistry.h
