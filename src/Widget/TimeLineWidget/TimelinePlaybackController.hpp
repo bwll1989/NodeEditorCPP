@@ -91,6 +91,12 @@ public Q_SLOTS:
     /// 「跑三帧再跳回」实锤根因）；源恢复播放沿自然重新接管。
     bool isPlaying() const;
 
+    /// 【v2 Sync 驱动守卫】TimelineSyncFollower 调用本控制器命令前经此置位
+    ///（同 GUI 线程同步调用，guard 可靠）：guard 置位期间 handle* 末尾不
+    /// emit localTakeoverChanged——Sync 驱动的走带命令回显不触发从机接管
+    /// 判定（否则 applyPlay 的 playFrom 会被当成用户接管自挂起）。
+    void setSyncDriveGuard(bool on) { sync_drive_guard_ = on; }
+
 private:
     /// 播放（工具栏点击与外部 /play 命令同源）：会话广播 + 本地预览 + tick 启动
     void handlePlay();
@@ -142,6 +148,20 @@ private:
 
     bool looping_ = false; ///< 循环模式（2026-11-16）：到头回零续播而非停止
 
+    /// 【v2 Sync 驱动守卫】置位见 setSyncDriveGuard
+    bool sync_drive_guard_ = false;
+
+Q_SIGNALS:
+    /// 【v2】33ms tick 播放头回显（仅播放中、us≥0）——TimelineSyncFollower
+    /// 连接为 reportEnginePosition 挂点（committed 与播放头读数同源推进）
+    void playheadTickUs(std::int64_t us);
+    /// 【v2 接管语义】本地走带（非 Sync 驱动）变化：true=用户本地起播/
+    /// 走带（suspendFollowing——12-08 定格快照不是走带指令）；false=用户
+    /// 本地停/暂停（按源态分派 suspend/resume，follower 侧裁决）。Sync
+    /// 驱动路径经 sync_drive_guard_ 抑制不发射。
+    void localTakeoverChanged(bool playing);
+
+private:
     // ---- Gate 流控状态（2026-12-07；Wait/Jump 拆分版）------------------------
     bool    gate_armed_   = false;   ///< 武装（播放头停在 Wait 点；= 暂停态）
     QTimer* gate_timeout_ = nullptr; ///< 防呆超时（单发；到点=handlePlay 自动放行）

@@ -83,6 +83,9 @@ TimelinePlaybackController::TimelinePlaybackController(const Deps& deps, QObject
                 address(QStringLiteral("/currentFrame")),
                 static_cast<int>(QtTimeline::usToFrames(us)));
         }
+        // 【v2 Clocked】播放头回显信号：TimelineSyncFollower 连接为
+        // reportEnginePosition 挂点（仅播放中到达此处，us≥0）
+        Q_EMIT playheadTickUs(us);
     });
     // ---- 工具栏播放三动作 → 统一 handle 方法（与外部 OSC 命令同源）----
     if (timeline_ && timeline_->toolbar) {
@@ -267,6 +270,8 @@ void TimelinePlaybackController::handlePlayFrom(std::int64_t anchorUs) {
     }
     if (tick_) tick_->start(33); // tick 节奏对齐画布 pull 泵（headless：到头检查+控制触发）
     publishPlaybackState();
+    // 【v2 接管语义】本地起播（非 Sync 驱动）→ 从机 suspendFollowing
+    if (!sync_drive_guard_) emit localTakeoverChanged(true);
 }
 
 /**
@@ -291,6 +296,9 @@ void TimelinePlaybackController::handlePause() {
     if (preview_) preview_->pause();
     if (tick_) tick_->stop();
     publishPlaybackState();
+    // 【v2 接管语义】本地暂停（非 Sync 驱动）→ 从机按源态分派（源播放中
+    // =脱离跟随不打断；源暂停中=回归跟随对齐态）——follower 侧裁决
+    if (!sync_drive_guard_) emit localTakeoverChanged(false);
 }
 
 /**
@@ -314,6 +322,8 @@ void TimelinePlaybackController::handleStop() {
     // 播放头回显起点（画布 pull 泵检测变化自动重绘首帧；headless 仅状态归零）
     if (adapter_) adapter_->setPlayheadFromRuntimeUs(0);
     publishPlaybackState();
+    // 【v2 接管语义】本地停止（非 Sync 驱动）→ 从机按源态分派
+    if (!sync_drive_guard_) emit localTakeoverChanged(false);
 }
 
 /**
