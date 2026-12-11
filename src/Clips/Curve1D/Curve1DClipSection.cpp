@@ -381,7 +381,7 @@ void Curve1DClipSection::sendMessagesAtFraction(double fraction) {
 }
 
 // ---------------------------------------------------------------------------
-// 播放头回显（宿主 33ms tick / 拖播放头事件连发经 panel_refs_ 按名调用）：
+// 播放头回显（宿主 40ms tick / 拖播放头事件连发经 panel_refs_ 按名调用）：
 // 播放头 ∈ [start, start+duration] → 编辑器播放头。纯显示——不写回、
 // 不发消息。区间外不更新（保留末次显示）。
 // 【CPU 治理】三闸同 Curve2D/3D（25ms 节流 + fraction 短路 + 上游过滤）。

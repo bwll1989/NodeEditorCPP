@@ -32,7 +32,7 @@ TimelinePlaybackController::TimelinePlaybackController(const Deps& deps, QObject
       adapter_(deps.adapter),
       timeline_(deps.timeline)
 {
-    // ---- 33ms tick 定时器：仅播放期运行（play 启动 / pause·stop 停止，
+    // ---- 40ms tick 定时器（=PAL 帧长=伺服网格拍长）：仅播放期运行（play 启动 / pause·stop 停止，
     // 非播放期零开销）；tick 推进播放头后：回显时间轴（setPlayheadFromRuntimeUs
     // 静态调基类，绕开 onSetPlayheadPos 虚派发不发 seek——防回环）。画布
     // 不出场（pull 泵自动跟进）。
@@ -74,7 +74,7 @@ TimelinePlaybackController::TimelinePlaybackController(const Deps& deps, QObject
             }
         }
         // 【2026-11-18 修】补守卫——同函数前后均判空 adapter_，此处裸解
-        // 引用是唯一缺口（Deps.adapter 允许为空时每 33ms 必崩）
+        // 引用是唯一缺口（Deps.adapter 允许为空时每拍必崩）
         if (adapter_) {
             adapter_->setPlayheadFromRuntimeUs(us);
             // 播放头帧号反馈（PAL 25fps 四舍五入；经 StatusContainer 镜像后
@@ -143,7 +143,7 @@ TimelinePlaybackController::TimelinePlaybackController(const Deps& deps, QObject
         adapter_->rebuildSendSnapshot(); // 初始（空/装载后）快照
     }
     // ---- 外部时钟跟随器（2026-12-08 Sync 跟随链）---------------------------
-    // 33ms 轮询 Registry 外部时钟源（LTC/MTC Decoder 经节点 SYNC 入口上交
+    // 40ms 网格轮询 Registry 外部时钟源（LTC/MTC Decoder 经节点 SYNC 入口上交
     // 的 SyncSharedState）→ Chase 转译驱动本控制器（播放沿 play/pause、
     // 偏差超阈 seek 纠正）。无源=空转休眠零动作，常驻无副作用。
     sync_follower_ = std::make_unique<TimelineSyncFollower>(this);
@@ -151,7 +151,8 @@ TimelinePlaybackController::TimelinePlaybackController(const Deps& deps, QObject
     // ---- 电平表数据泵转发 ---------------------------------------------------
     // 电平表已内置 DefaultTimeLineToolBar 右缘（库内自挂），33ms 采样拍亦
     // 内置 TimelineAudioBusHost（setLevelPumpSink 注入即启，采样节奏归音频
-    // 宿主管）——控制器只注入转发 sink；非播放拍 host 内部已归零，无需判
+    // 宿主管；电平泵 33ms 采样拍独立于走带 tick，保持不变）——控制器只注入
+    // 转发 sink；非播放拍 host 内部已归零，无需判
     // 播放态。sink 存于 host 对象内部（host 先于本控制器消亡，无悬垂窗口）。
     if (audioBus_) {
         audioBus_->setLevelPumpSink([this](float v) {
@@ -170,7 +171,7 @@ void TimelinePlaybackController::seekTo(std::int64_t us) {
     handleSeekTo(us); // 会话广播 + 音频重锚 + 预览 seekTo + 调度 poke
     // 视图回显补拍：Follower 路径不经适配器 seekRequestedUs 信号（拖动
     // 路径专属），暂停态 tick 停转无人回显——静态调基类直刷播放头（与
-    // tick 同款防回环口径；播放态 tick 随后接管，早 33ms 显示无害）
+    // tick 同款防回环口径；播放态 tick 随后接管，早一拍显示无害）
     if (adapter_) adapter_->setPlayheadFromRuntimeUs(us);
 }
 
@@ -216,7 +217,7 @@ void TimelinePlaybackController::setLoop(bool on) {
 
 /**
  * @brief 播放（工具栏点击与外部 /play 命令同源）
- * 函数级注释：会话广播锚点播放 + 本地预览状态机启动 + 33ms tick 启动，
+ * 函数级注释：会话广播锚点播放 + 本地预览状态机启动 + 40ms tick 启动，
  *            末尾推送播放态反馈（/play /stop）。
  */
 void TimelinePlaybackController::handlePlay() {
@@ -268,7 +269,7 @@ void TimelinePlaybackController::handlePlayFrom(std::int64_t anchorUs) {
         if (t0 < 0) t0 = runtime_ ? runtime_->sessionTimeUs() : -1;
         audioBus_->commandPlay(t0 < 0 ? 0 : t0);
     }
-    if (tick_) tick_->start(33); // tick 节奏对齐画布 pull 泵（headless：到头检查+控制触发）
+    if (tick_) tick_->start(static_cast<int>(QtTimeline::kFrameUs / 1000)); // =40ms：帧长=伺服网格拍长，三钟并两（2026-12-11 收尾④；headless：到头检查+控制触发）
     publishPlaybackState();
     // 【v2 接管语义】本地起播（非 Sync 驱动）→ 从机 suspendFollowing
     if (!sync_drive_guard_) emit localTakeoverChanged(true);

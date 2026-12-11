@@ -3,12 +3,12 @@
 // ============================================================================
 // 职责：工具栏播放三动作与外部 OSC 命令（/timeline/master/*）同源驱动的
 // 播放状态机——下发会话广播（runtime）+ 本地预览状态机（preview）+
-// timeline 音频 bus（audioBus）+ 33ms tick 播放头回显 + seek 全链联动 +
+// timeline 音频 bus（audioBus）+ 40ms tick 播放头回显 + seek 全链联动 +
 // 电平表数据泵转发（audioBus 33ms 采样拍 → toolbar 电平显示）+ 播放态/
 // 帧号出站反馈（GlobalEventBus → StatusContainer 镜像 → OSC/MQTT/WS 出站）。
 //
 // 依赖全部为非拥有指针（Deps 包一次注入，逐指针允许 null，各 handle 逐
-// 空判）；33ms tick 定时器自持（父=本类，随控制器级联销毁）；OSC 订阅
+// 空判）；40ms tick 定时器自持（父=本类，随控制器级联销毁）；OSC 订阅
 // receiver=本控制器（QObject 连接随析构自动断开）。构造时序约束：依赖
 // 子系统须全部就绪（MainWindow 中 msAudioBusHost_->start() 之后注入）。
 // ============================================================================
@@ -108,7 +108,7 @@ private:
     /// 停止（同上双源）：会话回 Idle + 预览归零 + 播放头回显起点
     void handleStop();
     /// 【循环 2026-11-16】loop 开关（工具栏点击与外部 /loop 命令同源）：
-    /// 状态翻转 + /loop 反馈；生效点在 33ms tick 到头检查（回零续播/停止）。
+    /// 状态翻转 + /loop 反馈；生效点在 40ms tick 到头检查（回零续播/停止）。
     void handleLoop(bool on);
     /// 播放态反馈推送（/play /stop /currentFrame → StatusContainer 出站镜像）
     void publishPlaybackState();
@@ -141,7 +141,7 @@ private:
     QtTimelineModelAdapter* adapter_ = nullptr;
     BaseTimelineWidget* timeline_ = nullptr;
 
-    QTimer* tick_ = nullptr; ///< 33ms 播放期 tick（播放头回显 + /currentFrame 反馈）
+    QTimer* tick_ = nullptr; ///< 40ms 播放期 tick（=帧长=伺服网格拍长；播放头回显 + /currentFrame 反馈）
                              ///  【2026-11-22 治本后】仅剩镜像职责：回显视图/
                              ///  画布跟随/帧号反馈/到头循环检查——逐帧发送已
                              ///  由 scheduler_ 独立线程直读主时钟承担
@@ -152,7 +152,7 @@ private:
     bool sync_drive_guard_ = false;
 
 Q_SIGNALS:
-    /// 【v2】33ms tick 播放头回显（仅播放中、us≥0）——TimelineSyncFollower
+    /// 【v2】40ms tick 播放头回显（仅播放中、us≥0）——TimelineSyncFollower
     /// 连接为 reportEnginePosition 挂点（committed 与播放头读数同源推进）
     void playheadTickUs(std::int64_t us);
     /// 【v2 接管语义】本地走带（非 Sync 驱动）变化：true=用户本地起播/

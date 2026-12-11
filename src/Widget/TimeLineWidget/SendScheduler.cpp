@@ -18,7 +18,7 @@
 //   主程序源不含插件目录源码铁律）与 $x/$y/$z 注入（节点侧 publishAt
 //   同源）、表达式空 = List [x,y,z] 默认载荷。
 // 差异点（治本带来的唯一行为变化）：
-//   * 驱动源从"GUI 33ms tick 采样（适配器 onPlayheadAdvanced 虚钩子）"换成
+//   * 驱动源从"GUI tick 采样（适配器 onPlayheadAdvanced 虚钩子）"换成
 //     "调度线程按主时钟帧格 deadline 醒"——发送不再受 GUI 事件循环抖动影响
 //    （补帧从常态机制退化为时钟读数跳变时的兜底，如 seek/卡顿恢复）；
 //   * seek poke 保留暂停态拖动求值（旧 updateControlTriggers 同语义）。

@@ -960,7 +960,7 @@ void QtTimelineModelAdapter::refreshTweenPanelsPlayhead() {
 // 插件边界零 include（主程序源不含插件目录源码铁律）：Section 区块按
 // metaObject 现查 refreshPlayhead(long long) 槽——CurveClipSection 自声明
 // 该槽，无此槽的 section（Text/Live/Control…）indexOfMethod<0 直接跳过
-//（鸭子分派，每 33ms×面板数的字符串查找成本可忽略）。QMetaMethod::invoke
+//（鸭子分派，每 40ms×面板数的字符串查找成本可忽略）。QMetaMethod::invoke
 // 直连同栈（本函数只在 GUI 线程被调）。注册表空时零开销。
 // ---------------------------------------------------------------------------
 void QtTimelineModelAdapter::refreshCurvePanelsPlayhead(
@@ -1383,7 +1383,7 @@ void QtTimelineModelAdapter::setPlayheadFromRuntimeUs(std::int64_t us_total) {
     // Tween 区"播放头处数值显示"跟随播放回显（注册表空时零开销；
     // 播放期每帧 echo 驱动——refreshFrom 灌值走 QSignalBlocker，无写回）
     refreshTweenPanelsPlayhead();
-    // Curve 专属区实时播放位置回显（播放期 33ms tick 驱动）
+    // Curve 专属区实时播放位置回显（播放期 40ms tick 驱动）
     refreshCurvePanelsPlayhead(us_total);
     // Control 触发引擎（播放回显与手动 seek 同一检测——语义一致）
     updateControlTriggers(us_total);
@@ -1582,7 +1582,7 @@ void QtTimelineModelAdapter::updateControlTriggers(std::int64_t now_us) {
 // 与外部 OSC 命令同一入口，单源语义，不新增旁路）。
 // 步长护栏：上升沿步长 > 250ms = 循环回绕/大步 seek 拖拽越过片段，不触发
 //（演出容错取 fail-open——错过门控继续走，而非把演出冻在台上）；
-// 正常播放 33ms tick 步长恒在护栏内。业务配置取工作副本 clip_data（真相源，
+// 正常播放 40ms tick 步长恒在护栏内。业务配置取工作副本 clip_data（真相源，
 // 与各 Section 写回同域）；JSON 解析失败 = 保守默认。
 //   Wait: {mode:"wait", timeoutUs} —— 控制器 pause+武装，GO 原地续播
 //   Jump: {mode:"jump", targetUs}  —— 控制器 handleSeekTo 直跳 marker

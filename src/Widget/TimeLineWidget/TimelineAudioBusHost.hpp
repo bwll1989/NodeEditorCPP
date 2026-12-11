@@ -15,7 +15,7 @@
 //     （经 TimelineAudioBusRegistry 的 driveMode 登记协调）；
 //    * 【时间自锚定推进】GUI 只发命令事件（play/seek/pause/stop），host
 //      线程以全局帧计数自推会话时间 t_us = anchor + Δclock×帧间隔——与
-//      节点读侧同钟（音画同拍锚点），不回读 GUI 33ms 台阶播放头；
+//      节点读侧同钟（音画同拍锚点），不回读 GUI 40ms 台阶播放头；
 //    * 混音口径与 display 渲染拍同源：ms::audio::buildVoices（选源单一
 //      出口）+ ms::AudioEngine::mixFrames（位置直通，立体声输出）。
 //

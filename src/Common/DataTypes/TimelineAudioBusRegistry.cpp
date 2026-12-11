@@ -118,7 +118,7 @@ void TimelineAudioBusRegistry::setExternalSyncSource(
         std::shared_ptr<SyncSharedState> source)
 {
     // shared_ptr 换绑原子性：mutex 保护（写侧=GUI 线程端口连线路径，读侧
-    // Follower 33ms 轮询——低频，互斥开销可忽略）
+    // Follower 40ms 轮询——低频，互斥开销可忽略）
     QMutexLocker locker(&mutex_);
     external_sync_ = std::move(source);
 }

@@ -89,7 +89,7 @@ public:
     ///   * 写侧 = 节点图：TimeLineAudioBus 节点 0 号 SYNC 输入口收到上游
     ///     SyncData（LTC/MTC Decoder 等时钟源）即上交共享状态（接线=登记，
     ///     断线=清空，GUI 线程调用）；
-    ///   * 读侧 = 编辑器 TimelineSyncFollower：33ms 轮询 read()（快照内
+    ///   * 读侧 = 编辑器 TimelineSyncFollower：40ms 网格轮询 read()（快照内
     ///     同拍外推 want）→ 驱动 TimelinePlaybackController（播放沿
     ///     playFrom/pause、偏差超动作带确认后 seek）——MTC/LTC 统一经
     ///     SyncData 驱动时间轴。

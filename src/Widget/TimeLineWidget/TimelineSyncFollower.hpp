@@ -18,9 +18,9 @@
 //    * applyStop：pause() 原地定格（12-09 定格语义：零 seek）；播放头与
 //      命令权威位差 >1 帧补一次 seekTo 对齐定格点（防御）；
 //    * applyLocate：seekTo 忠实对齐（暂停态灵敏定位）；
-//    * applyCorrection：Seek → seekTo（基类限频 ≥200ms）；Slew/Step →
-//      不动作（主时间轴走带由会话时钟驱动，微步不可行；±0.5 帧保持带
-//      内无动作）。
+//    * applyCorrection：Step/Seek → seekTo（Step 从机侧限频 ≥200ms +
+//      无操作守卫 1 帧容差；2026-12-11 方案 A 放行 Step，消除 20~80ms
+//      纠偏真空带）；Slew → 不动作（会话时钟不支持变速）。
 //
 //  接管语义（12-08 拽回修复 / 12-09 定格语义忠实映射）：
 //    * 本地接管：用户播放/暂停/停止（handlePlay/From/Pause/Stop 末尾按
@@ -47,6 +47,7 @@
 
 #include <QObject>
 #include <QPointer>
+#include <QElapsedTimer>
 #include <QTimer>
 #include <memory>
 
@@ -87,6 +88,13 @@ private:
 
     TimelinePlaybackController* controller_ = nullptr;
     QTimer*  timer_            = nullptr;
+    /// 网格对齐单调钟（与基类 SyncFollowerBase::m_gridClock 同历元——
+    /// QElapsedTimer 参考点进程内全局一致；2026-12-11 收尾①：替换
+    /// QDateTime 墙钟历元，poll 相位与伺服网格拍对齐）
+    QElapsedTimer grid_clock_;
+    /// Step 纠偏从机侧限频时间戳（单调钟 ms；基类只给 Seek 限频，Step 档
+    /// 在 err 停留 (1,2] 帧时每 40ms 拍重发——2026-12-11 收尾③方案 A）
+    qint64 m_lastStepMs = 0;
     /// 【v2 Clocked 伺服从机】决策全在基类；本类只装配动作
     std::unique_ptr<NodeDataTypes::syncv2::SyncFollowerAdapter> follower_;
     /// 当前 resolve 的源句柄（轮询比较基准；共享句柄判等即通道身份）

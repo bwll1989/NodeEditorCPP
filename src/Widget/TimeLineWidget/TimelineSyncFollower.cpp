@@ -2,12 +2,12 @@
 
 #include <cmath>
 #include <cstdio>
-#include <QDateTime>
 
 #include "TimelinePlaybackController.hpp"   // ms::TimelinePlaybackController（命令面）
 #include "../../Common/DataTypes/SyncData.h"                 // SyncSharedState（v1 快照源句柄）+ 协议常量
 #include "../../Common/DataTypes/Sync/SyncChannelRegistry.h" // v2 通道解析（指针键控）
 #include "../../Common/DataTypes/TimelineAudioBusRegistry.h" // 外部时钟源会合点
+#include "../../Common/BaseClass/TimeLineDefines.h"          // QtTimeline::kFrameUs（PAL 帧长唯一口径）
 
 namespace ms {
 
@@ -43,7 +43,7 @@ TimelineSyncFollower::TimelineSyncFollower(TimelinePlaybackController* controlle
                         follower_->resumeFollowing();    // 回归跟随（首见再同步）
                     }
                 });
-        // 【v2 Clocked】引擎积分位上报：33ms tick 播放头回显=reportEngine
+        // 【v2 Clocked】引擎积分位上报：40ms tick 播放头回显=reportEngine
         // Position 挂点（committed 与面板读数同源推进）；仅播放中 emit
         // （tick 播放期运行），接管态任意方向由基类守卫处理。
         connect(controller_, &TimelinePlaybackController::playheadTickUs,
@@ -93,7 +93,7 @@ void TimelineSyncFollower::assembleFollower() {
             const std::int64_t cmdUs = static_cast<std::int64_t>(
                 std::llround(cmd.positionSec * 1e6));
             const std::int64_t haveUs = controller_->currentPlayheadUs();
-            const std::int64_t frameUs = 1000000 / 25;   // PAL 25fps
+            const std::int64_t frameUs = QtTimeline::kFrameUs;   // PAL 25fps（TimeLineDefines 唯一口径）
             if (haveUs >= 0 && std::llabs(haveUs - cmdUs) > frameUs) {
                 controller_->seekTo(cmdUs);
             }
@@ -110,19 +110,35 @@ void TimelineSyncFollower::assembleFollower() {
         .onCorrection([this](double errSec,
                              NodeDataTypes::syncv2::SyncFollowerBase::Correct how) {
             if (!controller_) return;
-            if (how != NodeDataTypes::syncv2::SyncFollowerBase::Correct::Seek) {
-                return;   // Slew/Step：不动作（会话时钟驱动走带，微步不可行；
-                          // ±0.5 帧保持带内无动作）
+            if (how == NodeDataTypes::syncv2::SyncFollowerBase::Correct::Slew) {
+                return;   // Slew 仍拒收：会话时钟不支持变速（2026-12-11 方案 A）
             }
-            // Seek 硬拉（基类已限频 ≥200ms）
+            // Step/Seek 统一落为 seekTo 硬拉；Step 加从机侧限频 ≥200ms（基类
+            // 只给 Seek 限频，Step 档在 err 停留 (1,2] 帧时每 40ms 拍重发；
+            // 方案 A 放行 Step 消除 20~80ms 纠偏真空带——互差>40ms 观测根因）
+            const qint64 nowMs = grid_clock_.isValid()
+                ? grid_clock_.msecsSinceReference() : 0;
+            if (how == NodeDataTypes::syncv2::SyncFollowerBase::Correct::Step) {
+                if (nowMs - m_lastStepMs < 200) return;
+                m_lastStepMs = nowMs;
+            }
+            // 无操作守卫：引擎已在目标 1 帧内 = 只剩伺服基准陈旧（跟随中
+            // setCommitted 拒收回跳上报的既有边界），跳过防音频重锚风暴；
+            // 对 Seek 路径同样生效（反向纠偏后 200ms 重发同目标一并治掉）
+            const std::int64_t targetUs = static_cast<std::int64_t>(
+                std::llround((follower_->committedSec() + errSec) * 1e6));
+            const std::int64_t haveUs = controller_->currentPlayheadUs();
+            if (haveUs >= 0 &&
+                std::llabs(haveUs - targetUs) <= QtTimeline::kFrameUs) {
+                return;
+            }
             controller_->setSyncDriveGuard(true);
-            controller_->seekTo(static_cast<std::int64_t>(std::llround(
-                (follower_->committedSec() + errSec) * 1e6)));
+            controller_->seekTo(targetUs);
             controller_->setSyncDriveGuard(false);
         })
         .domainFn([]() -> NodeDataTypes::syncv2::DomainMap {
             NodeDataTypes::syncv2::DomainMap dm;
-            dm.framesPerSec = 25.0;   // PAL 25fps（与 TimeLineDefines 同源口径）
+            dm.framesPerSec = 25.0;   // PAL 25fps（=TimeLineDefines::kFrameUs=40'000 全系统唯一帧长，帧率不可变；2026-12-11 核对通过）
             dm.periodSec    = 0.0;
             dm.latencySec   = 0.0;
             return dm;
@@ -131,12 +147,13 @@ void TimelineSyncFollower::assembleFollower() {
 
 void TimelineSyncFollower::start(int intervalMs) {
     if (!controller_ || timer_) return;
+    if (!grid_clock_.isValid()) grid_clock_.start();   // 与基类 startWatch 同款
     timer_ = new QTimer(this);
     timer_->setTimerType(Qt::PreciseTimer);
     connect(timer_, &QTimer::timeout, this, &TimelineSyncFollower::poll);
-    // 首拍即对齐公共网格（与六节点从机同款）
+    // 首拍即对齐公共网格（单调钟历元，与基类伺服网格同相位——与六节点从机同款）
     timer_->start(static_cast<int>(NodeDataTypes::syncGridNextDelayMs(
-        intervalMs, QDateTime::currentMSecsSinceEpoch())));
+        intervalMs, grid_clock_.msecsSinceReference())));
 }
 
 void TimelineSyncFollower::stop() {
@@ -156,9 +173,10 @@ void TimelineSyncFollower::stop() {
 // ---------------------------------------------------------------------------
 void TimelineSyncFollower::poll() {
     if (!controller_) return;
-    // 滚动重排到公共网格（拍间漂移自愈，多端同拍发现句柄变化）
+    // 滚动重排到公共网格（拍间漂移自愈，多端同拍发现句柄变化；
+    // 单调钟历元，与基类伺服网格同源）
     timer_->setInterval(static_cast<int>(NodeDataTypes::syncGridNextDelayMs(
-        NodeDataTypes::kSyncSampleBudgetMs, QDateTime::currentMSecsSinceEpoch())));
+        NodeDataTypes::kSyncSampleBudgetMs, grid_clock_.msecsSinceReference())));
     auto* registry = NodeDataTypes::TimelineAudioBusRegistry::instance();
     const auto source = registry->externalSyncSource();
 

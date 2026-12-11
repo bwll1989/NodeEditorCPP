@@ -131,8 +131,8 @@ private:
 
     // ---- 播放头回显节流（2026-12-07 CPU 治理）--------------------------------
     /// 25ms 闸：窗口内的回显只记 pending，闸后单发补尾帧（最终位置必达）
-    /// ——拖播放头事件连发（数百 Hz）被限到 ≤40fps，播放期 33ms tick 天然
-    /// 全通过（33 > 25）。QElapsedTimer 计时 + QTimer 单发补帧。
+    /// ——拖播放头事件连发（数百 Hz）被限到 ≤40fps，播放期 40ms tick 天然
+    /// 全通过（40 > 25）。QElapsedTimer 计时 + QTimer 单发补帧。
     QElapsedTimer echo_gate_; ///< 节流计时（值成员，isValid()==false 即未启动；审计 ARC-8）
     QTimer*  echo_timer_ = nullptr; ///< 单发补尾帧（懒建；窗口内 pending 触发）
     qint64   pending_echo_us_ = -1; ///< 节流窗口内待补的播放头（-1 = 无）

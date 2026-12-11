@@ -390,7 +390,7 @@ void CurveClipSection::sendMessagesAtFraction(double fraction) {
 }
 
 // ---------------------------------------------------------------------------
-// 播放头回显（宿主 33ms tick / 拖播放头事件连发经 panel_refs_ 按名调用）：
+// 播放头回显（宿主 40ms tick / 拖播放头事件连发经 panel_refs_ 按名调用）：
 // 播放头 ∈ [start, start+duration] → viewport 播放弧段/位置点（
 // setPlaybackFraction 内部 diff + update）。纯显示——不写回、不发消息
 //（发送链在 SendScheduler 播放快照，与此无涉）。
@@ -398,7 +398,7 @@ void CurveClipSection::sendMessagesAtFraction(double fraction) {
 // 【CPU 治理（2026-12-07）】三闸：
 //   1) 25ms 节流：拖播放头事件连发（数百 Hz）直驱 QOpenGLWidget 全量
 //      GL 重绘 = CPU 飙升——窗口内只记 pending，闸后单发补尾帧（最终
-//      位置必达）；播放期 33ms tick 间隔 > 25ms 天然全通过；
+//      位置必达）；播放期 40ms tick 间隔 > 25ms 天然全通过；
 //   2) fraction 短路：与上次已回显值差 <1e-6 → 整段跳过；
 //   3) 上游 isVisible 过滤（适配器侧）：面板不可见不 invoke。
 // ---------------------------------------------------------------------------
