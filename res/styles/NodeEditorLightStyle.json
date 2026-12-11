@@ -3,9 +3,9 @@
     "BackgroundColor": [253, 246, 227],
     "FineGridColor": [235, 236, 240],
     "CoarseGridColor": [196, 198, 206],
-    "AxisGridColor": [205, 0, 0],
+    "AxisGridColor": [63, 126, 142],
     "AxisLineWidth": 3.0,
-    "BackgroundGrid": true,
+    "BackgroundGrid": false,
     "BackgroundAxis": true
   },
 

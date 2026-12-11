@@ -1,11 +1,11 @@
 {
   "GraphicsViewStyle": {
-    "BackgroundColor": [25,25,25],
+    "BackgroundColor": [43,43,43],
     "FineGridColor": [40, 41, 46],
     "CoarseGridColor": [72, 74, 82],
-    "AxisGridColor": [205, 0, 0],
+    "AxisGridColor": [63, 126, 142],
     "AxisLineWidth": 3.0,
-    "BackgroundGrid": true,
+    "BackgroundGrid": false,
     "BackgroundAxis": true
   },
 

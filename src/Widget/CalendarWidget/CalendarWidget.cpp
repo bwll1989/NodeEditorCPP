@@ -29,7 +29,7 @@ constexpr int kChipGap = 2;
 constexpr int kCellPad = 3;
 constexpr int kMaxChips = 5;
 const char kOscMime[] = "application/x-osc-address";
-const QColor kAccent(121, 174, 49); // 品牌流动绿 #79AE31（docs/brand 手册），与 QSS 一致
+const QColor kAccent(255, 140, 1); // 品牌连接橙 #FF8C01（docs/brand/MergeLink 手册），与 QSS 强调色一致
 
 /** 日历绘制用色，按亮/暗主题分支 */
 struct ThemeColors {
@@ -60,22 +60,22 @@ ThemeColors themeColors()
         c.outsideBg = QColor(28, 29, 32);
         c.dayText = QColor(236, 238, 242);
         c.weekendText = QColor(255, 138, 128); // 周末高对比粉红
-        c.selectionFill = QColor(121, 174, 49, 70);   // 选中底·品牌绿 alpha
-        c.todayBorder = QColor(143, 203, 63);          // 今日边框·亮绿 #8FCB3F
+        c.selectionFill = QColor(255, 140, 1, 70);    // 选中底·品牌橙 alpha
+        c.todayBorder = QColor(255, 167, 51);          // 今日边框·暗色强调橙 #FFA733
         c.cellBorder = QColor(255, 255, 255, 22);
         c.chipOnceBg = QColor(21, 101, 192);
         c.chipOnceFg = QColor(255, 255, 255);
         c.chipLoopBg = QColor(0, 121, 107);
         c.chipLoopFg = QColor(255, 255, 255);
         c.chipActiveBg = kAccent;
-        c.chipActiveFg = QColor("#141A0D"); // 品牌规定：流动绿上不用白色小字
+        c.chipActiveFg = QColor("#141A0D"); // 品牌规定：连接橙上不用白色小字
         c.moreText = QColor(180, 184, 192);
     } else {
         c.cellBg = QColor(255, 255, 255);
         c.outsideBg = QColor(245, 245, 247);
         c.dayText = QColor(40, 42, 48);
         c.weekendText = QColor(198, 40, 40);
-        c.selectionFill = QColor(121, 174, 49, 28);   // 选中底·品牌绿 alpha
+        c.selectionFill = QColor(255, 140, 1, 28);    // 选中底·品牌橙 alpha
         c.todayBorder = kAccent;
         c.cellBorder = QColor(0, 0, 0, 18);
         c.chipOnceBg = QColor(227, 240, 250);
@@ -83,7 +83,7 @@ ThemeColors themeColors()
         c.chipLoopBg = QColor(228, 243, 236);
         c.chipLoopFg = QColor(30, 100, 85);
         c.chipActiveBg = kAccent;
-        c.chipActiveFg = QColor("#141A0D"); // 品牌规定：流动绿上不用白色小字
+        c.chipActiveFg = QColor("#141A0D"); // 品牌规定：连接橙上不用白色小字
         c.moreText = QColor(110, 112, 118);
     }
     return c;

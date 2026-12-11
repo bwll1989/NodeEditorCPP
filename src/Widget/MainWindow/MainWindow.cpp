@@ -72,8 +72,8 @@ static bool startHttpServerWithRetry(Flow::NodeHttpServer* server, int port, int
 static QIcon licensedAppIcon()
 {
     return LicenseManager::isAuthorized()
-        ? QIcon(QStringLiteral(":/icons/icons/Flow.png"))
-        : QIcon(QStringLiteral(":/icons/icons/FlowRed.png"));
+        ? QIcon(QStringLiteral(":/icons/icons/merge-link.png"))
+        : QIcon(QStringLiteral(":/icons/icons/merge-link-mono.png"));
 }
 
 /** @brief 获取应用图标（优先 QApplication，回退到 Flow 资源） */
@@ -456,8 +456,8 @@ void MainWindow::init()
 
      if (QSystemTrayIcon::isSystemTrayAvailable()) {
         trayIcon = new QSystemTrayIcon(this);
-        trayIcon->setIcon(QIcon(":/icons/icons/Flow.png"));
-        trayIcon->setToolTip(QStringLiteral("Flow"));
+        trayIcon->setIcon(QIcon(":/icons/icons/merge-link-runtime.svg"));
+        trayIcon->setToolTip(QStringLiteral("Merge-Link"));
         // 托盘菜单
         trayMenu = new QMenu(this);
         trayMenu->setWindowFlags(trayMenu->windowFlags() | Qt::NoDropShadowWindowHint);
@@ -1058,7 +1058,7 @@ void MainWindow::setupFramelessWindow()
     // --- 应用图标后侧的品牌文字 ---
     // 以菜单栏左上角 corner widget 的形式呈现，视觉上紧随应用图标，
     // 不改动 WindowBar 的内部布局结构；样式见 QSS #win-brand-label
-    auto *brandLabel = new QLabel(QStringLiteral("Flow"), this);
+    auto *brandLabel = new QLabel(QStringLiteral("Merge-Link"), this);
     brandLabel->setObjectName(QStringLiteral("win-brand-label"));
     menuBar->setCornerWidget(brandLabel, Qt::TopLeftCorner);
 
@@ -1243,6 +1243,22 @@ void MainWindow::applyTheme(bool isDark)
 
     if (auto* app = qobject_cast<QApplication*>(QApplication::instance())) {
         app->setStyleSheet(styleSheet);
+
+        // 系统强调色渗透修复（2026-12-11）：QSS 覆盖不到的选中路径
+        // （QTreeView::branch 缩进列原生行底、MediaProgressDelegate 进度叠加、
+        // 未覆盖控件的选择色）会回退 QPalette::Highlight/Accent——Windows 下
+        // 默认取系统强调色（各机颜色不定，实测该机为青色，与品牌橙叠加成两色）。
+        // 统一钉到品牌橙；橙面文字按 VI 规范用墨色，不排白。
+        QPalette pal = app->palette();
+        const QColor brandAccent = isDark ? QColor(0xFF, 0xA7, 0x33)   // #FFA733
+                                          : QColor(0xFF, 0x8C, 0x01);  // #FF8C01
+        pal.setColor(QPalette::Active,   QPalette::Highlight, brandAccent);
+        pal.setColor(QPalette::Inactive, QPalette::Highlight, brandAccent);
+        pal.setColor(QPalette::Active,   QPalette::Accent,    brandAccent);
+        pal.setColor(QPalette::Inactive, QPalette::Accent,    brandAccent);
+        pal.setColor(QPalette::Active,   QPalette::HighlightedText, QColor(0x1B, 0x2C, 0x29));
+        pal.setColor(QPalette::Inactive, QPalette::HighlightedText, QColor(0x1B, 0x2C, 0x29));
+        app->setPalette(pal);
     }
     if (m_DockManager) {
         m_DockManager->setStyleSheet(styleSheet);
