@@ -115,9 +115,10 @@ void TimelineSyncFollower::assembleFollower() {
             }
             // Step/Seek 统一落为 seekTo 硬拉；Step 加从机侧限频 ≥200ms（基类
             // 只给 Seek 限频，Step 档在 err 停留 (1,2] 帧时每 40ms 拍重发；
-            // 方案 A 放行 Step 消除 20~80ms 纠偏真空带——互差>40ms 观测根因）
-            const qint64 nowMs = grid_clock_.isValid()
-                ? grid_clock_.msecsSinceReference() : 0;
+            // 方案 A 放行 Step 消除 20~80ms 纠偏真空带——互差>40ms 观测根因）。
+            // 时间源=monoNowMs 当前单调坐标（2026-12-12 修正：msecsSinceReference
+            // 是 start 时刻冻结坐标，差值恒 0=限频首次后永久锁死→跳转不跟随）
+            const qint64 nowMs = NodeDataTypes::monoNowMs();
             if (how == NodeDataTypes::syncv2::SyncFollowerBase::Correct::Step) {
                 if (nowMs - m_lastStepMs < 200) return;
                 m_lastStepMs = nowMs;
@@ -147,13 +148,13 @@ void TimelineSyncFollower::assembleFollower() {
 
 void TimelineSyncFollower::start(int intervalMs) {
     if (!controller_ || timer_) return;
-    if (!grid_clock_.isValid()) grid_clock_.start();   // 与基类 startWatch 同款
     timer_ = new QTimer(this);
     timer_->setTimerType(Qt::PreciseTimer);
     connect(timer_, &QTimer::timeout, this, &TimelineSyncFollower::poll);
-    // 首拍即对齐公共网格（单调钟历元，与基类伺服网格同相位——与六节点从机同款）
+    // 首拍即对齐公共网格（相位基准=monoNowMs 当前单调坐标——与基类伺服
+    // 网格及六节点从机同一批网格点；勿用 msecsSinceReference 冻结坐标）
     timer_->start(static_cast<int>(NodeDataTypes::syncGridNextDelayMs(
-        intervalMs, grid_clock_.msecsSinceReference())));
+        intervalMs, NodeDataTypes::monoNowMs())));
 }
 
 void TimelineSyncFollower::stop() {
@@ -174,9 +175,9 @@ void TimelineSyncFollower::stop() {
 void TimelineSyncFollower::poll() {
     if (!controller_) return;
     // 滚动重排到公共网格（拍间漂移自愈，多端同拍发现句柄变化；
-    // 单调钟历元，与基类伺服网格同源）
+    // 相位基准=monoNowMs 当前单调坐标，与基类伺服网格同源同相位）
     timer_->setInterval(static_cast<int>(NodeDataTypes::syncGridNextDelayMs(
-        NodeDataTypes::kSyncSampleBudgetMs, grid_clock_.msecsSinceReference())));
+        NodeDataTypes::kSyncSampleBudgetMs, NodeDataTypes::monoNowMs())));
     auto* registry = NodeDataTypes::TimelineAudioBusRegistry::instance();
     const auto source = registry->externalSyncSource();
 

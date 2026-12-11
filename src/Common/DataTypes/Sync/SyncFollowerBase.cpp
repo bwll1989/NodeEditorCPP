@@ -26,9 +26,9 @@ SyncFollowerBase::SyncFollowerBase(Mode m, QObject* parent)
 {
     SyncChannel::registerMetaTypes();
     // 网格拍用 singleShot 逐拍重排：每拍按单调钟网格重算下一次间隔，
-    // 多从机 tick 收敛到同一批单调网格点（互差 <5ms，v2 修复 R5：
-    // 以 QElapsedTimer::msecsSinceReference 取代 v1 的 QDateTime 墙钟）。
-    m_gridClock.start();
+    // 多从机 tick 收敛到同一批单调网格点（互差 <5ms，v2 修复 R5：不用
+    // QDateTime 墙钟；2026-12-11 语义修正：msecsSinceReference() 是 start()
+    // 时刻的冻结坐标而非当前时刻——差值判定/网格相位一律走 monoNowMs()）。
     m_watchTimer.setTimerType(Qt::PreciseTimer);
     m_watchTimer.setSingleShot(true);
     connect(&m_watchTimer, &QTimer::timeout, this, &SyncFollowerBase::onWatchTick);
@@ -98,10 +98,10 @@ void SyncFollowerBase::resumeFollowing()
 
 void SyncFollowerBase::startWatch()
 {
-    if (!m_gridClock.isValid()) m_gridClock.start();
-    // 对齐 40ms 网格：距网格过近顺延一个周期防忙等（复用 v1 网格算法）
+    // 对齐 40ms 网格：距网格过近顺延一个周期防忙等（复用 v1 网格算法；
+    // 相位基准=monoNowMs 当前单调坐标，非 start 时刻冻结坐标）
     m_watchTimer.start(static_cast<int>(
-        syncGridNextDelayMs(kSyncSampleBudgetMs, m_gridClock.msecsSinceReference())));
+        syncGridNextDelayMs(kSyncSampleBudgetMs, monoNowMs())));
 }
 
 void SyncFollowerBase::stopWatch()
@@ -128,7 +128,7 @@ double SyncFollowerBase::authoritativeNowSec() const
 void SyncFollowerBase::onStateWritten(SyncState st)
 {
     // 心跳快路：seq 前进即刷新静默基线（比 40ms 轮询更早感知活跃）
-    const qint64 nowMs = m_gridClock.isValid() ? m_gridClock.msecsSinceReference() : 0;
+    const qint64 nowMs = monoNowMs();
     if (st.env.seq > m_lastObservedSeq) {
         m_lastObservedSeq = st.env.seq;
         m_lastSeqMs = nowMs;
@@ -164,7 +164,7 @@ void SyncFollowerBase::dispatchCommand(const SyncCommand& cmd)
 
     m_lastSeq  = cmd.env.seq;
     m_hadCommand = true;
-    if (m_gridClock.isValid()) m_lastSeqMs = m_gridClock.msecsSinceReference();
+    m_lastSeqMs = monoNowMs();
 
     // 接管态拦截（水位已推进，恢复后旧命令不重放）：白名单——Play 放行并
     // 自动结束接管（本地播放中源恢复播放=重新跟随，v1 恢复沿语义忠实映射）；
@@ -295,8 +295,9 @@ void SyncFollowerBase::pollTranslate(const SyncState& snap)
 
 void SyncFollowerBase::onWatchTick()
 {
-    // 网格对齐：按单调钟重排下一拍（singleShot 逐拍重排，多从机同拍发现）
-    const qint64 nowMs = m_gridClock.isValid() ? m_gridClock.msecsSinceReference() : 0;
+    // 网格对齐：按单调钟重排下一拍（singleShot 逐拍重排，多从机同拍发现；
+    // nowMs=当前单调坐标——限频/静默窗差值判定的唯一正确时间源）
+    const qint64 nowMs = monoNowMs();
     m_watchTimer.start(static_cast<int>(
         syncGridNextDelayMs(kSyncSampleBudgetMs, nowMs)));
 

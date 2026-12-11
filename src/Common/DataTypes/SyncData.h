@@ -66,6 +66,7 @@
 #include <QMutex>
 #include <QString>
 #include <QDateTime>
+#include <chrono>
 #include <functional>
 #include <map>
 #include <memory>
@@ -85,6 +86,22 @@ namespace NodeDataTypes
     /// 误差声明引用同一常量，防各处独立配置导致声明漂移失效。
     inline constexpr qint64 kSyncFailDetectMs = 200;
 
+    /// 进程级单调当前坐标（ms）：与 QElapsedTimer 同源时基（Qt 6.6+ 其内部
+    /// 即 std::chrono::steady_clock，纪元进程内全局一致）。
+    /// 【语义铁律 2026-12-11 回归实证】QElapsedTimer::msecsSinceReference()
+    /// 返回 start() 时刻的冻结坐标（用途仅限比较两个计时器谁先启动），
+    /// 不是当前时刻；elapsed()/msecsElapsed() 才是实时推进量。把冻结坐标
+    /// 当"当前时刻"用于差值判定 = 差值恒 0：限频首次后永久锁死（Seek/
+    /// Step 纠偏每实例仅首次生效→播放中跳转不跟随）、失联静默窗永不触发。
+    /// 网格相位（syncGridNextDelayMs）需要的也是"当前绝对坐标"——所有
+    /// 从机对同一单调轴取模，tick 才收敛到同一批网格点（互差 <5ms）。
+    inline qint64 monoNowMs()
+    {
+        return std::chrono::duration_cast<std::chrono::milliseconds>(
+                   std::chrono::steady_clock::now().time_since_epoch())
+            .count();
+    }
+
     /// 网格相位对齐：返回距下一个 intervalMs 墙钟网格点（epoch 毫秒的
     /// intervalMs 整倍数）的毫秒数，用作 QTimer 下一次 interval——所有
     /// 从机 tick 因此收敛到同一批墙钟时刻（同拍发现停止/失联，多从机
@@ -92,7 +109,7 @@ namespace NodeDataTypes
     /// 用法（各校准型从机 onSyncWatchTick 开头）：
     /// @code
     ///   m_syncWatcher->setInterval(static_cast<int>(syncGridNextDelayMs(
-    ///       kSyncSampleBudgetMs, QDateTime::currentMSecsSinceEpoch())));
+    ///       kSyncSampleBudgetMs, NodeDataTypes::monoNowMs())));
     /// @endcode
     inline qint64 syncGridNextDelayMs(qint64 intervalMs, qint64 nowEpochMs)
     {

@@ -167,7 +167,12 @@ private:
     bool m_retryActive = false;
 
     QTimer        m_watchTimer;     ///< 40ms 网格拍（singleShot 逐拍重排实现网格对齐）
-    QElapsedTimer m_gridClock;      ///< 单调钟网格基准（v2 修复 R5：不用 QDateTime 墙钟）
+    /// 【弃用 2026-12-11，保留占位防 ABI 变更】单调钟网格基准——已全部换用
+    /// NodeDataTypes::monoNowMs()（steady_clock 当前坐标）。历史教训：
+    /// msecsSinceReference() 是 start() 时刻的冻结坐标，当"当前时刻"用会
+    /// 使一切差值判定（限频/静默窗）差值恒 0——Seek 限频首次后锁死、
+    /// 失联守卫永不触发（主 Timeline 播放中跳转不跟随的根因）。
+    QElapsedTimer m_gridClock;
     qint64        m_lastSeekMs = 0; ///< Seek 限频基准
 };
 

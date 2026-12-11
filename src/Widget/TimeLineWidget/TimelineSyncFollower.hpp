@@ -47,7 +47,6 @@
 
 #include <QObject>
 #include <QPointer>
-#include <QElapsedTimer>
 #include <QTimer>
 #include <memory>
 
@@ -88,12 +87,10 @@ private:
 
     TimelinePlaybackController* controller_ = nullptr;
     QTimer*  timer_            = nullptr;
-    /// 网格对齐单调钟（与基类 SyncFollowerBase::m_gridClock 同历元——
-    /// QElapsedTimer 参考点进程内全局一致；2026-12-11 收尾①：替换
-    /// QDateTime 墙钟历元，poll 相位与伺服网格拍对齐）
-    QElapsedTimer grid_clock_;
-    /// Step 纠偏从机侧限频时间戳（单调钟 ms；基类只给 Seek 限频，Step 档
-    /// 在 err 停留 (1,2] 帧时每 40ms 拍重发——2026-12-11 收尾③方案 A）
+    /// Step 纠偏从机侧限频时间戳（monoNowMs 单调坐标；基类只给 Seek 限频，
+    /// Step 档在 err 停留 (1,2] 帧时每 200ms 重发——2026-12-11 收尾③方案 A；
+    /// 2026-12-12 语义修正：时间源=monoNowMs 当前单调坐标，勿用
+    /// QElapsedTimer::msecsSinceReference（start 时刻冻结坐标，差值恒 0）
     qint64 m_lastStepMs = 0;
     /// 【v2 Clocked 伺服从机】决策全在基类；本类只装配动作
     std::unique_ptr<NodeDataTypes::syncv2::SyncFollowerAdapter> follower_;
