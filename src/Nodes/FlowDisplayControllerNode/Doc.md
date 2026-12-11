@@ -1,7 +1,7 @@
 # FlowDisplay Controller
 
 ## 1. 节点说明
-通过 **FlowDisplay**（display 独立程序，v1.8.01 起）的 **standalone HTTP 控制面**控制时间轴播放。固定轮询保活、按排序号切换、双击播放；播放、停止与循环均可走端口。
+通过 **Merge-Player**（display 独立程序；v1.8.01 起前身名 FlowDisplay，2026-12-11 起现名）的 **standalone HTTP 控制面**控制时间轴播放。固定轮询保活、按排序号切换、双击播放；播放、停止与循环均可走端口。
 
 | 能力 | API | 说明 |
 |------|-----|------|
@@ -103,7 +103,7 @@
 
 ## 6. 使用说明与典型接法
 
-1. 启动 FlowDisplay 并确认处于 **独立模式**（HTTP 控制面默认 `8995`；屏幕待机卡上即显示控制面地址）。
+1. 启动 Merge-Player 并确认处于 **独立模式**（HTTP 控制面默认 `8995`；屏幕待机卡上即显示控制面地址）。
 2. 填写 Base URL，等待「连接: 已连接」与时间轴列表加载。
 3. 用 Index / 「播放」/ PLAY / INDEX 播放时间轴；双击列表可临时切换且不改 Index。
 4. 需要收场/回待机时用 STOP 端口、「停止」按钮或 OSC `/stop`。
@@ -114,7 +114,7 @@
 
 | 维度 | FlowDisplay Controller | Mpv Controller | VLC Remote |
 |------|------------------------|----------------|------------|
-| 对象 | FlowDisplay standalone | mpv + media-api | VLC 播放器 |
+| 对象 | Merge-Player standalone | mpv + media-api | VLC 播放器 |
 | 保活 | 5s `GET /timelines` | 5s `GET /library` | 5s `playlist.json` |
 | 切换 | `POST /timelines/{id}/play` + id | `POST /playback/play` + id | `pl_play` + playlistId |
 | 停止 | STOP 端口 / 按钮 / OSC | STOP 端口 / 按钮 / OSC | STOP 端口 / 按钮 / OSC |

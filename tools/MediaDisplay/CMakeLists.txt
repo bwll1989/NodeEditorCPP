@@ -1,5 +1,6 @@
 # ============================================================================
-#  MediaDisplay/CMakeLists.txt —— 显示端独立程序 FlowDisplay.exe
+# ============================================================================
+#  MediaDisplay/CMakeLists.txt —— 显示端独立程序 Merge-Player.exe（原 FlowDisplay）
 #
 #  收编适配（2026-11-12 从 MediaServer 迁入 Flow）：
 #    * engine_core → MediaCore（收编 SHARED DLL，src/Common/MediaCore；
@@ -46,7 +47,8 @@ target_link_libraries(StandaloneBase
 )
 target_include_directories(StandaloneBase PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 
-add_executable(FlowDisplay
+# 目标名 MergePlayer（无连字符）；用户可见产物 = Merge-Player.exe
+add_executable(MergePlayer
     main.cpp
     PreviewWindowWin32.cpp  # Win32 GDI 输出预览窗口（soft 后端呈现路径；
                             #  GL 后端有自己的窗口——两窗互斥见 main.cpp）
@@ -54,14 +56,16 @@ add_executable(FlowDisplay
     GlContextWGL.cpp        # GL 窗口 + 3.3 core 上下文（渲染线程创建）
     GlRenderer.cpp          # GL 合成后端（IComposeRenderer 实现）
     GlCudaInterop.cpp       # CUDA-GL 互操作（0 拷贝；无工具链=桩）
-    display.rc              # 应用图标（同目录 display.ico——源图 display.png
-                            # 经 Pillow 多尺寸导出；2026-11-13 起 rc 指同目录，
-                            # 旧 icons/display.ico 引用指向不存在文件已废弃）
+    merge-player.rc         # 应用图标（同目录 merge-player.ico——源图
+                            # res/icons/merge-player.svg 经 Edge 渲染 +
+                            # Pillow 多尺寸导出；2026-12-11 品牌改名）
 )
-set_target_properties(FlowDisplay PROPERTIES
+set_target_properties(MergePlayer PROPERTIES
     CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin/display"
     LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin/display"
+    # 品牌产物名（2026-12-11）：Merge-Player.exe
+    OUTPUT_NAME "Merge-Player"
     # Windows 子系统（2026-11-24）：不再弹终端黑窗——全部运行日志经
     # log_hub（standalone/log_hub.cpp）重定向进网页「运行日志」窗口 +
     # exe/logs/display.log；终端调试用 --console 显式回显（attach 父控制台）。
@@ -70,8 +74,8 @@ set_target_properties(FlowDisplay PROPERTIES
 # 而本程序保持标准 main() 入口——显式指 CRT 启动入口 mainCRTStartup，
 # main() 签名零改动（与 Flow 主程序 WIN32_EXECUTABLE 同款处理差异：
 # 那边是 Qt 自带 wWinMain，这边纯 CRT）。
-target_link_options(FlowDisplay PRIVATE "/ENTRY:mainCRTStartup")
-target_link_libraries(FlowDisplay
+target_link_options(MergePlayer PRIVATE "/ENTRY:mainCRTStartup")
+target_link_libraries(MergePlayer
     PRIVATE
         StandaloneBase  # standalone 控制面（引擎链经其 PUBLIC 传播）
         MediaCore       # 模型/时钟/网络/运行时（与编辑端同源）
@@ -81,36 +85,37 @@ target_link_libraries(FlowDisplay
 # include 歧义保险：本地 standalone/（REST 控制面）必须先于 MediaCore 的
 # standalone/（PlayerRuntime 侧装配）——"standalone/xxx" 前缀两目录同名，
 # 本地目录置前保证 standalone_api/mpcdi_service 解析到本目录。
-target_include_directories(FlowDisplay PRIVATE
+target_include_directories(MergePlayer PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}")
 
-# ---- FlowDisplayBench：显示端性能基准（2026-12-03 硬件选型依据）-------------
+# ---- MergePlayerBench：显示端性能基准（2026-12-03 硬件选型依据）-------------
 #  显示端播放功能全链基准测试：CPU（HapDecode/Snappy 解压/sws 转换/帧发布
 #  拷贝，与 FfmpegMediaSource 同款调用）+ GPU（GlContextWGL 隐藏窗口 +
 #  GlRenderer 同款着色器/混合/压缩纹理上传与离屏合成）。输出 CPU/GPU 评分
 #  与硬件选型场景判定（控制台 + bench_result.json；退出码可脚本判定）。
 #  零 MediaCore 依赖（部署机无 protobuf/Poco 负担，单 exe 即可评估硬件）；
 #  复用 hap_codec（HapEncode 现场造真实比特流）与 FFmpeg swscale。
-add_executable(FlowDisplayBench
+add_executable(MergePlayerBench
     bench/BenchMain.cpp    # 入口：参数/CPU 信息/评分汇总/JSON 报告
     bench/BenchCpu.cpp     # CPU 组：HAP 解码(串行/4路/8路/4K)+sws+发布拷贝
     bench/BenchGpu.cpp     # GPU 组：DXT/RGBA 上传 + 离屏多层合成
-    GlLoader.cpp           # GL 函数表（与 FlowDisplay 同源）
+    GlLoader.cpp           # GL 函数表（与 Merge-Player 同源）
     GlContextWGL.cpp       # 隐藏窗口 GL 上下文（bench 离屏测试宿主）
     # 真实 .fap 素材解码基准（--fap 模式）：FapReader 与播放端同源，
     # 头文件无外部依赖、实现仅依赖 header-only 的 runtime/AssetPath.hpp
     "${CMAKE_SOURCE_DIR}/src/Common/MediaCore/fap/FapReader.cpp"
 )
-set_target_properties(FlowDisplayBench PROPERTIES
+set_target_properties(MergePlayerBench PROPERTIES
     CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON
-    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin/display")
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin/display"
+    OUTPUT_NAME "MergePlayerBench")
 # 控制台子系统（默认）——终端直跑收 stdout；结果另落 bench_result.json。
-target_link_libraries(FlowDisplayBench PRIVATE
+target_link_libraries(MergePlayerBench PRIVATE
     hap_codec              # HapEncode/HapDecode（与解码路径同源实现）
     opengl32               # GL 1.1 经典函数；1.2+ 经 GlLoader
     "${FFMPEG_LIB_DIRS}/swscale.lib"   # sws_scale（软解转换链同源）
     "${FFMPEG_LIB_DIRS}/avutil.lib")
-target_include_directories(FlowDisplayBench PRIVATE
+target_include_directories(MergePlayerBench PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}"
     "${CMAKE_SOURCE_DIR}/src/Common/MediaCore")  # platform/ConsoleUtf8.hpp
 
@@ -120,20 +125,20 @@ target_include_directories(FlowDisplayBench PRIVATE
 # 协商旗标自动回退 av_hwframe_transfer_data 下载路径（功能无损）。
 find_package(CUDAToolkit QUIET)
 if(CUDAToolkit_FOUND)
-    target_compile_definitions(FlowDisplay PRIVATE MS_HAS_CUDA=1)
-    target_link_libraries(FlowDisplay PRIVATE CUDA::cudart_static)
-    message(STATUS "FlowDisplay: CUDA ${CUDAToolkit_VERSION} interop 已启用（MS_HAS_CUDA）")
+    target_compile_definitions(MergePlayer PRIVATE MS_HAS_CUDA=1)
+    target_link_libraries(MergePlayer PRIVATE CUDA::cudart_static)
+    message(STATUS "Merge-Player: CUDA ${CUDAToolkit_VERSION} interop 已启用（MS_HAS_CUDA）")
 else()
-    message(STATUS "FlowDisplay: 未找到 CUDA Toolkit——0 拷贝走桩实现（回退下载路径）")
+    message(STATUS "Merge-Player: 未找到 CUDA Toolkit——0 拷贝走桩实现（回退下载路径）")
 endif()
 
 # ---- 运行 DLL：display/ 自含部署（2026-11-13 独立布局）----------------------
 # exe 移出 bin/ 后加载器不再搜父目录——POST_BUILD 显式拷贝依赖 DLL（清单 =
-# dumpbin /DEPENDENTS FlowDisplay.exe + MediaCore.dll 实测，剔系统 DLL）。
+# dumpbin /DEPENDENTS Merge-Player.exe + MediaCore.dll 实测，剔系统 DLL）。
 # 全部取 3rdParty 权威源（源文件恒存在，与构建序无关；MediaCore 用生成器
 # 表达式保证拷贝发生在其链接后）。display/ 目录因此可整目录独立分发。
 set(MS_DISPLAY_RUNTIME_DIR "${CMAKE_BINARY_DIR}/bin/display")
-add_custom_command(TARGET FlowDisplay POST_BUILD
+add_custom_command(TARGET MergePlayer POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
         # MediaCore（引擎全链；生成器表达式绑定构建序）
         "$<TARGET_FILE:MediaCore>"
@@ -158,15 +163,15 @@ add_custom_command(TARGET FlowDisplay POST_BUILD
         # 无 NDI 调用路径（组播经 NetworkIngest/FFmpeg）+ MediaCore
         # /DELAYLOAD 延迟加载=永不加载）
         "${MS_DISPLAY_RUNTIME_DIR}"
-    COMMENT "deploy FlowDisplay runtime DLLs -> bin/display/"
+    COMMENT "deploy Merge-Player runtime DLLs -> bin/display/"
     VERBATIM)
 
 # ---- standalone 网页（缩水版 Editor：编排/媒体库/播放/设置）→ bin/display/web/
 # StandaloneApi 以 exe 同目录 web/ 为静态根（web_dir=exe_dir+"/web"）——
 # 目标目录跟 RUNTIME_OUTPUT_DIRECTORY 自动落到 display/web/。
-add_custom_command(TARGET FlowDisplay POST_BUILD
+add_custom_command(TARGET MergePlayer POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
         "${CMAKE_CURRENT_SOURCE_DIR}/standalone/web"
-        "$<TARGET_FILE_DIR:FlowDisplay>/web"
+        "$<TARGET_FILE_DIR:MergePlayer>/web"
     COMMENT "deploy standalone web -> bin/display/web/"
     VERBATIM)

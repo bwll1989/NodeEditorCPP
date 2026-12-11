@@ -1,5 +1,5 @@
 /* ============================================================================
-   app.js —— FlowDisplay 编排台（Vue 3 版）
+   app.js —— Merge-Player 编排台（Vue 3 版）
 
    前端框架 = Vue 3.5（官方 UMD 生产版，web/lib/vue.global.prod.js；MIT）——
    响应式状态 + 模板声明式渲染接管外围 UI（顶栏/左栏/属性面板/折叠分栏）。
@@ -146,7 +146,7 @@ const { createApp, reactive, ref, computed, watch, nextTick, onMounted } = Vue;
 //（globalProperties 挂载在 createApp 之后——app 常量在此之前不可引用）
 const { t, tf, getLang, setLang } = WebLang;
 // <title> 在 #app 之外不归 Vue 管，这里按语言设置
-document.title = t("FlowDisplay 编排台");
+document.title = t("Merge-Player 编排台");
 
 const app = createApp({
   setup() {

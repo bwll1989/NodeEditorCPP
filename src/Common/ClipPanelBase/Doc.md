@@ -363,7 +363,7 @@ applyTweenKeyRemove / KeyFrameMove      → notifyClipEdited(id)
   Artnet/Mapping 逐插件，长期共存不强制）；TweenSection 换底后续评估。
 
 **验证**：BaseClass → ClipPanelBase → Flow 全链重编零错误
-（中间 LNK1104 ×2 均系 Flow.exe 进程占用 DLL，杀进程后过；修复：
+（中间 LNK1104 ×2 均系 Merge-Link.exe 进程占用 DLL，杀进程后过；修复：
 ClipStore.cpp 成员名笔误 playhead_fn_→playhead_、ClipInspector.cpp
 重复 onEdited 定义与漏 include、FieldDef 补尾部 visible 字段）。
 片段专属区换 FieldDef 后续逐插件迁移——长期共存不强制（绞杀者模式）。

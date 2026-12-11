@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Flow HTTP 客户端：封装 Flow/FlowRuntime 的 8992 端口 HTTP API。
+"""Merge-Link HTTP 客户端：封装 Merge-Link / Merge-Link Runtime 的 8992 端口 HTTP API。
 
 仅用标准库（urllib），零第三方依赖。
 """
@@ -18,7 +18,7 @@ class FlowError(Exception):
 
 
 class FlowClient:
-    """与 Flow（GUI）或 FlowRuntime（Headless）的 HTTP 服务通信。"""
+    """与 Merge-Link（GUI）或 Merge-Link Runtime（Headless）的 HTTP 服务通信。"""
 
     def __init__(
         self,
@@ -59,7 +59,7 @@ class FlowClient:
         except urllib.error.URLError as exc:
             raise FlowError(
                 f"无法连接 Flow ({self.base})：{exc.reason}。"
-                "请确认 Flow/FlowRuntime 正在运行，或用环境变量 FLOW_HOST/FLOW_PORT 指定地址。"
+                "请确认 Merge-Link / Merge-Link Runtime 正在运行，或用环境变量 FLOW_HOST/FLOW_PORT 指定地址。"
             ) from exc
 
     @staticmethod

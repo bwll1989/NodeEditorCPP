@@ -38,7 +38,7 @@
 
 控件面板（`WidgetEmbeddable=false`，显示在右侧属性面板）：
 
-- **动作库**：从媒体库 **Gestures** 分类选择 `.gesture` 文件（GestureRecorder 录制后导入媒体库即可），「重新加载」立即重读；运行时按文件名在媒体库反查全路径（兜底 `Documents/Flow/Medias`）
+- **动作库**：从媒体库 **Gestures** 分类选择 `.gesture` 文件（GestureRecorder 录制后导入媒体库即可），「重新加载」立即重读；运行时按文件名在媒体库反查全路径（兜底 `Documents/Merge-Link/Medias`）
 - **库内标签**：列表显示每个标签的样本帧数与文件阈值
 - **相似度阈值（最低）**：全局叠加下限，默认 `0`（不干预，此时完全使用文件内各手势自己的阈值）
 - **确认帧数**：同一标签连续匹配多少帧才输出 `confirmed=true`，默认 `3`，范围 1–30

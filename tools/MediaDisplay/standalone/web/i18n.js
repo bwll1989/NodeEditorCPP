@@ -1,4 +1,4 @@
-// display web 界面多语言（2026-11-28）——安卓 FlowDisplayer 与 PC FlowDisplay 共用
+// display web 界面多语言（2026-11-28）——安卓 FlowDisplayer 与 PC Merge-Player 共用
 // 源文语言=中文：模板/JS 里的中文串是查表 key，en 词典提供英文译文，缺失回退中文。
 // 语言存 localStorage("display.web.lang")，首次访问按浏览器语言自动选择；
 // 切换后整页刷新生效（入口：设置浮层「通用」组）。

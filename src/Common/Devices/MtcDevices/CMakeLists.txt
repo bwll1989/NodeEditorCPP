@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.10)
 
 # MTC 设备库（DLL）：MtcDecoder / MtcReceiver / MtcSender 三个设备类的统一封装
 # - 对外导出三个类，rtmidi（WinMM 后端）与 winmm 依赖全部封装在 DLL 内部
-# - 消费者：Flow / FlowRuntime / MTCGeneratorNode / MTCDecoderNode
+# - 消费者：Merge-Link / Merge-Link Runtime / MTCGeneratorNode / MTCDecoderNode
 project(MtcDevices LANGUAGES CXX)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_CXX_STANDARD 17)

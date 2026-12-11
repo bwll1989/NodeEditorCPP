@@ -9,7 +9,7 @@
 
 ## 使用方法
 
-1. 把 `.gdtf` 文件放入媒体库（`Documents/Flow/Medias/Fixtures/`，即 Media Library 的 **Fixture** 分类）。
+1. 把 `.gdtf` 文件放入媒体库（`Documents/Merge-Link/Medias/Fixtures/`，即 Media Library 的 **Fixture** 分类）。
 2. 拖入 GDTF Fixture 节点，在文件选择框中选择灯具文件。
 3. 在「模式」下拉框中选择 DMX Mode（解析后自动填充）。
 4. 设置「起始地址」（1–512），节点自动完成通道映射（见下节）。

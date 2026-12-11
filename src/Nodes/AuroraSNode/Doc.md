@@ -46,7 +46,7 @@
 | 属性 | 类型 | 默认值 | 取值范围 | 说明 |
 |------|------|--------|----------|------|
 | host | string | 空 | IPv4 或 `IP:端口` | 设备地址，对应面板「设备地址」，OSC `/host` |
-| mapFilePath | string | auroramap.stcm | 媒体库内 `.stcm` 路径 | 地图文件（`Documents/Flow/Medias` 下），对应面板「地图数据」，OSC `/mapFilePath` |
+| mapFilePath | string | auroramap.stcm | 媒体库内 `.stcm` 路径 | 地图文件（`Documents/Merge-Link/Medias` 下），对应面板「地图数据」，OSC `/mapFilePath` |
 | connected | bool | false | 只读 | 连接状态，OSC `/connected`（状态反馈） |
 | reinitialize | bool | false | true 触发 | 置 true 强制重新上传地图并重定位，对应面板「重新初始化」，OSC `/reinitialize` |
 
@@ -80,7 +80,7 @@
 ## 6. 使用说明与典型接法
 
 1. 在节点面板「设备地址」中填写设备 IP（如 `192.168.11.1`），可选端口（如 `192.168.11.1:8080`）。
-2. 在「地图数据」中选择媒体库内的 `.stcm` 地图文件（默认 `auroramap.stcm`）。文件需位于 AppConfig 媒体库目录（`Documents/Flow/Medias`）下。留空则跳过上传，直接重定位。工程保存的 `MapFilePath` 会在**再次打开工程并完成节点就绪后**自动用于上传（不会先用默认文件名起会话）。
+2. 在「地图数据」中选择媒体库内的 `.stcm` 地图文件（默认 `auroramap.stcm`）。文件需位于 AppConfig 媒体库目录（`Documents/Merge-Link/Medias`）下。留空则跳过上传，直接重定位。工程保存的 `MapFilePath` 会在**再次打开工程并完成节点就绪后**自动用于上传（不会先用默认文件名起会话）。
 3. 连接设备后自动执行：**上传地图 → 进入纯定位模式 → 重定位**；重定位失败则每 **5 秒** 重试，直到成功或断开连接。
 4. **首次重定位成功** 后才开始 50 Hz 位姿输出。
 5. 运行中若检测到跟踪丢失（`LOSTED`），会再次自动重定位（同样 5 秒重试）。

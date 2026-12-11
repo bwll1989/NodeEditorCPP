@@ -14,7 +14,7 @@
 - `./plugins/Models/yoloe-prompt.onnx`：把样本编成提示向量
 - `./plugins/Models/yoloe-detect.onnx`：在画面中匹配这些向量
 
-样本保存在文档目录下的 `Flow/Cache/ObjectTrackRefs/`。工程里只记录文件名，打开时再拼到这个目录。每张是带透明通道的 PNG，透明通道是物体区域。输入画面长边超过 1280 时会先缩小，`pixel` 对应缩小后的画面。
+样本保存在文档目录下的 `Merge-Link/Cache/ObjectTrackRefs/`。工程里只记录文件名，打开时再拼到这个目录。每张是带透明通道的 PNG，透明通道是物体区域。输入画面长边超过 1280 时会先缩小，`pixel` 对应缩小后的画面。
 
 ## 2. 端口说明
 
@@ -103,7 +103,7 @@
 - **停止清理**：停止检测时丢弃挂起帧、取消推理、清空跟踪状态与输出图像缓冲，RESULT 复位为空；IMAGE 输入断开同样清空输出。
 - **参数边界**：相似度阈值收敛到 0–1；丢失保持取整并收敛到 0–60 帧；修改阈值会立即重新推理当前帧。
 - **共享模型**：同一工程中的多个 Object Track 节点共享一套 ONNX 模型实例（引用计数管理，最后一个释放），推理排队执行。
-- **持久化**：`save()` 将 `confidence`、`enabled`、`maxFps`、`drawOverlay`、`holdFrames` 与 `targets`（每个目标含 `id` 与样本图片相对路径数组 `images`）写入 `values.*`；样本 PNG 存于 `Flow/Cache/ObjectTrackRefs/`，工程只记文件名，加载时再从该目录解析。
+- **持久化**：`save()` 将 `confidence`、`enabled`、`maxFps`、`drawOverlay`、`holdFrames` 与 `targets`（每个目标含 `id` 与样本图片相对路径数组 `images`）写入 `values.*`；样本 PNG 存于 `Merge-Link/Cache/ObjectTrackRefs/`，工程只记文件名，加载时再从该目录解析。
 
 ## 6. 使用说明与典型接法
 

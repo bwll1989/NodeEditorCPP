@@ -34,7 +34,7 @@
 
 ## 媒体库接入（2026-11-24）
 
-- `.dsp` 已作为独立类别 `MediaLibrary::Category::Faust` 纳入媒体库：媒体库面板「导入文件」可直接选 `*.dsp`，自动复制到 `Documents/Flow/Medias` 并归类到 **Faust DSP** 组；从资源管理器拖入面板同样入库
+- `.dsp` 已作为独立类别 `MediaLibrary::Category::Faust` 纳入媒体库：媒体库面板「导入文件」可直接选 `*.dsp`，自动复制到 `Documents/Merge-Link/Medias` 并归类到 **Faust DSP** 组；从资源管理器拖入面板同样入库
 - 节点内不再弹 `QFileDialog`：改用项目通用控件 `SelectorComboBox(Category::Faust)`，右侧 `⋯` 展开库中候选（显示文件名）；候选在展开时自动刷新
 - 从媒体库把 `.dsp` **拖到节点画布**会自动创建 Faust DSP 节点并加载该文件（拖拽模板 `internal-data.faust.file` 与 `save()`/`load()` 键一致）
 - 路径解析沿用 ISF/Gesture 惯例：文件名 → `MediaLibrary::allFiles()` 大小写不敏感反查 → 兜底 `MEDIA_LIBRARY_STORAGE_DIR`；绝不把绝对路径写进 `.flow`

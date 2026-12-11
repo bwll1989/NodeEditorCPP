@@ -6,7 +6,7 @@
 
 把网页离屏渲染成图像，模式对齐 TouchDesigner **Web Render TOP**。
 
-- 内嵌 **CEF（Chromium Embedded Framework 156 / Chromium 156）** 离屏浏览器，多节点共享一个进程内运行时，浏览器子进程统一由 `FlowCefHelper.exe` 承担（Flow.exe 永不充当 CEF 子进程）
+- 内嵌 **CEF（Chromium Embedded Framework 156 / Chromium 156）** 离屏浏览器，多节点共享一个进程内运行时，浏览器子进程统一由 `MergeLinkCefHelper.exe` 承担（Merge-Link.exe 永不充当 CEF 子进程）
 - 帧输出两条路径，自动选择：
   - **GPU 共享纹理**（默认）：`OnAcceleratedPaint` → D3D11 `OpenSharedResource1` → `CopyResource` 到自有纹理 → `WGL_NV_DX_interop2` 映射 → FBO 拷入普通 GL 纹理，全程零 JPEG、零 CPU 位图拷贝
   - **CPU OnPaint 兜底**：BGRA8 软件位图 → `ImageFrame::fromBgra8Mat`。探测失败（无 D3D11 / 无 WGL_NV_DX_interop2 / ANGLE 上下文）或 GPU 链路连续 5 帧失败时自动降级，Info `frame_path` 可观测
@@ -14,12 +14,12 @@
 
 不依赖 Qt WebEngine，不再需要本机安装 Edge/Chrome。
 
-CEF 运行时（`libcef.dll`、`icudtl.dat`、`v8_context_snapshot.bin`、`locales/` 等）随构建平铺到 `Flow.exe` 目录；`FlowCefHelper.exe` 同目录。
+CEF 运行时（`libcef.dll`、`icudtl.dat`、`v8_context_snapshot.bin`、`locales/` 等）随构建平铺到 `Merge-Link.exe` 目录；`MergeLinkCefHelper.exe` 同目录。
 
 缓存目录是系统临时目录下的 `NodeEditorWebRender/`：`cef/` 为全进程共享的 CEF profile（多节点共用），HTML 源写成同目录的 `html_<uuid>.html` 再以 `file://` 打开。首个节点启动前整目录清扫（顺带收掉旧版 Edge 后端遗留的 UUID profile 孤儿）。
 
 > ⚠️ **管理员权限**：Windows 管理员权限运行 Flow 时，CEF 的 auto de-elevation 会导致初始化失败（Web Render 报「CEF 运行时初始化失败」）。请以**普通权限**启动 Flow（双击默认即为普通权限）。
-> 注意：不要试图给 Flow.exe 传 `--do-not-de-elevate`——主程序的命令行解析器不认识该开关，会直接退出。
+> 注意：不要试图给 Merge-Link.exe 传 `--do-not-de-elevate`——主程序的命令行解析器不认识该开关，会直接退出。
 
 ## 2. 端口说明
 

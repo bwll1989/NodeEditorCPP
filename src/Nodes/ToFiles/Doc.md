@@ -48,7 +48,7 @@
 | 属性 | 类型 | 说明 |
 |------|------|------|
 | `file` | QString | 输出文件名（默认 `capture.png`，扩展名决定图片格式） |
-| `outputDir` | QString | 输出文件夹；留空使用默认媒体库目录 `Documents/Flow/Medias/` |
+| `outputDir` | QString | 输出文件夹；留空使用默认媒体库目录 `Documents/Merge-Link/Medias/` |
 | `recording` | bool | 录制状态（读写即启停） |
 
 ## 4. 外部控制（OSC 地址）

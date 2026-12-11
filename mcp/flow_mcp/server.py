@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""flow-mcp：把 Flow / FlowRuntime 的图编辑能力暴露为 MCP 工具。
+"""flow-mcp：把 Merge-Link / Merge-Link Runtime 的图编辑能力暴露为 MCP 工具。
 
 架构：MCP 客户端（任意模型） → 本服务（翻译层） → Flow HTTP :8992（能力层）。
 

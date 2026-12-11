@@ -1029,7 +1029,7 @@ input.inline-rename {
    设置按钮只留 ⚙ 图标——390px 手机竖屏下顶栏不挤压不破碎 */
 /* ---- 运行日志浮层（顶栏"▤ 日志"；两模式均可用；2026-11-24）----------------
    数据源 = /api/v1/logs 增量轮询（display 进程 stdout/stderr 重定向，
-   见 standalone/log_hub.cpp）——FlowDisplay 无黑窗后的日志观看面。 */
+   见 standalone/log_hub.cpp）——Merge-Player 无黑窗后的日志观看面。 */
 #logs-overlay {
   position: fixed; inset: 0; z-index: 50;
   background: rgba(27, 33, 19, .48);

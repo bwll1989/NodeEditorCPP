@@ -1,0 +1,11 @@
+// Merge-Player 应用图标资源脚本（品牌 2026-12-11：FlowDisplay -> Merge-Player）
+// 用法：把本文件加入 Visual Studio 项目的「资源文件」，或在主 .rc 中 #include "MergePlayer.rc"
+// ICO 内含 16/24/32/48/64/128/256 七种分辨率，Windows 按 DPI 自动选取。
+// 源图 = res/icons/merge-player.svg（Edge headless 渲染 240px + Pillow 多尺寸导出）；
+// 同目录 merge-player.png 为 512 透明 PNG，可供 Qt / Android / Web 使用。
+
+#ifndef IDI_MERGEPLAYER
+#define IDI_MERGEPLAYER 1
+#endif
+
+IDI_MERGEPLAYER ICON "merge-player.ico"

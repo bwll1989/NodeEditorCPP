@@ -22,7 +22,7 @@ struct RecoveryMeta {
 /**
  * @brief 崩溃恢复相关文件的读写与关机状态管理
  *
- * 恢复目录：文档/Flow/Recovery/
+ * 恢复目录：文档/Merge-Link/Recovery/
  * - autosave.flow：项目快照（覆盖更新）
  * - autosave.meta.json：原路径、保存时间等元数据
  */

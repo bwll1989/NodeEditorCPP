@@ -30,12 +30,12 @@ Core 固定为随主程序分发的 `bin/mgba_libretro.dll`（强制 GBA，不�
 ## ROM 流程（媒体库）
 
 1. 面板 ROM 下拉框列出媒体库 **Game 分类**（`.gba/.gb/.gbc`）；
-2. 模型按文件名在媒体库 `allFiles()` 反查全路径（兜底 `Documents/Flow/Medias`）；
+2. 模型按文件名在媒体库 `allFiles()` 反查全路径（兜底 `Documents/Merge-Link/Medias`）；
 3. 启动时**原地读取**：整个 ROM 一次性读入内存（core 经 `retro_game_info.data`
    加载，不落磁盘副本）——演出中媒体库文件变动不影响运行中的模拟器；
 4. 运行中切换 ROM：自动热重启（停旧模拟线程 → 新 ROM 重新拉起）。
 
-存档（SRAM/即时存档）统一落盘到 **`Documents/Flow/Cache/GameSaves`**
+存档（SRAM/即时存档）统一落盘到 **`Documents/Merge-Link/Cache/GameSaves`**
 （常量 `AppConstants::GAME_SAVES_DIR`，ConstantDefines.h 可改）：
 
 - 游戏内存档 SRAM：mGBA 写 `<ROM 名>.sav`；
@@ -78,7 +78,7 @@ Reset / Save State / Load State；状态行。
 
 - `bin/mgba_libretro.dll`（固定 core，MPL-2.0 可商用，直接位于 bin/ 下）
 - `meteorain.gba`（测试用 homebrew，MeteoRain，MIT）→
-  拷贝到媒体库存储目录 `Documents/Flow/Medias/`，Flow 启动扫描自动入库。
+  拷贝到媒体库存储目录 `Documents/Merge-Link/Medias/`，Flow 启动扫描自动入库。
 
 ## 注意事项
 
