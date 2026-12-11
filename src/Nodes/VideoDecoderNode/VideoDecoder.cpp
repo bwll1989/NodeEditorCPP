@@ -706,6 +706,11 @@ void VideoDecoder::seekTo(double sec)
  */
 void VideoDecoder::publishVideoPts(double ptsSec, bool playing)
 {
+    // 【v2 伺服挂点】每解码帧广播引擎实时位（无节流）：从机 committed 上报
+    // 专用主通道。UI 进度仍走 0.1s 节流的 playbackProgress（职责分离）——
+    // committed 曾唯一走该节流通道，err 锯齿约半数时间超 2 帧 Seek 阈值，
+    // Seek 每 200ms 全量 flush = 节奏性顿挫（2026-12-12 回归修复）。
+    emit enginePositionChanged(ptsSec);
     std::shared_ptr<NodeDataTypes::SyncSharedState> pub;
     {
         QMutexLocker locker(&syncPtrMutex_);
@@ -724,6 +729,11 @@ void VideoDecoder::publishVideoPts(double ptsSec, bool playing)
  */
 void VideoDecoder::publishAudioAnchor(bool playing)
 {
+    const double chunkSec = double(SAMPLES_PER_CHANNEL) / double(SAMPLE_RATE);
+    const double curSec = audioAnchorSec_
+        + double(lastTimestamp_ - audioAnchorTick_) * chunkSec;
+    // 【v2 伺服挂点】每音频切片广播引擎实时位（无节流，纯音频文件路径）
+    emit enginePositionChanged(curSec);
     std::shared_ptr<NodeDataTypes::SyncSharedState> pub;
     {
         QMutexLocker locker(&syncPtrMutex_);
@@ -732,9 +742,6 @@ void VideoDecoder::publishAudioAnchor(bool playing)
     if (!pub) {
         return;
     }
-    const double chunkSec = double(SAMPLES_PER_CHANNEL) / double(SAMPLE_RATE);
-    const double curSec = audioAnchorSec_
-        + double(lastTimestamp_ - audioAnchorTick_) * chunkSec;
     m_lastKnownSec.store(curSec);
     pub->write(curSec, lastTimestamp_, playing);
 }
@@ -804,6 +811,8 @@ bool VideoDecoder::executePendingSeekVideo(bool &started)
  */
 void VideoDecoder::publishHeldState()
 {
+    // 【v2 伺服挂点】定格位也广播（接管态/失联态 committed 合法回写）
+    emit enginePositionChanged(m_lastKnownSec.load());
     std::shared_ptr<NodeDataTypes::SyncSharedState> pub;
     {
         QMutexLocker locker(&syncPtrMutex_);

@@ -179,6 +179,16 @@ signals:
     void playbackProgress(double currentSec, double totalSec);
 
     /**
+     * @brief 【v2 伺服专用】引擎实时位（videoLoop 每解码帧 / 音频每固定切片，
+     *        无节流）。专供 DataModel 上报 committed（伺服基准新鲜度保障），
+     *        与 0.1s 节流的 UI 进度 playbackProgress 分离。2026-12-12 顿挫
+     *        回归修复：committed 曾唯一走 0.1s 节流的 UI 进度——committed
+     *        每 100ms 才步进，err=源连续外推−committed 锯齿约半数时间超
+     *        2 帧(80ms) Seek 阈值 → Seek 每 200ms 全量 flush = 节奏性顿挫。
+     */
+    void enginePositionChanged(double sec);
+
+    /**
      * @brief 非循环模式下自然播放到文件末尾时发出
      * @note 主动 stopPlay() 不会触发
      */

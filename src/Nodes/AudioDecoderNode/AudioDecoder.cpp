@@ -466,10 +466,17 @@ void AudioDecoder::publishSyncState(bool playing)
         pub = syncPublisher_;
     }
     if (!pub) {
+        // 【v2 伺服挂点】即使无下游发布器也广播引擎实时位（本机作为从机时
+        // DataModel 依赖该信号上报 committed，新鲜度=伺服正确性前提）
+        const double chunkSec0 = double(samplesPerChannelForTimestampFrame()) / double(SAMPLE_RATE);
+        emit enginePositionChanged(syncAnchorSec_ + double(lastTimestamp_ - syncAnchorTick_) * chunkSec0);
         return;
     }
     const double chunkSec = double(samplesPerChannelForTimestampFrame()) / double(SAMPLE_RATE);
     const double curSec = syncAnchorSec_ + double(lastTimestamp_ - syncAnchorTick_) * chunkSec;
+    // 【v2 伺服挂点】随切片（≈40ms）广播引擎实时位：从机 committed 上报
+    // 专用通道（UI 进度仍走 0.1s 节流的 playbackProgress，职责分离）。
+    emit enginePositionChanged(curSec);
     pub->write(curSec, lastTimestamp_, playing);
 }
        

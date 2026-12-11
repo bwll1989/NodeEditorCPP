@@ -264,6 +264,16 @@ namespace Nodes
 
             connect(player.get(), &AudioDecoder::playbackProgress,
                     this, &AudioDecoderDataModel::onPlaybackProgress, Qt::QueuedConnection);
+            // 【v2 伺服新鲜位挂点】引擎每固定切片（≈40ms）广播实时位——committed
+            // 上报专用主通道。此前唯一通道是 0.1s 节流的 playbackProgress：
+            // committed 每 100ms 才步进一次，err=源连续外推−committed 呈锯齿，
+            // 约半数时间超 2 帧(80ms) Seek 阈值 → Seek 每 200ms 全量 flush
+            // （清 PCM 环形缓冲+重锚）= 节奏性顿挫（2026-12-12 实测回归，根因
+            // =598f5fd8 迁移把伺服基准挂在了 UI 节流通道上）。新鲜位上报后
+            // committed 滞后 ≤1 帧，err 恒落 Slew/保持带（引擎无微步原语=自然
+            // 静默），Seek 只剩真实大偏差（拖动/Locate 丢命令兜底）才触发。
+            connect(player.get(), &AudioDecoder::enginePositionChanged,
+                    this, &AudioDecoderDataModel::onSyncEnginePosition, Qt::QueuedConnection);
             // 播放自然结束：强制复位按钮/进度（不依赖 setPlayingProperty 的 early-return）
             connect(player.get(), &AudioDecoder::playbackFinished,
                     this, [this]() {
@@ -685,7 +695,47 @@ namespace Nodes
             if (how != NodeDataTypes::syncv2::SyncFollowerBase::Correct::Seek) {
                 return;   // Slew/Step 降级：等下拍（见类注释，防微差 seek 风暴）
             }
-            player->seekTo(m_follower->committedSec() + errSec);
+            // 【无操作守卫（镜像主 Timeline TimelineSyncFollower，2026-12-12
+            // 顿挫回归修复）】引擎已在目标 1 帧内 = 只是 committed 陈旧（UI
+            // 进度 0.1s 节流队列滞后），跳过防音频重锚风暴——seekTo=pendingSeek
+            // 全量 flush+清 PCM 环形缓冲，每次落地=内容硬跳+重锚 dropout。
+            auto* gen = TimestampGenerator::getInstance();
+            const double fps = (gen && gen->getFrameRate() > 0.0)
+                ? double(gen->getFrameRate()) : 25.0;
+            const double targetSec = m_follower->committedSec() + errSec;
+            if (m_hasSyncPos
+                && std::fabs(targetSec - m_lastSyncPos) <= 1.0 / fps) {
+                return;
+            }
+            player->seekTo(targetSec);
+        }
+
+        /**
+         * 【v2 Clocked 挂点】引擎位上报统一步骤（onPlaybackProgress 与
+         * onSyncEnginePosition 共用）：跟随中倒退拒报（防回跳守卫断言，
+         * 伺服期收敛靠源位逼近不回拉）；接管态（!following）任意方向合法。
+         * 同时缓存最近引擎位（m_lastSyncPos）供 applySyncCorrection 无操作
+         * 守卫取用（判定「引擎已在目标 1 帧内」防 committed 陈旧重复 flush）。
+         */
+        void reportFollowerPosition(double sec) {
+            m_lastSyncPos = sec;
+            m_hasSyncPos = true;
+            if (m_follower) {
+                if (!m_follower->isFollowing()
+                    || sec >= m_follower->committedSec()) {
+                    m_follower->reportEnginePosition(sec);
+                }
+            }
+        }
+
+        /**
+         * 【v2 伺服新鲜位主通道】enginePositionChanged（每固定切片≈40ms，
+         * 解码线程 Queued）：committed 新鲜度主通道。0.1s 节流的
+         * playbackProgress 只余 UI 职责——曾因 committed 锯齿滞后超 2 帧
+         * Seek 阈值导致 Seek 每 200ms 全量 flush 的节奏性顿挫（回归修复）。
+         */
+        void onSyncEnginePosition(double sec) {
+            reportFollowerPosition(sec);
         }
 
         /**
@@ -699,12 +749,7 @@ namespace Nodes
             // 【v2 Clocked 挂点】引擎积分位上报：committed 三位一体推进（面板
             // 读数=恢复起播点=伺服基准）。跟随中倒退拒报（防回跳守卫断言，
             // 伺服期收敛靠源位逼近不回拉）；接管态（!following）任意方向合法。
-            if (m_follower) {
-                if (!m_follower->isFollowing()
-                    || currentSec >= m_follower->committedSec()) {
-                    m_follower->reportEnginePosition(currentSec);
-                }
-            }
+            reportFollowerPosition(currentSec);
             const double p = (totalSec > 0.0) ? qBound(0.0, currentSec / totalSec, 1.0) : 0.0;
             // 注意：局部变量名不能叫 progressChanged，否则和同名 signal 冲突，触发 C2064 "项不会计算为接受 1 个参数的函数"
             const bool needEmitProgress = std::fabs(p - m_progress) >= 5e-5;
@@ -1089,6 +1134,10 @@ namespace Nodes
         QTimer* m_syncRetryTimer = nullptr;                ///< resolve 落空重试拍（源首写建通道后收敛即停）
         std::unique_ptr<NodeDataTypes::syncv2::SyncFollowerAdapter> m_follower;  ///< 【v2 Clocked 伺服从机】决策在基类
         bool m_syncCmdGuard = false;   ///< v2 命令路径触发本地走带时置位（防 Play 自挂起）
+        /// 最近引擎位缓存（reportFollowerPosition 统一维护，GUI 线程私有）：
+        /// applySyncCorrection 无操作守卫取用（引擎已在目标 1 帧内→跳过 seek）
+        double m_lastSyncPos = 0.0;
+        bool m_hasSyncPos = false;     ///< m_lastSyncPos 有效性（收到首个引擎位后置位）
 
     };
 }
