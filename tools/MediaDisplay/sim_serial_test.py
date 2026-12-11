@@ -17,7 +17,7 @@ import socket, struct, sys, os, time, json, threading, zlib, subprocess
 import http.server, http.client
 
 BIN     = r"D:\19_NodeEditorCPP\NodeEditorCPP\build\bin"
-EXE     = os.path.join(BIN, "display", "FlowDisplay.exe")  # bin/display 布局（2026-11-20 起）
+EXE     = os.path.join(BIN, "display", "Merge-Player.exe")  # bin/display 布局（2026-11-20 起）
 WORK    = r"D:\19_NodeEditorCPP\NodeEditorCPP\build\test_serial"
 LIB     = os.path.join(WORK, "library")
 TLDIR   = os.path.join(WORK, "timelines")
@@ -163,7 +163,7 @@ if os.path.exists(CFG_INI):
 # ===========================================================================
 # Part A+B+C —— standalone 模式（文档持久化 / .show 导入 / 导出回环）
 # ===========================================================================
-print("== Part A/B/C: standalone 文档持久化 + .show 导入导出 ==")
+print("== Part A/B/C: standalone doc persistence + .show import/export ==")
 p1 = launch_display("standalone", "sa1",
                     ["--assets-root=" + LIB, "--timelines-dir=" + TLDIR,
                      "--http-port=%d" % HTTP_PORT, "--id=player-1"])
@@ -381,7 +381,7 @@ sid_alive = sid in ids
 # ===========================================================================
 # Part D —— sync 模式 Scene pb 全字段反序列化
 # ===========================================================================
-print("== Part D: sync 模式 Scene pb 全字段反序列化 ==")
+print("== Part D: sync-mode Scene pb full-field deserialization ==")
 
 # 素材料 + 内嵌 HTTP
 FILE_V = bytes((i * 11 + 7) & 0xFF for i in range(200 * 1024))
@@ -574,8 +574,8 @@ elif os.path.exists(CFG_INI):
 
 print("-" * 64)
 if fails:
-    print("[sim] %d 项失败: %s" % (len(fails), "; ".join(fails)))
+    print("[sim] %d failures: %s" % (len(fails), "; ".join(fails)))
     sys.exit(1)
-print("[sim] 序列化/反序列化全部通过"
-      "（文档持久化往返/重启装载/.show 导入导出/Scene pb 全字段）")
+print("[sim] serialization/deserialization all passed"
+      "(doc persistence round-trip / restart load / .show import-export / Scene pb full fields)")
 sys.exit(0)

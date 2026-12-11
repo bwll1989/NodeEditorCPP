@@ -42,7 +42,7 @@ bool MsRuntimeBridge::start() {
     //（EditorRuntime::assetFullPath 已支持）。
     const QString root = QStandardPaths::writableLocation(
                              QStandardPaths::DocumentsLocation)
-                         + QStringLiteral("/Flow/Cache/MsAssets");
+                         + QStringLiteral("/Merge-Link/Cache/MsAssets");
     QDir().mkpath(root);
 
     EditorRuntime::Config cfg;          // 默认：UDP 17001 / HTTP 17002 /
@@ -55,19 +55,19 @@ bool MsRuntimeBridge::start() {
     // 默认 false 且全库无任何置位点 → 归一化从未生效 → display 拿原始
     // monitor/camera 源名在本机直开设备（HWND/HMONITOR 句柄不跨机、
     // 采集设备被 editor 收端独占）→ "设备找不到"黑屏。editor 主程序恒
-    // editor 角色（本桥仅主程序装配；display 的 FlowDisplay 不经过
+    // editor 角色（本桥仅主程序装配；display 的 Merge-Player 不经过
     // 此桥，保持默认 false = 纯 NDI 直收，不误建采集/sender）。
     LiveHub::instance().setEnabled(true);
     impl_ = std::make_unique<Impl>(std::move(cfg));
     if (!impl_->rt.start()) {           // 空场景模式（场景经 publishScene 注入）
         std::fprintf(stderr,
-                     "ms-bridge: 下发运行时启动失败（端口占用？）——"
-                     "GUI 继续可用，仅无下发\n");
+                     "ms-bridge: runtime push launch failed (port busy?) --"
+                     "GUI stays usable, push disabled only\n");
         std::fflush(stderr);
         impl_.reset();
         return false;
     }
-    std::fprintf(stderr, "ms-bridge: 下发运行时就绪：UDP %u / HTTP %u\n",
+    std::fprintf(stderr, "ms-bridge: runtime dispatch ready: UDP %u / HTTP %u\n",
                  (unsigned)impl_->rt.udp_port(),
                  (unsigned)impl_->rt.http_port());
     std::fflush(stderr);

@@ -694,7 +694,7 @@ namespace Nodes
             if (authInfo == "0") {
                 // 无需认证
                 m_isAuthenticated = true;
-                qDebug() << "PJLink: 无需密码认证";
+                qDebug() << "PJLink: no password authentication required";
             } else if (authInfo.length() == 8) {
                 // 需要密码认证
                 m_randomKey = authInfo;
@@ -712,7 +712,7 @@ namespace Nodes
     void performAuthentication()
     {
         if (m_password.isEmpty()) {
-            qDebug() << "PJLink: 密码为空，跳过认证";
+            qDebug() << "PJLink: empty password, skipping authentication";
             return;
         }
         
@@ -724,7 +724,7 @@ namespace Nodes
         m_authHash = hashHex;
         m_isAuthenticated = true;
         
-        qDebug() << "PJLink: 认证完成，哈希值:" << hashHex;
+        qDebug() << "PJLink: authentication done, hash:" << hashHex;
     }
     
     /**
@@ -735,7 +735,7 @@ namespace Nodes
     void sendPJLinkCommand(const QString &command, const QString &parameter)
     {
         if (!client || !m_isAuthenticated) {
-            qDebug() << "PJLink: 未连接或未认证，无法发送指令";
+            qDebug() << "PJLink: not connected or not authenticated, cannot send command";
             return;
         }
         
@@ -778,7 +778,7 @@ namespace Nodes
             sendPJLinkCommand(cmd, "");
         } else {
             // 如果指令为空或无效
-            qDebug() << "无效的PJLink指令:" << command;
+            qDebug() << "invalid PJLink command:" << command;
         }
     }
     /**

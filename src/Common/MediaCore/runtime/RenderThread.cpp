@@ -107,10 +107,10 @@ void logPulldownShape(const Scene& scene, int beat_fps,
           : q <= 16 ? "可接受（pulldown 周期较长，运动画面可能轻微察觉）"
                     : "差（接近随机抖动——建议素材帧率取拍率整数倍或简单比）";
         std::fprintf(stderr,
-                     "[render:%s] pulldown 形态: 拍率 %d fps × 素材 %g fps"
-                     "%s（%d 个素材）= %lld:%lld —— %s\n",
+                     "[render:%s] pulldown shape: beat rate %d fps x asset %g fps"
+                     "%s (%d assets) = %lld:%lld -- %s\n",
                      my_id.c_str(), beat_fps, mfps / 1000.0,
-                     ntsc ? "（NTSC 23.976 族，按归一帧率评估）" : "",
+                     ntsc ? " (NTSC 23.976 family, evaluated at normalized rate)" : "",
                      n, p, q, grade);
     }
     std::fflush(stderr);
@@ -265,14 +265,14 @@ RenderThread::RenderThread(Config cfg, SceneProvider scene_fn,
         if (!audio_engine_->start(ms::AudioSpec{})) {
             // 真实输出打开失败（设备被独占/无设备）→ Null 兑底重试
             std::fprintf(stderr,
-                         "render:%s: W-音频输出打开失败，回退静音输出"
-                         "（电平链路照常）\n",
+                         "render:%s: W-audio output open failed, fall back to silent output"
+                         "(metering chain unaffected)\n",
                          cfg_.player_id.c_str());
             audio_engine_->attach(std::make_unique<NullAudioOutput>());
             if (!audio_engine_->start(ms::AudioSpec{}))
                 audio_engine_.reset(); // 连 Null 都失败 = 放弃音频
         } else {
-            std::printf("render:%s: 音频输出: %s\n",
+            std::printf("render:%s: audio output: %s\n",
                         cfg_.player_id.c_str(),
                         audio_engine_->outputName());
         }
@@ -320,7 +320,7 @@ void RenderThread::start() {
         std::error_code ec;
         std::filesystem::create_directories(ms::u8Path(cfg_.capture_dir), ec);
         if (ec)
-            std::fprintf(stderr, "render:%s: 捕获目录创建失败: %s (%s)\n",
+            std::fprintf(stderr, "render:%s: capture dir create failed: %s (%s)\n",
                          cfg_.player_id.c_str(), cfg_.capture_dir.c_str(),
                          ec.message().c_str());
     }
@@ -363,7 +363,7 @@ void RenderThread::loop() {
     if (cfg_.backend_factory)
         backend_ = cfg_.backend_factory();
     if (backend_)
-        std::printf("render:%s: 合成后端: %s\n", cfg_.player_id.c_str(),
+        std::printf("render:%s: compose backend: %s\n", cfg_.player_id.c_str(),
                     typeid(*backend_).name());
 
     // ---- 启动即建窗（2026-11-04 回归修复）----------------------------------
@@ -376,11 +376,11 @@ void RenderThread::loop() {
     // 失败仅留日志——后端内部 failed_ 让后续 beginFrame 走各自降级路径。
     if (backend_) {
         if (backend_->ensureReady())
-            std::printf("render:%s: 输出窗口已就绪（等待 Editor 下发场景）\n",
+            std::printf("render:%s: output window ready (awaiting scene from editor)\n",
                         cfg_.player_id.c_str());
         else
-            std::fprintf(stderr, "render:%s: 合成后端就绪化失败（输出窗口"
-                                 "未创建；可回退 --render-backend=soft）\n",
+            std::fprintf(stderr, "render:%s: compose backend init failed (output window"
+                                 "not created; fall back to --render-backend=soft)\n",
                          cfg_.player_id.c_str());
     }
 
@@ -419,8 +419,8 @@ void RenderThread::loop() {
                             // 两者都小 → 时间耗在 pump/调度/锁（待细分）。
                             std::fprintf(
                                 stderr,
-                                "render-probe: 帧间隔 %lld.%lldms"
-                                "（>25ms 丢帧）compose=%lluus swap=%lluus\n",
+                                "render-probe: frame interval %lld.%lldms"
+                                "(>25ms drops frames) compose=%lluus swap=%lluus\n",
                                 static_cast<long long>(gap / 1000),
                                 static_cast<long long>((gap / 100) % 10),
                                 static_cast<unsigned long long>(
@@ -482,8 +482,8 @@ void RenderThread::loop() {
                 if (now_ms - s_t0_ms >= 5000) {
                     std::fprintf(
                         stderr,
-                        "render-probe: 5s 吞吐: 出帧=%lld 拍数=%lld"
-                        " 平均拍耗时=%.1fms compose=%lluus swap=%lluus\n",
+                        "render-probe: 5s throughput: frames=%lld beats=%lld"
+                        " avg beat=%.1fms compose=%lluus swap=%lluus\n",
                         s_frames, s_n,
                         s_n ? static_cast<double>(s_cost_us) / s_n / 1000.0 : 0.0,
                         static_cast<unsigned long long>(
@@ -529,11 +529,11 @@ void RenderThread::loop() {
                             probe_ms - s_last_warn_ms >= 60'000) {
                             s_last_warn_ms = probe_ms;
                             std::fprintf(stderr,
-                                "[render:%s] W-拍率健康: 实测 %.1f 拍/s"
-                                " < 配置 %d 的 85%%，pulldown 形态劣化风险"
-                                "（检查省电降频 / 窗口遮挡节流 / 合成超载 /"
-                                " 配置拍率高于屏率被 vsync 钳制；"
-                                "MS_CANVAS_DBG=1 可取吞吐分段）\n",
+                                "[render:%s] W-beat rate health: measured %.1f beats/s"
+                                " < 85%% of configured %d, pulldown shape degradation risk"
+                                "(check power-saving downclock / occlusion throttling / compose overload /"
+                                " configured beat rate above display rate clamped by vsync;"
+                                " MS_CANVAS_DBG=1 for throughput breakdowns)\n",
                                 cfg_.player_id.c_str(), measured,
                                 cfg_.fps > 0 ? cfg_.fps : 60);
                             std::fflush(stderr);
@@ -541,8 +541,8 @@ void RenderThread::loop() {
                     } else {
                         if (s_bad_streak >= 2) {
                             std::fprintf(stderr,
-                                "[render:%s] 拍率健康: 已恢复 %.1f 拍/s"
-                                "（目标 %d）\n",
+                                "[render:%s] beat rate health: recovered to %.1f beats/s"
+                                "(target %d)\n",
                                 cfg_.player_id.c_str(), measured,
                                 cfg_.fps > 0 ? cfg_.fps : 60);
                             std::fflush(stderr);
@@ -662,8 +662,8 @@ FrameStats RenderThread::renderOnce(std::int64_t now_us) {
             if (now_ms - s_last_log_ms > 500) {
                 s_last_log_ms = now_ms;
                 std::fprintf(stderr,
-                             "render-probe: 快照锁耗时 %lldus（>5ms——"
-                             "state_mutex_ 被长持）\n",
+                             "render-probe: snapshot lock took %lldus (>5ms --"
+                             "state_mutex_ held too long)\n",
                              static_cast<long long>(snap_us));
                 std::fflush(stderr);
             }
@@ -723,7 +723,7 @@ FrameStats RenderThread::renderOnce(std::int64_t now_us) {
             if (now_ms - s_last_warn_ms >= 3000) {
                 s_last_warn_ms = now_ms;
                 std::fprintf(stderr,
-                             "render:%s: 早退: scene=null（无场景可画）\n",
+                             "render:%s: early exit: scene=null (nothing to draw)\n",
                              my_id.c_str());
                 std::fflush(stderr);
             }
@@ -767,7 +767,7 @@ FrameStats RenderThread::renderOnce(std::int64_t now_us) {
     last_render_state_    = ph.state;
     if (state_edge) {
         std::fprintf(stderr,
-                     "[%lld][render:%s] 状态沿 %d→%d：本帧放行合成"
+                     "[%lld][render:%s] state edge %d->%d: allow compose this frame"
                      "（idle_static=%d scene_changed=%d）\n",
                      tsMs(),
                      my_id.c_str(),
@@ -807,11 +807,11 @@ FrameStats RenderThread::renderOnce(std::int64_t now_us) {
             for (const auto& s : scene->screens)
                 bindings += " " + s.id + "->" + s.player_id;
             std::fprintf(stderr,
-                         "\n[render:%s] W-场景中无本 display 的 screen，"
-                         "白屏待播！（本提示每 15s 重复，直至 id 对上）\n"
-                         "  本机生效 id=%s（--id=%s）；场景当前绑定:%s\n"
-                         "  说明：连接后 Editor 会指派屏 id（自动采用），"
-                         "无需改 --id 重启\n\n",
+                         "\n[render:%s] W-no screen for this display in scene,"
+                         "holding white until ids match! (repeats every 15s)\n"
+                         "  local effective id=%s (--id=%s); scene currently bound to: %s\n"
+                         "  note: once connected the Editor assigns the screen id (auto-adopted),"
+                         "no need to change --id or restart\n\n",
                          my_id.c_str(), my_id.c_str(),
                          cfg_.player_id.c_str(), bindings.c_str());
             std::fflush(stderr);
@@ -845,9 +845,9 @@ FrameStats RenderThread::renderOnce(std::int64_t now_us) {
             if (now_ms - s_last_domain_warn_ms >= 3000) {
                 s_last_domain_warn_ms = now_ms;
                 std::fprintf(stderr,
-                             "render:%s: W-时钟域差: 本机时钟落后锚点轴原点"
-                             " %.3fs → 渲染兜底跟随本机播放头（锚点轴修复后"
-                             "自动回归共享域）\n",
+                             "render:%s: W-clock domain gap: local clock behind anchor axis origin"
+                             " %.3fs -> render fallback follows local playhead (until anchor axis is fixed"
+                             "it rejoins the shared domain automatically)\n",
                              my_id.c_str(),
                              static_cast<double>(pacer_->epoch() - now_us) /
                                  1e6);
@@ -905,13 +905,13 @@ FrameStats RenderThread::renderOnce(std::int64_t now_us) {
         static std::uint64_t s_last_serial = 0;
         if (s_dbg && scene_serial != s_last_serial) {
             std::fprintf(stderr,
-                         "[%lld][render:%s] 场景上屏: version=%s"
-                         "（静帧节流=%s t=%.3fs）\n",
+                         "[%lld][render:%s] scene presented: version=%s"
+                         "(still-frame throttle=%s t=%.3fs)\n",
                          std::chrono::duration_cast<std::chrono::milliseconds>(
                              std::chrono::steady_clock::now().time_since_epoch())
                              .count(),
                          my_id.c_str(), scene->version.c_str(),
-                         idle_static ? "是" : "否",
+                         idle_static ? "yes" : "no",
                          static_cast<double>(session_t) / 1e6);
             std::fflush(stderr);
             s_last_serial = scene_serial;
@@ -966,7 +966,7 @@ FrameStats RenderThread::renderOnce(std::int64_t now_us) {
                 std::getenv("MS_CANVAS_DBG") != nullptr;
             if (s_cap_dbg && cap_us > 10'000)
                 std::fprintf(stderr,
-                             "render-probe: maybeCapture 耗时 %lldus\n",
+                             "render-probe: maybeCapture took %lldus\n",
                              static_cast<long long>(cap_us));
         }
         // ---- 【黑屏根因修复 2026-11-04】呈现调用缺失 -------------------
@@ -999,8 +999,8 @@ FrameStats RenderThread::renderOnce(std::int64_t now_us) {
                 if (now_ms - s_last_log_ms > 500) {
                     s_last_log_ms = now_ms;
                     std::fprintf(stderr,
-                                 "render-probe: SwapBuffers 耗时 %lldus"
-                                 "（>25ms 呈现层丢帧）\n",
+                                 "render-probe: SwapBuffers took %lldus"
+                                 "(>25ms presentation-layer frame drops)\n",
                                  static_cast<long long>(sw_us));
                     std::fflush(stderr);
                 }
@@ -1022,7 +1022,7 @@ FrameStats RenderThread::renderOnce(std::int64_t now_us) {
     // "状态沿放行了但画面迟迟不切"的卡点（合成 vs 呈现 vs 显示设备）。
     if (state_edge) {
         std::fprintf(stderr,
-                     "[%lld][render:%s] 状态沿帧完成: compose=%lluus "
+                     "[%lld][render:%s] state-edge frame done: compose=%lluus "
                      "swap=%lluus items=%zu drawn=%zu no_frame=%zu t=%.3fs\n",
                      tsMs(),
                      my_id.c_str(),
@@ -1050,7 +1050,7 @@ FrameStats RenderThread::renderOnce(std::int64_t now_us) {
             const long rss_kb = procStatusKB("VmRSS:");
             const long hwm_kb = procStatusKB("VmHWM:");
             std::fprintf(stderr,
-                         "render:%s: 帧心跳: t=%.3fs items=%zu drawn=%zu"
+                         "render:%s: frame heartbeat: t=%.3fs items=%zu drawn=%zu"
                          " no_frame=%zu state=%d lag=%lldms rss=%ldMB"
                          " hwm=%ldMB\n",
                          my_id.c_str(),
@@ -1082,7 +1082,7 @@ FrameStats RenderThread::renderOnce(std::int64_t now_us) {
         if (abnormal && now_ms - last_stats_warn_ms_ >= 2000) {
             last_stats_warn_ms_ = now_ms;
             std::fprintf(stderr,
-                         "\n[render:%s] S-合成异常: items=%zu drawn=%zu "
+                         "\n[render:%s] S-compose anomaly: items=%zu drawn=%zu "
                          "no_frame=%zu invalid=%zu t=%.3fs\n",
                          my_id.c_str(), stats.items, stats.drawn,
                          stats.no_frame, stats.invalid,
@@ -1092,16 +1092,16 @@ FrameStats RenderThread::renderOnce(std::int64_t now_us) {
                 for (const auto& s : scene->screens)
                     if (s.player_id == my_id)
                         std::fprintf(stderr,
-                                     "  本机屏 %s: 画布矩形 (%.0f,%.0f) "
+                                     "  local screen %s: canvas rect (%.0f,%.0f) "
                                      "%.0fx%.0f\n",
                                      s.id.c_str(), s.x, s.y, s.w, s.h);
                 std::size_t total_clips = 0;
                 for (const auto& tk : scene->timeline.tracks)
                     total_clips += tk.clips.size();
                 std::fprintf(stderr,
-                             "  本机无绘制项→核对: 片段时间域是否覆盖"
-                             " t（当前轨道共 %zu 个 clip）、screen 矩形"
-                             "与 clip 矩形是否相交\n\n",
+                             "  no drawn items locally -> verify: does clip time domain cover"
+                             " t (%zu clips on the current track), and do screen rect"
+                             "and clip rect intersect?\n\n",
                              total_clips);
             }
             std::fflush(stderr);
@@ -1127,13 +1127,13 @@ FrameStats RenderThread::renderOnce(std::int64_t now_us) {
                 last_frozen_warn_ms_ = now_ms;
                 std::fprintf(
                     stderr,
-                    "\n[render:%s] F-播放停摆: 已 %llds 无一帧绘制"
-                    "（呈现链正常，视频链停摆）items=%zu drawn=%zu "
+                    "\n[render:%s] F-playback stall: %llds with no frame drawn"
+                    "(presentation fine, video chain stalled) items=%zu drawn=%zu "
                     "no_frame=%zu invalid=%zu t=%.3fs\n"
-                    "  常见成因：视频解码未发布帧（素材未同步/prepare 失败/"
-                    "解码吞吐追不上/硬解持续失败/未来帧拒绝）。"
-                    "请设 MS_CANVAS_DBG=1 重启收集 [probe]/[decode]/[sched]/"
-                    "[media]/[sched] 日志反馈定位。\n\n",
+                    "  common causes: video decode publishing no frames (asset not synced / prepare failed /"
+                    "decode cannot keep up / hwaccel persistently failing / future-frame rejection)."
+                    "Set MS_CANVAS_DBG=1 and restart to collect [probe]/[decode]/[sched]/"
+                    "[media]/[sched] logs for triage.\n\n",
                     my_id.c_str(),
                     static_cast<long long>((now_ms - frozen_since_ms_) / 1000),
                     stats.items, stats.drawn, stats.no_frame, stats.invalid,
@@ -1239,7 +1239,7 @@ void RenderThread::audioTick(const Scene& scene, std::int64_t session_t,
                 .count() - dbg_t0_us;
         if (seg_us > 3'000)
             std::fprintf(stderr,
-                         "render-probe: audioTick 耗时 %lldus "
+                         "render-probe: audioTick took %lldus "
                          "(voices=%zu frames=%u)\n",
                          static_cast<long long>(seg_us),
                          audio_voices_.size(), frames);
@@ -1306,11 +1306,11 @@ bool RenderThread::ensureOutputSize(const Scene& scene,
                     now_ms - last_ratio_warn_ms_ >= 10'000) {
                     last_ratio_warn_ms_ = now_ms;
                     std::fprintf(stderr,
-                                 "render:%s: 提示: 取景矩形 %.0fx%.0f"
-                                 "（比例 %.2f）与输出光栅 %dx%d（比例 "
-                                 "%.2f）不一致——内容将拉伸铺满（取景只"
-                                 "管内容，输出恒 1:1；等比请调整取景矩"
-                                 "形比例）\n",
+                                 "render:%s: note: framing rect %.0fx%.0f"
+                                 "(aspect %.2f) vs output raster %dx%d (aspect "
+                                 "%.2f) differ -- content will stretch to fill (framing only"
+                                 "controls content, output is always 1:1; adjust framing rect aspect"
+                                 "for proportional scaling)\n",
                                  id.c_str(), s.w, s.h, scr_ar, bw, bh,
                                  out_ar);
                     std::fflush(stderr);
@@ -1383,10 +1383,10 @@ void RenderThread::maybeCapture(std::int64_t now_us) {
     }
     if (have_px && writeBmp(path, cap_w, cap_h, px.data(), stride)) {
         captured_.fetch_add(1, std::memory_order_relaxed);
-        std::printf("render:%s: 诊断帧: %s\n", cfg_.player_id.c_str(),
+        std::printf("render:%s: diagnostic frame: %s\n", cfg_.player_id.c_str(),
                     path.c_str());
     } else {
-        std::fprintf(stderr, "render:%s: 诊断帧写入失败: %s\n",
+        std::fprintf(stderr, "render:%s: diagnostic frame write failed: %s\n",
                      cfg_.player_id.c_str(), path.c_str());
     }
 }

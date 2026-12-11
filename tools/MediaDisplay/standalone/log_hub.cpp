@@ -1,6 +1,6 @@
 // ============================================================================
 //  log_hub —— 实现（fd 1/2 管道重定向 → 读线程拆行 → 环形缓冲）。
-//  Windows：CRT _pipe + _dup2 + 文件日志（<文档>\FlowDisplay\logs\display.log）+ --console tee；
+//  Windows：CRT _pipe + _dup2 + 文件日志（<文档>\Merge-Player\logs\display.log）+ --console tee；
 //  POSIX（Android）：pipe + dup2 同构（文件日志不做——logcat 天然兜底）。
 //  设计见 log_hub.hpp 文件头。
 // ============================================================================
@@ -226,13 +226,13 @@ void readerLoop(int read_fd) {
 }
 
 #ifdef _WIN32
-/// <文档>\FlowDisplay\logs\ 目录（2026-11-30 与 assets/timelines/mpcdi
-/// 缓存统一挂 <文档>\FlowDisplay\——Program Files 安装位 exe 旁不可写；
-/// Documents 解析失败回退 exe\logs 旧行为。失败返回空——文件日志静默
-/// 放弃，不影响主链）。
+/// <文档>\Merge-Player\logs\ 目录（2026-11-30 与 assets/timelines/mpcdi
+/// 缓存统一挂 <文档>\Merge-Player\——Program Files 安装位 exe 旁不可写；
+/// 2026-12-11 品牌由 FlowDisplay 迁移；Documents 解析失败回退 exe\logs
+/// 旧行为。失败返回空——文件日志静默放弃，不影响主链）。
 std::string logsDir() {
     const std::string docs = ms::config::documentsDirectory();
-    if (!docs.empty()) return docs + "/FlowDisplay/logs";
+    if (!docs.empty()) return docs + "/Merge-Player/logs";
     const std::string exe = ms::config::exeDirectory();
     if (exe.empty()) return {};
     return exe + "/logs";
@@ -276,7 +276,7 @@ void install(bool tee_console) {
         }
     }
 
-    // ---- 文件日志兜底（<文档>\FlowDisplay\logs\display.log；本次启动截断重写）----------
+    // ---- 文件日志兜底（<文档>\Merge-Player\logs\display.log；本次启动截断重写）----------
     const std::string dir = logsDir();
     if (!dir.empty()) {
         std::error_code ec;

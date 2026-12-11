@@ -235,7 +235,7 @@ cv::Mat ImageReadback::decodeImageFromFile(const QString& fileName)
     FILE* fp = nullptr;
     const errno_t err = _wfopen_s(&fp, wpath.c_str(), L"rb");
     if (err != 0 || !fp) {
-        qWarning() << "无法打开文件:" << fileName;
+        qWarning() << "failed to open file:" << fileName;
         return {};
     }
 

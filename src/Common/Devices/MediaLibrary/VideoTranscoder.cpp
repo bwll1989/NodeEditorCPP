@@ -142,7 +142,7 @@ bool VideoTranscoder::enqueue(const QString& absPath)
         if (j.src == absPath) return false;
     }
     m_queue.enqueue({ absPath, outputPathFor(absPath) });
-    qCInfo(logTranscoder) << "导入文件:" << absPath;
+    qCInfo(logTranscoder) << "import file:" << absPath;
     startNext();
     return true;
 }
@@ -229,7 +229,7 @@ void VideoTranscoder::startProbe(const Job& job)
 
         if (!ok) {
             // 探测失败不阻断：记录日志后仍尝试转码（无进度百分比）
-            qCWarning(logTranscoder) << "ffprobe 失败，直接转码:" << src << errTail;
+            qCWarning(logTranscoder) << "ffprobe failed, transcoding directly:" << src << errTail;
             emit transcodeStarted(src);
             emit transcodeProgress(src, -1);
             startTranscode(m_current, true);
@@ -244,7 +244,7 @@ void VideoTranscoder::startProbe(const Job& job)
         };
         if (codecName.startsWith(QLatin1String("hap")) &&
             kDxtSafeTags.contains(codecTag, Qt::CaseInsensitive)) {
-            qCInfo(logTranscoder) << "源已是直传安全 HAP 变体，跳过转码:" << src
+            qCInfo(logTranscoder) << "source is already passthrough-safe HAP variant, skipping transcode:" << src
                                   << "tag=" << codecTag;
             finishCurrent(true, QString(), tr("已是 HAP 编码，跳过转码"));
             return;
@@ -252,7 +252,7 @@ void VideoTranscoder::startProbe(const Job& job)
 
         m_durationSec = duration;
         m_sourceHasAlpha = pixFmtHasAlpha(pixFmt);
-        qCInfo(logTranscoder) << "探测完成:" << src << "codec=" << codecName
+        qCInfo(logTranscoder) << "probe done:" << src << "codec=" << codecName
                               << "pix_fmt=" << pixFmt << "alpha=" << m_sourceHasAlpha;
 
         // 【2026-12-03 空间守卫】Hap5 每帧 = w×h 字节（DXT5 8bpp）原始码量，
@@ -272,15 +272,15 @@ void VideoTranscoder::startProbe(const Job& job)
                                         .arg(needBytes / 1.0e9, 0, 'f', 1)
                                         .arg(si.rootPath())
                                         .arg(si.bytesAvailable() / 1.0e9, 0, 'f', 1);
-                qCWarning(logTranscoder) << "空间守卫拦截:" << src << msg
-                                         << "估算=" << qint64(needBytes)
-                                         << "剩余=" << si.bytesAvailable();
+                qCWarning(logTranscoder) << "space guard blocked:" << src << msg
+                                         << "estimated=" << qint64(needBytes)
+                                         << "available=" << si.bytesAvailable();
                 finishCurrent(false, QString(), msg);
                 return;
             }
-            qCInfo(logTranscoder) << "空间预估:" << src
-                                  << "峰值≈" << qint64(needBytes / 1.0e6) << "MB"
-                                  << "可用=" << si.bytesAvailable() / (1024 * 1024) << "MB";
+            qCInfo(logTranscoder) << "space estimate:" << src
+                                  << "peak~" << qint64(needBytes / 1.0e6) << "MB"
+                                  << "available=" << si.bytesAvailable() / (1024 * 1024) << "MB";
         } while (false);
 
         emit transcodeStarted(src);
@@ -365,11 +365,11 @@ void VideoTranscoder::startTranscode(const Job& job, bool audioCopy)
         const bool ok = (status == QProcess::NormalExit && exitCode == 0);
         if (ok) {
             // 【2026-12-03】成功也留痕（原先注释掉导致转码全程无日志可查）
-            qCInfo(logTranscoder) << "转码完成:" << m_current.src << "->" << m_current.out;
+            qCInfo(logTranscoder) << "transcode done:" << m_current.src << "->" << m_current.out;
             finishCurrent(true, m_current.out, QString());
             return;
         }
-        qCWarning(logTranscoder) << "转码失败(exit" << exitCode << "):" << m_current.src << errTail;
+        qCWarning(logTranscoder) << "transcode failed (exit" << exitCode << "):" << m_current.src << errTail;
 
         // 音频 copy 失败（mov 容器不接受源音频编码等）→ 回退 AAC 重试一次
         if (audioCopy) {
@@ -404,10 +404,10 @@ void VideoTranscoder::finishCurrent(bool success, const QString& outPath, const 
         const QString finalPath = finalPathFor(src);
         if (!QFile::remove(src)) {
             // 原文件被占用（如正在播放）等：删除失败则保留 _HAP 临时命名，不阻断流程
-            qCWarning(logTranscoder) << "删除原始视频失败，保留 HAP 临时命名:" << src;
+            qCWarning(logTranscoder) << "failed to delete original video, keeping HAP temp name:" << src;
         } else if (out != finalPath) {
             if (!QFile::rename(out, finalPath)) {
-                qCWarning(logTranscoder) << "HAP 产物改名为最终文件名失败，保留:" << out;
+                qCWarning(logTranscoder) << "failed to rename HAP output to final name, keeping:" << out;
             } else {
                 out = finalPath;
             }

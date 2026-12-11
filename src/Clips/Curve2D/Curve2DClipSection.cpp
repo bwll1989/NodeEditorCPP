@@ -242,7 +242,7 @@ void Curve2DClipSection::refreshFrom(const std::string& json) {
 
     const QJsonDocument doc = QJsonDocument::fromJson(q.toUtf8());
     if (!q.isEmpty() && !doc.isObject()) { // 损坏存档：保现值不覆写
-        qWarning() << "[Curve2DClipSection] clip_data 解析失败，保留面板现值不覆写:"
+        qWarning() << "Curve2DClipSection: clip_data parse failed, keeping panel values:"
                    << q.left(120);
         return;
     }

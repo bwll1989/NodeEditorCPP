@@ -352,7 +352,7 @@ void JavaScriptDataModel::destroyLayoutWidgets()
 
 void JavaScriptDataModel::logJsError(const char *context, const QJSValue &result) const
 {
-    qWarning() << "JavaScript" << context << "错误:"
+    qWarning() << "JavaScript" << context << "error:"
                << result.property(QStringLiteral("lineNumber")).toInt()
                << result.toString();
 }
@@ -542,7 +542,7 @@ void JavaScriptDataModel::initInterface()
     }
 
     if (!m_jsEngine) {
-        qWarning() << "JavaScript引擎未初始化";
+        qWarning() << "JavaScript engine not initialized";
         return;
     }
 

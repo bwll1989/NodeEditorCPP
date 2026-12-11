@@ -617,11 +617,11 @@ private Q_SLOTS:
         }
 
         if (!QFileInfo::exists(personPath)) {
-            qDebug() << "人体检测模型不存在:" << personPath;
+            qDebug() << "person-detection model not found:" << personPath;
             return false;
         }
         if (!QFileInfo::exists(posePath)) {
-            qDebug() << "姿态估计模型不存在:" << posePath;
+            qDebug() << "pose-estimation model not found:" << posePath;
             return false;
         }
 
@@ -633,7 +633,7 @@ private Q_SLOTS:
             posePath.toStdString(), confThreshold, preferCuda);
 
         if (!m_personDetector->isLoaded() || !m_poseEstimator->isLoaded()) {
-            qDebug() << "MediaPipe 模型加载失败";
+            qDebug() << "MediaPipe model load failed";
             m_personDetector.reset();
             m_poseEstimator.reset();
             return false;
@@ -647,7 +647,7 @@ private Q_SLOTS:
         m_cachedUseGpu = m_useGpu;
         m_cachedCudaUnavailable = m_cudaUnavailable;
         m_modelsReady = true;
-        qDebug() << "MediaPipe DNN 初始化成功, CUDA:"
+        qDebug() << "MediaPipe DNN initialized, CUDA:"
                  << (m_personDetector->usingCuda() && m_poseEstimator->usingCuda());
         return true;
     }
@@ -667,7 +667,7 @@ private Q_SLOTS:
         m_modelsReady = false;
         m_personDetector.reset();
         m_poseEstimator.reset();
-        qDebug() << "MediaPipe CUDA 不可用，已回退 CPU";
+        qDebug() << "MediaPipe CUDA unavailable, fell back to CPU";
     }
 
     /** 将 PoseResult 序列化为 VariableData 用的 QVariantMap */
@@ -820,10 +820,10 @@ private Q_SLOTS:
                 }
                 return;
             }
-            qDebug() << "OpenCV 推理错误:" << e.what();
+            qDebug() << "OpenCV inference error:" << e.what();
             invalidateModels();
         } catch (const std::exception& e) {
-            qDebug() << "推理错误:" << e.what();
+            qDebug() << "inference error:" << e.what();
         }
     }
 

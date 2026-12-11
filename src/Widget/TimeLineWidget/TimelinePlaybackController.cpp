@@ -116,7 +116,7 @@ TimelinePlaybackController::TimelinePlaybackController(const Deps& deps, QObject
     gate_timeout_ = new QTimer(this);
     gate_timeout_->setSingleShot(true);
     connect(gate_timeout_, &QTimer::timeout, this, [this] {
-        std::fprintf(stderr, "gate: 防呆超时到点，自动放行\n");
+        std::fprintf(stderr, "gate: fool-proof timeout elapsed, releasing automatically\n");
         std::fflush(stderr);
         handlePlay(); // 武装态由 handlePlay 首行清武装后续行
     });
@@ -238,7 +238,7 @@ void TimelinePlaybackController::handlePlayFrom(std::int64_t anchorUs) {
         gate_armed_ = false;
         if (gate_timeout_) gate_timeout_->stop();
         publishGateState();
-        std::fprintf(stderr, "gate: 播放放行（武装清除）\n");
+        std::fprintf(stderr, "gate: playback released (arm cleared)\n");
         std::fflush(stderr);
     }
     if (anchorUs >= 0 && runtime_ && runtime_->running())
@@ -380,7 +380,7 @@ void TimelinePlaybackController::handleGate(const QVariantMap& cfg) {
     if (timeoutUs > 0 && gate_timeout_)
         gate_timeout_->start(static_cast<int>(timeoutUs / 1000));
 
-    std::fprintf(stderr, "gate: 武装（%s）timeout=%lld μs\n",
+    std::fprintf(stderr, "gate: armed (%s) timeout=%lld us\n",
                  mode.toUtf8().constData(),
                  static_cast<long long>(timeoutUs));
     std::fflush(stderr);

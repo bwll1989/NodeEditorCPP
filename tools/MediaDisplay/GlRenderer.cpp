@@ -276,7 +276,7 @@ bool compileShader(unsigned int type, const char* src, unsigned int& out) {
     if (!ok) {
         char log[1024] = "";
         gl::glGetShaderInfoLog(out, sizeof(log), nullptr, log);
-        std::fprintf(stderr, "[gl] 着色器编译失败: %s\n", log);
+        std::fprintf(stderr, "[gl] shader compile failed: %s\n", log);
         // 【B3】失败路径删除已建 shader 对象（原泄漏；GL 对象直到上下文
         // 销毁才被驱动回收）
         gl::glDeleteShader(out);
@@ -352,7 +352,7 @@ void GlRenderer::beginFrame(int w, int h) {
     if (warpActive()) {
         if (warp_dirty_) {
             std::fprintf(stderr,
-                         "[gl] 输出变形已启用: mode=%d 网格 %dx%d\n",
+                         "[gl] output warp enabled: mode=%d grid %dx%d\n",
                          warp_.mode, warp_.cols, warp_.rows);
             std::fflush(stderr);
             // 【P3】dirty 清位迁至 warpBlit（mesh 重填完成后）——原在此处
@@ -396,7 +396,7 @@ void GlRenderer::beginFrame(int w, int h) {
         static const bool s_anim = [] {
             const bool on = std::getenv("MMC_GL_ANIM") != nullptr;
             if (on) std::fprintf(stderr,
-                                 "[gl] MMC_GL_ANIM=1：清屏色循环诊断开启\n");
+                                 "[gl] MMC_GL_ANIM=1: clear-color cycle diagnostics on\n");
             return on;
         }();
         if (s_anim) {
@@ -547,16 +547,16 @@ bool GlRenderer::ensureInit() {
         // 不走 GlContextWGL 两步法（不建窗口、不建上下文、不碰像素格式）。
         if (!gl_loaded_) {
             if (!gl::loadGl()) {
-                std::fprintf(stderr, "[gl] ExternalCtx 函数表加载失败"
-                                     "（上下文过旧/驱动缺失）——回退软路径\n");
+                std::fprintf(stderr, "[gl] ExternalCtx function-table load failed"
+                                     "(context too old / driver missing) -- fall back to soft path\n");
                 return false;
             }
             gl_loaded_ = true;
         }
     } else if (!ctx_.create(geom_)) {
         // 窗口 + 3.3 core 上下文（渲染线程；失败原因已由 GlContextWGL 打日志）
-        std::fprintf(stderr, "[gl] GL 后端初始化失败（回退可用 "
-                             "--render-backend=soft 显式指定）\n");
+        std::fprintf(stderr, "[gl] GL backend init failed (falling back to available "
+                             "--render-backend=soft to pin it)\n");
         return false;
     }
 
@@ -617,7 +617,7 @@ bool GlRenderer::buildProgram() {
     if (!ok) {
         char log[1024] = "";
         gl::glGetProgramInfoLog(program_, sizeof(log), nullptr, log);
-        std::fprintf(stderr, "[gl] 程序链接失败: %s\n", log);
+        std::fprintf(stderr, "[gl] program link failed: %s\n", log);
         // 【B3】失败路径删除已建 program 对象（原泄漏）
         gl::glDeleteProgram(program_);
         program_ = 0;
@@ -670,7 +670,7 @@ bool GlRenderer::ensureNv12Program() {
     if (!ok) {
         char log[1024] = "";
         gl::glGetProgramInfoLog(program_nv12_, sizeof(log), nullptr, log);
-        std::fprintf(stderr, "[gl] NV12 程序链接失败: %s\n", log);
+        std::fprintf(stderr, "[gl] NV12 program link failed: %s\n", log);
         // 【B3】失败路径删除已建 program 对象（原泄漏；program_nv12_ 保持
         // 0 = 下次调用重试构建）
         gl::glDeleteProgram(program_nv12_);
@@ -771,7 +771,7 @@ bool GlRenderer::ensureNv12Textures(int w, int h) {
     // 已就绪而复用坏纹理（存储分配失败 = incomplete texture，采样黑屏）
     const int gl_err = static_cast<int>(gl::glGetError());
     if (gl_err != 0) {
-        std::fprintf(stderr, "[gl] NV12 纹理存储分配失败（GL 错误 0x%X）\n",
+        std::fprintf(stderr, "[gl] NV12 texture storage allocation failed (GL error 0x%X)\n",
                      gl_err);
         return false; // tex_y_w_ 未更新：下次调用走完整重建
     }
@@ -799,7 +799,7 @@ bool GlRenderer::ensureNv12Textures(int w, int h) {
     if (interop_.ready() &&
         !interop_.registerTextures(tex_y_[0], tex_uv_[0],
                                    tex_y_[1], tex_uv_[1])) {
-        std::fprintf(stderr, "[gl] CUDA 纹理注册失败（%dx%d）\n", w, h);
+        std::fprintf(stderr, "[gl] CUDA texture registration failed (%dx%d)\n", w, h);
         return false; // 同上：尺寸成员未提交，重试走完整重建
     }
     // 全部成功：一次性提交"已就绪"状态（失败路径绝不残留半新状态）
@@ -816,8 +816,8 @@ bool GlRenderer::ensureNv12Textures(int w, int h) {
 void GlRenderer::disableGpuDelivery(const char* why) {
     if (!gpu_dead_) {
         std::fprintf(stderr,
-                     "[gl] CUDA 0 拷贝不可用（%s）——已翻转协商旗标，"
-                     "解码端回退 av_hwframe_transfer_data 下载路径\n", why);
+                     "[gl] CUDA zero-copy unavailable (%s) -- negotiation flag flipped,"
+                     "decoder side falls back to av_hwframe_transfer_data download path\n", why);
         gpu_dead_ = true; // 本地快速失败：后续 GPU 帧不再重试（<1s 自愈）
     }
     if (gpu_delivery_ok_) gpu_delivery_ok_->store(false);
@@ -1231,8 +1231,8 @@ bool GlRenderer::draw(const DrawItem& di, const FrameView& frame) {
             if (!s_unknown_logged) {
                 s_unknown_logged = true;
                 std::fprintf(stderr,
-                             "[gl] CpuDxt 未知压缩格式 0x%X（Hap Q/HapM 属阶段3）"
-                             "——跳过绘制\n", frame.dxt_format);
+                             "[gl] CpuDxt unknown compressed format 0x%X (Hap Q/HapM are stage-3)"
+                             "-- skipping draw\n", frame.dxt_format);
                 std::fflush(stderr);
             }
             return false;
@@ -1289,9 +1289,9 @@ bool GlRenderer::draw(const DrawItem& di, const FrameView& frame) {
             if (err != gl::GL_NO_ERROR) {
                 dxt_dead_ = true;
                 std::fprintf(stderr,
-                             "[gl] DXT 压缩纹理上传失败(err=0x%X %dx%d "
-                             "fmt=0x%X bytes=%d)——S3TC 不支持？回退："
-                             "MS_DXT_PASSTHROUGH=0 重启\n",
+                             "[gl] DXT compressed texture upload failed (err=0x%X %dx%d "
+                             "fmt=0x%X bytes=%d) -- S3TC unsupported? fallback:"
+                             "set MS_DXT_PASSTHROUGH=0 and restart\n",
                              err, frame.width, frame.height,
                              frame.dxt_format, image_bytes);
                 std::fflush(stderr);
@@ -1557,8 +1557,8 @@ bool GlRenderer::ensureFbo(int w, int h) {
     const unsigned int st = gl::glCheckFramebufferStatus(gl::GL_FRAMEBUFFER);
     if (st != gl::GL_FRAMEBUFFER_COMPLETE) {
         std::fprintf(stderr,
-                     "[gl] 变形 FBO 创建失败（status=0x%X）——本会话降级"
-                     "直出（无变形）\n", st);
+                     "[gl] warp FBO creation failed (status=0x%X) -- degrading for this session"
+                     "to direct output (no warp)\n", st);
         gl::glBindFramebuffer(gl::GL_FRAMEBUFFER, 0);
         fbo_w_ = fbo_h_ = 0;
         warp_failed_ = true; // 永久降级：变形失败绝不黑屏
@@ -1840,7 +1840,7 @@ void GlRenderer::drawOsdOverlay() {
         if (s_osd_dbg && s_first) {
             s_first = false;
             std::fprintf(stderr,
-                         "[osd] GL overlay 首绘: text='%s' canvas=%dx%d\n",
+                         "[osd] GL overlay first draw: text='%s' canvas=%dx%d\n",
                          osd_text_.c_str(), canvas_w_, canvas_h_);
             std::fflush(stderr);
         }
@@ -2367,13 +2367,13 @@ void GlRenderer::endFrame() {
                 if (vsync_downgraded_) {
                     std::fprintf(
                         stderr,
-                        "\n[gl] W-呈现层被 vsync 反压（swap 平均 %.1fms /"
-                        " 间隔平均 %.1fms，约合 %.0f fps）→ 已自动关闭"
-                        " vsync，改由 FramePacer 控节拍\n"
-                        "  常见成因：远程桌面 / 虚拟显示器 / Optimus 跨 GPU "
-                        "呈现 / 驱动合成异常 / 不可见输出窗的 DWM 4Hz 节流。\n"
-                        "  若要强制保留 vsync：设 MS_GL_SWAP_INTERVAL=1 "
-                        "重启（画面可能仍卡顿）。\n\n",
+                        "\n[gl] W-presentation back-pressured by vsync (swap avg %.1fms /"
+                        " interval avg %.1fms, about %.0f fps) -- auto-disabled"
+                        " vsync, FramePacer now controls the beat\n"
+                        "  common causes: remote desktop / virtual display / Optimus cross-GPU "
+                        "presentation / driver compose issues / DWM 4Hz throttle on an invisible output window.\n"
+                        "  to force-keep vsync: set MS_GL_SWAP_INTERVAL=1 "
+                        "and restart (jank may persist).\n\n",
                         static_cast<double>(swap_ema_us_) / 1000.0,
                         static_cast<double>(swap_gap_ema_us_) / 1000.0,
                         swap_gap_ema_us_ > 0
@@ -2386,10 +2386,10 @@ void GlRenderer::endFrame() {
         if (sw_ok == FALSE && !swap_fail_logged_) {
             swap_fail_logged_ = true;
             std::fprintf(stderr,
-                         "\n[gl] W-SwapBuffers 失败（错误 %lu）——后备缓冲"
-                         "有画面但无法提交屏幕！\n"
-                         "  可能原因：像素格式/DC 失效/驱动交换链异常；"
-                         "可回退 --render-backend=soft\n\n",
+                         "\n[gl] W-SwapBuffers failed (error %lu) -- back buffer"
+                         "has content but cannot present to screen!\n"
+                         "  possible causes: pixel format / dead DC / driver swapchain issue;"
+                         "fall back to --render-backend=soft\n\n",
                          static_cast<unsigned long>(GetLastError()));
             std::fflush(stderr);
         }
@@ -2409,8 +2409,8 @@ void GlRenderer::endFrame() {
                 const auto elapsed = now_ms - present_win_t0_;
                 if (elapsed >= 5000) {
                     std::fprintf(stderr,
-                                 "[gl] 呈现帧率: %lld fps（5s 内 swap=%lld"
-                                 "，累计 %lld）\n",
+                                 "[gl] present rate: %lld fps (swaps in 5s=%lld"
+                                 ", total %lld)\n",
                                  present_count_ * 1000 / elapsed,
                                  present_count_, present_total_);
                     std::fflush(stderr);

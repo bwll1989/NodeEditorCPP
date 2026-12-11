@@ -186,7 +186,7 @@ namespace Nodes
 
             const QJSValue result = m_jsEngine->evaluate(expression);
             if (result.isError()) {
-                qDebug() << "EdgeTrigger JS表达式错误" << result.toString();
+                qDebug() << "EdgeTrigger JS expression error" << result.toString();
                 return false;
             }
 

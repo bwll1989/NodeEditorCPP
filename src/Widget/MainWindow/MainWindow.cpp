@@ -330,7 +330,7 @@ void MainWindow::init()
             // 图层内容键全清（素材 id 线性探测可复用"media-N"——同 id 换
             // 文件时防内容键误命中旧素材帧）。msCanvas_ 后置注入判空。
             if (msCanvas_) msCanvas_->invalidatePreviewTextures();
-            qDebug() << QStringLiteral("ms-main: 导入素材 %1 ← %2（时长 %3 us %4x%5）")
+            qDebug() << QStringLiteral("ms-main: imported asset %1 <- %2 (duration %3 us %4x%5)")
                         .arg(QString::fromStdString(a.id), file)
                         .arg(static_cast<long long>(a.duration_us))
                         .arg(a.width).arg(a.height);
@@ -366,8 +366,8 @@ void MainWindow::init()
     //实例化运行时桥接壳，用于将场景下发到display，而且作为主时中与Display的时钟同步器
     msRuntime_ = new ms::MsRuntimeBridge(this);
     if (!msRuntime_->start()) {
-        qWarning() << "MediaServer: 下发运行时启动失败（端口占用？）——"
-                      "本地编辑可用，显示端下发不可用";
+        qWarning() << "MediaServer: runtime dispatch start failed (port in use?) --"
+                      " local editing works, display dispatch unavailable";
     }
     // 实例化音频总线宿主，用于将音频数据写入注册表环形队列,用于和Node进行音频数据交换
     msAudioBusHost_ = new ms::TimelineAudioBusHost();
@@ -734,7 +734,7 @@ void MainWindow::loadFileFromPath(const QString &path)
         // 广播——display 端注册应答/上线追平才有场景可发，用户零手动动作
         //（否则打开项目后必须先右键"下发场景"，display 才有内容）。
         if (msTimelineAdapter_->publishScene())
-            qDebug() << "ms-main: 项目加载完成，场景已自动下发";
+            qDebug() << "ms-main: project loaded, scene dispatched automatically";
     }
 
     const QString normalizedLogicalPath = logicalProjectPath;

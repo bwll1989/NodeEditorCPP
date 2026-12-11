@@ -70,14 +70,14 @@ Steinberg::tresult Vst3DataStream::read(void* buffer, Steinberg::int32 numBytes,
         
         // 检查是否读取成功
         if (bytesRead < 0) {
-            qWarning() << "Vst3DataStream::read - 读取数据失败";
+            qWarning() << "Vst3DataStream::read - read data failed";
             return Steinberg::kResultFalse;
         }
         
         return Steinberg::kResultTrue;
     }
     catch (const std::exception& e) {
-        qWarning() << "Vst3DataStream::read - 异常:" << e.what();
+        qWarning() << "Vst3DataStream::read - exception:" << e.what();
         if (numBytesRead) {
             *numBytesRead = 0;
         }
@@ -110,14 +110,14 @@ Steinberg::tresult Vst3DataStream::write(void* buffer, Steinberg::int32 numBytes
         
         // 检查是否写入成功
         if (bytesWritten < 0) {
-            qWarning() << "Vst3DataStream::write - 写入数据失败";
+            qWarning() << "Vst3DataStream::write - write data failed";
             return Steinberg::kResultFalse;
         }
         
         return Steinberg::kResultTrue;
     }
     catch (const std::exception& e) {
-        qWarning() << "Vst3DataStream::write - 异常:" << e.what();
+        qWarning() << "Vst3DataStream::write - exception:" << e.what();
         if (numBytesWritten) {
             *numBytesWritten = 0;
         }
@@ -139,7 +139,7 @@ Steinberg::tresult Vst3DataStream::seek(Steinberg::int64 pos, Steinberg::int32 m
     try {
         QIODevice* device = stream_.device();
         if (!device) {
-            qWarning() << "Vst3DataStream::seek - 无效的设备";
+            qWarning() << "Vst3DataStream::seek - invalid device";
             if (result) {
                 *result = -1;
             }
@@ -155,7 +155,7 @@ Steinberg::tresult Vst3DataStream::seek(Steinberg::int64 pos, Steinberg::int32 m
         return success ? Steinberg::kResultTrue : Steinberg::kResultFalse;
     }
     catch (const std::exception& e) {
-        qWarning() << "Vst3DataStream::seek - 异常:" << e.what();
+        qWarning() << "Vst3DataStream::seek - exception:" << e.what();
         if (result) {
             *result = -1;
         }
@@ -173,7 +173,7 @@ Steinberg::tresult Vst3DataStream::tell(Steinberg::int64* pos)
     try {
         QIODevice* device = stream_.device();
         if (!device) {
-            qWarning() << "Vst3DataStream::tell - 无效的设备";
+            qWarning() << "Vst3DataStream::tell - invalid device";
             if (pos) {
                 *pos = -1;
             }
@@ -187,7 +187,7 @@ Steinberg::tresult Vst3DataStream::tell(Steinberg::int64* pos)
         return Steinberg::kResultTrue;
     }
     catch (const std::exception& e) {
-        qWarning() << "Vst3DataStream::tell - 异常:" << e.what();
+        qWarning() << "Vst3DataStream::tell - exception:" << e.what();
         if (pos) {
             *pos = -1;
         }

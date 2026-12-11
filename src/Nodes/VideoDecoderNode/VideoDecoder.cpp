@@ -105,12 +105,12 @@ QJsonObject* VideoDecoder::initializeFFmpeg(const QString &filePath){
 
     // ── 视频上下文（独立读包线程使用）──
     if (avformat_open_input(&formatContextVideo, filePath.toStdString().c_str(), nullptr, nullptr) != 0) {
-        qDebug() << "打开文件失败(视频)" << filePath;
+        qDebug() << "failed to open file (video)" << filePath;
         cleanupFFmpeg();
         return nullptr;
     }
     if (avformat_find_stream_info(formatContextVideo, nullptr) != 0) {
-        qDebug() << "找不到视频流信息";
+        qDebug() << "no video stream info found";
         cleanupFFmpeg();
         return nullptr;
     }
@@ -137,14 +137,14 @@ QJsonObject* VideoDecoder::initializeFFmpeg(const QString &filePath){
 
     // ── 音频上下文（可选；纯视频文件无音频轨时跳过）──
     if (avformat_open_input(&formatContext, filePath.toStdString().c_str(), nullptr, nullptr) != 0) {
-        qDebug() << "打开文件失败(音频)" << filePath;
+        qDebug() << "failed to open file (audio)" << filePath;
         if (!hasVideoStream()) {
             cleanupFFmpeg();
             return nullptr;
         }
         // 纯视频：音频容器打开失败可忽略
     } else if (avformat_find_stream_info(formatContext, nullptr) != 0) {
-        qDebug() << "找不到音频流信息";
+        qDebug() << "no audio stream info found";
         avformat_close_input(&formatContext);
         formatContext = nullptr;
     } else {
@@ -152,14 +152,14 @@ QJsonObject* VideoDecoder::initializeFFmpeg(const QString &filePath){
         if (audioStreamIndex >= 0) {
             codec = avcodec_find_decoder(formatContext->streams[audioStreamIndex]->codecpar->codec_id);
             if (!codec) {
-                qDebug() << "找不到音频解码器";
+                qDebug() << "no audio decoder found";
                 audioStreamIndex = -1;
             } else {
                 codecContext = avcodec_alloc_context3(codec);
                 const int ret = avcodec_parameters_to_context(codecContext,
                                                               formatContext->streams[audioStreamIndex]->codecpar);
                 if (ret < 0 || avcodec_open2(codecContext, codec, nullptr) < 0) {
-                    qDebug() << "打开音频解码器失败";
+                    qDebug() << "failed to open audio decoder";
                     avcodec_free_context(&codecContext);
                     codecContext = nullptr;
                     codec = nullptr;
@@ -176,7 +176,7 @@ QJsonObject* VideoDecoder::initializeFFmpeg(const QString &filePath){
     }
 
     if (!hasVideoStream() && !hasAudioStream()) {
-        qDebug() << "文件中既无有效视频轨也无有效音频轨:" << filePath;
+        qDebug() << "file has neither a valid video track nor a valid audio track:" << filePath;
         cleanupFFmpeg();
         return nullptr;
     }

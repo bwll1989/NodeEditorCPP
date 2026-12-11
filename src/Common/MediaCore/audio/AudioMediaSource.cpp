@@ -484,8 +484,8 @@ void AudioMediaSource::handleSeek(std::int64_t target_sample) {
                                    AVSEEK_FLAG_BACKWARD);
     if (sret < 0)
         std::fprintf(stderr,
-                     "audio:[seek] av_seek_frame 失败 ret=%d "
-                     "target=%lld(ts=%lld) —— 解码将从此前位置继续\n",
+                     "audio:[seek] av_seek_frame failed ret=%d "
+                     "target=%lld(ts=%lld) -- decoding continues from previous position\n",
                      sret, static_cast<long long>(target_sample),
                      static_cast<long long>(st));
     if (seekDbg())

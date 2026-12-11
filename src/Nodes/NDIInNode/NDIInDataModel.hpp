@@ -124,7 +124,7 @@ namespace Nodes
 
         void initializeNDI() {
             if (!NDIlib_initialize()) {
-                qDebug() << "NDI初始化失败";
+                qDebug() << "NDI init failed";
                 return;
             }
 
@@ -135,7 +135,7 @@ namespace Nodes
 
             m_ndi_find = NDIlib_find_create_v2(&find_create);
             if (!m_ndi_find) {
-                qDebug() << "NDI查找实例创建失败";
+                qDebug() << "failed to create NDI finder instance";
                 NDIlib_destroy();
                 return;
             }
@@ -262,9 +262,9 @@ namespace Nodes
 
             bool success = (m_ndi_recv != nullptr);
             if (success) {
-                 qDebug() << "成功连接到NDI发送器:" << senderName;
+                 qDebug() << "connected to NDI sender:" << senderName;
             } else {
-                 qDebug() << "连接NDI发送器失败:" << senderName;
+                 qDebug() << "failed to connect to NDI sender:" << senderName;
             }
             return success;
         }

@@ -15,7 +15,7 @@
 //      4. 校验：大小 + CRC32（不匹配删 part 返回 CrcMismatch）
 //      5. 原子上位：part rename 覆盖 save_path（同盘 rename 原子）
 //
-//  【多实例并发隔离（2026-11-03）】同一台电脑开多个 FlowDisplay 且共享
+//  【多实例并发隔离（2026-11-03）】同一台电脑开多个 Merge-Player 且共享
 //  assets_root 时，两个实例可能并发拉取同一素材。若直接写 save_path，
 //  交错写会损坏彼此数据；改为各写各的 ".part-<pid>"（按进程隔离），
 //  校验通过后 rename 覆盖目标——同盘 rename 原子，读者（媒体源/校验）
@@ -309,7 +309,7 @@ AssetReceiver::Result AssetReceiver::fetch(const std::string& host,
             return Result::BadResponse;
         }
         if (!out && status != HTTPResponse::HTTP_REQUESTED_RANGE_NOT_SATISFIABLE) {
-            std::fprintf(stderr, "asset: 本地临时文件打开失败: %s\n",
+            std::fprintf(stderr, "asset: failed to open local temp file: %s\n",
                          part_dbg.c_str());
             return Result::NetworkError; // 本地文件打不开
         }
@@ -361,8 +361,8 @@ AssetReceiver::Result AssetReceiver::fetch(const std::string& host,
             // 【诊断留痕】期望/实际 CRC + 期望口径（场景/服务端）+ 落盘
             // 大小——联测期 CRC 排障唯一线索（内容不一致必然有源头）
             std::fprintf(stderr,
-                         "asset: CRC 不符: %s\n  期望(checksum参数)=%s\n"
-                         "  实际=%s  server头=%s\n  落盘=%lluB server_size=%lluB\n",
+                         "asset: CRC mismatch: %s\n  expected(checksum param)=%s\n"
+                         "  actual=%s  server-header=%s\n  on-disk=%lluB server_size=%lluB\n",
                          part_dbg.c_str(), checksum.c_str(),
                          final_full.c_str(),
                          server_crc.c_str(),
@@ -412,11 +412,11 @@ AssetReceiver::Result AssetReceiver::fetch(const std::string& host,
                     std::error_code rem_ec;
                     std::filesystem::remove(part, rem_ec); // 清场：part 无保留价值
                     std::fprintf(stderr,
-                                 "asset: 目标被占用但内容与下载一致，"
+                                 "asset: target busy but content matches download,"
                                  "视为已上位: %s\n", save_path.c_str());
                 } else {
                     std::fprintf(stderr,
-                                 "asset: 落盘改名失败: %s → %s (%s)\n",
+                                 "asset: rename on disk failed: %s -> %s (%s)\n",
                                  part_dbg.c_str(), save_path.c_str(),
                                  rsec.message().c_str());
                     return Result::NetworkError;
@@ -432,14 +432,14 @@ AssetReceiver::Result AssetReceiver::fetch(const std::string& host,
 
     } catch (const Poco::Exception& e) {
         // 网络/超时异常：part 保留（下次 fetch 从 part 尾续传）
-        std::fprintf(stderr, "asset: HTTP 异常: %s\n", e.displayText().c_str());
+        std::fprintf(stderr, "asset: HTTP exception: %s\n", e.displayText().c_str());
         return Result::NetworkError;
     } catch (const std::exception& e) {
         // 【2026-11-24 Android 加固】std::filesystem::filesystem_error /
         // std::bad_alloc 等此前不被捕获——逃逸 worker 线程即 std::terminate
         // 全进程无日志闪退（卓易通容器"同步视频瞬间崩溃"的形态完全吻合：
         // 下载/落盘链任何 std 异常都会瞬间杀进程）。part 保留同语义。
-        std::fprintf(stderr, "asset: 异常: %s\n", e.what());
+        std::fprintf(stderr, "asset: exception: %s\n", e.what());
         return Result::NetworkError;
     }
 }

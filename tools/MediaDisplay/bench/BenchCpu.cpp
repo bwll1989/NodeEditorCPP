@@ -665,7 +665,7 @@ bool runFapDecodeTests(Report& report, double seconds_per_test,
         TestResult ts;
         ts.id = "fap_decode_serial";
         char nm[160];
-        std::snprintf(nm, sizeof(nm), "真实素材解码 %dx%d@%.0f", w, hh,
+        std::snprintf(nm, sizeof(nm), "real asset decode %dx%d@%.0f", w, hh,
                       file_fps);
         ts.name = nm;
         std::vector<std::uint8_t> out(dxt_cap);
@@ -697,7 +697,7 @@ bool runFapDecodeTests(Report& report, double seconds_per_test,
         ts.scoreByFps(file_fps * 1.3);  // 本素材实时单路 + 30% 余量
         char nt[192];
         std::snprintf(nt, sizeof(nt),
-                      "码流%.0fMbps(实测能力) %d帧 最快%.2fms",
+                      "bitrate %.0fMbps (measured) %d frames fastest %.2fms",
                       ts.mbps, static_cast<int>(frames.size()), min_ms);
         ts.note = nt;
         report.cpu_tests.push_back(ts);
@@ -768,7 +768,7 @@ bool runFapDecodeTests(Report& report, double seconds_per_test,
             ts.dxt_mbps = dxt_bytes * 8.0 * ts.fps / 1.0e6;
             ts.scoreByWorstMs(ts.stability.max_ms, budget_ms);
             char nt[160];
-            std::snprintf(nt, sizeof(nt), "预算%.1fms 超预算%.2f%% 最长连续%d帧",
+            std::snprintf(nt, sizeof(nt), "budget %.1fms, over-budget %.2f%%, longest streak %d frames",
                           budget_ms, ts.stability.over_pct,
                           ts.stability.max_run);
             ts.note = nt;
@@ -790,7 +790,7 @@ bool runFapDecodeTests(Report& report, double seconds_per_test,
             tp.dxt_mbps = dxt_bytes * 8.0 * tp.fps / 1.0e6;
             tp.scoreByWorstMs(tp.stability.max_ms, budget_ms);
             char nt[160];
-            std::snprintf(nt, sizeof(nt), "预算%.1fms 超预算%.2f%% 最长连续%d帧",
+            std::snprintf(nt, sizeof(nt), "budget %.1fms, over-budget %.2f%%, longest streak %d frames",
                           budget_ms, tp.stability.over_pct,
                           tp.stability.max_run);
             tp.note = nt;
@@ -803,7 +803,7 @@ bool runFapDecodeTests(Report& report, double seconds_per_test,
 
     report.fap_mode = true;
     char info[224];
-    std::snprintf(info, sizeof(info), "%dx%d@%.0f %d帧 %.1fMB", w, hh,
+    std::snprintf(info, sizeof(info), "%dx%d@%.0f %d frames %.1fMB", w, hh,
                   file_fps, static_cast<int>(frames.size()),
                   static_cast<double>(total) / 1048576.0);
     report.fap_info = info;

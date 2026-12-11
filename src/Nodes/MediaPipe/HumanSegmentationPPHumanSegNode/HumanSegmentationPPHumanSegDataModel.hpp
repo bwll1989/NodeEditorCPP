@@ -453,7 +453,7 @@ private Q_SLOTS:
         }
 
         if (!QFileInfo::exists(modelPath)) {
-            qDebug() << "人物分割模型不存在:" << modelPath;
+            qDebug() << "human-segmentation model not found:" << modelPath;
             return false;
         }
 
@@ -462,7 +462,7 @@ private Q_SLOTS:
             modelPath.toStdString(), preferCuda);
 
         if (!m_segmentationModel->isLoaded()) {
-            qDebug() << "PPHumanSeg 模型加载失败";
+            qDebug() << "PPHumanSeg model load failed";
             m_segmentationModel.reset();
             return false;
         }
@@ -471,7 +471,7 @@ private Q_SLOTS:
         m_cachedUseGpu = m_useGpu;
         m_cachedCudaUnavailable = m_cudaUnavailable;
         m_modelReady = true;
-        qDebug() << "PPHumanSeg DNN 初始化成功, CUDA:" << m_segmentationModel->usingCuda();
+        qDebug() << "PPHumanSeg DNN initialized, CUDA:" << m_segmentationModel->usingCuda();
         return true;
     }
 
@@ -486,7 +486,7 @@ private Q_SLOTS:
         }
         m_modelReady = false;
         m_segmentationModel.reset();
-        qDebug() << "PPHumanSeg CUDA 不可用，已回退 CPU";
+        qDebug() << "PPHumanSeg CUDA unavailable, fell back to CPU";
     }
 
     /** 工作线程分割；GUI 线程 push 前景/背景两路 ring buffer */
@@ -537,10 +537,10 @@ private Q_SLOTS:
                 }
                 return;
             }
-            qDebug() << "OpenCV 推理错误:" << e.what();
+            qDebug() << "OpenCV inference error:" << e.what();
             invalidateModel();
         } catch (const std::exception& e) {
-            qDebug() << "推理错误:" << e.what();
+            qDebug() << "inference error:" << e.what();
         }
     }
 

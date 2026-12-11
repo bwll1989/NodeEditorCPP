@@ -945,7 +945,7 @@ private:
                 return {};
             }
         } catch (const std::exception& error) {
-            qDebug() << "保存目标图失败:" << error.what();
+            qDebug() << "failed to save target images:" << error.what();
             return {};
         }
         QDir dir(AppConstants::OBJECT_TRACK_REFS_DIR);
@@ -1102,9 +1102,9 @@ private:
             try {
                 m_model->runTrack(std::move(m_frame), m_confidence, m_draw, m_hold);
             } catch (const std::exception& error) {
-                qDebug() << "Object Track 推理线程异常:" << error.what();
+                qDebug() << "Object Track inference thread exception:" << error.what();
             } catch (...) {
-                qDebug() << "Object Track 推理线程异常";
+                qDebug() << "Object Track inference thread exception";
             }
         }
 
@@ -1289,7 +1289,7 @@ private:
                     }
                 }
             } catch (const std::exception& error) {
-                qDebug() << "CUDA EP 注册失败，将使用 CPU:" << error.what();
+                qDebug() << "CUDA EP registration failed, falling back to CPU:" << error.what();
             }
         }
         if (ort().useCuda) {
@@ -1394,7 +1394,7 @@ private:
             cpuOptions.SetInterOpNumThreads(1);
             ort().samReady = fillBundle(samPath, ort().sam, &cpuOptions);
         } catch (const std::exception& error) {
-            qDebug() << "点击分割模型加载失败:" << error.what();
+            qDebug() << "click-segmentation model load failed:" << error.what();
             releaseBundle(ort().sam);
             ort().samReady = false;
             postStatus(QCoreApplication::translate("Nodes::ObjectTrackDataModel", "分割模型加载失败"));
@@ -1436,10 +1436,10 @@ private:
                     m_modelErrorLogged.store(true);
                     postStatus(QCoreApplication::translate("Nodes::ObjectTrackDataModel", "ONNX 加载失败"));
                 }
-                qDebug() << "Object Track ONNX 初始化失败:" << error.what();
+                qDebug() << "Object Track ONNX init failed:" << error.what();
                 return false;
             }
-            qDebug() << "CUDA 不可用，回退 CPU:" << error.what();
+            qDebug() << "CUDA unavailable, falling back to CPU:" << error.what();
             ort().cudaUnavailable = true;
             try {
                 configureOrtSessionOptions(false);
@@ -1455,7 +1455,7 @@ private:
                     m_modelErrorLogged.store(true);
                     postStatus(QCoreApplication::translate("Nodes::ObjectTrackDataModel", "ONNX 加载失败"));
                 }
-                qDebug() << "Object Track ONNX 初始化失败:" << cpuError.what();
+                qDebug() << "Object Track ONNX init failed:" << cpuError.what();
                 return false;
             }
         }
@@ -1697,7 +1697,7 @@ private:
             }
             return mask;
         } catch (const std::exception& error) {
-            qDebug() << "点击分割失败:" << error.what();
+            qDebug() << "click-segmentation failed:" << error.what();
             return {};
         }
     }
@@ -2184,7 +2184,7 @@ private:
             }
             publish(buildResult(frame.size(), gallery), draw ? drawTracks(frame) : cv::Mat());
         } catch (const Ort::Exception& error) {
-            qDebug() << "Object Track ONNX 错误:" << error.what();
+            qDebug() << "Object Track ONNX error:" << error.what();
             if (pick.active) {
                 releasePreview(pick.hold);
                 postStatus(QCoreApplication::translate("Nodes::ObjectTrackDataModel", "分割失败"));
@@ -2202,7 +2202,7 @@ private:
             ort().detectReady = false;
             postStatus(QCoreApplication::translate("Nodes::ObjectTrackDataModel", "跟踪推理失败"));
         } catch (const std::exception& error) {
-            qDebug() << "Object Track 推理错误:" << error.what();
+            qDebug() << "Object Track inference error:" << error.what();
             if (pick.active) {
                 releasePreview(pick.hold);
             }

@@ -59,11 +59,11 @@ public:
         for (const QString& dir : searchPaths) {
             if (translator->load(dir + qmName)) {
                 QCoreApplication::installTranslator(translator);
-                qDebug().noquote() << QStringLiteral("[i18n] loaded %1%2").arg(dir, qmName);
+                qDebug().noquote() << QStringLiteral("i18n: loaded %1%2").arg(dir, qmName);
                 return;
             }
         }
-        qWarning().noquote() << QStringLiteral("[i18n] translation file not found for language '%1' (tried %2)")
+        qWarning().noquote() << QStringLiteral("i18n: translation file not found for language '%1' (tried %2)")
                                 .arg(lang, searchPaths.join(QStringLiteral("; ")));
         delete translator;
     }

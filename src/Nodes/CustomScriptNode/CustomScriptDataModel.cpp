@@ -243,7 +243,7 @@ void CustomScriptDataModel::destroyLayoutWidgets()
 
 void CustomScriptDataModel::logJsError(const char *context, const QJSValue &result) const
 {
-    qWarning() << "CustomScript" << context << "错误:"
+    qWarning() << "CustomScript" << context << "error:"
                << result.property(QStringLiteral("lineNumber")).toInt()
                << result.toString();
 }
@@ -433,7 +433,7 @@ void CustomScriptDataModel::initInterface()
     }
 
     if (!m_jsEngine) {
-        qWarning() << "CustomScript 引擎未初始化";
+        qWarning() << "CustomScript engine not initialized";
         return;
     }
 

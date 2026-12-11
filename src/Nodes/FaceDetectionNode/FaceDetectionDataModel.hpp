@@ -480,12 +480,12 @@ namespace Nodes
                     }
                 }, Qt::QueuedConnection);
             } catch (const Ort::Exception& e) {
-                qDebug() << "ONNX Runtime错误:" << e.what();
+                qDebug() << "ONNX Runtime error:" << e.what();
                 m_isModelInitialized = false;
             } catch (const std::exception& e) {
-                qDebug() << "推理错误:" << e.what();
+                qDebug() << "inference error:" << e.what();
             } catch (...) {
-                qDebug() << "未知错误";
+                qDebug() << "unknown error";
             }
         }
 
@@ -706,7 +706,7 @@ namespace Nodes
                         }
                     }
                 } catch (const std::exception& e) {
-                    qDebug() << "CUDA EP 注册失败，将使用 CPU:" << e.what();
+                    qDebug() << "CUDA EP registration failed, falling back to CPU:" << e.what();
                 }
             }
 
@@ -756,7 +756,7 @@ namespace Nodes
 
             QFileInfo modelFile(model_path);
             if (!modelFile.exists()) {
-                qDebug() << "模型文件不存在:" << model_path;
+                qDebug() << "model file not found:" << model_path;
                 return false;
             }
 
@@ -778,24 +778,24 @@ namespace Nodes
                 createOrtSessionFromOptions();
             } catch (const Ort::Exception& e) {
                 if (!m_useCuda) {
-                    qDebug() << "ONNX Runtime 初始化错误:" << e.what();
+                    qDebug() << "ONNX Runtime init error:" << e.what();
                     return false;
                 }
-                qDebug() << "CUDA 不可用，回退 CPU:" << e.what();
+                qDebug() << "CUDA unavailable, falling back to CPU:" << e.what();
                 m_cudaUnavailable = true;
                 m_ortSession.reset();
                 configureOrtSessionOptions(false);
                 try {
                     createOrtSessionFromOptions();
                 } catch (const Ort::Exception& cpuErr) {
-                    qDebug() << "ONNX Runtime 初始化错误:" << cpuErr.what();
+                    qDebug() << "ONNX Runtime init error:" << cpuErr.what();
                     return false;
                 } catch (const std::exception& cpuErr) {
-                    qDebug() << "初始化错误:" << cpuErr.what();
+                    qDebug() << "init error:" << cpuErr.what();
                     return false;
                 }
             } catch (const std::exception& e) {
-                qDebug() << "初始化错误:" << e.what();
+                qDebug() << "init error:" << e.what();
                 return false;
             }
 
@@ -803,7 +803,7 @@ namespace Nodes
             m_runOptions = Ort::RunOptions{nullptr};
             m_isModelInitialized = true;
             m_cachedModelPath = model_path;
-            qDebug() << "ONNX Runtime 会话初始化成功, CUDA:" << m_useCuda;
+            qDebug() << "ONNX Runtime session initialized, CUDA:" << m_useCuda;
             return true;
         }
 

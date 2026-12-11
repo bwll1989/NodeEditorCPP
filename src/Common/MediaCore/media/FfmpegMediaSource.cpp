@@ -129,7 +129,7 @@ static void probeSummaryTick() {
     const std::uint64_t f = g_prod_fwd.exchange(0, std::memory_order_relaxed);
     const std::uint64_t s = g_prod_seek.exchange(0, std::memory_order_relaxed);
     std::fprintf(stderr,
-                 "probe: 5s产出分支: cache=%llu fwd=%llu seek=%llu%s\n",
+                 "probe: 5s output mix: cache=%llu fwd=%llu seek=%llu%s\n",
                  static_cast<unsigned long long>(c),
                  static_cast<unsigned long long>(f),
                  static_cast<unsigned long long>(s),
@@ -273,8 +273,8 @@ void FfmpegMediaSource::tryEnableHwAccel(const AVCodec* dec) {
         }
         if (!supported) {
             std::snprintf(why, sizeof(why),
-                          "解码器 %s 不提供 %s 硬解（该编码格式通常仅能"
-                          " CPU 解码，换 hw_accel 配置无效）",
+                          "decoder %s has no %s hwaccel (this codec usually supports"
+                          " CPU decoding only; switching hw_accel won\'t help)",
                           dec->name != nullptr ? dec->name : "?",
                           HwAccelConfig::typeName(chain[i]));
             continue;
@@ -284,8 +284,8 @@ void FfmpegMediaSource::tryEnableHwAccel(const AVCodec* dec) {
         AVBufferRef* dev_ref = nullptr;
         if (av_hwdevice_ctx_create(&dev_ref, dev, nullptr, nullptr, 0) < 0) {
             std::snprintf(why, sizeof(why),
-                          "%s 设备创建失败（驱动/环境无该硬解能力，"
-                          "可换 hw_accel 后端或更新显卡驱动）",
+                          "%s device creation failed (driver/env lacks this hwaccel capability,"
+                          "try another hw_accel backend or update the GPU driver)",
                           HwAccelConfig::typeName(chain[i]));
             continue;
         }
@@ -301,7 +301,7 @@ void FfmpegMediaSource::tryEnableHwAccel(const AVCodec* dec) {
         codec_->get_format      = pickHwPixFmt;
         codec_->opaque = reinterpret_cast<void*>(
             static_cast<intptr_t>(hw_pix_fmt_));
-        std::fprintf(stderr, "media: 解码路径: %s 硬解（%s）\n",
+        std::fprintf(stderr, "media: decode path: hw (%s: %s)\n",
                      HwAccelConfig::typeName(hw_type_),
                      av_hwdevice_get_type_name(dev));
         return;
@@ -309,7 +309,7 @@ void FfmpegMediaSource::tryEnableHwAccel(const AVCodec* dec) {
 
     // 全部候选失败：保持软解（行为与未配置硬解完全一致）——
     // 日志带具体原因 + 配置值，用户一眼可辨"格式不支持"还是"环境不支持"
-    std::fprintf(stderr, "media: 解码路径: 软解（%s；当前 hw_accel=%s）\n",
+    std::fprintf(stderr, "media: decode path: sw (%s; hw_accel=%s)\n",
                  why, HwAccelConfig::typeName(hw_cfg_.type));
 }
 
@@ -335,8 +335,8 @@ void FfmpegMediaSource::handleHwFailure(const char* why) {
     hw_fail_streak_ = 0;
     const std::string backend = HwAccelConfig::typeName(hw_type_);
     std::fprintf(stderr,
-                 "\n[media] 硬解连续失败 90 帧（%s；后端 %s）——判定硬解环境"
-                 "损坏，自动降级软解并重建解码上下文（播放将自愈，无需重启）\n\n",
+                 "\n[media] hwaccel failed 90 frames in a row (%s; backend %s) -- hwaccel env"
+                 "judged broken; auto-fallback to soft decode and rebuild decoder context (playback self-heals, no restart needed)\n\n",
                  why, backend.c_str());
     std::fflush(stderr);
     hw_cfg_.type = HwAccelType::Soft;              // 降级意图：重建不再探测
@@ -344,7 +344,7 @@ void FfmpegMediaSource::handleHwFailure(const char* why) {
     Asset a = last_asset_;                         // 值拷贝快照（release 不触碰）
     release();
     if (!prepare(a)) {
-        std::fprintf(stderr, "media: 软解重建失败（素材不可用？）: %s\n",
+        std::fprintf(stderr, "media: sw re-init failed (asset unavailable?): %s\n",
                      a.path.c_str());
         std::fflush(stderr);
     }
@@ -377,7 +377,7 @@ bool FfmpegMediaSource::prepare(const Asset& asset) {
     const std::filesystem::path fsp(reinterpret_cast<const char8_t*>(full.c_str()));
     std::error_code ec;
     if (!std::filesystem::exists(fsp, ec) || ec) {
-        std::fprintf(stderr, "media: 素材文件不存在: %s\n", full.c_str());
+        std::fprintf(stderr, "media: asset file not found: %s\n", full.c_str());
         return false;
     }
 
@@ -386,11 +386,11 @@ bool FfmpegMediaSource::prepare(const Asset& asset) {
     if (ret < 0) {
         char err[128];
         av_strerror(ret, err, sizeof(err));
-        std::fprintf(stderr, "media: 打开容器失败(%s): %s\n", err, full.c_str());
+        std::fprintf(stderr, "media: failed to open container (%s): %s\n", err, full.c_str());
         return release(), false;
     }
     if (avformat_find_stream_info(fmt_, nullptr) < 0) {
-        std::fprintf(stderr, "media: 流信息探测失败: %s\n", full.c_str());
+        std::fprintf(stderr, "media: stream probe failed: %s\n", full.c_str());
         return release(), false;
     }
 
@@ -400,7 +400,7 @@ bool FfmpegMediaSource::prepare(const Asset& asset) {
     // 查找解码器（选流已由本调用完成，行为与带出参时等价）。
     stream_index_ = av_find_best_stream(fmt_, AVMEDIA_TYPE_VIDEO, -1, -1, nullptr, 0);
     if (stream_index_ < 0) {
-        std::fprintf(stderr, "media: 无可用视频流: %s\n", full.c_str());
+        std::fprintf(stderr, "media: no usable video stream: %s\n", full.c_str());
         return release(), false;
     }
     const AVStream* st = fmt_->streams[stream_index_];
@@ -424,8 +424,8 @@ bool FfmpegMediaSource::prepare(const Asset& asset) {
                   hap_variant_dxt_safe && dxtPassthroughEnabled();
     if (st->codecpar->codec_id == AV_CODEC_ID_HAP && !hap_variant_dxt_safe) {
         std::fprintf(stderr,
-                     "media: HAP 变体 codec_tag=0x%08X（HapY/HapM，YCoCg 空间）"
-                     "不走 DXT 直传，回落 avcodec 软解\n",
+                     "media: HAP variant codec_tag=0x%08X (HapY/HapM, YCoCg space)"
+                     "no DXT passthrough, fall back to avcodec soft decode\n",
                      hap_tag);
     }
 
@@ -434,14 +434,14 @@ bool FfmpegMediaSource::prepare(const Asset& asset) {
         // ---- 5. 建解码上下文：参数从流 side-data 拷贝（extradata 等自动带上）----
         dec = avcodec_find_decoder(st->codecpar->codec_id);
         if (!dec) {
-            std::fprintf(stderr, "media: 无可用解码器(codec_id=%d): %s\n",
+            std::fprintf(stderr, "media: no decoder for codec_id=%d: %s\n",
                          static_cast<int>(st->codecpar->codec_id), full.c_str());
             return release(), false;
         }
         codec_ = avcodec_alloc_context3(dec);
         if (!codec_) return release(), false;
         if (avcodec_parameters_to_context(codec_, st->codecpar) < 0) {
-            std::fprintf(stderr, "media: 解码器参数拷贝失败(%s): %s\n",
+            std::fprintf(stderr, "media: codec param copy failed (%s): %s\n",
                          dec->name, full.c_str());
             return release(), false;
         }
@@ -478,7 +478,7 @@ bool FfmpegMediaSource::prepare(const Asset& asset) {
         }
 
         if (avcodec_open2(codec_, dec, nullptr) < 0) {
-            std::fprintf(stderr, "media: 解码器初始化失败(%s): %s\n", dec->name, full.c_str());
+            std::fprintf(stderr, "media: codec init failed (%s): %s\n", dec->name, full.c_str());
             return release(), false;
         }
     } else {
@@ -490,7 +490,7 @@ bool FfmpegMediaSource::prepare(const Asset& asset) {
         dxt_max_bytes_ = static_cast<std::size_t>(bx) * by * 16;
         dxt_.assign(dxt_max_bytes_, 0);
         std::fprintf(stderr,
-                     "media: 解码路径: HAP DXT 直传（%dx%d，跳过 avcodec 全解压链）\n",
+                     "media: decode path: HAP DXT passthrough (%dx%d, skipping full avcodec decompression chain)\n",
                      st->codecpar->width, st->codecpar->height);
         startHapWorkers(); // 帧级并行（MS_HAP_WORKERS>1 时；≤1 保持串行）
     }
@@ -502,7 +502,7 @@ bool FfmpegMediaSource::prepare(const Asset& asset) {
     tb_num_ = st->time_base.num;
     tb_den_ = st->time_base.den;
     if (width_ <= 0 || height_ <= 0 || tb_den_ <= 0) {
-        std::fprintf(stderr, "media: 流元数据非法(w=%d h=%d tb=%d/%d)\n",
+        std::fprintf(stderr, "media: invalid stream metadata (w=%d h=%d tb=%d/%d)\n",
                      width_, height_, tb_num_, tb_den_);
         return release(), false;
     }
@@ -578,7 +578,7 @@ bool FfmpegMediaSource::prepare(const Asset& asset) {
             ok = decodeNext(); // 转换 + 发布（suppress_publish_ 未置位）
         }
         if (!ok) {
-            std::fprintf(stderr, "media: 图片首帧解码失败: %s\n",
+            std::fprintf(stderr, "media: image first-frame decode failed: %s\n",
                          full.c_str());
             return release(), false;
         }
@@ -695,8 +695,8 @@ bool FfmpegMediaSource::produce(std::int64_t media_us) {
                 if (now - prev >= 500 &&
                     s_last.compare_exchange_strong(prev, now)) {
                     std::fprintf(stderr,
-                                 "probe: 前向补齐 %lld 帧（>2 = 解码追不上"
-                                 "实时，差 %lldus）\n",
+                                 "probe: forward catch-up %lld frames (>2 = decode cannot keep up"
+                                 "with realtime, lag %lldus)\n",
                                  static_cast<long long>(probe_frames),
                                  static_cast<long long>(media_us -
                                                         frame_pts_us_));
@@ -734,8 +734,8 @@ bool FfmpegMediaSource::produce(std::int64_t media_us) {
         if (now_ms0 - prev_ms0 >= 200 &&
             s_enter_last_ms.compare_exchange_strong(prev_ms0, now_ms0)) {
             std::fprintf(stderr,
-                         "probe: →seekTo 进入: tid=%zu media_us=%lld pts=%lld "
-                         "跳差=%lldus has_frame=%d span=%lldus\n",
+                         "probe: ->seekTo enter: tid=%zu media_us=%lld pts=%lld "
+                         "jump=%lldus has_frame=%d span=%lldus\n",
                          probeTid(),
                          static_cast<long long>(media_us),
                          static_cast<long long>(frame_pts_us_),
@@ -775,8 +775,8 @@ bool FfmpegMediaSource::produce(std::int64_t media_us) {
             const std::int64_t diff =
                 probe_had_frame ? media_us - probe_old_pts : 0;
             std::fprintf(stderr,
-                         "probe: seekTo: 跳差=%+lldms 补齐=%lld 帧 "
-                         "耗时=%lldms (media=%lldms pts=%s)\n",
+                         "probe: seekTo: jump=%+lldms catch-up=%lld frames "
+                         "took=%lldms (media=%lldms pts=%s)\n",
                          static_cast<long long>(probe_had_frame
                                                     ? diff / 1000
                                                     : 0),
@@ -922,7 +922,7 @@ bool FfmpegMediaSource::decodeNext() {
         if (ret != AVERROR(EAGAIN)) {       // 真实解码错误
             char err[128];
             av_strerror(ret, err, sizeof(err));
-            std::fprintf(stderr, "media: 解码错误(%d %s) fmt=%d %dx%d\n",
+            std::fprintf(stderr, "media: decode error (%d %s) fmt=%d %dx%d\n",
                          ret, err, frame_->format, width_, height_);
             // 硬解生效期间的真实解码错误计入自愈计数（持续失败=硬解环境
             // 坏，达阈值自动降级软解重建——2026-11-20）
@@ -1002,7 +1002,7 @@ bool FfmpegMediaSource::hapDecodePacket() {
                                       static_cast<unsigned long>(dxt_max_bytes_),
                                       &used, &tex);
     if (rc != HapResult_No_Error) {
-        std::fprintf(stderr, "media: HapDecode 失败(rc=%u size=%d)\n",
+        std::fprintf(stderr, "media: HapDecode failed (rc=%u size=%d)\n",
                      rc, pkt_->size);
         return false;
     }
@@ -1130,7 +1130,7 @@ static void hapLowerSelfPriority() {
 void FfmpegMediaSource::hapWorkerLoop(HapSlot& s) {
     static const bool s_dbg = std::getenv("MS_CANVAS_DBG") != nullptr;
     hapLowerSelfPriority();
-    if (s_dbg) std::fprintf(stderr, "hap-wkr: 启动 槽=%p tid=%zu\n",
+    if (s_dbg) std::fprintf(stderr, "hap-wkr: start slot=%p tid=%zu\n",
                             (const void*)&s, probeTid());
     for (;;) {
         // 等任务/停机：原子轮询 1ms（替代 CV wait）
@@ -1138,7 +1138,7 @@ void FfmpegMediaSource::hapWorkerLoop(HapSlot& s) {
                !s.has_job.load(std::memory_order_acquire))
             std::this_thread::sleep_for(std::chrono::milliseconds(1));
         if (s.quit.load(std::memory_order_acquire)) {
-            if (s_dbg) std::fprintf(stderr, "hap-wkr: 退出 tid=%zu\n",
+            if (s_dbg) std::fprintf(stderr, "hap-wkr: exit tid=%zu\n",
                                     probeTid());
             return;
         }
@@ -1170,7 +1170,7 @@ void FfmpegMediaSource::hapWorkerLoop(HapSlot& s) {
                 s.dxt.resize(used);
             } else {
                 std::fprintf(stderr,
-                             "media: HapDecode 失败(worker rc=%u size=%zu)\n",
+                             "media: HapDecode failed (worker rc=%u size=%zu)\n",
                              rc, s.pkt.size());
             }
         }
@@ -1199,7 +1199,7 @@ void FfmpegMediaSource::startHapWorkers() {
     for (auto& s : hap_pool_)
         hap_threads_.emplace_back(&FfmpegMediaSource::hapWorkerLoop, this,
                                   std::ref(*s));
-    std::fprintf(stderr, "media: HAP 帧级并行解码: %d worker\n", hap_workers_);
+    std::fprintf(stderr, "media: HAP frame-parallel decode: %d workers\n", hap_workers_);
 }
 
 // release/析构停机（quit + join；幂等——空池直接返回）。
@@ -1277,8 +1277,8 @@ bool FfmpegMediaSource::collectHapFrame() {
         waited += 1;
         if (waited >= 300 && waited % 500 == 0)
             std::fprintf(stderr,
-                         "hap-par: collect 卡 %dms expect=%llu 槽=%p "
-                         "this=%p 槽done=%d 槽seq=%llu has_job=%d quit=%d\n",
+                         "hap-par: collect stalled %dms expect=%llu slot=%p "
+                         "this=%p slot-done=%d slot-seq=%llu has_job=%d quit=%d\n",
                          waited, (unsigned long long)expect,
                          (const void*)&s, (const void*)this,
                          s.done.load() ? 1 : 0, (unsigned long long)s.seq.load(),
@@ -1315,7 +1315,7 @@ bool FfmpegMediaSource::decodeNextHapParallel() {
     } catch (...) {
         // 【临时诊断 2026-12-01】并行路径异常边界：上层任务包装会吞异常，
         // 线程消失/视频链停摆的现场必须在此显式记录
-        std::fprintf(stderr, "hap-par: !!! 异常逃逸 tid=%zu "
+        std::fprintf(stderr, "hap-par: !!! exception escaped tid=%zu "
                              "(submitted=%llu collected=%llu)\n",
                      probeTid(), (unsigned long long)hap_submitted_,
                      (unsigned long long)hap_collected_);
@@ -1363,13 +1363,13 @@ bool FfmpegMediaSource::decodeNextHapParallelInner() {
     // ③ 按序收集下一帧（提交序 = pts 序；等待 = 流水线深度内的并行时间）
     if (!collectHapFrame()) {
         if (s_dbg)
-            std::fprintf(stderr, "hap-par: collect FAIL seq=%llu (耗时 %lldms)\n",
+            std::fprintf(stderr, "hap-par: collect FAIL seq=%llu (%lldms)\n",
                          (unsigned long long)hap_collected_,
                          (long long)(probeNowMs() - t0));
         return false;
     }
     if (s_dbg && hap_collected_ % 90 == 0)
-        std::fprintf(stderr, "hap-par: 收集 seq=%llu pts=%.3fs (耗时 %lldms)\n",
+        std::fprintf(stderr, "hap-par: collect seq=%llu pts=%.3fs (%lldms)\n",
                      (unsigned long long)hap_collected_,
                      frame_pts_us_ / 1e6, (long long)(probeNowMs() - t0));
     ++decoded_count_;
@@ -1454,7 +1454,7 @@ bool FfmpegMediaSource::convertToRgba() {
                     if (f != nullptr) av_frame_free(&f);
                 });
             if (!pf->native) {
-                std::fprintf(stderr, "media: GPU 帧引用克隆失败（本帧丢弃）\n");
+                std::fprintf(stderr, "media: GPU frame ref clone failed (frame dropped)\n");
                 return false;
             }
             has_frame_ = true;
@@ -1476,7 +1476,7 @@ bool FfmpegMediaSource::convertToRgba() {
         if (sw_frame_ == nullptr) sw_frame_ = av_frame_alloc(); // 复用缓冲
         av_frame_unref(sw_frame_); // 释放上一帧残留引用
         if (av_hwframe_transfer_data(sw_frame_, frame_, 0) < 0) {
-            std::fprintf(stderr, "media: 硬解帧下载失败（本帧丢弃）\n");
+            std::fprintf(stderr, "media: hw frame download failed (frame dropped)\n");
             // 下载持续失败 = 硬解环境坏（驱动/跨 GPU 总线）：计入自愈计数，
             // 达阈值自动降级软解重建——不再永久停帧（2026-11-20）
             handleHwFailure("硬解帧下载失败");
@@ -1508,7 +1508,7 @@ bool FfmpegMediaSource::convertToRgba() {
                               w, h, AV_PIX_FMT_RGBA,
                               SWS_BILINEAR, nullptr, nullptr, nullptr);
         if (!sws_) {
-            std::fprintf(stderr, "media: 像素转换器创建失败(fmt=%d %dx%d)\n",
+            std::fprintf(stderr, "media: sws context create failed (fmt=%d %dx%d)\n",
                          src->format, w, h);
             return false; // 旧帧保留（has_frame_ 不动），本帧不可用
         }
@@ -1525,7 +1525,7 @@ bool FfmpegMediaSource::convertToRgba() {
     std::uint8_t* dst[4]  = { rgba_.data(), nullptr, nullptr, nullptr };
     int           dls[4]  = { static_cast<int>(stride_), 0, 0, 0 };
     if (sws_scale(sws_, src->data, src->linesize, 0, h, dst, dls) < 0) {
-        std::fprintf(stderr, "media: 像素转换失败(fmt=%d %dx%d)\n",
+        std::fprintf(stderr, "media: pixel convert failed (fmt=%d %dx%d)\n",
                      src->format, w, h);
         return false;
     }
@@ -1772,7 +1772,7 @@ std::int64_t FfmpegMediaSource::probeDurationUs(const std::string& utf8_path) {
     if (ret < 0) {
         char err[128];
         av_strerror(ret, err, sizeof(err));
-        std::fprintf(stderr, "media: 时长探测打开容器失败(%s): %s\n",
+        std::fprintf(stderr, "media: duration-probe open failed (%s): %s\n",
                      err, utf8_path.c_str());
         return 0;
     }
@@ -1782,7 +1782,7 @@ std::int64_t FfmpegMediaSource::probeDurationUs(const std::string& utf8_path) {
         dur = fmt->duration;
     else
         std::fprintf(stderr,
-                     "media: 时长探测失败(ret=%d duration=%lld): %s\n",
+                     "media: duration probe failed (ret=%d duration=%lld): %s\n",
                      ret, (long long)fmt->duration, utf8_path.c_str());
     avformat_close_input(&fmt);
     return dur;

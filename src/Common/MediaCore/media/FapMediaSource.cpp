@@ -112,13 +112,13 @@ bool FapMediaSource::prepare(const Asset& asset) {
         reinterpret_cast<const char8_t*>(full.c_str()));
     std::error_code ec;
     if (!std::filesystem::exists(fsp, ec) || ec) {
-        std::fprintf(stderr, "media: fap 素材文件不存在: %s\n", full.c_str());
+        std::fprintf(stderr, "media: fap asset file not found: %s\n", full.c_str());
         return false;
     }
 
     // 打开容器：magic/version/索引求和校验在 open 内完成（损坏即早失败）
     if (fap::Reader::open(full, reader_) != fap::Err::Ok) {
-        std::fprintf(stderr, "media: fap 打开/校验失败: %s\n", full.c_str());
+        std::fprintf(stderr, "media: fap open/verify failed: %s\n", full.c_str());
         reader_ = fap::Reader{};
         return false;
     }
@@ -129,7 +129,7 @@ bool FapMediaSource::prepare(const Asset& asset) {
     height_ = static_cast<int>(h.height);
     frame_count_ = h.frame_count;
     if (width_ <= 0 || height_ <= 0 || frame_count_ == 0) {
-        std::fprintf(stderr, "media: fap 头非法(w=%d h=%d frames=%u): %s\n",
+        std::fprintf(stderr, "media: fap invalid header (w=%d h=%d frames=%u): %s\n",
                      width_, height_, frame_count_, full.c_str());
         release();
         return false;
@@ -162,13 +162,13 @@ bool FapMediaSource::prepare(const Asset& asset) {
         dxt_max_bytes_ = bx * by * 16;
         dxt_.assign(dxt_max_bytes_, 0);
         std::fprintf(stderr,
-                     "media: fap 解码路径: HAP DXT 直传（%dx%d，%u 帧，variant=%u）\n",
+                     "media: fap decode path: HAP DXT passthrough (%dx%d, %u frames, variant=%u)\n",
                      width_, height_, frame_count_, h.codec_variant);
     } else {
         // avcodec hap 软解（Android / HapQ 系 / 开关关）
         const AVCodec* dec = avcodec_find_decoder(AV_CODEC_ID_HAP);
         if (!dec) {
-            std::fprintf(stderr, "media: 无 hap 解码器: %s\n", full.c_str());
+            std::fprintf(stderr, "media: no hap decoder: %s\n", full.c_str());
             release();
             return false;
         }
@@ -183,7 +183,7 @@ bool FapMediaSource::prepare(const Asset& asset) {
         }
         if (!codec_ || codec_->codec_tag == 0 ||
             avcodec_open2(codec_, dec, nullptr) < 0) {
-            std::fprintf(stderr, "media: hap 解码器初始化失败: %s\n", full.c_str());
+            std::fprintf(stderr, "media: hap decoder init failed: %s\n", full.c_str());
             release();
             return false;
         }
@@ -201,7 +201,7 @@ bool FapMediaSource::prepare(const Asset& asset) {
         rgba_.resize(static_cast<std::size_t>(width_) * height_ * 4);
         stride_ = static_cast<std::size_t>(width_) * 4;
         std::fprintf(stderr,
-                     "media: fap 解码路径: avcodec hap 软解→RGBA（%dx%d，%u 帧）\n",
+                     "media: fap decode path: avcodec hap soft decode -> RGBA (%dx%d, %u frames)\n",
                      width_, height_, frame_count_);
     }
     payload_.reserve(1 << 20);
@@ -224,7 +224,7 @@ bool FapMediaSource::produce(std::int64_t media_us) {
 bool FapMediaSource::decodeAndPublish(std::uint32_t index) {
     std::int64_t pts_us = 0;
     if (reader_.frameAt(index, payload_, pts_us) != fap::Err::Ok) {
-        std::fprintf(stderr, "media: fap 帧读取失败(index=%u)\n", index);
+        std::fprintf(stderr, "media: fap frame read failed (index=%u)\n", index);
         return false;  // 旧帧保留在发布槽（渲染端按 pts 继续消费）
     }
 
@@ -251,7 +251,7 @@ bool FapMediaSource::publishDxt(const std::vector<std::uint8_t>& payload,
                                       static_cast<unsigned long>(dxt_max_bytes_),
                                       &used, &tex);
     if (rc != HapResult_No_Error) {
-        std::fprintf(stderr, "media: fap HapDecode 失败(rc=%u size=%zu)\n",
+        std::fprintf(stderr, "media: fap HapDecode failed (rc=%u size=%zu)\n",
                      rc, payload.size());
         return false;
     }

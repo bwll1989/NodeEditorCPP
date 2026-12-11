@@ -87,7 +87,7 @@ void LiveMediaSource::storeFrame(LiveFramePtr frame) {
 bool LiveMediaSource::prepare(const Asset& asset) {
     if (asset.kind != AssetKind::Live) return false; // 装配错位防御
     if (asset.id.empty()) {
-        std::fprintf(stderr, "live: 素材 id 为空，无法装配\n");
+        std::fprintf(stderr, "live: empty asset id, cannot assemble\n");
         std::fflush(stderr);
         return false;
     }
@@ -121,8 +121,8 @@ bool LiveMediaSource::prepare(const Asset& asset) {
                 kHubPathLatencyUs / 33'333);
             connected_ = true; // 进程内源：无网络连接语义，恒"已连接"
             std::fprintf(stderr,
-                         "live: %s: Hub 进程内模式（预览排程延迟 %.0fms"
-                         "+组播链路补偿 %.0fms）\n",
+                         "live: %s: hub in-process mode (preview schedule latency %.0fms"
+                         "+multicast link compensation %.0fms)\n",
                          asset.id.c_str(),
                          static_cast<double>(target_latency_us_) / 1e3,
                          static_cast<double>(kHubPathLatencyUs) / 1e3);
@@ -149,8 +149,8 @@ bool LiveMediaSource::prepare(const Asset& asset) {
         connect_ref = asset.live_url;
     } else if (asset.live_ingest == static_cast<std::int32_t>(LiveIngest::Ndi)) {
         std::fprintf(stderr,
-                     "live: %s: NDI 源未启用组播转发，无法接收"
-                     "（在编辑端 Live 片段属性勾选启用即自动生成组播地址）\n",
+                     "live: %s: NDI source has no multicast forwarding enabled, cannot receive"
+                     "(tick enable in editor-side Live clip properties to auto-generate a multicast address)\n",
                      asset.id.c_str());
         std::fflush(stderr);
         return false;
@@ -160,14 +160,14 @@ bool LiveMediaSource::prepare(const Asset& asset) {
     }
     if (desc == nullptr || !desc->implemented) {
         std::fprintf(stderr,
-                     "live: ingest=%d 暂未支持（等待 Live Hub Ingest "
-                     "注册表实现）: %s\n", asset.live_ingest,
+                     "live: ingest=%d not yet supported (waiting for Live Hub Ingest "
+                     "registry implementation): %s\n", asset.live_ingest,
                      asset.live_source_name.c_str());
         std::fflush(stderr);
         return false;
     }
     if (connect_ref.empty()) {
-        std::fprintf(stderr, "live: 连接串为空（源名/URL），无法连接\n");
+        std::fprintf(stderr, "live: empty connection string (source name/URL), cannot connect\n");
         std::fflush(stderr);
         return false;
     }
@@ -193,8 +193,8 @@ bool LiveMediaSource::prepare(const Asset& asset) {
             static_cast<std::size_t>(target_latency_us_ / 33'333) + 8;
         sync_capacity_ = need < 16 ? 16 : (need > 48 ? 48 : need);
         std::fprintf(stderr,
-                     "live: %s 帧同步排程启用: 延迟预算=%.1fms（随帧 pts，"
-                     "应显时刻=就绪/解码+预算; buffer_capacity=%zu 帧）\n",
+                     "live: %s frame-sync scheduling enabled: latency budget=%.1fms (per-frame pts,"
+                     "display-at = ready/decode + budget; buffer_capacity=%zu frames)\n",
                      asset.id.c_str(),
                      static_cast<double>(target_latency_us_) / 1e3,
                      sync_capacity_);
@@ -208,7 +208,7 @@ bool LiveMediaSource::prepare(const Asset& asset) {
         [this](LiveFramePtr frame) { storeFrame(std::move(frame)); });
     if (ingest_ == nullptr || !ingest_->start()) {
         ingest_.reset();
-        std::fprintf(stderr, "live: %s 运行时初始化失败\n", desc->name);
+        std::fprintf(stderr, "live: %s runtime init failed\n", desc->name);
         std::fflush(stderr);
         return false;
     }
@@ -293,8 +293,8 @@ bool LiveMediaSource::frameView(FrameView& out) const {
             if (snap && target - last_sched_log_us_ > 5'000'000) {
                 last_sched_log_us_ = target;
                 std::fprintf(stderr,
-                             "live-sched: 显示相位 pts-target=%+.1f ms 水位"
-                             "=%.1f ms 缓冲=%zu 帧\n",
+                             "live-sched: display phase pts-target=%+.1f ms watermark"
+                             "=%.1f ms buffer=%zu frames\n",
                              static_cast<double>(snap->pts_us - target) / 1e3,
                              static_cast<double>(sync_buffer_.back()->pts_us -
                                                  snap->pts_us) / 1e3,

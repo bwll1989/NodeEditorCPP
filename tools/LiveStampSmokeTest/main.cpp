@@ -107,13 +107,13 @@ bool runSender() {
         if (std::strcmp(name, "libx264") == 0)
             av_opt_set(enc->priv_data, "tune", "zerolatency", 0); // 无 lookahead——与 MpegTsSender 同
         if (avcodec_open2(enc, enc_desc, nullptr) >= 0) {
-            std::fprintf(stderr, "sender: 编码器 %s\n", name);
+            std::fprintf(stderr, "sender: encoder %s\n", name);
             break;
         }
         avcodec_free_context(&enc);
         enc = nullptr;
     }
-    if (enc == nullptr) { std::fprintf(stderr, "sender: 无编码器\n"); return false; }
+    if (enc == nullptr) { std::fprintf(stderr, "sender: no encoder\n"); return false; }
 
     AVFormatContext* mux = nullptr;
     if (avformat_alloc_output_context2(&mux, nullptr, "mpegts",
@@ -127,7 +127,7 @@ bool runSender() {
     av_dict_set(&mo, "flush_packets", "1", 0);
     if (avio_open(&mux->pb, mux->url, AVIO_FLAG_WRITE) < 0 ||
         avformat_write_header(mux, &mo) < 0) {
-        std::fprintf(stderr, "sender: udp/mux 打开失败\n");
+        std::fprintf(stderr, "sender: udp/mux open failed\n");
         return false;
     }
     av_dict_free(&mo);
@@ -181,7 +181,7 @@ bool runSender() {
     avcodec_free_context(&enc);
     avio_closep(&mux->pb);
     avformat_free_context(mux);
-    std::fprintf(stderr, "sender: 发送完毕 %d 帧\n", kTotal);
+    std::fprintf(stderr, "sender: sent %d frames\n", kTotal);
     return true;
 }
 
@@ -198,7 +198,7 @@ int main() {
     ms::NetworkIngest ingest("udp://127.0.0.1:52001?localaddr=127.0.0.1",
                              0, 50'000, onFrame);
     if (!ingest.start()) {
-        std::fprintf(stderr, "ingest 启动失败\n");
+        std::fprintf(stderr, "ingest start failed\n");
         return 1;
     }
 
@@ -211,11 +211,11 @@ int main() {
 
     std::vector<Rec> recs;
     { std::lock_guard<std::mutex> lk(g_mtx); recs = std::move(g_recs); }
-    std::printf("\n收帧 %zu（ingest 计数 %llu）\n", recs.size(),
+    std::printf("\nframes received %zu (ingest count %llu)\n", recs.size(),
                 static_cast<unsigned long long>(ingest.framesReceived()));
 
     if (recs.size() < 20) {
-        std::printf("FAIL: 收帧过少（打戳链路未通）\n");
+        std::printf("FAIL: too few frames received (stamping chain broken)\n");
         return 1;
     }
 
@@ -239,14 +239,14 @@ int main() {
     // 诊断：>50ms 的 pts 间隔定位（索引、pts 间隔、对应到达间隔）
     for (std::size_t k = 0; k < pts_d.size(); ++k) {
         if (pts_d[k] > 50'000)
-            std::printf("  [诊断] idx=%zu ptsΔ=%.1fms arrΔ=%.1fms\n",
+            std::printf("  [diag] idx=%zu ptsDelta=%.1fms arrDelta=%.1fms\n",
                         skip + 1 + k, pts_d[k] / 1000.0,
                         arr_d[k] / 1000.0);
     }
 
-    std::printf("pts 间隔：median %.1fms min %.1fms max %.1fms\n",
+    std::printf("pts interval: median %.1fms min %.1fms max %.1fms\n",
                 med / 1000.0, pmin / 1000.0, pmax / 1000.0);
-    std::printf("到达间隔（对照）：min %.1fms max %.1fms（167ms 突发已注入）\n",
+    std::printf("arrival interval (reference): min %.1fms max %.1fms (167ms burst injected)\n",
                 amin / 1000.0, amax / 1000.0);
 
     CHECK(recs.size() >= 150, "P1 收帧量 ≥ 150");

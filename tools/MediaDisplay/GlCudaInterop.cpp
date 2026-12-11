@@ -48,7 +48,7 @@ namespace {
 /// 检查 CUDA 运行时调用返回值（失败打日志返回 false）
 bool checkCuda(cudaError_t err, const char* what) {
     if (err == cudaSuccess) return true;
-    std::fprintf(stderr, "[gl-cuda] %s 失败: %s\n", what,
+    std::fprintf(stderr, "[gl-cuda] %s failed: %s\n", what,
                  cudaGetErrorString(err));
     return false;
 }
@@ -74,8 +74,8 @@ bool GlCudaInterop::init() {
         return false;
     if (count == 0) {
         std::fprintf(stderr,
-                     "[gl-cuda] 当前 GL 上下文不在 NVIDIA GPU 上"
-                     "（双显卡？）——CUDA 0 拷贝不可用，回退下载路径\n");
+                     "[gl-cuda] current GL context is not on an NVIDIA GPU"
+                     "(dual GPU?) -- CUDA zero-copy unavailable, fall back to download path\n");
         return false;
     }
     device_id_ = gl_devices[0];
@@ -90,7 +90,7 @@ bool GlCudaInterop::init() {
     cudaDeviceProp prop{};
     if (checkCuda(cudaGetDeviceProperties(&prop, device_id_),
                   "cudaGetDeviceProperties")) {
-        std::printf("[gl-cuda] interop 就绪: device %d = %s（SM %d.%d）\n",
+        std::printf("[gl-cuda] interop ready: device %d = %s (SM %d.%d)\n",
                     device_id_, prop.name, prop.major, prop.minor);
         std::fflush(stdout);
     }
@@ -287,7 +287,7 @@ bool GlCudaInterop::uploadNv12(const AVFrame* hw, int group) {
                     s_last_log_ms = now_ms;
                     std::fprintf(stderr,
                                  "[interop-probe] map=%lldus copy=%lldus "
-                                 "unmap=%lldus（任一 >8ms）\n",
+                                 "unmap=%lldus (any >8ms)\n",
                                  static_cast<long long>(map_us),
                                  static_cast<long long>(copy_us),
                                  static_cast<long long>(unmap_us));

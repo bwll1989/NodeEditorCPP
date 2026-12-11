@@ -130,7 +130,7 @@ void LiveHub::ensureAsset(const Asset& asset) {
     // 随场景 pb 分发，display 端启停与编辑端同源。
     if (!asset.live_enabled) {
         if (entry->ingest != nullptr || entry->mcast != nullptr) {
-            std::fprintf(stderr, "live-hub: %s: 未启用，停止采集与组播下发\n",
+            std::fprintf(stderr, "live-hub: %s: not enabled, stopping ingest and multicast dispatch\n",
                          asset.id.c_str());
             std::fflush(stderr);
         }
@@ -155,7 +155,7 @@ void LiveHub::ensureAsset(const Asset& asset) {
         (entry->ingest_source != asset.live_source_name ||
          entry->ingest_latency != asset.live_latency ||
          entry->ingest_kind != asset.live_ingest)) {
-        std::fprintf(stderr, "live-hub: %s: 源变化（'%s' → '%s'），重建收端\n",
+        std::fprintf(stderr, "live-hub: %s: source changed ('%s' -> '%s'), rebuilding receiver\n",
                      asset.id.c_str(), entry->ingest_source.c_str(),
                      asset.live_source_name.c_str());
         std::fflush(stderr);
@@ -170,8 +170,8 @@ void LiveHub::ensureAsset(const Asset& asset) {
         if (desc == nullptr || !desc->implemented ||
             asset.live_source_name.empty()) {
             std::fprintf(stderr,
-                         "live-hub: %s: ingest=%d 不受支持或源名为空，跳过 "
-                         "Ingest（仅建 Feed 占位）\n",
+                         "live-hub: %s: ingest=%d unsupported or empty source name, skip "
+                         "Ingest (feed placeholder only)\n",
                          asset.id.c_str(), asset.live_ingest);
             std::fflush(stderr);
         } else {
@@ -204,7 +204,7 @@ void LiveHub::ensureAsset(const Asset& asset) {
             if (!entry->ingest->start()) {
                 entry->ingest.reset();
                 std::fprintf(stderr,
-                             "live-hub: %s: 收端启动失败，已丢弃待重试\n",
+                             "live-hub: %s: receiver start failed, dropped for retry\n",
                              asset.id.c_str());
                 std::fflush(stderr);
             } else {
@@ -234,11 +234,11 @@ void LiveHub::ensureAsset(const Asset& asset) {
                 entry->mcast_url     = asset.live_url;
                 entry->mcast_bind_ip = asset.live_bind_ip;
                 // 编码器名不在此打（惰性装配——首帧后才有值，此处恒空）
-                std::fprintf(stderr, "live-hub: %s: 组播转发 '%s'\n",
+                std::fprintf(stderr, "live-hub: %s: multicast forwarding '%s'\n",
                              asset.id.c_str(), asset.live_url.c_str());
             } else {
                 entry->mcast.reset(); // 线程创建失败：下次 ensure 重试
-                std::fprintf(stderr, "live-hub: %s: 组播转发启动失败 (%s)\n",
+                std::fprintf(stderr, "live-hub: %s: multicast forward start failed (%s)\n",
                              asset.id.c_str(), asset.live_url.c_str());
             }
             std::fflush(stderr);

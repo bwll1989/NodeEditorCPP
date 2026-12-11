@@ -107,7 +107,7 @@ bool DisplayConnector::add(const std::string& display_id,
     slots_[display_id] = std::move(slot);
     // 【排障走 stderr】登记成功留痕（"自动添加显示端"只代表 UI 调用，
     // 真正入表在此——联测定位"看门狗不动"必须知道登记是否成功）
-    std::fprintf(stderr, "displays: 已登记: %s@%s:%u（看门狗 ≤400ms 内首连）\n",
+    std::fprintf(stderr, "displays: registered: %s@%s:%u (watchdog expects first connect within 400ms)\n",
                  display_id.c_str(), host.c_str(),
                  (unsigned)(port ? port : 17100));
     std::fflush(stderr);
@@ -191,7 +191,7 @@ std::size_t DisplayConnector::broadcast(const Envelope& env) {
         if (sent) ++ok;
     }
     if (targets.empty())
-        std::fprintf(stderr, "[%lld][displays] broadcast: 无已连接目标（信令未发出）\n",
+        std::fprintf(stderr, "[%lld][displays] broadcast: no connected targets (signal not sent)\n",
                      steadyNowMs());
     return ok;
 }
@@ -248,7 +248,7 @@ void DisplayConnector::watchdogLoop() {
     constexpr long kBackoffMaxMs   = 5000;
 
     // 【排障走 stderr】看门狗启动留痕（线程死亡/未启动的一锤定音证据）
-    std::fprintf(stderr, "displays: 看门狗已启动（400ms 巡检）\n");
+    std::fprintf(stderr, "displays: watchdog started (400ms poll)\n");
     std::fflush(stderr);
 
     while (running_.load()) {
@@ -280,7 +280,7 @@ void DisplayConnector::watchdogLoop() {
 
             // 【排障走 stderr】connect 发起留痕（netstat 级别的证据：
             // "看门狗是否尝试过连接"由此行直接回答）
-            std::fprintf(stderr, "displays: connect 尝试: %s → %s:%u\n",
+            std::fprintf(stderr, "displays: connect attempt: %s -> %s:%u\n",
                          t.id.c_str(), t.host.c_str(), (unsigned)t.port);
             std::fflush(stderr);
 
@@ -300,8 +300,8 @@ void DisplayConnector::watchdogLoop() {
                     client = makeClient(t.id);
                     it->second.client = client;
                     std::fprintf(stderr,
-                                 "[%lld][displays] 重建连接对象: %s"
-                                 "（停用期间槽位已清空）\n",
+                                 "[%lld][displays] rebuilding connection object: %s"
+                                 "(slot was cleared while disabled)\n",
                                  steadyNowMs(), t.id.c_str());
                     std::fflush(stderr);
                 }
@@ -329,7 +329,7 @@ void DisplayConnector::watchdogLoop() {
                                      kBackoffMaxMs);
                         it->second.next_attempt_ms =
                             steadyNowMs() + it->second.backoff_ms;
-                        std::printf("[%lld][displays] %s:%u 连接失败（%ldms 后重试）\n",
+                        std::printf("[[%lld][displays] %s:%u connect failed (retry in %ldms)\n",
                             steadyNowMs(),
                                     t.host.c_str(), t.port,
                                     it->second.backoff_ms);
@@ -337,7 +337,7 @@ void DisplayConnector::watchdogLoop() {
                 }
             }
             if (ok) {
-                std::printf("[%lld][displays] 已连接: %s (%s:%u 本端=%s)\n",
+                std::printf("[%lld][displays] connected: %s (%s:%u local=%s)\n",
                             steadyNowMs(),
                             t.id.c_str(), t.host.c_str(), t.port,
                             localHostOf(t.id).c_str());
@@ -350,12 +350,12 @@ void DisplayConnector::watchdogLoop() {
                     auth.mutable_auth()->set_pairing_code(t.pairing_code);
                     if (!client->send(auth))
                         std::fprintf(stderr,
-                                     "displays: 配对帧发送失败: %s"
-                                     "（display 端将丢弃业务帧直至重连）\n",
+                                     "displays: pairing frame send failed: %s"
+                                     "(display side will drop business frames until reconnect)\n",
                                      t.id.c_str());
                     else
                         std::fprintf(stderr,
-                                     "[%lld][displays] 配对帧已发送: %s\n",
+                                     "[%lld][displays] pairing frame sent: %s\n",
                                      steadyNowMs(), t.id.c_str());
                 }
                 if (on_state_) on_state_(t.id, true);
@@ -374,7 +374,7 @@ void DisplayConnector::forwardEnvelope(const std::string& display_id,
 
 void DisplayConnector::forwardDisconnected(const std::string& display_id) {
     // 【走 stderr】断连是关键事件，不能被 stdout 全缓冲延迟（误判时序）
-    std::fprintf(stderr, "[%lld][displays] 断开: %s（看门狗将自动重连）\n",
+    std::fprintf(stderr, "[%lld][displays] disconnected: %s (watchdog will reconnect)\n",
                  steadyNowMs(), display_id.c_str());
     std::fflush(stderr);
     if (on_state_) on_state_(display_id, false);

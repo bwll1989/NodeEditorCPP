@@ -102,7 +102,7 @@ std::string localAppDataDirectory();
 
 /// 用户文档目录（"文档"；2026-11-30 display 默认数据区迁移）：
 /// display 端默认落 exe 旁的用户数据目录（timelines/ 网页编排文档、
-/// mpcdi_cache/ 上传包缓存）统一改挂 <文档>\FlowDisplay\ 下——与
+/// mpcdi_cache/ 上传包缓存）统一改挂 <文档>\Merge-Player\ 下——与
 /// MediaServer 的 Documents/Flow 惯例同构，且避开 Program Files
 /// 安装位的 UAC 写保护。Windows 经 SHGetKnownFolderPath(FOLDERID_
 /// Documents) 解析（UTF-8 返回，进 filesystem 前走 ms::u8Path()）；

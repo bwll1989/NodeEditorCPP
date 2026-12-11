@@ -126,9 +126,9 @@ inline void buildVoices(const Scene& scene, std::int64_t t_us,
                     if (!s_missing_logged.count(c.asset_id)) {
                         s_missing_logged[c.asset_id] = true;
                         std::fprintf(stderr,
-                                     "audio: clip=%s 引用素材缺失: "
-                                     "asset_id='%s' t=%.2fs → 无声（查场景"
-                                     "素材表/asset_id 链）\n",
+                                     "audio: clip=%s referenced asset missing: "
+                                     "asset_id='%s' t=%.2fs -> silent (check scene"
+                                     "asset table / asset_id chain)\n",
                                      c.id.c_str(), c.asset_id.c_str(),
                                      static_cast<double>(t_us) / 1e6);
                         std::fflush(stderr);
@@ -166,9 +166,9 @@ inline void buildVoices(const Scene& scene, std::int64_t t_us,
                         if (!s_openfail_logged.count(asset_path)) {
                             s_openfail_logged[asset_path] = true;
                             std::fprintf(stderr,
-                                         "audio: 音频源打开失败: %s"
-                                         "（clip=%s，本拍无声，%llds 冷却后"
-                                         "重试；落盘/修复后自动接管）\n",
+                                         "audio: audio source open failed: %s"
+                                         "(clip=%s, silent this beat, %llds cooldown before"
+                                         " retry; auto-adopt once fixed on disk)\n",
                                          asset_path.c_str(), c.id.c_str(),
                                          static_cast<long long>(kAudioOpenCooldownMs));
                             std::fflush(stderr);
@@ -195,8 +195,8 @@ inline void buildVoices(const Scene& scene, std::int64_t t_us,
                 if (e.source &&
                     e.source->channelCount() > kMaxSourceChannels)
                     std::fprintf(stderr,
-                                 "audio: 契约违约：源声道数 %u > "
-                                 "kMaxSourceChannels=%u（按上限截断）"
+                                 "audio: contract violation: source channel count %u > "
+                                 "kMaxSourceChannels=%u (truncated to cap)"
                                  "clip=%s\n",
                                  e.source->channelCount(),
                                  kMaxSourceChannels, c.id.c_str());

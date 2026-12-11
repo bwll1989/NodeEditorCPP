@@ -13,7 +13,7 @@
  * 输出 bool = 该手势 confirmed 电平，仅当前确认手势为 true）
  *
  * 动作库从媒体库 Gestures 分类选择（SelectorComboBox，存文件名），
- * 运行时在媒体库 allFiles() 按文件名反查全路径（兜底 Documents/Flow/Medias）。
+ * 运行时在媒体库 allFiles() 按文件名反查全路径（兜底 Documents/Merge-Link/Medias）。
  *
  * 特征/库格式约定见 GestureFeature.hpp 与 GestureLibrary.hpp（与录制工具严格一致）。
  * 阈值语义：每个手势的文件阈值优先；全局「最低阈值」滑杆是叠加的下限（默认 0=不干预）。

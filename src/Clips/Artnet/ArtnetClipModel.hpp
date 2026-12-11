@@ -44,7 +44,7 @@ public:
 
 private:
     // ---- 业务字段（clip_data 镜像；权威在 ms::Clip.clip_data）--------------
-    QString file_;         ///< DMX 视频媒体库相对路径（Documents/Flow/Medias 下）
+    QString file_;         ///< DMX 视频媒体库相对路径（Documents/Merge-Link/Medias 下）
     QString targetHost_ = QStringLiteral("192.168.1.255"); ///< 目标主机（广播）
     int     startUniverse_ = 0;                            ///< 回放起始域
 

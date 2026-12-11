@@ -281,8 +281,8 @@ TweenSection::TweenSection(const Clip& clip, const ClipTweenExposure& expo,
                     break;
                 }
             if (!matched)
-                qWarning() << "tween-schema: 插件暴露面含未知 key（schema "
-                              "漂移？）" << k;
+                qWarning() << "tween-schema: plugin surface has unknown key (schema"
+                              " drift?)" << k;
         }
     }
 

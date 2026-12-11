@@ -2,7 +2,7 @@
 //  log_hub —— 显示端日志枢纽（2026-11-24）：stdout/stderr 全量重定向进
 //  环形缓冲，经 GET /api/v1/logs 增量下发网页「运行日志」窗口。
 //
-//  动机：FlowDisplay 转 Windows 子系统（无终端黑窗，见 MediaDisplay/
+//  动机：Merge-Player 转 Windows 子系统（无终端黑窗，见 MediaDisplay/
 //  CMakeLists.txt）后，渲染/tick/recv 线程的 fprintf 输出不再有去处——
 //  本模块接管全部 CRT stdout/stderr 写（含 ffmpeg av_log、std::filesystem
 //  异常等三方库输出），网页成为日志唯一观看面；exe/logs/display.log

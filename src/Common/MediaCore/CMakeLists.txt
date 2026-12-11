@@ -270,7 +270,7 @@ endfunction()
 # ---------------------------------------------------------------------------
 #  MediaCore.dll → bin/display/ 同步拷贝（2026-12-01）
 #  display/ 自含部署（tools/MediaDisplay/CMakeLists.txt POST_BUILD）挂在
-#  FlowDisplay target 上——只重链 MediaCore（改 RenderThread 等源）时该
+#  Merge-Player target 上——只重链 MediaCore（改 RenderThread 等源）时该
 #  拷贝不触发，display/ 滞留旧 DLL（加载器优先 exe 同目录 = 实测跑旧引擎，
 #  sim 联测行为错乱）。此处自拷贝：MediaCore 任何重链都同步 display 布局。
 # ---------------------------------------------------------------------------

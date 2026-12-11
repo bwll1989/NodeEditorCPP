@@ -36,7 +36,7 @@ QStringList MtcSender::availableDevices()
             list << QString("%1: %2").arg(i).arg(QString::fromStdString(midi.getPortName(i)));
         }
     } catch (const RtMidiError &e) {
-        qWarning() << "MtcSender: 枚举 MIDI 输出设备失败:" << QString::fromStdString(e.getMessage());
+        qWarning() << "MtcSender: failed to enumerate MIDI output devices:" << QString::fromStdString(e.getMessage());
     }
     return list;
 }
@@ -167,7 +167,7 @@ void MtcSender::sendFullFrame()
     try {
         _midiOut->sendMessage(&_msgBuffer);
     } catch (const RtMidiError &e) {
-        qWarning() << "MtcSender: 发送 Full-Frame 失败:" << QString::fromStdString(e.getMessage());
+        qWarning() << "MtcSender: Full-Frame send failed:" << QString::fromStdString(e.getMessage());
     }
 }
 
@@ -324,6 +324,6 @@ void MtcSender::sendQuarterFrame(int piece, int value)
     try {
         _midiOut->sendMessage(&_msgBuffer);
     } catch (const RtMidiError &e) {
-        qWarning() << "MtcSender: 发送 QF 失败:" << QString::fromStdString(e.getMessage());
+        qWarning() << "MtcSender: QF send failed:" << QString::fromStdString(e.getMessage());
     }
 }

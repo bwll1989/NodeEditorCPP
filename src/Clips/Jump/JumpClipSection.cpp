@@ -178,7 +178,7 @@ void JumpClipSection::applyJson(const QString& q) {
     }
     const QJsonDocument doc = QJsonDocument::fromJson(q.toUtf8());
     if (!doc.isObject()) { // 非空但解析失败：保现值 + 留证 + 不动快照
-        qWarning("jump: clip_data 解析失败，保留现值: %s",
+        qWarning("jump: clip_data parse failed, keeping current values: %s",
                  q.left(120).toUtf8().constData());
         return;
     }

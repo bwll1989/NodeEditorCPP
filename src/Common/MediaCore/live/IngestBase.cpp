@@ -83,7 +83,7 @@ void IngestBase::recvLoopShell() {
     try {
         recvLoop();
     } catch (...) {
-        std::fprintf(stderr, "%s: 接收线程异常退出（兜底捕获）\n", logTag());
+        std::fprintf(stderr, "%s: receive thread exited with exception (catch-all)\n", logTag());
         std::fflush(stderr);
     }
     connected_.store(false, std::memory_order_release);

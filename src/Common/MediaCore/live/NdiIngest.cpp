@@ -317,7 +317,7 @@ void NdiIngest::recvLoop() {
             axis_.reset(schedule_delay_us_ + jitter_depth_us_);
             last_stamp_us_ = 0;
             std::fprintf(stderr,
-                         "live-ingest: %p 已连接 NDI 源 '%s'（latency=%d）\n",
+                         "live-ingest: %p connected to NDI source '%s' (latency=%d)\n",
                          static_cast<void*>(this),
                          hit->p_ndi_name ? hit->p_ndi_name
                                          : source_ref_.c_str(),
@@ -356,7 +356,7 @@ void NdiIngest::recvLoop() {
             if (drained == 0)
                 std::this_thread::sleep_for(std::chrono::milliseconds(6));
             if (last == NDIlib_frame_type_error) {
-                std::fprintf(stderr, "live-ingest: 连接断开，重连 '%s'\n",
+                std::fprintf(stderr, "live-ingest: connection lost, reconnecting '%s'\n",
                              source_ref_.c_str());
                 std::fflush(stderr);
                 NDIlib_recv_destroy(static_cast<NDIlib_recv_instance_t>(recv_));
@@ -373,7 +373,7 @@ void NdiIngest::recvLoop() {
                 NDIlib_recv_free_video_v2(
                     static_cast<NDIlib_recv_instance_t>(recv_), &v);
             } else if (t == NDIlib_frame_type_error) {
-                std::fprintf(stderr, "live-ingest: 连接断开，重连 '%s'\n",
+                std::fprintf(stderr, "live-ingest: connection lost, reconnecting '%s'\n",
                              source_ref_.c_str());
                 std::fflush(stderr);
                 NDIlib_recv_destroy(static_cast<NDIlib_recv_instance_t>(recv_));
@@ -417,8 +417,8 @@ void NdiIngest::publishNdiFrame(const void* ndi_video_frame) {
                 frames_received_.load(std::memory_order_relaxed);
             if (ring_ != nullptr) { // ring 态附蓄水诊断（2026-12-05）
                 std::fprintf(stderr,
-                             "live-ingest: 收帧速率 %.1f fps（累计收 %llu 丢 %llu）"
-                             " %dx%d | ring 队 %zu 溢丢 %llu 轴重锚 %llu\n",
+                             "live-ingest: recv rate %.1f fps (recv %llu drop %llu)"
+                             " %dx%d | ring queue %zu overflow-drop %llu re-anchor %llu\n",
                              double(n - s_last_n) / double(now_ms - s_last_ms) *
                                  1000.0,
                              static_cast<unsigned long long>(n),
@@ -430,7 +430,7 @@ void NdiIngest::publishNdiFrame(const void* ndi_video_frame) {
                              static_cast<unsigned long long>(axis_.reanchors()));
             } else {
                 std::fprintf(stderr,
-                             "live-ingest: 收帧速率 %.1f fps（累计收 %llu 丢 %llu）"
+                             "live-ingest: recv rate %.1f fps (recv %llu drop %llu)"
                              " %dx%d\n",
                              double(n - s_last_n) / double(now_ms - s_last_ms) *
                                  1000.0,

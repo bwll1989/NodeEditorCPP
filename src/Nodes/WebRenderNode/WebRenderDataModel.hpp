@@ -11,7 +11,7 @@
  * frame_path）、save/load 10 键不变。
  *
  * 【架构（CefRefactorPlan P0-P2 已落地）】
- * - 无外部浏览器进程：CEF 多进程由 libcef 托管（FlowCefHelper 子进程宿主），
+ * - 无外部浏览器进程：CEF 多进程由 libcef 托管（MergeLinkCefHelper 子进程宿主），
  *   重启死循环/"自动重启中"病灶消失；
  * - 分辨率变更走 WasResized，不再重启任何进程；
  * - CEF 运行时 init-once：全进程 CefInitialize 一次，多节点共享；

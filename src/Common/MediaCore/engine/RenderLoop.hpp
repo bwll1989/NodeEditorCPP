@@ -272,7 +272,7 @@ FrameStats composeFrame(const Scene& scene,
                 s_last_log_ms = now_ms;
                 std::fprintf(stderr,
                              "compose-probe: draw %lldus find %lldus"
-                             "（>8ms 项内慢）\n",
+                             "(items slower than 8ms)\n",
                              static_cast<long long>(draw_us),
                              static_cast<long long>(find_us));
                 std::fflush(stderr);

@@ -201,15 +201,15 @@ def main() -> int:
                     problems.append(f"[版本戳缺失] {f.relative_to(ROOT)}")
 
     if problems:
-        print("== Curve 副本同步哨兵：发现漂移 ==")
+        print("== Curve copy sentinel: drift detected ==")
         for p in problems:
             print(p)
         return 1
 
     if not args.quiet:
-        print("check_curve_copies: OK —— 五目录副本家族一致（CurvePath×5/"
+        print("check_curve_copies: OK -- five-dir copy family consistent (CurvePath x5/"
               "CurveViewport×3/Curve2DEditor×2/Curve1DCore×2/Curve1DEditor×2），"
-              "复刻段特征在位，版本戳齐全")
+              "replica-section signatures in place, version stamps complete")
     return 0
 
 

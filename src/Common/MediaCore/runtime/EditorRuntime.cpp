@@ -73,7 +73,7 @@ bool EditorRuntime::start(const std::string& scene_path) {
             std::string err;
             auto doc = ShowFileIO::loadFromFile(scene_path, err);
             if (!doc) {
-                std::fprintf(stderr, "editor: 项目加载失败: %s\n",
+                std::fprintf(stderr, "editor: project load failed: %s\n",
                              err.c_str());
                 return false;
             }
@@ -85,10 +85,10 @@ bool EditorRuntime::start(const std::string& scene_path) {
                 if (!addDisplay(d.display_id, d.host, d.port,
                                 d.pairing_code))
                     std::fprintf(stderr,
-                                 "editor: 显示端登记冲突: %s（跳过）\n",
+                                 "editor: display registration conflict: %s (skipped)\n",
                                  d.display_id.c_str());
             }
-            std::printf("editor: 项目已加载: %s（%zu 屏 / %zu 轨 / %zu 显示端）\n",
+            std::printf("editor: project loaded: %s (%zu screens / %zu tracks / %zu displays)\n",
                         scene_path.c_str(), scene_->screens.size(),
                         scene_->timeline.tracks.size(),
                         doc->displays.size());
@@ -96,12 +96,12 @@ bool EditorRuntime::start(const std::string& scene_path) {
             std::string err;
             auto scene = SceneLoader::loadFromFile(scene_path, err);
             if (!scene) {
-                std::fprintf(stderr, "editor: 场景加载失败: %s\n",
+                std::fprintf(stderr, "editor: scene load failed: %s\n",
                              err.c_str());
                 return false;
             }
             scene_ = std::move(scene);
-            std::printf("editor: 场景已加载: %s（%zu 屏 / %zu 轨）\n",
+            std::printf("editor: scene loaded: %s (%zu screens / %zu tracks)\n",
                         scene_path.c_str(), scene_->screens.size(),
                         scene_->timeline.tracks.size());
         }
@@ -127,7 +127,7 @@ bool EditorRuntime::start(const std::string& scene_path) {
     // 死路径（display 入口硬编码 listen_mode=true），连同 Config.tcp_port
     // 一并移除。
     if (!udp_.start(cfg_.udp_port)) {
-        std::fprintf(stderr, "editor: UDP 绑定失败\n");
+        std::fprintf(stderr, "editor: UDP bind failed\n");
         return false;
     }
     udp_.set_on_frame([this](const SyncFrame& f,
@@ -155,7 +155,7 @@ bool EditorRuntime::start(const std::string& scene_path) {
         // 显示端不再因"空 checksum 窗口"重传已就绪文件（重复同步修复链①）
         assets_http_->enableCacheFile(cfg_.assets_root + "/.crc_cache.tsv");
         if (!assets_http_->start(cfg_.http_port)) {
-            std::fprintf(stderr, "editor: 素材 HTTP 监听失败 port=%u\n",
+            std::fprintf(stderr, "editor: asset HTTP listen failed port=%u\n",
                          cfg_.http_port);
             udp_.stop();
             return false;
@@ -186,14 +186,14 @@ bool EditorRuntime::start(const std::string& scene_path) {
                         a.checksum.clear(); // CRC 未就绪：宁可空值不过期值
                 } else
                     std::fprintf(stderr,
-                                 "editor: 警告: 素材文件缺失 %s (id=%s)\n",
+                                 "editor: WARN: asset file missing %s (id=%s)\n",
                                  full.c_str(), a.id.c_str());
             }
         }
         std::printf(
-            "editor: 素材分发: http=%u 注册 %zu/%zu 个%s\n",
+            "editor: asset distribution: http=%u registered %zu/%zu%s\n",
             assets_http_->port(), ok_cnt, total,
-            scene_ ? "（Text 素材随场景下发不占文件）"
+            scene_ ? " (text assets ride with the scene, no file)"
                    : "（启动时无场景，待发布场景/同步媒体时注册）");
 
         // ---- CRC 就绪 → 防抖自动补推清单（2026-11-09，重复同步修复链③）----
@@ -229,7 +229,7 @@ bool EditorRuntime::start(const std::string& scene_path) {
     // 只入队（微秒级），socket 阻塞写全部离场 GUI（见 sendWorkerLoop）。
     send_thread_ = std::thread([this] { sendWorkerLoop(); });
 
-    std::printf("editor: 已启动: udp=%u 显示端=登记制 场景=%s\n",
+    std::printf("editor: started: udp=%u displays=registry mode scene=%s\n",
                 udp_.port(),
                 scene_ ? "已加载" : "无");
     return true;
@@ -306,7 +306,7 @@ bool EditorRuntime::setDisplayBlack(const std::string& display_id,
     Envelope out;
     out.mutable_display_black()->set_black(black);
     const bool ok = displays_.sendTo(display_id, out);
-    std::printf("editor: 黑屏切换 display=%s → %s%s\n",
+    std::printf("editor: black-screen switch display=%s -> %s%s\n",
                 display_id.c_str(), black ? "ON" : "OFF",
                 ok ? "" : "（未在线，已记忆待其注册时补发）");
     std::fflush(stdout);
@@ -366,7 +366,7 @@ void EditorRuntime::onDisplayEnvelope(const std::string& display_id,
             if (s_osd_dbg) {
                 const auto& ap = env.asset_progress();
                 std::fprintf(stderr,
-                             "osd: editor 收到进度: display=%s done=%u "
+                             "osd: editor got progress: display=%s done=%u "
                              "total=%u fin=%d\n",
                              display_id.c_str(), ap.done(), ap.total(),
                              ap.finished() ? 1 : 0);
@@ -386,8 +386,8 @@ void EditorRuntime::onDisplayEnvelope(const std::string& display_id,
     displays_.setRegistered(display_id, true);
     if (reg.player_id() != display_id)
         std::fprintf(stderr,
-                     "editor: 显示端身份指派: 槽位=%s 注册自报=%s"
-                     " → Ack 下发指派 id，display 采用后自动换 id 重注册\n",
+                     "editor: display identity assignment: slot=%s registered-as=%s"
+                     " -> Ack sends the assigned id; display adopts it and re-registers with the new id\n",
                      display_id.c_str(), reg.player_id().c_str());
     // Ack.udp_host：Editor 侧本端 IP（DisplayConnector 连接成功时从本地
     // socket 学到；同机联测 127.0.0.1，跨机为编辑器所在网卡 IP）。
@@ -415,8 +415,8 @@ void EditorRuntime::onDisplayState(const std::string& display_id, bool up) {
         asset_sync_.erase(display_id);
     }
     // 【走 stderr】连接状态变化是关键事件，不能被 stdout 全缓冲延迟
-    std::fprintf(stderr, "editor: 显示端 %s: %s\n", display_id.c_str(),
-                 up ? "已连接（等待其上报注册）" : "连接断开");
+    std::fprintf(stderr, "editor: display %s: %s\n", display_id.c_str(),
+                 up ? "connected (awaiting its registration report)" : "connection lost");
     std::fflush(stderr);
 }
 
@@ -482,8 +482,8 @@ void EditorRuntime::handleRegister(
         e.last_beat_us = -1;  // 重置观测窗口（等待新连接的上报）
     }
     for (const auto& old_pid : evicted)
-        std::fprintf(stderr, "editor: 换键清理: 移除同槽位旧条目 player=%s"
-                            "（槽位=%s 已改用 %s）\n",
+        std::fprintf(stderr, "editor: key-rotation cleanup: removed old entry in slot player=%s"
+                            "(slot=%s switched to %s)\n",
                      old_pid.c_str(), display_slot.c_str(), pid.c_str());
 
     // ---- Ack（含会话号 + Editor 的 UDP 心跳地址 + 素材 HTTP 端口 + 指派 id）----
@@ -524,7 +524,7 @@ void EditorRuntime::handleRegister(
             out.mutable_display_black()->set_black(true);
             reply(out);
             std::fprintf(stderr,
-                         "editor: 黑屏态补发 → display=%s（注册路径）\n",
+                         "editor: black-screen re-send -> display=%s (registration path)\n",
                          display_slot.c_str());
             std::fflush(stderr);
         }
@@ -543,12 +543,12 @@ void EditorRuntime::handleRegister(
         log_udp_port = e.udp_port;
     }
 
-    std::printf("editor: 注册: player=%s udp=%s:%u session=%s%s%s\n",
+    std::printf("editor: register: player=%s udp=%s:%u session=%s%s%s\n",
                 pid.c_str(),
                 log_udp_host.empty() ? "?" : log_udp_host.c_str(),
                 static_cast<unsigned>(log_udp_port),
                 sid.c_str(),
-                scene_sent ? "（场景已下发）" : "",
+                scene_sent ? " (scene already pushed)" : "",
                 is_reconnect ? "【重连】" : "");
 
     // ---- 注册状态对账（§7.1④"跳到现在"升级版，2026-11-20）----
@@ -621,7 +621,7 @@ void EditorRuntime::handleRegister(
             const char* name = sync_cmd == AnchorCmd::Play   ? "PLAY"
                                : sync_cmd == AnchorCmd::Pause ? "PAUSE"
                                                               : "STOP";
-            std::printf("editor: 注册状态对账: player=%s cmd=%s anchored=%lldus"
+            std::printf("editor: registration reconcile: player=%s cmd=%s anchored=%lldus"
                         "%s\n",
                         pid.c_str(), name, static_cast<long long>(anchored),
                         is_reconnect ? "【重连】" : "");
@@ -863,8 +863,8 @@ void EditorRuntime::onUdpFrame(const SyncFrame& f,
                         "管线 MS_CANVAS_DBG=1）"
                       : "（<5ms：时钟域干净——画面差在解码/呈现管线）";
         std::printf(
-            "[%lld][editor] 端间差: 播放中 %zu 端 spread=%.1fms"
-            "（max %s / min %s）max|纠偏delta|=%.1fms(%s)%s\n",
+            "[%lld][editor] inter-display delta: %zu displays playing spread=%.1fms"
+            "(max %s / min %s) max|correction delta|=%.1fms(%s)%s\n",
             tsMs(), spread_n, spread_ms, spread_max_pid.c_str(),
             spread_min_pid.c_str(), spread_max_delta_ms,
             spread_delta_pid.c_str(), hint);
@@ -973,8 +973,8 @@ bool EditorRuntime::cmdPublishScene(const Scene& next) {
     td.scene = next;
     enqueueSend(std::move(td));
     std::printf(
-        "editor: 场景发布: id=%s version=%s（%zu 屏 / %zu 素材 / "
-        "%zu 轨）→ 已提交发送线程\n",
+        "editor: scene publish: id=%s version=%s (%zu screens / %zu assets / "
+        "%zu tracks) -> submitted to sender thread\n",
         next.id.c_str(), next.version.c_str(),
         next.screens.size(), next.assets.size(),
         next.timeline.tracks.size());
@@ -1042,11 +1042,11 @@ std::size_t EditorRuntime::ensureAssetsRegistered(Scene& target) {
                 a.checksum = "crc32:" + fresh.crc32_hex;
             else
                 a.checksum.clear(); // CRC 未就绪：先降级，下一次注册回填
-            std::printf("editor: 素材就位: 已注册 %s (%s)\n",
+            std::printf("editor: asset ready: registered %s (%s)\n",
                         a.path.c_str(), a.id.c_str());
         } else {
             std::fprintf(stderr,
-                         "editor: 警告: 素材注册失败（文件缺失？）"
+                         "editor: WARN: asset registration failed (file missing?)"
                          "%s (id=%s)\n",
                          full.c_str(), a.id.c_str());
             a.checksum.clear();
@@ -1217,7 +1217,7 @@ std::size_t EditorRuntime::pushAssetSync(const Scene& source) {
     td.kind = SendTask::Kind::DisplayBroadcast;
     td.env  = std::move(env);
     enqueueSend(std::move(td));
-    std::printf("editor: 素材清单推送: %zu 项 → 已广播给在线显示端\n", n);
+    std::printf("editor: asset manifest push: %zu items -> broadcast to online displays\n", n);
     return n;
 }
 
@@ -1279,7 +1279,7 @@ void EditorRuntime::crcPushLoop() {
         }
         ensureAssetsRegistered(probe); // 幂等 + 缓存命中：刚算完的 CRC 此时可得
         pushAssetSync(probe);
-        std::printf("editor: CRC 就绪，已补推素材清单\n");
+        std::printf("editor: CRC ready, asset manifest re-pushed\n");
     }
 }
 
@@ -1391,7 +1391,7 @@ bool EditorRuntime::broadcastReAnchor(std::int64_t now_us, AnchorCmd cmd,
         td.env  = std::move(env);
         enqueueSend(std::move(td));
     }
-    std::fprintf(stderr, "[%lld][editor] 重锚广播: cmd=%d anchor=+%lldus anchored=%lldus → 已入队\n",
+    std::fprintf(stderr, "[%lld][editor] re-anchor broadcast: cmd=%d anchor=+%lldus anchored=%lldus -> queued\n",
                 tsMs(),
                 static_cast<int>(cmd),
                 static_cast<long long>(anchor_time),
@@ -1438,7 +1438,7 @@ void EditorRuntime::tick(std::int64_t now_us) {
         if (!s_no_beat) sendBeat(now_us);
     }
     for (const auto& pid : newly_offline)
-        std::printf("editor: 心跳超时: player=%s（>%lldus 无上报 → OFFLINE）\n",
+        std::printf("editor: heartbeat timeout: player=%s (>%lldus silent -> OFFLINE)\n",
                     pid.c_str(),
                     static_cast<long long>(cfg_.player_timeout_us));
 }
@@ -1628,14 +1628,14 @@ void EditorRuntime::sendWorkerLoop() {
                     if (t.display_id.empty()) {
                         displays_.broadcast(env);
                         std::printf(
-                            "editor: 场景下发(全量): id=%s version=%s（%zu 字节）"
-                            "→ 已广播在线显示端\n",
+                            "editor: scene push (full): id=%s version=%s (%zu bytes)"
+                            "-> broadcast to online displays\n",
                             snap.id.c_str(), snap.version.c_str(), pub_bytes);
                     } else {
                         displays_.sendTo(t.display_id, env);
                         std::printf(
-                            "editor: 场景下发(全量): id=%s version=%s（%zu 字节）"
-                            "→ 单播 %s\n",
+                            "editor: scene push (full): id=%s version=%s (%zu bytes)"
+                            "-> unicast %s\n",
                             snap.id.c_str(), snap.version.c_str(), pub_bytes,
                             t.display_id.c_str());
                     }
@@ -1647,17 +1647,17 @@ void EditorRuntime::sendWorkerLoop() {
                     //   会拖到 send 超时上限）
                     std::fprintf(
                         stderr,
-                        "[%lld][pub-lat] version=%s 排队=%lldms 准备=%lldms "
-                        "序列化=%lldms 投递=%lldms bytes=%zu\n",
+                        "[%lld][pub-lat] version=%s queued=%lldms prepared=%lldms "
+                        "serialize=%lldms dispatch=%lldms bytes=%zu\n",
                         tsMs(), snap.version.c_str(),
                         deq_ms - t.enqueue_ms, prep_ms - deq_ms,
                         ser_ms - prep_ms, tsMs() - ser_ms, pub_bytes);
                     std::fflush(stderr);
                 } catch (const std::exception& e) {
-                    std::printf("editor: 场景下发失败（已丢弃本帧）: %s\n",
+                    std::printf("editor: scene dispatch failed (frame dropped): %s\n",
                                 e.what());
                 } catch (...) {
-                    std::printf("editor: 场景下发失败（未知异常，已丢弃本帧）\n");
+                    std::printf("editor: scene dispatch failed (unknown error, frame dropped)\n");
                 }
                 break;
             }

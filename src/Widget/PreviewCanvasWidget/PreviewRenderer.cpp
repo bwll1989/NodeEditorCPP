@@ -65,8 +65,8 @@ PreviewRenderer::PreviewRenderer(std::string assets_root,
             // 自动回退 av_hwframe_transfer_data 下载（无黑屏自愈）。
             hw_cfg_.gpu_delivery_ok = std::make_shared<std::atomic_bool>(true);
             std::fprintf(stderr,
-                         "preview: 硬解装配：type=cuda gpu_delivery=on "
-                         "（MS_PREVIEW_HW=none 可关）\n");
+                         "preview: hwaccel wired: type=cuda gpu_delivery=on "
+                         "(set MS_PREVIEW_HW=none to disable)\n");
         }
     }
     // ---- 媒体源装配（归口收编 2026-11-20）--------------------------------

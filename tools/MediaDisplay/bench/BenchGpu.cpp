@@ -103,7 +103,7 @@ bool compileShader(unsigned type, const char* src, unsigned& out) {
     if (!ok) {
         char log[1024] = "";
         gl::glGetShaderInfoLog(out, sizeof(log), nullptr, log);
-        std::fprintf(stderr, "[bench-gpu] 着色器编译失败: %s\n", log);
+        std::fprintf(stderr, "[bench-gpu] shader compile failed: %s\n", log);
         return false;
     }
     return true;
@@ -132,7 +132,7 @@ struct GlBench {
         geom.hidden = true;  // 离屏测试：窗口不显示，渲染照常
         geom.w      = 64;
         geom.h      = 64;
-        geom.title  = L"FlowDisplayBench";
+        geom.title  = L"MergePlayerBench";
         if (!ctx.create(geom)) {
             err = "GL 上下文创建失败（驱动过旧/无桌面会话）";
             return false;

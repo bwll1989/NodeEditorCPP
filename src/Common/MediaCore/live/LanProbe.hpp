@@ -325,7 +325,7 @@ inline std::string appendLanLocaladdr(const std::string& url, const char* tag,
     if (url.find("localaddr=") != std::string::npos) {
         // URL 显式指定最高优先：尊重用户，不追加（规避重复参数的
         // 未定义覆盖行为——FFmpeg 查询串同名参数以解析序后者生效）
-        std::fprintf(stderr, "%s: localaddr 由 URL 显式指定，跳过接口探测\n",
+        std::fprintf(stderr, "%s: localaddr explicitly set in URL, skipping interface probe\n",
                      tag);
         return url;
     }
@@ -353,13 +353,13 @@ inline std::string appendLanLocaladdr(const std::string& url, const char* tag,
     }
     if (ip.empty()) {
         std::fprintf(stderr,
-                     "%s: 出口接口探测失败，交由系统路由（多网卡机器"
-                     "可能选错，跨机收不到流时优先排查；可用"
-                     " --mcast-localaddr=<ip> 显式指定）\n",
+                     "%s: egress interface probe failed, defer to system routing (multi-NIC hosts"
+                     "may pick a wrong NIC; check first when cross-machine streams fail; use"
+                     " --mcast-localaddr=<ip> to pin it)\n",
                      tag);
         return url;
     }
-    std::fprintf(stderr, "%s: 组播接口钉定 localaddr=%s（%s）\n",
+    std::fprintf(stderr, "%s: multicast interface pinned localaddr=%s (%s)\n",
                  tag, ip.c_str(), how);
     return url + (url.find('?') == std::string::npos ? "?localaddr="
                                                      : "&localaddr=") +

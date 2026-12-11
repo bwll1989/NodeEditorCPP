@@ -97,10 +97,10 @@ BOOL CALLBACK monitorEnumProc(HMONITOR hmon, HDC, LPRECT, LPARAM lparam) {
     const int w = mi.rcMonitor.right - mi.rcMonitor.left;
     const int h = mi.rcMonitor.bottom - mi.rcMonitor.top;
     char label[96]{};
-    std::snprintf(label, sizeof(label), "显示器 %d（%dx%d%s）", ctx->next, w, h,
-                  (mi.dwFlags & MONITORINFOF_PRIMARY) != 0 ? "，主显" : "");
+    std::snprintf(label, sizeof(label), "Display %d (%dx%d%s)", ctx->next, w, h,
+                  (mi.dwFlags & MONITORINFOF_PRIMARY) != 0 ? ", primary" : "");
     char ref[128]{};
-    std::snprintf(ref, sizeof(ref), "显示器 %d [hmon:%llX]", ctx->next,
+    std::snprintf(ref, sizeof(ref), "Display %d [hmon:%llX]", ctx->next,
                   static_cast<unsigned long long>(
                       reinterpret_cast<std::uintptr_t>(hmon)));
     ctx->out->push_back({label, ref});
@@ -134,7 +134,7 @@ WgcIngest::~WgcIngest() = default;
 
 bool WgcIngest::onStart() {
     if (!wgc::GraphicsCaptureSession::IsSupported()) {
-        std::fprintf(stderr, "wgc: 本系统不支持 Windows.Graphics.Capture\n");
+        std::fprintf(stderr, "wgc: Windows.Graphics.Capture not supported on this system\n");
         std::fflush(stderr);
         return false;
     }
@@ -151,7 +151,7 @@ void WgcIngest::recvLoop() {
     // —— DX11 设备（线程私有）→ WinRT IDirect3DDevice ——
     ComPtr<ID3D11Device> device = createD3DDevice();
     if (device == nullptr) {
-        std::fprintf(stderr, "wgc: DX11 设备创建失败（Ingest 退出）\n");
+        std::fprintf(stderr, "wgc: DX11 device creation failed (ingest exiting)\n");
         std::fflush(stderr);
         return;
     }
@@ -160,7 +160,7 @@ void WgcIngest::recvLoop() {
     winrt::com_ptr<::IInspectable> inspectable;
     if (FAILED(CreateDirect3D11DeviceFromDXGIDevice(dxgi.Get(),
                                                     inspectable.put()))) {
-        std::fprintf(stderr, "wgc: WinRT 设备包装失败（Ingest 退出）\n");
+        std::fprintf(stderr, "wgc: WinRT device wrap failed (ingest exiting)\n");
         std::fflush(stderr);
         return;
     }
@@ -230,7 +230,7 @@ void WgcIngest::recvLoop() {
         }
 
         connected_.store(true, std::memory_order_release);
-        std::fprintf(stderr, "wgc: 开始捕获 %s (%dx%d)\n",
+        std::fprintf(stderr, "wgc: capture started %s (%dx%d)\n",
                      source_ref_.c_str(), size.Width, size.Height);
         std::fflush(stderr);
 
@@ -312,7 +312,7 @@ void WgcIngest::recvLoop() {
                     const std::uint64_t n =
                         frames_received_.load(std::memory_order_relaxed);
                     std::fprintf(stderr,
-                                 "wgc: 采集帧率 %.1f fps（累计 %llu）%dx%d\n",
+                                 "wgc: capture rate %.1f fps (total %llu) %dx%d\n",
                                  double(n - s_last_n) /
                                      double(now_ms - s_last_ms) * 1000.0,
                                  static_cast<unsigned long long>(n),

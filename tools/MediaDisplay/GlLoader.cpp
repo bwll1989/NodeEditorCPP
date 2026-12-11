@@ -24,7 +24,7 @@ bool loadWgl() {
 #define MS_WGL_LOAD(name, ret, params)                                         \
     name = reinterpret_cast<ret (WINAPI*) params>(wglGetProcAddress(#name));   \
     if (name == nullptr) {                                                     \
-        std::fprintf(stderr, "[gl] 缺少 WGL 扩展函数: %s\n", #name);            \
+        std::fprintf(stderr, "[gl] missing WGL extension function: %s\n", #name);            \
         ok = false;                                                            \
     }
     MS_WGL_FUNCS(MS_WGL_LOAD)
@@ -40,14 +40,14 @@ bool loadGl() {
     // 1.1 导出在 opengl32.dll 本体（进程已链接 → GetModuleHandle 必得）
     const HMODULE ogl32 = GetModuleHandleW(L"opengl32.dll");
     if (ogl32 == nullptr) {
-        std::fprintf(stderr, "[gl] opengl32.dll 模块句柄获取失败\n");
+        std::fprintf(stderr, "[gl] failed to get opengl32.dll module handle\n");
         return false;
     }
 #define MS_GL11_LOAD(name, ret, params)                                        \
     name = reinterpret_cast<ret (WINAPI*) params>(                             \
         GetProcAddress(ogl32, #name));                                         \
     if (name == nullptr) {                                                     \
-        std::fprintf(stderr, "[gl] 缺少 GL 1.1 函数: %s\n", #name);             \
+        std::fprintf(stderr, "[gl] missing GL 1.1 function: %s\n", #name);             \
         ok = false;                                                            \
     }
     MS_GL11_FUNCS(MS_GL11_LOAD)
@@ -57,7 +57,7 @@ bool loadGl() {
 #define MS_GL_EXT_LOAD(name, ret, params)                                      \
     name = reinterpret_cast<ret (WINAPI*) params>(wglGetProcAddress(#name));   \
     if (name == nullptr) {                                                     \
-        std::fprintf(stderr, "[gl] 缺少 GL 函数: %s（驱动/上下文过旧？）\n",    \
+        std::fprintf(stderr, "[gl] missing GL function: %s (driver/context too old?)\n",    \
                      #name);                                                   \
         ok = false;                                                            \
     }

@@ -290,10 +290,10 @@ def main() -> None:
     print(f"  POST http://{display_host}:{args.port}/api")
     print(f"  Playlists: {args.count}")
     print()
-    print("SPlay Controller 节点「主机」填写：")
+    print("Fill the \'host\' field in the SPlay Controller node:")
     print(f"  {display_host}:{args.port}")
     print()
-    print("试一下：")
+    print("try it:")
     print(
         f'  curl -H "Content-Type: application/json" '
         f'-d "{{\\"command\\":8}}" http://{display_host}:{args.port}/api'

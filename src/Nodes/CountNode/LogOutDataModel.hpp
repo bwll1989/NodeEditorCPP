@@ -174,7 +174,7 @@ namespace Nodes
 
             const QJSValue result = m_jsEngine->evaluate(expression);
             if (result.isError()) {
-                qDebug() << "Log Out JS表达式错误:" << result.toString();
+                qDebug() << "Log Out JS expression error:" << result.toString();
                 return QString();
             }
 

@@ -87,7 +87,7 @@ void SpoutReceiverWorker::run()
     if (!m_context->shareContext()) {
         qWarning() << "SpoutReceiverWorker: WARNING - context not shared, GPU path unavailable";
     }
-    qDebug() << "[SpoutIn] receiverCtx=" << m_context
+    qDebug() << "SpoutIn: receiverCtx=" << m_context
              << "shareCtx=" << m_context->shareContext()
              << "ver=" << m_context->format().majorVersion() << "." << m_context->format().minorVersion()
              << "profile=" << static_cast<int>(m_context->format().profile())
@@ -380,13 +380,13 @@ void SpoutReceiverWorker::noteGpuFailure(const QString& reason)
 {
     ++m_gpuFailStreak;
     if (m_gpuFailStreak == 1) {
-        qWarning() << "[SpoutIn] GPU 直通失败：" << reason
+        qWarning() << "SpoutIn: GPU passthrough failed:" << reason
                    << "size=" << m_width << "x" << m_height;
     }
     if (m_gpuFailStreak >= 30) {
         m_gpuDisabled = true;
-        qWarning() << "[SpoutIn] GPU 直通连续失败" << m_gpuFailStreak
-                   << "次，本会话熔断转 CPU 路径";
+        qWarning() << "SpoutIn: GPU passthrough failed" << m_gpuFailStreak
+                   << "times in a row, circuit breaker to CPU path this session";
     }
 }
 

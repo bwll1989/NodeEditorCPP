@@ -141,14 +141,14 @@ def session_runnable(path: Path, feeds: dict) -> bool:
     try:
         import onnxruntime as ort
     except ImportError:
-        print("未安装 onnxruntime，跳过导出后的形状检查")
+        print("onnxruntime not installed, skipping post-export shape check")
         return True
     try:
         session = ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
         session.run(None, feeds)
         return True
     except Exception as exc:
-        print(f"动态 ID 检查失败: {exc}")
+        print(f"dynamic ID check failed: {exc}")
         return False
 
 
@@ -164,7 +164,7 @@ def main():
     head = net.model[-1]
     head.export = False
     if getattr(head, "end2end", False):
-        print("当前权重是 end-to-end 头，检测输出会是框列表而不是密集网格")
+        print("current weights use an end-to-end head; detection output is a box list, not a dense grid")
 
     image = torch.rand(1, 3, args.imgsz, args.imgsz)
     mask_hw = discover_mask_size(net, image)
@@ -211,7 +211,7 @@ def main():
             detect_path, {"image": image_np, "embeddings": four}
         )
         if not dynamic_ok:
-            print("动态 ID 数量不可用，改为固定 16 个 ID 槽位重新导出")
+            print("dynamic ID count unavailable; re-exporting with fixed 16 ID slots")
             fixed = F.normalize(torch.rand(1, 16, embed_dim), dim=-1)
             export_onnx(
                 detector,
@@ -221,11 +221,11 @@ def main():
                 ["output0"],
                 None,
             )
-            print("检测模型固定为 16 个 ID。更换参考图不用重新导出，同时跟踪的 ID 不超过 16 个。")
+            print("detection model fixed to 16 IDs. Reference image swaps need no re-export; track at most 16 IDs.")
         else:
-            print("检测模型的 ID 数量是动态的，更换参考图不用重新导出。")
-        print(f"已写入 {prompt_path}")
-        print(f"已写入 {detect_path}")
+            print("detection model ID count is dynamic; reference image swaps need no re-export.")
+        print(f"wrote {prompt_path}")
+        print(f"wrote {detect_path}")
     finally:
         head_cls.forward_head = original_forward
 

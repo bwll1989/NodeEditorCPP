@@ -9,7 +9,7 @@
 // ---------------------------------------------------------------------------
 // 资源注册说明【2026-11-12 资源合并】：本库不携带 qrc。工具栏/右键菜单图标
 // （:/icons/icons/*.png，含 location.png）已统一并入宿主 res/resources.qrc，
-// 由 Flow.exe 的 AUTORCC 直接编译进主程序（主 exe 内注册，不存在静态库
+// 由 Merge-Link.exe 的 AUTORCC 直接编译进主程序（主 exe 内注册，不存在静态库
 // qrc obj 被链接器丢弃的问题），各消费方经 Qt 全局资源注册表共享。
 // 历史：本库曾自带 resources.qrc（20 图标），与主 qrc 同名（两者 AUTORCC
 // 产物都定义 qInitResource_resources），主程序侧符号已满足同名引用，静态库

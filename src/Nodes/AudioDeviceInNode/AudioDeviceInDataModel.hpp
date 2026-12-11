@@ -176,7 +176,7 @@ namespace Nodes
         void get_device_list() {
             PaError err = Pa_Initialize();
             if (err != paNoError) {
-                qDebug() << "PortAudio初始化失败:" << Pa_GetErrorText(err);
+                qDebug() << "PortAudio init failed:" << Pa_GetErrorText(err);
                 return;
             }
             
@@ -184,7 +184,7 @@ namespace Nodes
             int numDevices = Pa_GetDeviceCount();
             
             if (numDevices < 0) {
-                qDebug() << "获取设备数量失败";
+                qDebug() << "failed to get device count";
                 Pa_Terminate();
                 return;
             }
@@ -280,7 +280,7 @@ namespace Nodes
             if (needInit) {
                 const PaError err = Pa_Initialize();
                 if (err != paNoError) {
-                    qWarning() << "PortAudio初始化失败:" << Pa_GetErrorText(err);
+                    qWarning() << "PortAudio init failed:" << Pa_GetErrorText(err);
                     return;
                 }
             }
@@ -330,7 +330,7 @@ namespace Nodes
             
             PaError err = Pa_Initialize();
             if (err != paNoError) {
-                qWarning() << "PortAudio初始化失败:" << Pa_GetErrorText(err);
+                qWarning() << "PortAudio init failed:" << Pa_GetErrorText(err);
                 return;
             }
             
@@ -353,7 +353,7 @@ namespace Nodes
                                this);
             
             if (err != paNoError) {
-                qWarning() << "打开音频流失败:" << Pa_GetErrorText(err);
+                qWarning() << "failed to open audio stream:" << Pa_GetErrorText(err);
                 Pa_Terminate();
                 return;
             }
@@ -361,7 +361,7 @@ namespace Nodes
             // 启动音频流
             err = Pa_StartStream(paStream_);
             if (err != paNoError) {
-                qWarning() << "启动音频流失败:" << Pa_GetErrorText(err);
+                qWarning() << "failed to start audio stream:" << Pa_GetErrorText(err);
                 Pa_CloseStream(paStream_);
                 Pa_Terminate();
                 return;

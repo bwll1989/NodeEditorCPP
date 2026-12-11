@@ -129,7 +129,7 @@ namespace Nodes
                     m_running = true;
                     start();
                     emit sendingStatusChanged(true);
-                    qDebug() << "NDI发送器启动成功:" << m_senderName;
+                    qDebug() << "NDI sender started:" << m_senderName;
                 } else {
                     emit errorOccurred(QCoreApplication::translate("Nodes::NDIOutDataModel", "创建NDI发送器失败"));
                 }
@@ -160,7 +160,7 @@ namespace Nodes
                 
                 // 发送状态变化信号
                 emit sendingStatusChanged(false);
-                qDebug() << "NDI发送器已停止";
+                qDebug() << "NDI sender stopped";
             }
         }
 
@@ -243,12 +243,12 @@ namespace Nodes
         void initializeNDI() {
             // 初始化NDI库
             if (!NDIlib_initialize()) {
-                qDebug() << "NDI初始化失败";
+                qDebug() << "NDI init failed";
                 return;
             }
 
             m_ndi_initialized = true;
-            qDebug() << "NDI初始化成功";
+            qDebug() << "NDI initialized";
         }
 
         /**
@@ -271,10 +271,10 @@ namespace Nodes
             m_ndi_send = NDIlib_send_create(&send_create);
 
             if (m_ndi_send) {
-                qDebug() << "NDI发送器创建成功:" << m_senderName;
+                qDebug() << "NDI sender created:" << m_senderName;
                 return true;
             } else {
-                qDebug() << "NDI发送器创建失败:" << m_senderName;
+                qDebug() << "NDI sender creation failed:" << m_senderName;
                 return false;
             }
         }
@@ -343,7 +343,7 @@ namespace Nodes
                     }
                     break;
                 default:
-                    qDebug() << "不支持的图像格式，通道数:" << src.channels();
+                    qDebug() << "unsupported image format, channels:" << src.channels();
                     return;
             }
 
@@ -367,7 +367,7 @@ namespace Nodes
                 m_ndi_initialized = false;
             }
 
-            qDebug() << "NDI发送器资源已清理";
+            qDebug() << "NDI sender resources released";
         }
     private:
         // NDI相关变量
@@ -673,7 +673,7 @@ namespace Nodes
                 m_sendThread->startSending(m_currentSenderName);
                 m_isSending = true;
                 trySendLatestFrame();
-                qDebug() << "NDI输出开始发送:" << m_currentSenderName;
+                qDebug() << "NDI output started:" << m_currentSenderName;
             }
         }
         
@@ -694,7 +694,7 @@ namespace Nodes
                     m_widget->updateSendingStatus(false);
                 }
                 
-                qDebug() << "NDI输出停止发送";
+                qDebug() << "NDI output stopped";
             }
         }
         

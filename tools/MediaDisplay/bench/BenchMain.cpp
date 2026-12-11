@@ -1,5 +1,5 @@
 // ============================================================================
-//  BenchMain.cpp —— FlowDisplayBench 显示端性能基准（硬件选型依据工具）
+//  BenchMain.cpp —— MergePlayerBench 显示端性能基准（硬件选型依据工具）
 //
 //  定位（2026-12-03 硬件选型需求）：display 端播放功能全链基准——
 //  在部署机上跑一遍即得 CPU/GPU 评分与场景承载判定，回答"这台机器
@@ -12,7 +12,7 @@
 //         上传与离屏合成。
 //
 //  用法：
-//    FlowDisplayBench [--quick] [--seconds=<s>] [--json=<path>]
+//    MergePlayerBench [--quick] [--seconds=<s>] [--json=<path>]
 //                     [--fap=<真实素材.fap>]
 //      --quick        快速模式（每项 1s，总计 ~30s；默认 2s ~60s）
 //      --seconds=<s>  自定义每项测量时长（1~10）
@@ -82,18 +82,18 @@ std::string cpuBrandString() {
 
 void printUsage() {
     std::printf(
-        "FlowDisplayBench —— 显示端性能基准（硬件选型依据）v1.1.0\n"
-        "测试项与 display 播放链路同源：HAP 解码/sws 转换/帧发布拷贝 +\n"
-        "DXT 压缩纹理上传/RGBA 上传/多层离屏合成（GL 3.3 core）。\n"
-        "用法:\n"
-        "  FlowDisplayBench [--quick] [--seconds=<s>] [--json=<path>]\n"
-        "                   [--fap=<真实素材.fap>]\n"
-        "    --quick        快速模式（每项 1s，总计约 30s）\n"
-        "    --seconds=<s>  每项测量时长（1~10，默认 2）\n"
-        "    --json=<path>  JSON 结果路径（默认 exe 同目录 bench_result.json）\n"
-        "    --fap=<path>   追加真实素材解码基准（真实 Snappy 码流是最保守\n"
-        "                   口径，选型判定以它为权威；推荐部署现场实际播放的\n"
-        "                   .fap）。参数轴=码流 Mbps + 帧生成稳定性分布\n"
+        "MergePlayerBench -- display performance benchmark (hardware selection basis) v1.1.0\n"
+        "bench items share the display playback chain: HAP decode/sws convert/frame publish copy +\n"
+        "DXT compressed texture upload/RGBA upload/multi-layer offscreen compose (GL 3.3 core).\n"
+        "usage:\n"
+        "  MergePlayerBench [--quick] [--seconds=<s>] [--json=<path>]\n"
+        "                   [--fap=<real asset .fap>]\n"
+        "    --quick        quick mode (1s per item, about 30s total)\n"
+        "    --seconds=<s>  measurement seconds per item (1-10, default 2)\n"
+        "    --json=<path>  JSON result path (default bench_result.json beside the exe)\n"
+        "    --fap=<path>   add real-asset decode bench (a real Snappy bitstream is the most\n"
+        "                   conservative metric and authoritative for selection; use the actual\n"
+        "                   .fap played on site). Axes = bitrate Mbps + frame-gen stability spread\n"
         "    退出码: 0=达标(A/B)  1=基础不达标(C)  2=参数/执行错误\n");
 }
 
@@ -116,7 +116,7 @@ int main(int argc, char** argv) {
         } else if (a.rfind("--seconds=", 0) == 0) {
             seconds_per_test = std::atof(a.c_str() + 10);
             if (seconds_per_test < 1.0 || seconds_per_test > 10.0) {
-                std::fprintf(stderr, "错误: --seconds 需在 1~10 之间\n");
+                std::fprintf(stderr, "error: --seconds must be 1-10\n");
                 return 2;
             }
         } else if (a.rfind("--json=", 0) == 0) {
@@ -126,15 +126,15 @@ int main(int argc, char** argv) {
         } else if (a == "--fap" && i + 1 < argc) {
             fap_path = argv[++i];
         } else {
-            std::fprintf(stderr, "未知参数: %s（--help 查看用法）\n",
+            std::fprintf(stderr, "unknown argument: %s (see --help)\n",
                          a.c_str());
             return 2;
         }
     }
 
     std::printf(
-        "FlowDisplayBench v1.1.0 —— 开始基准（每项 %.1fs；CPU 6 项%s + "
-        "GPU 6 项）\n\n",
+        "MergePlayerBench v1.1.0 -- bench start (%.1fs per item; CPU 6 items%s + "
+        "GPU 6 items)\n\n",
         seconds_per_test, fap_path.empty() ? "" : " + 真实素材 3 项");
 
     bench::Report report;
@@ -142,18 +142,18 @@ int main(int argc, char** argv) {
     report.cpu_name  = cpuBrandString();
 
     // ---- CPU 组 --------------------------------------------------------------
-    std::printf("[1/2] CPU 解码基准（HAP 解码 / sws 转换 / 帧拷贝）…\n");
+    std::printf("[1/2] CPU decode benchmark (HAP decode / sws convert / frame copy)...\n");
     bench::runCpuTests(report, seconds_per_test);
 
     // ---- 真实素材解码组（--fap；真实 Snappy 码流=最保守口径）------------------
     if (!fap_path.empty()) {
-        std::printf("      真实素材解码基准（%s）…\n", fap_path.c_str());
+        std::printf("      real asset decode benchmark (%s)...\n", fap_path.c_str());
         if (!bench::runFapDecodeTests(report, seconds_per_test, fap_path))
-            std::printf("      警告: 真实素材测试失败——结果仅含合成项\n");
+            std::printf("      warning: real-asset test failed -- results include synthetic entries only\n");
     }
 
     // ---- GPU 组 --------------------------------------------------------------
-    std::printf("[2/2] GPU 合成基准（纹理上传 / 多层离屏合成）…\n");
+    std::printf("[2/2] GPU compose benchmark (texture upload / multi-layer offscreen)...\n");
     bench::runGpuTests(report, seconds_per_test);
 
     // ---- 评分（权重表与 printReport 的展示语义同源）--------------------------
@@ -216,10 +216,10 @@ int main(int argc, char** argv) {
     // 侧直接量纲）——分辨率只是码流的间接描述符，选型按码流对表）
     if (report.fap_mode && report.fap_fps > 0.0) {
         char nm[96];
-        std::snprintf(nm, sizeof(nm), "真实码流 %.0f Mbps 实时单路",
+        std::snprintf(nm, sizeof(nm), "real bitstream %.0f Mbps realtime x1",
                       report.fap_mbps);
         addScenario("SF1", nm, "fap_decode_serial", report.fap_fps * 1.3);
-        std::snprintf(nm, sizeof(nm), "真实码流 %.0f Mbps 4 路并发",
+        std::snprintf(nm, sizeof(nm), "real bitstream %.0f Mbps x4 concurrent",
                       report.fap_mbps * 4.0);
         addScenario("SF2", nm, "fap_decode_par4", report.fap_fps * 1.3 * 4.0);
         // 稳定性判定不进能力/需求比值表（比值语义不适用于最坏帧指标），
@@ -242,15 +242,15 @@ int main(int argc, char** argv) {
             const std::string json = bench::toJson(report);
             std::fwrite(json.data(), 1, json.size(), f);
             std::fclose(f);
-            std::printf("JSON 结果: %s\n", out.string().c_str());
+            std::printf("JSON result: %s\n", out.string().c_str());
         } else {
-            std::fprintf(stderr, "警告: JSON 写盘失败（%s）\n",
+            std::fprintf(stderr, "warning: JSON write failed (%s)\n",
                          out.string().c_str());
         }
     }
 
     const char grade = report.grade();
-    std::printf("退出码: %d\n", grade == 'C' ? 1 : 0);
+    std::printf("exit code: %d\n", grade == 'C' ? 1 : 0);
 
     // ---- 双击运行保持窗口（任意键退出）----------------------------------------
     // 控制台子系统 exe 被 Explorer 双击启动时，系统为其新建控制台且只有
@@ -263,7 +263,7 @@ int main(int argc, char** argv) {
         DWORD console_procs[16] = {};
         const DWORD n = GetConsoleProcessList(console_procs, 16);
         if (n == 1) {
-            std::printf("\n按任意键退出…\n");
+            std::printf("\nPress any key to exit...\n");
             (void)_getch();
         }
     }

@@ -261,7 +261,7 @@ cv::Mat toBgraMat(const cv::Mat& src)
                 qDebug() << "SpoutSenderThread: WARNING - context not shared, SendTexture path unavailable";
             }
             // 一次性诊断：share 组关系与格式（黑帧排查关键证据）
-            qDebug() << "[SpoutOut] senderCtx=" << m_context
+            qDebug() << "SpoutOut: senderCtx=" << m_context
                      << "shareCtx=" << m_context->shareContext()
                      << "globalShareCtx=" << QOpenGLContext::globalShareContext()
                      << "ver=" << m_context->format().majorVersion() << "." << m_context->format().minorVersion()
@@ -346,7 +346,7 @@ cv::Mat toBgraMat(const cv::Mat& src)
                         m_dbgSendMsPeak = qMax(m_dbgSendMsPeak, sendMs);
                         if (glErr != GL_NO_ERROR) {
                             ++m_dbgErrors;
-                            qDebug() << "[SpoutOut] SendTexture GL error 0x" << Qt::hex << glErr << Qt::dec
+                            qDebug() << "SpoutOut: SendTexture GL error 0x" << Qt::hex << glErr << Qt::dec
                                      << "texId=" << currentFrame.texture.textureId
                                      << "size=" << currentFrame.texture.width << "x" << currentFrame.texture.height;
                             diagPrintf("SendTexture glErr=0x%04x texId=%u sendMs=%.3f",

@@ -70,9 +70,9 @@ QString Plugin::getPluginDirectory() const
     QDir dir(pluginDir);
     if (!dir.exists()) {
         if (dir.mkpath(pluginDir)) {
-            qDebug() << "创建插件目录:" << pluginDir;
+            qDebug() << "creating plugin directory:" << pluginDir;
         } else {
-            qWarning() << "无法创建插件目录:" << pluginDir;
+            qWarning() << "failed to create plugin directory:" << pluginDir;
             // 回退到用户文档目录
             QString userDir = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
             pluginDir = QDir(userDir).absoluteFilePath("plugins/JSPlugins");

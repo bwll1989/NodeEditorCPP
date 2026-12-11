@@ -119,7 +119,7 @@ bool compileShader(unsigned int type, const char* src, unsigned int& out) {
     if (!ok) {
         char log[1024] = "";
         gl::glGetShaderInfoLog(out, sizeof(log), nullptr, log);
-        std::fprintf(stderr, "canvas3d-gl: 着色器编译失败: %s\n", log);
+        std::fprintf(stderr, "canvas3d-gl: shader compile failed: %s\n", log);
         std::fflush(stderr);
         return false;
     }
@@ -139,8 +139,8 @@ bool Canvas3DGl::ensure() {
     static bool s_loaded = false;
     if (!s_loaded) {
         if (!gl::loadGl()) {
-            std::fprintf(stderr, "canvas3d-gl: GL 函数表加载失败——3D 贴图"
-                                 "回退 QPainter（会话内永久）\n");
+            std::fprintf(stderr, "canvas3d-gl: GL function-table load failed -- 3D mapping"
+                                 "fall back to QPainter (permanent for this session)\n");
             std::fflush(stderr);
             failed_ = true;
             return false;
@@ -170,7 +170,7 @@ bool Canvas3DGl::ensure() {
     if (!ok) {
         char log[1024] = "";
         gl::glGetProgramInfoLog(program_, sizeof(log), nullptr, log);
-        std::fprintf(stderr, "canvas3d-gl: 程序链接失败: %s\n", log);
+        std::fprintf(stderr, "canvas3d-gl: program link failed: %s\n", log);
         std::fflush(stderr);
         failed_ = true;
         return false;
@@ -285,9 +285,9 @@ bool Canvas3DGl::drawClipFace(const std::string& key, const TexData& d,
                 if (err != gl::GL_NO_ERROR) {
                     dxt_dead_ = true;
                     std::fprintf(stderr,
-                                 "canvas3d-gl: DXT 直传失败(err=0x%X "
-                                 "%dx%d fmt=0x%X)——S3TC 不支持？"
-                                 "回退 QPainter\n",
+                                 "canvas3d-gl: DXT passthrough failed (err=0x%X "
+                                 "%dx%d fmt=0x%X) -- S3TC unsupported?"
+                                 "fall back to QPainter\n",
                                  err, d.width, d.height, fmt);
                     std::fflush(stderr);
                     return false;
@@ -357,8 +357,8 @@ bool Canvas3DGl::drawClipFace(const std::string& key, const TexData& d,
                     s_subimg_logged = true;
                     // 一次性日志：参数错而非 S3TC 缺失——修数据源而非判死
                     std::fprintf(stderr,
-                                 "canvas3d-gl: DXT SubImage 被拒(err=0x%X "
-                                 "%dx%d fmt=0x%X)——检查块几何\n",
+                                 "canvas3d-gl: DXT SubImage rejected (err=0x%X "
+                                 "%dx%d fmt=0x%X) -- check block geometry\n",
                                  err, d.width, d.height, fmt);
                     std::fflush(stderr);
                 }

@@ -386,7 +386,7 @@ namespace Nodes
         {
 
             if (data.size() < 4) {
-                qDebug() << "无效数据,TSETL消息长度不足";
+                qDebug() << "invalid data: TSETL message too short";
                 return;
             }
             
@@ -400,7 +400,7 @@ namespace Nodes
                 stream >> header;
                 
                 if (header != 0xFBFBFBFB) {
-                    qDebug() << "无效数据,TSETL消息头不正确:" ;
+                    qDebug() << "invalid data: bad TSETL message header";
                     return;
                 }
                 
@@ -409,7 +409,7 @@ namespace Nodes
                 stream >> dataLength;
                 
                 if (data.size() < 6 + dataLength + 2) {
-                    qDebug() << "无效数据,TSETL消息数据长度不匹配";
+                    qDebug() << "invalid data: TSETL message data length mismatch";
                     return;
                 }
                 
@@ -421,11 +421,11 @@ namespace Nodes
                 stream >> crc16;
                 quint16 calculatedCrc = calculateModbusCRC16(jsonData);
                 if (!validateCRC16(jsonData, crc16)) {
-                    qDebug() << "JSON数据长度:" << jsonData.size();
-                    qDebug() << "JSON数据(十六进制):" << jsonData.toHex(' ');
-                    qDebug() << "接收到的CRC16:" << QString::number(crc16, 16).toUpper();
-                    qDebug() << "期望CRC16:" << QString::number(crc16, 16).toUpper();
-                    qDebug() << "实际CRC16:" << QString::number(calculatedCrc, 16).toUpper();
+                    qDebug() << "JSON length:" << jsonData.size();
+                    qDebug() << "JSON data (hex):" << jsonData.toHex(' ');
+                    qDebug() << "received CRC16:" << QString::number(crc16, 16).toUpper();
+                    qDebug() << "expected CRC16:" << QString::number(crc16, 16).toUpper();
+                    qDebug() << "actual CRC16:" << QString::number(calculatedCrc, 16).toUpper();
                     // 可以选择继续处理或返回
                     return; // 如果要严格校验，可以取消注释这行
                 } 
@@ -433,7 +433,7 @@ namespace Nodes
                 parseJSONData(jsonData);
                 
             } catch (const std::exception &e) {
-                qDebug() << "TSETL消息解析异常:" << e.what();
+                qDebug() << "TSETL message parse exception:" << e.what();
             }
         }
         
@@ -466,15 +466,15 @@ namespace Nodes
             QJsonDocument doc = QJsonDocument::fromJson(cleanedJsonData, &error);
             
             if (error.error != QJsonParseError::NoError) {
-                qDebug() << "JSON解析错误:" << error.errorString();
-                qDebug() << "错误位置:" << error.offset;
-                qDebug() << "清理后JSON数据内容:" << QString::fromUtf8(cleanedJsonData);
-                qDebug() << "清理后JSON数据十六进制:" << cleanedJsonData.toHex(' ');
+                qDebug() << "JSON parse error:" << error.errorString();
+                qDebug() << "error offset:" << error.offset;
+                qDebug() << "cleaned JSON content:" << QString::fromUtf8(cleanedJsonData);
+                qDebug() << "cleaned JSON (hex):" << cleanedJsonData.toHex(' ');
                 return;
             }
             
             if (!doc.isObject()) {
-                qDebug() << "JSON不是对象格式";
+                qDebug() << "JSON is not an object";
                 return;
             }
             
@@ -531,7 +531,7 @@ namespace Nodes
                 // qDebug() << "=== 心跳包消息处理完成 ===";
             }
             else {
-                qDebug() << "忽略未知消息类型 - MsgID:" << msgId;
+                qDebug() << "ignoring unknown message type - MsgID:" << msgId;
             }
         }
         
@@ -702,7 +702,7 @@ namespace Nodes
             // 添加详细的调试信息
             // qDebug() << "=== 心跳包发送详情 ===";
             // qDebug() << "JSON数据:" << heartbeatJson;
-            // qDebug() << "JSON数据长度:" << heartbeatJson.toUtf8().size() << "字节";
+            // qDebug() << "JSON length:" << heartbeatJson.toUtf8().size() << "字节";
             // qDebug() << "完整数据包长度:" << tsetlPacket.size() << "字节";
             // qDebug() << "数据包结构:";
             // qDebug() << "  包头(4字节):" << tsetlPacket.mid(0, 4).toHex().toUpper();

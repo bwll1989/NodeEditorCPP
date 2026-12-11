@@ -239,7 +239,7 @@ void TimelineAudioBusHost::loop() {
             core_.engine->start(spec);
             core_.started = true;
             std::fprintf(stderr,
-                         "tl-audio-bus: 混音引擎启动：48k/%dch/%d帧/拍\n",
+                         "tl-audio-bus: mix engine started: 48k/%dch/%d frames/beat\n",
                          kMixChannels, frames);
             std::fflush(stderr);
         }
@@ -280,7 +280,7 @@ void TimelineAudioBusHost::loop() {
             && s_empty_diag < 3) {
             ++s_empty_diag;
             std::fprintf(stderr,
-                         "tl-audio-bus:[诊断] voices=0 但场景有轨道："
+                         "tl-audio-bus:[diag] voices=0 but scene has tracks:"
                          "t_us=%lld tracks=%zu\n",
                          static_cast<long long>(t_us),
                          scene->timeline.tracks.size());

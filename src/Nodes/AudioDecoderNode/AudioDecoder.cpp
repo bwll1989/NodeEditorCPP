@@ -77,13 +77,13 @@ QJsonObject* AudioDecoder::initializeFFmpeg(const QString &filePath){
     m_durationSec = 0.0;
     avformat_network_init();
     if (avformat_open_input(&formatContext, filePath.toStdString().c_str(), nullptr, nullptr) != 0) {
-        qDebug()<<"打开文件失败"<<filePath.toStdString().c_str();
+        qDebug()<<"failed to open file"<<filePath.toStdString().c_str();
         return nullptr;
     }
     //打开文件，并读取格式信息到格式上下文formatContext
 
     if (avformat_find_stream_info(formatContext, nullptr) != 0) {
-        qDebug()<<"找不到流信息";
+        qDebug()<<"no stream info found";
         return nullptr;
     }
     
@@ -103,12 +103,12 @@ QJsonObject* AudioDecoder::initializeFFmpeg(const QString &filePath){
     codecContext= avcodec_alloc_context3(codec);
     int ret=avcodec_parameters_to_context(codecContext, formatContext->streams[audioStreamIndex]->codecpar);
     if (ret< 0) {
-        qDebug()<<"解码器参数设置失败";
+        qDebug()<<"failed to set codec parameters";
         // 解码器参数设置失败
         return nullptr;
     }
     if (avcodec_open2(codecContext, codec, nullptr) < 0) {
-        qDebug()<<"打开解码器失败";
+        qDebug()<<"failed to open decoder";
         return nullptr;
     }
 

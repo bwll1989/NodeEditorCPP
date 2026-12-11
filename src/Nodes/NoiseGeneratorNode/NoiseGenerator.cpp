@@ -34,7 +34,7 @@ NoiseGenerator::NoiseGenerator(QObject *parent)
     // 初始化PortAudio
     PaError err = Pa_Initialize();
     if (err != paNoError) {
-        qDebug() << "PortAudio初始化失败:" << Pa_GetErrorText(err);
+        qDebug() << "PortAudio init failed:" << Pa_GetErrorText(err);
     }
 }
 
@@ -81,7 +81,7 @@ void NoiseGenerator::startGeneration() {
     PaStreamParameters outputParameters;
     outputParameters.device = Pa_GetDefaultOutputDevice();
     if (outputParameters.device == paNoDevice) {
-        qDebug() << "错误：没有找到默认输出设备";
+        qDebug() << "error: default output device not found";
         return;
     }
     
@@ -103,14 +103,14 @@ void NoiseGenerator::startGeneration() {
     );
     
     if (err != paNoError) {
-        qDebug() << "打开PortAudio流失败:" << Pa_GetErrorText(err);
+        qDebug() << "failed to open PortAudio stream:" << Pa_GetErrorText(err);
         return;
     }
     
     // 启动流
     err = Pa_StartStream(stream);
     if (err != paNoError) {
-        qDebug() << "启动PortAudio流失败:" << Pa_GetErrorText(err);
+        qDebug() << "failed to start PortAudio stream:" << Pa_GetErrorText(err);
         Pa_CloseStream(stream);
         stream = nullptr;
         return;
@@ -134,12 +134,12 @@ void NoiseGenerator::stopGeneration() {
     if (stream) {
         PaError err = Pa_StopStream(stream);
         if (err != paNoError) {
-            qDebug() << "停止PortAudio流失败:" << Pa_GetErrorText(err);
+            qDebug() << "failed to stop PortAudio stream:" << Pa_GetErrorText(err);
         }
         
         err = Pa_CloseStream(stream);
         if (err != paNoError) {
-            qDebug() << "关闭PortAudio流失败:" << Pa_GetErrorText(err);
+            qDebug() << "failed to close PortAudio stream:" << Pa_GetErrorText(err);
         }
         
         stream = nullptr;

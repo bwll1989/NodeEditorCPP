@@ -1,5 +1,5 @@
 // ============================================================================
-//  display/main.cpp —— 显示端主程序入口（FlowDisplay.exe）
+//  display/main.cpp —— 显示端主程序入口（Merge-Player.exe，原 FlowDisplay）
 //
 //  角色模型（设计文档 §2.1 + 第五迭代"显示端极简"改造）：
 //    Player = 引擎 SLAVE 角色：监听端口等待 Editor 接入 → 上报身份 →
@@ -11,7 +11,7 @@
 //    engine_core 静态库，但本程序为独立 exe（无 Qt 依赖）。
 //
 //  用法：
-//    FlowDisplay [--config=config.ini]（启动设置见 config.display.example.ini）
+//    Merge-Player [--config=config.ini]（启动设置见 config.display.example.ini）
 //                  [--id=player-1] [--port=17100]
 //                  [--assets-root=<dir>]  （素材落盘目录，收场景后自动拉取）
 //                  [--render-fps=60] [--render-out=<dir>]
@@ -273,15 +273,15 @@ struct Args {
     /// [standalone] max_upload_mb：网页上传素材单文件上限（0=不限）
     long max_upload_mb = 2048;              ///< --max-upload-mb= 覆盖
     /// [standalone] timelines_dir：网页编排时间轴文档目录（<id>.json）；
-    /// 空 = <文档>\FlowDisplay\timelines（2026-11-30 迁移，exe/timelines 兜底）
+    /// 空 = <文档>\Merge-Player\timelines（2026-12-11 品牌迁移，exe/timelines 兜底）
     std::string timelines_dir;              ///< --timelines-dir= 覆盖
     /// --restart-wait-pid=<pid>（M5 自重启接力内部参数，非用户配置）：
     /// 新实例启动先等该 pid 的旧实例退出（端口/文件句柄释放）再初始化，
     /// 避免 HTTP 8995/TCP 17100 bind 撞车。正常启动不出现此参数。
     long restart_wait_pid = 0;
     /// --console（2026-11-24）：挂父控制台回显日志（终端/脚本调试形态）。
-    /// 默认 false——FlowDisplay 已转 Windows 子系统（无终端黑窗），日志
-    /// 经 log_hub 重定向进网页「运行日志」窗口 + <文档>\FlowDisplay\logs\
+    /// 默认 false——Merge-Player 已转 Windows 子系统（无终端黑窗），日志
+    /// 经 log_hub 重定向进网页「运行日志」窗口 + <文档>\Merge-Player\logs\
     /// display.log（exe\logs 回退）；
     /// 显式 --console 时 AttachConsole(ATTACH_PARENT_PROCESS) 同步回显。
     bool console = false;
@@ -394,8 +394,8 @@ std::optional<Args> parseArgs(int argc, char** argv, const Args& defaults) {
             // 保留仅打告警（对齐 --editor 废弃模式），旧脚本不炸。
             // 裸名（无 =值）同样命中告警（F7-b：原先落进未知参数分支，
             // 与废弃告知意图矛盾）。
-            std::fprintf(stderr, "提示: --gl-single-buffer 已废弃不生效"
-                                 "（呈现模型恒双缓冲 + SwapBuffers + vsync）\n");
+            std::fprintf(stderr, "note: --gl-single-buffer is deprecated (no effect)"
+                                 "(presentation model is always double-buffer + SwapBuffers + vsync)\n");
         } else if (value_num("borderless", args.borderless)) {
             // 无边框窗口开关（ini [display].borderless）
         } else if (value_num("topmost", args.topmost)) {
@@ -429,13 +429,13 @@ std::optional<Args> parseArgs(int argc, char** argv, const Args& defaults) {
             // 更可预期：脚本直接看到非零退出码）。ini 侧负值行为本批不动。
             if (args.max_upload_mb < 0) {
                 std::fprintf(stderr,
-                             "错误: --max-upload-mb 需 ≥0（0=不限），收到 %ld\n",
+                             "error: --max-upload-mb must be >=0 (0=unlimited), got %ld\n",
                              args.max_upload_mb);
                 return std::nullopt;
             }
         } else if (auto v = value_of("timelines-dir")) {
             args.timelines_dir = *v; // 网页编排时间轴文档目录（ini
-                                     // [standalone].timelines_dir；空=文档\FlowDisplay/timelines）
+                                     // [standalone].timelines_dir；空=文档\Merge-Player/timelines）
         } else if (value_num("restart-wait-pid", args.restart_wait_pid)) {
             // M5 自重启接力内部参数（旧实例退出等待；非用户配置，用法不印）
         } else if (arg.rfind("--config=", 0) == 0) {
@@ -443,10 +443,10 @@ std::optional<Args> parseArgs(int argc, char** argv, const Args& defaults) {
         } else if (arg.rfind("--editor=", 0) == 0) {
             // 兼容提示：第五迭代起显示端为监听端，--editor 不再需要
             std::fprintf(stderr,
-                         "提示: --editor 已废弃（显示端现自动监听等待 Editor"
-                         " 接入；Editor 端\"添加显示端\"填本机地址即可）\n");
+                         "note: --editor is deprecated (display now auto-listens for the Editor"
+                         " connection; enter this machine\'s address in the editor-side \"Add Display\")\n");
         } else {
-            std::fprintf(stderr, "未知参数: %s（--help 查看用法）\n", arg.c_str());
+            std::fprintf(stderr, "unknown argument: %s (see --help)\n", arg.c_str());
             return std::nullopt;
         }
     }
@@ -455,68 +455,68 @@ std::optional<Args> parseArgs(int argc, char** argv, const Args& defaults) {
 
 void printUsage() {
     std::printf(
-        "FlowDisplay —— MediaServer 显示端（多屏帧同步播放器）v" DISPLAY_VERSION "\n"
-        "【零操作】打开后自动监听端口等待 Editor 接入（无需任何配置）\n"
-        "用法:\n"
-        "  FlowDisplay [--config=<ini>]（启动设置；缺省按 exe 目录 →\n"
-        "      工作目录查找 config.ini，模板见 config.display.example.ini）\n"
+        "Merge-Player -- standalone display player (multi-screen frame-sync) v" DISPLAY_VERSION "\n"
+        "[zero-config] auto-listens for the Editor on startup (no setup needed)\n"
+        "usage:\n"
+        "  Merge-Player [--config=<ini>] (startup settings; default search: exe dir ->\n"
+        "      cwd for config.ini; template: config.display.example.ini)\n"
         "      [--id=player-1] [--port=17100]\n"
-        "      （--id：本地标签（预览窗初显）；连接 Editor 后\n"
-        "      采用其指派的屏 id（RegisterAck 下发），无需与工程绑定一致；\n"
-        "      指派 id 自动写回 config.ini [display].player_id 持久保存，\n"
-        "      下次启动即沿用（--id 显式项仍优先于配置文件））\n"
-        "      [--assets-root=<dir>]  （素材落盘目录，收场景后自动拉取；\n"
-        "      同机多开请各实例指定不同目录，避免并发拉取互相干扰）\n"
-        "      [--asset-workers=3]    （素材并发拉取 worker 数；1=串行。\n"
-        "      多个大素材首次下发时可显著缩短总同步时长）\n"
+        "      (--id: local label (initial preview title); once the Editor connects\n"
+        "      the assigned screen id (via RegisterAck) is adopted; no need to match\n"
+        "      the project binding. Assigned id is auto-written to config.ini [display].player_id,\n"
+        "      persisted for the next start (explicit --id still overrides config))\n"
+        "      [--assets-root=<dir>]  (asset storage dir; fetched automatically on scene;\n"
+        "      for multi-instance on one machine use distinct dirs to avoid fetch interference)\n"
+        "      [--asset-workers=3]    (concurrent asset fetch workers; 1=serial.\n"
+        "      significantly cuts total sync time for multiple large assets on first push)\n"
         "      [--render-fps=60] [--render-out=<dir>]\n"
-        "      （渲染拍率——拍率的锚 = 呈现链路刷新率（显示器/采集卡/\n"
-        "      LED 处理器），按输出链路实际刷新率手动设定，不自动检测；\n"
-        "      素材帧率只影响选帧不影响拍率。取拍率=屏率整数倍时任意\n"
-        "      帧率素材拿到最优 pulldown。新会话自动打\"拍率×素材帧率\"\n"
-        "      pulldown 形态提示；实测拍率持续偏低 15%% 会告警。\n"
-        "      --render-out=诊断帧 BMP 导出目录，联测核对画面）\n"
-        "      [--no-audio] [--audio-device=<名称>]\n"
-        "      （音频输出开关——默认开，与画面同会话时刻出声；无声卡时\n"
-        "      自动回退静音。--audio-device 按 FriendlyName 包含匹配选设备）\n"
+        "      (render beat rate -- anchored to presentation refresh (display / capture card /"
+        "      LED processor); set manually to the actual output refresh, no auto-detect;\n"
+        "      asset fps affects frame choice only, not beat rate. Any asset fps gets\n"
+        "      optimal pulldown when beat rate is an integer multiple of display rate.\n"
+        "      New sessions auto-flag the \"beat x asset-fps\" shape; sustained measured beat 15%% below config warns.\n"
+        "      --render-out=dir exports diagnostic BMP frames for QA)\n"
+        "      [--no-audio] [--audio-device=<name>]\n"
+        "      (audio output switch -- on by default, plays at session time with video;\n"
+        "      silent fallback when no sound card. --audio-device matches by FriendlyName substring)\n"
         "      [--screen=N] [--fullscreen] [--window-x=X] [--window-y=Y]\n"
         "      [--window-w=W] [--window-h=H]\n"
-        "      （预览窗口定位到第 N 块显示器；--fullscreen 无边框铺满。\n"
-        "      window-x/y/w/h 仅 fullscreen=false 生效：x/y 为屏内偏移\n"
-        "      （配 screen）或全局坐标，负值=屏内居中；w/h<=0=默认 960×540。\n"
-        "      同机多开实例各配一块屏，预览互不遮挡）\n"
-        "      [--quit-after-ms=<ms>] （运行 N 毫秒后自动退出；0=常驻）\n"
-        "      [--pairing-code=<码>]  （配对码：非空则只接受同码 Editor 连接；\n"
-        "                               覆盖 config.ini 的 pairing_code）\n"
-        "      [--no-preview]         （关闭输出预览窗口；Windows 默认开启）\n"
-        "      [--console]            （挂父控制台回显运行日志——默认无终端\n"
-        "      黑窗，日志在网页「运行日志」窗口与 文档\\FlowDisplay\\logs\\\n"
+        "      (place the preview window on monitor N; --fullscreen borderless fills it.\n"
+        "      window-x/y/w/h only apply with fullscreen=false: x/y is an in-screen offset\n"
+        "      (with screen) or global coords, negative = centered in screen; w/h<=0 = default 960x540.\n"
+        "      give each multi-instance its own screen so previews don\'t overlap)\n"
+        "      [--quit-after-ms=<ms>] (auto-exit after N ms; 0 = stay resident)\n"
+        "      [--pairing-code=<code>] (pairing code: if set, only same-code Editors accepted;\n"
+        "                               overrides config.ini pairing_code)\n"
+        "      [--no-preview]         (disable the output preview window; on by default on Windows)\n"
+        "      [--console]            (attach the parent console for log echo -- by default no\n"
+        "      console window; logs live in the web \"Runtime Logs\" page and Documents\\Merge-Player\\logs\\\n"
         "      display.log；\n"
-        "      终端/脚本排障时加此参数同步回显到控制台）\n"
-        "      [--render-backend=gl|soft]（合成后端：gl=GPU shader 合成（默认，\n"
-        "      GL 窗口即输出窗口）；soft=CPU 画布 + GDI 预览窗）\n"
-        "      [--borderless=0|1]（无边框窗口，默认 1：无标题栏边框的输出\n"
-        "      窗，几何按 screen/window_* 定位；0 = 保留系统边框）\n"
-        "      [--topmost=0|1]（窗口强制置顶，默认 1：输出窗压在所有普通\n"
-        "      窗口之上，不被编辑器/浏览器遮挡；0 = 普通 Z 序）\n"
-        "      [--mcast-localaddr=<ip>]（live 组播收流网卡 IP，空=自动探测。\n"
-        "      多真实网卡机器自动探测选错时显式指定，如本机 192.168.0.158；\n"
-        "      ini [display].mcast_localaddr，每台机器各自的运行时事实）\n"
-        "      [--mode=standalone|sync]（节点模式，ini [node].mode：\n"
-        "      standalone=本机播放器（时间轴自配，HTTP/网页全功能：编排/\n"
-        "      媒体库/播放/设置）；sync=等待 Editor 受控（HTTP 仅状态与\n"
-        "      设置）。auto 已退役（自动仲裁计划取消）——按 standalone\n"
-        "      兜底并在网页设置页手动切换）\n"
-        "      [--timeline=<id>]（standalone 开机自动播放的时间轴，ini\n"
-        "      [standalone].default_timeline；demo = 内置演示时间轴）\n"
-        "      [--http-port=8995]（HTTP 控制面端口，两模式共用；0=不启用。\n"
-        "      网页编排台 http://<本机IP>:<port>/，sync 模式下仅设置页）\n"
-        "      [--max-upload-mb=2048]（网页上传素材单文件上限，0=不限）\n"
-        "      [--timelines-dir=<dir>]（网页编排时间轴文档目录 <id>.json，\n"
-        "      ini [standalone].timelines_dir；默认 文档\\FlowDisplay\\timelines）\n"
-        "配置优先级：命令行显式项 > config.ini > 内置默认\n"
-        "接入方式：在编辑器中\"添加显示端\"填 本机IP:<port>，或用\n"
-        "\"扫描局域网显示端\"自动带出（同机多开端口被占时自动改配，\n"
+        "      add this flag to also echo to the console for terminal/script debugging)\n"
+        "      [--render-backend=gl|soft] (compose backend: gl = GPU shader compose (default,\n"
+        "      GL window is the output window); soft = CPU canvas + GDI preview window)\n"
+        "      [--borderless=0|1] (borderless window, default 1: output window without\n"
+        "      title bar/border, geometry via screen/window_*; 0 = keep the system frame)\n"
+        "      [--topmost=0|1] (force topmost, default 1: output window above all normal\n"
+        "      windows, not covered by editors/browsers; 0 = normal Z order)\n"
+        "      [--mcast-localaddr=<ip>] (NIC IP for live multicast receive, empty = auto-probe.\n"
+        "      set explicitly when auto-probe picks the wrong NIC on multi-NIC hosts, e.g. 192.168.0.158;\n"
+        "      ini [display].mcast_localaddr; per-machine runtime fact)\n"
+        "      [--mode=standalone|sync] (node mode, ini [node].mode:\n"
+        "      standalone = local player (self-configured timelines, full HTTP/web: authoring/\n"
+        "      media library/playback/settings); sync = waiting controlled by the Editor (HTTP status &\n"
+        "      settings only). auto is retired (auto-arbitration cancelled) -- falls back to standalone,\n"
+        "      switch manually in the web settings page)\n"
+        "      [--timeline=<id>] (timeline auto-played at boot in standalone, ini\n"
+        "      [standalone].default_timeline; demo = built-in demo timeline)\n"
+        "      [--http-port=8995] (HTTP control-plane port, shared by both modes; 0=disabled.\n"
+        "      web authoring at http://<local-ip>:<port>/, settings page only in sync mode)\n"
+        "      [--max-upload-mb=2048] (web asset upload per-file cap, 0=unlimited)\n"
+        "      [--timelines-dir=<dir>] (web-authored timeline doc dir <id>.json,\n"
+        "      ini [standalone].timelines_dir; default Documents\\Merge-Player\\timelines)\n"
+        "config precedence: explicit CLI flags > config.ini > built-in defaults\n"
+        "onboarding: enter local IP:<port> in the editor \"Add Display\", or use\n"
+        "\"Scan LAN Displays\" to auto-fill (auto re-config when a multi-instance port is busy,\n"
         "以扫描列表/启动日志里的实际端口为准）\n");
 }
 
@@ -565,7 +565,7 @@ int fillStandaloneRegistry(ms::standalone::TimelineRegistry& registry,
         // 的可见性纪律），note 说明失效原因
         if (!doc) {
             std::fprintf(stderr,
-                         "[standalone] 时间轴文件加载失败（降级装载）: %s\n  %s\n",
+                         "[standalone] timeline file load failed (degraded load): %s\n  %s\n",
                          file.c_str(), err.c_str());
             TimelineEntry e;
             e.id = ini.getStr("standalone", key("id"), idFromFile(file));
@@ -573,7 +573,7 @@ int fillStandaloneRegistry(ms::standalone::TimelineRegistry& registry,
             e.note = "工程文件加载失败: " + err;
             if (registry.add(std::move(e)).empty()) {
                 std::fprintf(stderr,
-                             "[standalone] 时间轴 id 冲突（跳过）: %s (%s)\n",
+                             "[standalone] timeline id conflict (skipped): %s (%s)\n",
                              file.c_str(),
                              ini.getStr("standalone", key("id")).c_str());
             } else {
@@ -592,7 +592,7 @@ int fillStandaloneRegistry(ms::standalone::TimelineRegistry& registry,
             doc->scene, player_id);
         if (registry.add(std::move(e)).empty()) {
             std::fprintf(stderr,
-                         "[standalone] 时间轴 id 冲突（跳过）: %s (%s)\n",
+                         "[standalone] timeline id conflict (skipped): %s (%s)\n",
                          file.c_str(),
                          ini.getStr("standalone", key("id")).c_str());
             continue;
@@ -643,7 +643,7 @@ int loadTimelineDocs(ms::standalone::TimelineRegistry& registry,
         std::string degrade_note;  // 非空 = 降级装载（不可直接播放）
         if (!media_api::StandaloneApi::parseDoc(content, doc, err)) {
             std::fprintf(stderr,
-                         "[standalone] 时间轴文档解析失败（降级装载）: %s\n  %s\n",
+                         "[standalone] timeline doc parse failed (degraded load): %s\n  %s\n",
                          name.c_str(), err.c_str());
             degrade_note = "文档解析失败: " + err;
         }
@@ -652,7 +652,7 @@ int loadTimelineDocs(ms::standalone::TimelineRegistry& registry,
             scene = assembler.assemble(doc.scene, player_id, err);
             if (scene == nullptr) {
                 std::fprintf(stderr,
-                             "[standalone] 时间轴装配失败（降级装载）: %s\n  %s\n",
+                             "[standalone] timeline assembly failed (degraded load): %s\n  %s\n",
                              name.c_str(), err.c_str());
                 degrade_note = "装配失败（素材未就位或编排无效）: " + err;
             }
@@ -665,7 +665,7 @@ int loadTimelineDocs(ms::standalone::TimelineRegistry& registry,
         e.scene = std::move(scene);
         e.note = std::move(degrade_note);
         if (registry.add(std::move(e)).empty()) {
-            std::fprintf(stderr, "[standalone] 时间轴 id 冲突（跳过）: %s\n",
+            std::fprintf(stderr, "[standalone] timeline id conflict (skipped): %s\n",
                          id.c_str());
             continue;
         }
@@ -716,7 +716,7 @@ void registerDemoTimeline(ms::standalone::TimelineRegistry& registry,
     std::string err;
     auto scene = asm_.assemble(spec, player_id, err);
     if (scene == nullptr) {
-        std::fprintf(stderr, "[standalone] 演示时间轴装配失败: %s\n",
+        std::fprintf(stderr, "[standalone] demo timeline assembly failed: %s\n",
                      err.c_str());
         return;
     }
@@ -726,7 +726,7 @@ void registerDemoTimeline(ms::standalone::TimelineRegistry& registry,
     e.loop  = true; // 循环——出点行为顺带被冒烟
     e.scene = std::move(scene);
     if (registry.add(std::move(e)).empty())
-        std::fprintf(stderr, "[standalone] 演示时间轴注册冲突（已有同名）\n");
+        std::fprintf(stderr, "[standalone] demo timeline registration conflict (name exists)\n");
 }
 
 // ---------------------------------------------------------------------------
@@ -739,7 +739,7 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
     // 生效，见 main 内 2026-11-16 注释）。
 
     // ---- 版本横幅（2026-11-15 对齐 Flow 版本号口径；status API/网页/窗标题同源）----
-    std::printf("[display] FlowDisplay v%s\n", DISPLAY_VERSION);
+    std::printf("[display] Merge-Player v%s\n", DISPLAY_VERSION);
     std::fflush(stdout);
 
     // ---- 组播收流接口显式指定（2026-11-26 用户需求：手动指定网卡）--------
@@ -747,7 +747,7 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
     // 显式 IP 的无锁约定。空 = 自动探测（现状）；CLI/ini 二选一即可。
     ms::setExplicitLanIPv4(args.mcast_localaddr);
     if (!args.mcast_localaddr.empty())
-        std::printf("[display] 组播收流接口: %s（配置指定，覆盖自动探测）\n",
+        std::printf("[display] multicast recv iface: %s (config-specified, overrides auto)\n",
                     args.mcast_localaddr.c_str());
     std::fflush(stdout);
 
@@ -761,16 +761,16 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
         const HANDLE prev = ::OpenProcess(SYNCHRONIZE, FALSE,
                         static_cast<DWORD>(args.restart_wait_pid));
         if (prev != nullptr) {
-            std::printf("[display] 自重启接力：等待旧实例(pid=%ld)退出…\n",
+            std::printf("[display] restart handoff: waiting for old instance (pid=%ld) to exit...\n",
                         args.restart_wait_pid);
             std::fflush(stdout);
             ::WaitForSingleObject(prev, 10000);
             ::CloseHandle(prev);
-            std::printf("[display] 自重启接力：旧实例已退出，继续初始化\n");
+            std::printf("[display] restart handoff: old instance exited, continuing init\n");
             std::fflush(stdout);
         } else {
-            std::printf("[display] 自重启接力：旧实例(pid=%ld)已不存在，"
-                        "直接初始化\n", args.restart_wait_pid);
+            std::printf("[display] restart handoff: old instance (pid=%ld) gone, "
+                        "initializing directly\n", args.restart_wait_pid);
         }
     }
 #endif
@@ -786,8 +786,8 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
     std::string mode_effective = args.mode;
     if (mode_effective != "standalone" && mode_effective != "sync") {
         std::fprintf(stderr,
-                     "[display] 警告: mode='%s' 已退役/无法识别（M3 自动仲裁"
-                     "计划取消），按 standalone 处理——请在网页设置页手动切换"
+                     "[display] WARN: mode='%s' retired/unrecognized (M3 auto-arbitration"
+                     "cancelled), treating as standalone -- switch manually in the web settings"
                      "（可用: standalone/sync）\n", mode_effective.c_str());
         mode_effective = "standalone";
     }
@@ -805,12 +805,12 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
     // 端口两模式共用（sync 下仅 状态/设置），同样校验。
     if (!standalone_mode &&
         (args.listen_port < 0 || args.listen_port > 65535)) {
-        std::fprintf(stderr, "[display] 监听端口越界: %ld（有效范围 0-65535）\n",
+        std::fprintf(stderr, "[display] listen port out of range: %ld (valid 0-65535)\n",
                      args.listen_port);
         return 2;
     }
     if (args.http_port < 0 || args.http_port > 65535) {
-        std::fprintf(stderr, "[display] HTTP 控制面端口越界: %ld"
+        std::fprintf(stderr, "[display] HTTP control-plane port out of range: %ld"
                              "（有效范围 0-65535；0=禁用）\n", args.http_port);
         return 2;
     }
@@ -830,8 +830,8 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
     // 槽位 id，display 采用后重注册/重选屏——提示语同步改为"等待自动指派"。
     if (args.player_id.empty()) {
         std::fprintf(stderr,
-                     "[display] 未指定 --id，本地标签=%s——连接 Editor 后将\n"
-                     "自动采用其指派的屏 id（无需手动对齐）\n",
+                     "[display] no --id given, local label=%s -- after the Editor connects\n"
+                     "the assigned screen id is auto-adopted (no manual alignment needed)\n",
                      cfg.player_id.c_str());
         std::fflush(stderr);
     }
@@ -846,15 +846,15 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
                             ? static_cast<int>(args.asset_workers)
                             : 1;
     // 【素材路径兜底（裸启动无素材修复→统一数据区 2026-11-30）】
-    // assets_root 未配置时默认 <文档>\FlowDisplay\assets——display 用户
-    // 数据统一挂 <文档>\FlowDisplay\（timelines/mpcdi_cache 同批，与
-    // MediaServer 的 Documents/Flow 惯例同构）。空根目录双重禁用素材链
+    // assets_root 未配置时默认 <文档>\Merge-Player\assets——display 用户
+    // 数据统一挂 <文档>\Merge-Player\（timelines/mpcdi_cache 同批；品牌
+    // 2026-12-11 由 FlowDisplay 迁移，旧目录数据需手动搬运）。空根目录双重禁用素材链
     // 路：①RenderThread 跳过全部媒体源注册 → 每帧刷"[sched] 素材类型
     // 未注册"且画面全占位；②fetchAssetsAsync 直接视为就绪不拉取。裸
     // 启动（双击 exe / 只给 --id）是交付包的常态用法——默认安装位于
     // C:\Program Files 时 exe 目录写入受 UAC 限制，文档区才是素材缺省根。
     if (cfg.assets_root.empty()) {
-        // 兜底链：<文档>\FlowDisplay\assets（统一数据区）→ <视频库>\assets
+        // 兜底链：<文档>\Merge-Player\assets（统一数据区）→ <视频库>\assets
         // （次选：用户级可写、容量随数据盘）→ exe 目录（旧行为）。旧素材
         // 缓存不自动搬（GB 级会拖慢启动；素材为编辑器同步的再生缓存，缺
         // 了随场景下发按清单重拉），仅提示残留。
@@ -866,7 +866,7 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
         bool root_ok = false;
         if (!docs.empty()) {
             std::error_code fs_ec;
-            const std::string root_str = docs + "/FlowDisplay/assets";
+            const std::string root_str = docs + "/Merge-Player/assets";
             // 中文/西文用户名：路径全程 UTF-8，进 filesystem 前走
             // char8_t 重解释（与 config 落盘路径同款转换，勿传 char*）
             std::filesystem::create_directories(to_fs_path(root_str), fs_ec);
@@ -874,9 +874,9 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
                 cfg.assets_root = root_str;
                 root_ok = true;
                 std::fprintf(stderr,
-                             "[display] 未配置 assets_root，默认素材根"
-                             "（文档\\FlowDisplay）：%s"
-                             "（--assets-root= 可显式指定）\n",
+                             "[display] assets_root not set, default asset root"
+                             "(Documents\\Merge-Player): %s"
+                             "(override with --assets-root=)\n",
                              cfg.assets_root.c_str());
                 // 旧素材缓存残留提示（视频库/exe 旁非空才提示，不自动搬）
                 const std::string videos = ms::config::videosDirectory();
@@ -885,15 +885,15 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
                     if (!std::filesystem::is_empty(
                             to_fs_path(videos + "/assets"), oec) && !oec)
                         std::fprintf(stderr,
-                                     "[display] 提示：旧素材缓存仍在 "
-                                     "%s/assets（未自动迁移，确认不用后"
-                                     "可手动清理）\n",
+                                     "[display] note: old asset cache still at "
+                                     "%s/assets (not auto-migrated; remove manually once confirmed"
+                                     " unused)\n",
                                      videos.c_str());
                 }
             } else {
                 std::fprintf(stderr,
-                             "[display] 文档区 assets 目录创建失败（%s），"
-                             "尝试视频库\n",
+                             "[display] Documents assets dir creation failed (%s),"
+                             "trying video library\n",
                              fs_ec.message().c_str());
             }
         }
@@ -908,13 +908,13 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
                     cfg.assets_root = root_str;
                     root_ok = true;
                     std::fprintf(stderr,
-                                 "[display] 未配置 assets_root，默认素材根"
-                                 "（视频库）：%s（--assets-root= 可显式指定）\n",
+                                 "[display] assets_root not set, default asset root"
+                                 "(video library): %s (override with --assets-root=)\n",
                                  cfg.assets_root.c_str());
                 } else {
                     std::fprintf(stderr,
-                                 "[display] 视频库 assets 目录创建失败"
-                                 "（%s），回退 exe 目录\n",
+                                 "[display] video library assets dir creation failed"
+                                 "(%s), fall back to the exe dir\n",
                                  fs_ec.message().c_str());
                 }
             }
@@ -924,15 +924,15 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
             if (!exe_dir.empty()) {
                 cfg.assets_root = exe_dir;
                 std::fprintf(stderr,
-                             "[display] 未配置 assets_root 且文档区/视频库"
-                             "不可用，回退 exe 目录：%s"
-                             "（--assets-root= 可显式指定）\n",
+                             "[display] assets_root not set and Documents/video library"
+                             "unavailable, fall back to exe dir: %s"
+                             "(override with --assets-root=)\n",
                              exe_dir.c_str());
             } else {
                 // exeDirectory 也失败（罕见）：宁可显著警告也不静默半残运行
                 std::fprintf(stderr,
-                             "[display] 警告: assets_root 为空——媒体源不注册、"
-                             "素材不拉取，画面将全为占位色块！请用 "
+                             "[display] WARN: assets_root empty -- no media sources registered,"
+                             "no asset fetch; all frames will be placeholder color blocks! Use "
                              "--assets-root= 指定素材目录\n");
             }
         }
@@ -968,11 +968,11 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
         args.hw_accel != "soft" && args.hw_accel != "off" &&
         args.hw_accel != "none") {
         std::fprintf(stderr,
-                     "[display] 警告: hw_accel='%s' 无法识别，已回落软解"
-                     "（可用: d3d11va/cuda/nvdec/vaapi/mediacodec/auto/soft）\n",
+                     "[display] WARN: hw_accel='%s' unrecognized, fell back to soft decode"
+                     "(valid: d3d11va/cuda/nvdec/vaapi/mediacodec/auto/soft)\n",
                      args.hw_accel.c_str());
     }
-    std::fprintf(stderr, "[display] 硬解配置: %s\n",
+    std::fprintf(stderr, "[display] hw-decode config: %s\n",
                  ms::HwAccelConfig::typeName(cfg.hw_accel.type));
 
 #if defined(_WIN32)
@@ -998,8 +998,8 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
         gpu_delivery_flag = std::make_shared<std::atomic_bool>(true);
         cfg.hw_accel.gpu_delivery     = true;
         cfg.hw_accel.gpu_delivery_ok  = gpu_delivery_flag;
-        std::fprintf(stderr, "[display] CUDA 0 拷贝交付: 已启用"
-                             "（cuda 硬解 + gl 合成；探测失败自动回退）\n");
+        std::fprintf(stderr, "[display] CUDA zero-copy delivery: enabled"
+                             "(cuda hwaccel + gl compose; auto-fallback on probe failure)\n");
     } else if (use_gl_backend &&
                cfg.hw_accel.type != ms::HwAccelType::Soft) {
         // 【性能提示 2026-11-05】非 cuda 硬解 + gl 合成 = 硬解帧必须下载
@@ -1011,9 +1011,9 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
         // （N 卡→CUDA 0 拷贝 / 非 N 卡→D3D11VA 下载路径），此处不预判。
         if (cfg.hw_accel.type != ms::HwAccelType::Auto) {
             std::fprintf(stderr,
-                         "[display] 性能提示: hw_accel=%s + gl 合成走硬解下载"
-                         "路径（比软解慢）——建议 hw_accel=cuda（N 卡 0 拷贝）"
-                         "或 auto（按机器自动选最优后端）\n",
+                         "[display] perf note: hw_accel=%s + gl compose takes the hwaccel download"
+                         "path (slower than soft decode) -- prefer hw_accel=cuda (NVIDIA zero-copy)"
+                         "or auto (picks the best backend per machine)\n",
                          ms::HwAccelConfig::typeName(cfg.hw_accel.type));
         }
     }
@@ -1035,14 +1035,14 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
         // 即输出中断，2026-11-26 用户需求）
         g.topmost = (args.topmost != 0);
         if (args.borderless != 0) {
-            std::fprintf(stderr, "[display] 无边框窗口: 开（媒体输出纯净"
-                                 "呈现；关闭用 Alt+F4 / 任务栏右键）\n");
+            std::fprintf(stderr, "[display] frameless window: on (clean media output"
+                                 "presentation; close via Alt+F4 / taskbar menu)\n");
         }
         if (args.topmost != 0) {
-            std::fprintf(stderr, "[display] 窗口置顶: 开（输出窗压在所有"
-                                 "普通窗口之上；关闭用 --topmost=0）\n");
+            std::fprintf(stderr, "[display] window topmost: on (output window above all"
+                                 "regular windows; close with --topmost=0)\n");
         }
-        g.title      = L"FlowDisplay 输出（GL）v" +
+        g.title      = L"Merge-Player 输出（GL）v" +
                        std::wstring(DISPLAY_VERSION, DISPLAY_VERSION + strlen(DISPLAY_VERSION)) +
                        L" " + std::wstring(cfg.player_id.begin(), cfg.player_id.end());
         // 协商旗标进闭包（shared_ptr 副本——渲染后端与解码端各持一份）
@@ -1051,15 +1051,15 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
             return std::unique_ptr<ms::IComposeRenderer>(
                 new ms::GlRenderer(g, delivery_flag));
         };
-        std::fprintf(stderr, "[display] 合成后端: gl（GPU shader 合成，"
-                             "GL 窗口即输出窗口）\n");
+        std::fprintf(stderr, "[display] compose backend: gl (GPU shader compose,"
+                             "the GL window is the output window)\n");
     } else {
         if (args.render_backend != "soft")
             std::fprintf(stderr,
-                         "[display] 警告: render_backend='%s' 无法识别，"
-                         "已回落 soft（可用: gl/soft）\n",
+                         "[display] WARN: render_backend='%s' unrecognized,"
+                         "fell back to soft (valid: gl/soft)\n",
                          args.render_backend.c_str());
-        std::fprintf(stderr, "[display] 合成后端: soft（CPU 画布 + GDI 预览窗）\n");
+        std::fprintf(stderr, "[display] compose backend: soft (CPU canvas + GDI preview)\n");
     }
 
     // ---- 输出预览窗口（仅 soft 后端；GL 后端窗口即输出）------------------
@@ -1115,7 +1115,7 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
         }
         const auto now = std::chrono::steady_clock::now();
         if (p.finished) {
-            std::printf("%s\n", line.c_str()); // 完成行：固定留档
+            std::printf("%s\n", line.c_str()); // final line: always logged
             std::fflush(stdout);
             last_line.clear();
         } else if (line != last_line ||
@@ -1142,7 +1142,7 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
 
     ms::PlayerRuntime player(cfg);
     if (!player.start()) {
-        std::fprintf(stderr, "[display] 启动失败（监听端口被占用？）\n");
+        std::fprintf(stderr, "[display] startup failed (listen port in use?)\n");
         return 2;
     }
 
@@ -1179,10 +1179,10 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
     std::string exe_dir = ms::config::exeDirectory();
     namespace fs = std::filesystem; // 局部别名（与 loadTimelineDocs 同款）
     // 【默认数据区迁移 2026-11-30】网页编排文档目录默认改挂
-    // <文档>\FlowDisplay\timelines——与 MediaServer 的 Documents/Flow
-    // 惯例同构，且避开 Program Files 安装位的 UAC 写保护（与 mpcdi
+    // <文档>\Merge-Player\timelines——品牌 2026-12-11（原 FlowDisplay），
+    // 且避开 Program Files 安装位的 UAC 写保护（与 mpcdi
     // 缓存同批迁移）。优先级：--timelines-dir= > ini
-    // [standalone].timelines_dir > <文档>\FlowDisplay\timelines >
+    // [standalone].timelines_dir > <文档>\Merge-Player\timelines >
     // exe/timelines 兜底（Documents 解析失败才走，显著警告）。
     // 旧 exe/timelines 有 *.json 而新目录还没有文档时一次性 copy
     // （copy 不 move——旧区只读（UAC）也搬得走，升级不丢编排文档）。
@@ -1194,8 +1194,8 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
     auto fallback_timelines = [&]() -> std::string {
         if (!exe_dir.empty()) return legacy_timelines;
         std::fprintf(stderr,
-                     "[standalone] 警告：文档目录解析失败，编排文档回退"
-                     "相对路径 timelines/（可能不可写）\n");
+                     "[standalone] WARN: Documents dir resolution failed, show docs fall back"
+                     "to the relative path timelines/ (may be unwritable)\n");
         return std::string("timelines");
     };
     std::string timelines_dir;
@@ -1206,13 +1206,13 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
         if (docs.empty()) {
             timelines_dir = fallback_timelines();
         } else {
-            timelines_dir = docs + "/FlowDisplay/timelines";
+            timelines_dir = docs + "/Merge-Player/timelines";
             std::error_code tec;
             fs::create_directories(to_fs_path(timelines_dir), tec);
             if (tec) {
                 std::fprintf(stderr,
-                             "[standalone] 警告：编排文档目录不可建"
-                             "（%s：%s）→ 回退 exe 目录\n",
+                             "[standalone] WARN: show docs dir cannot be created"
+                             "(%s: %s) -> fall back to the exe dir\n",
                              tec.message().c_str(), timelines_dir.c_str());
                 timelines_dir = fallback_timelines();
             } else if (!legacy_timelines.empty()) {
@@ -1241,7 +1241,7 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
                         if (cec) break;
                     }
                     if (!cec)
-                        std::printf("[standalone] 已迁移旧编排文档 → %s\n",
+                        std::printf("[standalone] migrated legacy timeline docs -> %s\n",
                                     timelines_dir.c_str());
                 }
             }
@@ -1252,18 +1252,18 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
         const int loaded = fillStandaloneRegistry(*timeline_registry, ini,
                                                   cfg.assets_root, player_id);
         if (loaded > 0)
-            std::printf("[standalone] 已从配置注册 %d 个时间轴（共 %zu 项）\n",
+            std::printf("[standalone] registered %d timelines from config (%zu total)\n",
                         loaded, timeline_registry->size());
         // M2：网页编排文档装载（timelines_dir/*.json——HTTP CRUD 的落盘侧）
         const int docs = loadTimelineDocs(*timeline_registry, *scene_assembler,
                                           timelines_dir, player_id);
         if (docs > 0)
-            std::printf("[standalone] 已装载 %d 个网页编排时间轴（%s）\n",
+            std::printf("[standalone] loaded %d web-authored timelines (%s)\n",
                         docs, timelines_dir.c_str());
         if (loaded == 0 && docs == 0)
             std::fprintf(stderr,
-                         "[standalone] 未配置时间轴——config.ini [standalone]"
-                         " 段 timeline.<N>.file=<.show 文件>，或经网页编排"
+                         "[standalone] no timeline configured -- config.ini [standalone]"
+                         " section timeline.<N>.file=<.show file>, or author via the web UI"
                          "（--http-port，默认开）后保存\n");
         // demo 请求且注册表无同名条目 → 构造内置演示（无文件依赖）
         if (args.timeline == "demo" &&
@@ -1311,9 +1311,9 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
         if (http_server->start("0.0.0.0", static_cast<int>(args.http_port),
                                http_err)) {
             std::printf(
-                "[display] 控制面已启动: http://<本机IP>:%ld/  （%s）\n",
+                "[display] control plane up: http://<local-ip>:%ld/  (%s)\n",
                 args.http_port,
-                standalone_mode ? "时间轴编排/媒体库/播放控制/设置"
+                standalone_mode ? "timeline authoring / media library / playback / settings"
                                 : "仅状态与设置——同步模式下编排面已关闭");
         } else {
             // S2-2（2026-11-11 测试清单）：端口独占修复后，同端口第二实例
@@ -1323,9 +1323,9 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
             // 收尾：HTTP 先停 → player.stop() join 渲染/网络线程（此时
             // 预览窗/MPCDI 会话尚未启动，其余栈对象逆序析构兜底）。
             std::fprintf(stderr,
-                         "[display] 控制面启动失败（端口 %ld 被占用？）: %s\n"
-                         "——进程退出（exit 2）：控制面为显式启用项，半残运行"
-                         "只会让编排请求静默黑洞\n",
+                         "[display] control plane start failed (port %ld busy?): %s\n"
+                         "-- process exits (exit 2): the control plane is an explicit opt-in; partial operation"
+                         "would silently black-hole authoring requests\n",
                          args.http_port, http_err.c_str());
             std::fflush(stderr);
             if (http_server) http_server->stop();
@@ -1333,7 +1333,7 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
             return 2;
         }
     } else {
-        std::printf("[display] 控制面未启用（http_port=0）\n");
+        std::printf("[display] control plane disabled (http_port=0)\n");
     }
     std::fflush(stdout);
 
@@ -1343,9 +1343,9 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
     if (mpcdi_service) {
         std::string mpcdi_err;
         if (mpcdi_service->restore_on_startup(mpcdi_err)) {
-            std::printf("[mpcdi] 已从会话恢复变形融合\n");
+            std::printf("[mpcdi] blend warping restored from session\n");
         } else if (mpcdi_err != "mpcdi not enabled in session") {
-            std::fprintf(stderr, "[mpcdi] 会话恢复未执行: %s\n",
+            std::fprintf(stderr, "[mpcdi] session restore not performed: %s\n",
                          mpcdi_err.c_str());
         }
         std::fflush(stdout);
@@ -1356,7 +1356,7 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
         // --timeline= 显式项覆盖；无配置 = 待机（不视为故障）
         std::string play_err;
         if (!node_ctl->playDefault(args.timeline, play_err))
-            std::fprintf(stderr, "[standalone] 开机自动播放未执行: %s\n",
+            std::fprintf(stderr, "[standalone] boot autoplay not performed: %s\n",
                          play_err.c_str());
         std::fflush(stderr);
     }
@@ -1365,7 +1365,7 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
     if (want_preview) {
         // 窗口标题带实例身份（同机多开时窗口可辨认；id 通常为 ASCII，
         // 逐字节扩展转换足够——非 ASCII 字符显示不完美但不影响功能）
-        std::wstring title = L"FlowDisplay 输出预览";
+        std::wstring title = L"Merge-Player 输出预览";
         if (!cfg.player_id.empty()) {
             title += L"  [" + std::wstring(cfg.player_id.begin(),
                                            cfg.player_id.end()) + L"]";
@@ -1395,12 +1395,12 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
                 static_cast<int>(args.window_w),
                 static_cast<int>(args.window_h),
                 args.topmost != 0))
-            std::printf("[display] 输出预览窗口已打开%s%s"
-                        "（关闭窗口不影响同步输出；--no-preview 可关）\n",
+            std::printf("[display] output preview window opened%s%s"
+                        "(closing the window does not affect synced output; disable with --no-preview)\n",
                         where.c_str(), size_note.c_str());
         else
             std::fprintf(stderr,
-                         "[display] 预览窗口创建失败，保持 headless 输出\n");
+                         "[display] preview window creation failed, staying headless output\n");
     }
 #endif
 
@@ -1445,26 +1445,26 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
             const std::string eid = player.effectiveId();
             if (eid != shown_id) {
                 shown_id = eid;
-                std::printf("[display] 生效 id 已更新: %s（预览窗标题跟随）\n",
+                std::printf("[display] effective id updated: %s (preview title follows)\n",
                             eid.c_str());
                 // 持久化指派 id → config.ini（下次启动沿用；写失败仅告警
                 // ——id 已生效，配置写不了不影响本次运行）
                 if (!config_write_path.empty()) {
                     if (ms::config::saveKeyToFile(config_write_path, "display",
                                                   "player_id", eid)) {
-                        std::printf("[display] 指派 id 已保存到 %s"
-                                    "（下次启动自动沿用）\n",
+                        std::printf("[display] assigned id saved to %s"
+                                    "(auto-persisted for the next start)\n",
                                     config_write_path.c_str());
                     } else {
                         std::fprintf(stderr,
-                                     "[display] 警告: 指派 id 写入配置失败："
+                                     "[display] WARN: failed to persist the assigned id:"
                                      "%s\n",
                                      config_write_path.c_str());
                     }
                 }
                 std::fflush(stdout);
                 if (want_preview) {
-                    std::wstring title = L"FlowDisplay 输出预览  [" +
+                    std::wstring title = L"Merge-Player 输出预览  [" +
                                          std::wstring(eid.begin(), eid.end()) +
                                          L"]";
                     ms::PreviewWindowWin32::updateTitle(title.c_str());
@@ -1475,19 +1475,19 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
         // 自重启请求（M5 网页"应用设置需重启"）：与关窗同一优雅退出链
         // （HTTP 先停——restart_fn 不会再被调，旗标语义全程单线程可见）
         if (restart_requested.load()) {
-            std::printf("[display] 收到网页重启请求 → 优雅退出并拉起新实例\n");
+            std::printf("[display] web restart request -> graceful exit and relaunch\n");
             std::fflush(stdout);
             break;
         }
 
         // 输出/预览窗被用户关闭 → 优雅退出（全线程 join 后进程结束）
         if (ms::GlContextWGL::userClosed()) {
-            std::printf("[display] 输出窗口已关闭 → 退出显示端\n");
+            std::printf("[display] output window closed -> exiting\n");
             std::fflush(stdout);
             break;
         }
         if (ms::PreviewWindowWin32::userClosed()) {
-            std::printf("[display] 预览窗口已关闭 → 退出显示端\n");
+            std::printf("[display] preview window closed -> exiting\n");
             std::fflush(stdout);
             break;
         }
@@ -1511,9 +1511,9 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
         exit_tail = " active_timeline=" +
                     (node_ctl->hasActiveTimeline()
                          ? node_ctl->registry().activeId()
-                         : std::string("(无)"));
+                         : std::string("(none)"));
     }
-    std::printf("[display:%s] 退出: state=%d session_time=%lldus rate=%.3f "
+    std::printf("[display:%s] exit: state=%d session_time=%lldus rate=%.3f "
                 "delta=%lldus frame=%u assets=%zu/%zu ready=%d rendered=%llu"
                 "%s\n",
                 player.effectiveId().c_str(), static_cast<int>(player.state()),
@@ -1563,13 +1563,13 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
             if (!::CreateProcessW(exe, cmd.data(), nullptr, nullptr, FALSE,
                                   0, nullptr, nullptr, &si, &pi)) {
                 std::fprintf(stderr,
-                             "[display] 自重启失败：CreateProcessW 错误码 %lu"
-                             "（本次仅退出，请手动启动）\n", ::GetLastError());
+                             "[display] self-restart failed: CreateProcessW error %lu"
+                             "(exiting only this time, start it manually)\n", ::GetLastError());
                 std::fflush(stderr);
                 return 0;
             }
         }
-        std::printf("[display] 新实例已拉起（pid=%lu，%s）→ 本进程退出\n",
+        std::printf("[display] new instance launched (pid=%lu, %s) -> exiting\n",
                     pi.dwProcessId, how);
         ::CloseHandle(pi.hThread);
         ::CloseHandle(pi.hProcess);
@@ -1595,8 +1595,8 @@ int main(int argc, char** argv) {
     installCrashDump();
 
     // ---- 日志枢纽安装（2026-11-24；必须先于一切 printf/fprintf）----------
-    // FlowDisplay 已转 Windows 子系统（无终端黑窗）——stdout/stderr 全量
-    // 重定向进 log_hub 环形缓冲（网页「运行日志」窗口 + <文档>\FlowDisplay\
+    // Merge-Player 已转 Windows 子系统（无终端黑窗）——stdout/stderr 全量
+    // 重定向进 log_hub 环形缓冲（网页「运行日志」窗口 + <文档>\Merge-Player\
     // logs\display.log 兜底，exe\logs 回退）。--console 显式挂父控制台
     // 回显（终端/脚本调试形态）。
     // argv 预扫：install 必须早于 parseArgs（其报错 fprintf 也须进枢纽），
@@ -1684,7 +1684,7 @@ int main(int argc, char** argv) {
                          ? ms::config::IniConfig{} // 无配置 = 全内置默认
                          : ms::config::IniConfig::load(config_path);
     if (!config_path.empty()) {
-        std::fprintf(stderr, "[display] 配置文件：%s\n",
+        std::fprintf(stderr, "[display] config file: %s\n",
                      config_path.c_str());
     }
     std::fflush(stderr);
@@ -1720,7 +1720,7 @@ int main(int argc, char** argv) {
         return 0;
     }
 
-    std::printf("[FlowDisplay] 显示端 SLAVE 引擎同源构建 EngineCore"
-                "（监听模式：打开即监听，等 Editor 接入）\n");
+    std::printf("[Merge-Player] display SLAVE engine, same-source EngineCore build"
+                "(listen mode: listens on open, waits for editor)\n");
     return runDisplay(*args, ini, config_write_path);
 }

@@ -38,7 +38,7 @@ bool ensureWindowClass() {
     if (RegisterClassExW(&wc) == 0) {
         const DWORD err = GetLastError();
         if (err != ERROR_CLASS_ALREADY_EXISTS) {
-            std::fprintf(stderr, "[gl] RegisterClass 失败: %lu\n",
+            std::fprintf(stderr, "[gl] RegisterClass failed: %lu\n",
                          static_cast<unsigned long>(err));
             return false;
         }
@@ -121,7 +121,7 @@ bool GlContextWGL::create(const WindowGeom& geom) {
         return false;
     }
     if (wglMakeCurrent(temp_hdc_, temp_hglrc_) == FALSE) {
-        std::fprintf(stderr, "[gl] 临时上下文 makeCurrent 失败\n");
+        std::fprintf(stderr, "[gl] temp context makeCurrent failed\n");
         destroy();
         return false;
     }
@@ -130,7 +130,7 @@ bool GlContextWGL::create(const WindowGeom& geom) {
     const bool wgl_ext_ok = gl::loadWgl() &&
                             gl::wglCreateContextAttribsARB != nullptr;
     if (!wgl_ext_ok) {
-        std::fprintf(stderr, "[gl] WGL 扩展不可用（驱动过旧？）回退软渲染\n");
+        std::fprintf(stderr, "[gl] WGL extensions unavailable (old driver?), falling back to soft rendering\n");
         wglMakeCurrent(nullptr, nullptr);
         destroy();
         return false;
@@ -143,14 +143,14 @@ bool GlContextWGL::create(const WindowGeom& geom) {
         return false;
     }
     if (wglMakeCurrent(hdc_, hglrc_) == FALSE) {
-        std::fprintf(stderr, "[gl] 正式上下文 makeCurrent 失败\n");
+        std::fprintf(stderr, "[gl] final context makeCurrent failed\n");
         destroy();
         return false;
     }
 
     // ---- GL 函数表填充（阶段② loadGl：3.3 上下文 current 后才有效）------
     if (!gl::loadGl()) {
-        std::fprintf(stderr, "[gl] GL 3.3 函数加载失败（驱动过旧？）回退软渲染\n");
+        std::fprintf(stderr, "[gl] GL 3.3 function load failed (old driver?), falling back to soft rendering\n");
         destroy();
         return false;
     }
@@ -158,7 +158,7 @@ bool GlContextWGL::create(const WindowGeom& geom) {
         gl::glGetString(gl::GL_VERSION));
     const char* ren = reinterpret_cast<const char*>(
         gl::glGetString(gl::GL_RENDERER));
-    std::printf("[gl] 上下文就绪: %s | %s（vsync 开，MMC 呈现模型）\n",
+    std::printf("[gl] context ready: %s | %s (vsync on, MMC present model)\n",
                 ver ? ver : "?", ren ? ren : "?");
 
     // ---- vsync 开启（MMC 同款呈现模型 2026-11-04）--------------------------
@@ -174,7 +174,7 @@ bool GlContextWGL::create(const WindowGeom& geom) {
         swap_interval = std::atoi(v);
     setSwapInterval(swap_interval);
     if (swap_interval != 1)
-        std::printf("[gl] vsync 间隔被 MS_GL_SWAP_INTERVAL 覆盖为 %d\n",
+        std::printf("[gl] vsync interval overridden by MS_GL_SWAP_INTERVAL to %d\n",
                     swap_interval);
 
     return true;
@@ -242,7 +242,7 @@ bool GlContextWGL::createRenderWindow() {
             have_monitor = true;
         } else {
             std::fprintf(stderr,
-                         "[gl] screen=%d 越界（本机 %d 块显示器），回退默认屏\n",
+                         "[gl] screen=%d out of range (local %d monitors), fall back to default\n",
                          geom_.screen, static_cast<int>(monitors.size()));
         }
     } else if (geom_.fullscreen) {
@@ -300,7 +300,7 @@ bool GlContextWGL::createRenderWindow() {
                             nullptr, nullptr,
                             GetModuleHandleW(nullptr), nullptr);
     if (hwnd_ == nullptr) {
-        std::fprintf(stderr, "[gl] CreateWindow 失败: %lu\n",
+        std::fprintf(stderr, "[gl] CreateWindow failed: %lu\n",
                      static_cast<unsigned long>(GetLastError()));
         return false;
     }
@@ -352,8 +352,8 @@ bool GlContextWGL::createRenderWindow() {
                                     &pix_fmt,
                                     &num_fmts) == FALSE || num_fmts == 0) {
         // ARB 请求失败（个别驱动不支持该组合）→ legacy 像素格式兜底
-        std::fprintf(stderr, "[gl] wglChoosePixelFormatARB 失败/0 匹配——"
-                             "回退 legacy 像素格式\n");
+        std::fprintf(stderr, "[gl] wglChoosePixelFormatARB failed / 0 matches --"
+                             "fall back to legacy pixel format\n");
         if (!setLegacyPixelFormat(hdc_)) return false;
         pix_fmt = GetPixelFormat(hdc_);
         if (pix_fmt == 0) return false;
@@ -363,17 +363,17 @@ bool GlContextWGL::createRenderWindow() {
     pfd.nSize = sizeof(pfd);
     if (DescribePixelFormat(hdc_, pix_fmt, sizeof(pfd), &pfd) == 0) return false;
     if (SetPixelFormat(hdc_, pix_fmt, &pfd) == FALSE) {
-        std::fprintf(stderr, "[gl] SetPixelFormat 失败: %lu\n",
+        std::fprintf(stderr, "[gl] SetPixelFormat failed: %lu\n",
                      static_cast<unsigned long>(GetLastError()));
         return false;
     }
     // 呈现方式取证：驱动实际给到的 swap method（EXCHANGE=flip；COPY=blit；
     // MMC 同款双缓冲模型在 AMD/NVIDIA 双机均正常呈现，此日志仅留痕）。
     if (pfd.dwFlags & PFD_SWAP_EXCHANGE) {
-        std::fprintf(stderr, "[gl] 像素格式 %d: swap=EXCHANGE（flip 呈现）\n",
+        std::fprintf(stderr, "[gl] pixel format %d: swap=EXCHANGE (flip present)\n",
                      pix_fmt);
     } else if (pfd.dwFlags & PFD_SWAP_COPY) {
-        std::fprintf(stderr, "[gl] 像素格式 %d: swap=COPY（blit 呈现）\n",
+        std::fprintf(stderr, "[gl] pixel format %d: swap=COPY (blit present)\n",
                      pix_fmt);
     }
 
@@ -386,7 +386,7 @@ bool GlContextWGL::createRenderWindow() {
     };
     hglrc_ = gl::wglCreateContextAttribsARB(hdc_, nullptr, ctx_attribs);
     if (hglrc_ == nullptr) {
-        std::fprintf(stderr, "[gl] 3.3 core 上下文创建失败（错误 %lu）\n",
+        std::fprintf(stderr, "[gl] 3.3 core context creation failed (error %lu)\n",
                      static_cast<unsigned long>(GetLastError()));
         return false;
     }

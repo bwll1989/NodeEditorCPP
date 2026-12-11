@@ -242,7 +242,7 @@ int main(int argc, char **argv)
     const double r = rMin(p);
 
     std::cout << std::fixed << std::setprecision(3);
-    std::cout << "=== RS + Pure Pursuit 离线验证（无真机）===\n"
+    std::cout << "=== RS + Pure Pursuit offline verification (no hardware) ===\n"
               << "L=" << p.wheelbase << "  L_eff=" << lEff(p)
               << "  R_min=" << r << "  MaxVx=" << p.maxVx << "\n\n";
 
@@ -280,7 +280,7 @@ int main(int argc, char **argv)
                   << "\n";
 
         if (cases[i].expectReverse && !hasReverse(r.types)) {
-            std::cout << "         !! 期望含倒车段(-)，实际 types 无 '-'\n";
+            std::cout << "         !! expected a reverse segment (-), but types has no '-'\n";
         }
 
         if (dump && !traj.empty()) {
@@ -289,12 +289,12 @@ int main(int argc, char **argv)
             for (size_t k = 0; k < traj.size(); ++k) {
                 ofs << (k * p.dt) << "," << traj[k].x << "," << traj[k].y << "," << traj[k].yaw << "\n";
             }
-            std::cout << "  CSV 已写: " << csvPath << " (" << traj.size() << " 点)\n";
+            std::cout << "  CSV written: " << csvPath << " (" << traj.size() << " points)\n";
         }
     }
 
-    std::cout << "\n结果: " << (fail == 0 ? "全部通过" : std::to_string(fail) + " 组失败")
+    std::cout << "\nresult: " << (fail == 0 ? "ALL PASSED" : std::to_string(fail) + " groups FAILED")
               << " / " << (sizeof(cases) / sizeof(cases[0])) << "\n";
-    std::cout << "说明: 这是理想自行车模型，通过≠实车一定稳，但 FAIL 说明算法/参数有问题。\n";
+    std::cout << "note: ideal bicycle model; pass does not guarantee real-vehicle stability, but FAIL means algorithm/parameter issue.\n";
     return fail == 0 ? 0 : 1;
 }

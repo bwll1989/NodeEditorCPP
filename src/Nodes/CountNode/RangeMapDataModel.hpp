@@ -304,7 +304,7 @@ namespace Nodes
 
             QJSValue result = m_jsEngine->evaluate(expression);
             if (result.isError()) {
-                qDebug() << "RangeMap JS表达式错误" << result.toString();
+                qDebug() << "RangeMap JS expression error" << result.toString();
                 return 0.0;
             }
 

@@ -200,10 +200,10 @@ void PlayerRuntime::settleProbe(std::int64_t now_us) {
         if (now_ms - last_probe_fail_warn_ms_ >= 60'000) {
             last_probe_fail_warn_ms_ = now_ms;
             std::fprintf(stderr,
-                         "\n[player] W-时钟探测持续失败（连续 %d 轮无干净样本"
-                         "，本轮收到 %d 个样本其中 %d 个被排队污染 RTT>10ms）"
-                         "——display→editor UDP 连通性 / editor 端发送队列拥堵"
-                         "；期间心跳被动校准兜底（若 Editor 心跳可达）\n\n",
+                         "\n[player] W-clock probe keeps failing (%d consecutive rounds without clean samples"
+                         ", this round got %d samples, %d of them queue-polluted RTT>10ms)"
+                         "-- display->editor UDP connectivity / editor-side send queue congestion"
+                         "; heartbeat passive calibration covers meanwhile (if Editor heartbeat reachable)\n\n",
                          fail_streak, received, polluted);
             std::fflush(stderr);
         }
@@ -225,8 +225,8 @@ void PlayerRuntime::settleProbe(std::int64_t now_us) {
                                      // 两者都朝真值收敛，下一轮自愈）
         // stderr 通道（项目日志纪律：无缓冲即时落盘，stdout 重定向为全缓冲）
         std::fprintf(stderr,
-                     "player: 时钟校准: offset=%+.3fs rtt=%.1fms"
-                     "（旧 offset=%+.3fs；干净样本=%d/%d%s）\n",
+                     "player: clock calibrated: offset=%+.3fs rtt=%.1fms"
+                     "(old offset=%+.3fs; clean samples=%d/%d%s)\n",
                      static_cast<double>(new_off) / 1e6,
                      static_cast<double>(rtt) / 1e3,
                      static_cast<double>(cur_off) / 1e6,
@@ -234,8 +234,8 @@ void PlayerRuntime::settleProbe(std::int64_t now_us) {
                      polluted > 0 ? "，其中被排队污染已滤除数见告警口径" : "");
         if (polluted > 0)
             std::fprintf(stderr,
-                         "player:    本轮 %d 个样本被排队污染（RTT>10ms）已滤除"
-                         "——editor 端发送队列拥堵信号\n", polluted);
+                         "player:    %d samples this round queue-polluted (RTT>10ms), filtered"
+                         " -- editor-side send queue congestion signal\n", polluted);
     }
 }
 
@@ -301,9 +301,9 @@ void PlayerRuntime::passiveCalibrateTick(std::int64_t editor_aligned_now_us) {
         if (now_ms - last_clk_diag_ms_ >= 5000) {
             last_clk_diag_ms_ = now_ms;
             std::fprintf(stderr,
-                         "player: 时钟差观测: editor-本机=%+.3fms "
-                         "offset=%+.3fms（|差|持续>10ms = 端间画面差同级；"
-                         "播放中画面按各自时钟推算）\n",
+                         "player: clock delta observation: editor-local=%+.3fms "
+                         "offset=%+.3fms (|delta| persistently >10ms = same order as inter-display skew;"
+                         "playing frames advance on their own clocks)\n",
                          static_cast<double>(raw) / 1e3,
                          static_cast<double>(clock_.offsetUs()) / 1e3);
             std::fflush(stderr);
@@ -341,8 +341,8 @@ void PlayerRuntime::passiveCalibrateTick(std::int64_t editor_aligned_now_us) {
     ++passive_adopted_;
     passive_last_adopt_ms_ = now_ms_steady;
     std::fprintf(stderr,
-                 "player: 心跳被动校准: offset %+.3fs → %+.3fs（观测残差"
-                 "%+.3fs；SNTP 未生效期粗修，主动探测收敛后精修；adopted=%d）\n",
+                 "player: heartbeat passive calibration: offset %+.3fs -> %+.3fs (observed residual"
+                 "%+.3fs; coarse fix while SNTP inactive, refine after active probe converges; adopted=%d)\n",
                  static_cast<double>(cur_off) / 1e6,
                  static_cast<double>(new_off) / 1e6,
                  static_cast<double>(median) / 1e6, passive_adopted_);
@@ -384,8 +384,8 @@ bool PlayerRuntime::start() {
     // 照常装配。素材本地就绪（NodeController 负责 assets_root 相对路径
     // 装配），无需网络拉取 → 素材就绪旗标直接置位。
     if (cfg_.standalone) {
-        std::printf("player: standalone 模式: 网络通道关闭"
-                    "（本机控制，NodeController 装配）id=%s\n",
+        std::printf("player: standalone mode: network channels disabled"
+                    "(locally controlled, wired by NodeController) id=%s\n",
                     cfg_.player_id.c_str());
         assets_ready_.store(true); // 本地素材无需拉取 = 视为就绪
         startRenderThread();
@@ -394,7 +394,7 @@ bool PlayerRuntime::start() {
 
     // ---- 1. 先绑 UDP：注册帧要携带 udp_report_port ----
     if (!udp_.start(0)) { // 随机端口（P2 MVP；固定端口留给防火墙友好部署）
-        std::fprintf(stderr, "player: UDP 绑定失败\n");
+        std::fprintf(stderr, "player: UDP bind failed\n");
         return false;
     }
 
@@ -424,7 +424,7 @@ bool PlayerRuntime::start() {
         // 本就按 conn_id 门卫，不再在此清 authed_conn_（清了会把已
         // 认证 Editor 一并踢出认证态）。
         if (!sendRegister(cid))
-            std::fprintf(stderr, "player: 注册帧发送失败\n");
+            std::fprintf(stderr, "player: frame sender registration failed\n");
     });
     listener_.set_on_envelope([this](std::uint64_t cid,
                                      const Envelope& env) {
@@ -437,12 +437,12 @@ bool PlayerRuntime::start() {
         if (editor_conn_.load() == cid) {
             editor_conn_.store(0);
             registered_.store(false);
-            std::printf("player: Editor 连接断开（等待重连，本端配置零改动）\n");
+            std::printf("player: editor connection lost (awaiting reconnect, config untouched)\n");
         }
         if (authed_conn_.load() == cid) authed_conn_.store(0);
     });
     // 【同机多实例（2026-11-03）】默认端口被占（典型：同一台电脑开了
-    // 第二个 FlowDisplay）时自动改用系统分配端口，第二实例照常服务
+    // 第二个 Merge-Player）时自动改用系统分配端口，第二实例照常服务
     // 而不是启动失败退出。实际端口两条途径让 Editor 知晓：
     //   1. 局域网发现应答帧 listen_port（屏幕属性面板扫描列表自动带出）；
     //   2. 下面的控制台日志（人工登记兜底）。
@@ -453,25 +453,25 @@ bool PlayerRuntime::start() {
     if (!listener_.start(cfg_.listen_port, /*exclusive_bind=*/true)) {
         if (cfg_.listen_port == 0) {
             std::fprintf(stderr,
-                         "player: 监听失败（系统分配端口不可用？）\n");
+                         "player: listen failed (system-assigned port unavailable?)\n");
             udp_.stop();
             return false;
         }
         std::fprintf(stderr,
-                     "player: 监听 port=%u 被占用（同机多 display？），"
-                     "改用系统分配端口\n", cfg_.listen_port);
+                     "player: listen port=%u busy (multiple displays on this machine?),"
+                     "switching to system-assigned port\n", cfg_.listen_port);
         if (!listener_.start(0, /*exclusive_bind=*/true)) {
-            std::fprintf(stderr, "player: 系统分配端口监听失败\n");
+            std::fprintf(stderr, "player: ephemeral-port listen failed\n");
             udp_.stop();
             return false;
         }
     }
-    std::printf("player: 监听模式: tcp=%u（等待 Editor 接入）id=%s udp=%u\n",
+    std::printf("player: listen mode: tcp=%u (waiting for editor) id=%s udp=%u\n",
                 listener_.port(), cfg_.player_id.c_str(), udp_.port());
     // 端口变化显著提示（多实例部署的登记依据）
     if (listener_.port() != cfg_.listen_port)
-        std::printf("player: 注意: 实际监听端口 %u ≠ 配置端口 %u"
-                    "（Editor 端请按实际端口登记显示端）\n",
+        std::printf("player: note: actual listen port %u != configured %u"
+                    "(register the display on the Editor side with the actual port)\n",
                     listener_.port(), cfg_.listen_port);
 
     // ---- 4. 渲染线程（§5.6）：render_fps>0 启用；providers 全部经
@@ -559,10 +559,10 @@ void PlayerRuntime::startRenderThread() {
         [this]() { return sceneSerial(); },       // 场景序号（判"已换"）
         [this]() { return effectiveId(); });      // 生效 id（指派模型）
     render_->start();
-    std::printf("player: 渲染线程已启动: %dfps 输出=%dx%d 捕获=%s\n",
+    std::printf("player: render thread started: %dfps out=%dx%d capture=%s\n",
                 cfg_.render_fps,
                 render_->outWidth(), render_->outHeight(),
-                cfg_.render_capture_dir.empty() ? "关"
+                cfg_.render_capture_dir.empty() ? "off"
                                                 : cfg_.render_capture_dir.c_str());
 }
 
@@ -624,7 +624,7 @@ void PlayerRuntime::onEnvelope(const Envelope& env, std::uint64_t conn_id) {
         const long long last_ms = s_last_ms.load(std::memory_order_relaxed);
         if (s_dbg && last_ms != 0 && now_ms - last_ms > 100) {
             std::fprintf(stderr,
-                         "[%lld][player] recv 线程停顿 %lldms（本帧含 "
+                         "[%lld][player] recv thread stall %lldms (this frame includes "
                          "scene=%d ack=%d re_anchor=%d asset_sync=%d）\n",
                          now_ms, now_ms - last_ms,
                          (int)env.has_scene(), (int)env.has_register_ack(),
@@ -644,7 +644,7 @@ void PlayerRuntime::onEnvelope(const Envelope& env, std::uint64_t conn_id) {
         if (env.has_auth()) {
             if (env.auth().pairing_code() == cfg_.pairing_code) {
                 authed_conn_.store(conn_id);
-                std::printf("player: 配对认证通过 conn=%llu\n",
+                std::printf("player: pairing auth OK conn=%llu\n",
                             (unsigned long long)conn_id);
                 // 回放认证前缓存的业务帧（FIFO；帧内已无 Auth 帧）
                 std::vector<Envelope> replay;
@@ -663,8 +663,8 @@ void PlayerRuntime::onEnvelope(const Envelope& env, std::uint64_t conn_id) {
                 for (auto& e : replay) onEnvelope(e, conn_id); // 重入门卫放行
             } else {
                 std::fprintf(stderr,
-                             "player: 配对码校验失败，踢除连接 conn=%llu"
-                             "（对端可能不是本项目 Editor）\n",
+                             "player: pairing code check failed, kicking conn=%llu"
+                             "(peer may not be this project\'s Editor)\n",
                              (unsigned long long)conn_id);
                 listener_.close(conn_id); // 异步踢除（recv 线程上下文安全）
                 authed_conn_.store(0);
@@ -693,7 +693,7 @@ void PlayerRuntime::onEnvelope(const Envelope& env, std::uint64_t conn_id) {
     if (env.has_register_ack()) {
         const auto& ack = env.register_ack();
         if (!ack.accepted()) {
-            std::fprintf(stderr, "player: 注册被拒: %s\n",
+            std::fprintf(stderr, "player: registration rejected: %s\n",
                          ack.reason().c_str());
             return;
         }
@@ -764,8 +764,8 @@ void PlayerRuntime::onEnvelope(const Envelope& env, std::uint64_t conn_id) {
         // 换 id 前 Ack/Scene 里的过滤均以旧 id 进行，本帧后续逻辑不受影响。
         if (id_reassigned) {
             std::fprintf(stderr,
-                         "[%lld][player] 采用 Editor 指派 id: %s（本地标签 --id=%s）"
-                         " → 重新注册换键\n",
+                         "[%lld][player] adopting editor-assigned id: %s (local label --id=%s)"
+                         " -> re-registering with the new key\n",
                          tsMs(), effectiveId().c_str(), cfg_.player_id.c_str());
             std::fflush(stderr);
             sendRegister(conn_id); // 显式寻址：本连接刚完成握手
@@ -775,7 +775,7 @@ void PlayerRuntime::onEnvelope(const Envelope& env, std::uint64_t conn_id) {
         // 素材就绪不依赖下一次编辑器动作（清单已被丢弃，不能再等推送）。
         if (refetch_on_port) {
             std::fprintf(stderr,
-                         "player: HTTP 端口首次学到（%u）→ 补触发素材拉取\n",
+                         "player: HTTP port learned for the first time (%u) -> re-trigger asset fetch\n",
                          static_cast<unsigned>(http_port));
             fetchAssetsAsync(editor_host_learned_, http_port);
         }
@@ -785,7 +785,7 @@ void PlayerRuntime::onEnvelope(const Envelope& env, std::uint64_t conn_id) {
         if (ack.udp_port() != 0 && !editor_host_learned_.empty())
             udp_.set_remote(editor_host_learned_,
                             static_cast<std::uint16_t>(ack.udp_port()));
-        std::fprintf(stderr, "[%lld][player] 注册成功 session=%s editor_udp=%s:%u http=%s:%u\n",
+        std::fprintf(stderr, "[%lld][player] registered session=%s editor_udp=%s:%u http=%s:%u\n",
                     tsMs(),
                     ack.session_id().c_str(), ack.udp_host().c_str(),
                     ack.udp_port(), editor_host_learned_.c_str(),
@@ -799,8 +799,8 @@ void PlayerRuntime::onEnvelope(const Envelope& env, std::uint64_t conn_id) {
     if (env.has_display_black()) {
         const bool black = env.display_black().black();
         black_.store(black, std::memory_order_relaxed);
-        std::fprintf(stderr, "[%lld][player] 黑屏切换: %s\n",
-                     tsMs(), black ? "ON（黑屏）" : "OFF（恢复正常）");
+        std::fprintf(stderr, "[%lld][player] black-screen switch: %s\n",
+                     tsMs(), black ? "ON (blackout)" : "OFF (recovered)");
         std::fflush(stderr);
         return;
     }
@@ -812,7 +812,7 @@ void PlayerRuntime::onEnvelope(const Envelope& env, std::uint64_t conn_id) {
         std::string err;                       // parse 含引用完整性校验
         auto scene = SceneLoader::parse(msg.payload(), err);
         if (!scene) {
-            std::fprintf(stderr, "player: 场景解析失败: %s\n", err.c_str());
+            std::fprintf(stderr, "player: scene parse failed: %s\n", err.c_str());
             return;
         }
         std::uint16_t http_port = 0;
@@ -857,8 +857,8 @@ void PlayerRuntime::onEnvelope(const Envelope& env, std::uint64_t conn_id) {
                 }
             }
             std::fprintf(stderr,
-                         "[%lld][player] 场景已接收: id=%s version=%s "
-                         "(%zu 字节) 解析=%lldus clips=%zu assets=%zu %s\n",
+                         "[%lld][player] scene received: id=%s version=%s "
+                         "(%zu bytes) parse=%lldus clips=%zu assets=%zu %s\n",
                         tsMs(),
                         msg.scene_id().c_str(), msg.version().c_str(),
                         msg.payload().size(), static_cast<long long>(parse_us),
@@ -889,10 +889,10 @@ void PlayerRuntime::onEnvelope(const Envelope& env, std::uint64_t conn_id) {
                     if (scr.rotation != 0.0 || scr.rot_x != 0.0 ||
                         scr.rot_y != 0.0)
                         std::snprintf(pose, sizeof(pose),
-                                      " 姿态(滚%.0f° 俯%.0f° 偏%.0f°)",
+                                      " pose(roll %.0f pitch %.0f yaw %.0f)",
                                       scr.rotation, scr.rot_x, scr.rot_y);
                     std::fprintf(stderr,
-                                 "  [scene] 屏 %s → %s 画布(%.0f,%.0f "
+                                 "  [scene] screen %s -> %s canvas(%.0f,%.0f "
                                  "%.0fx%.0f)%s\n",
                                  scr.id.c_str(), scr.player_id.c_str(),
                                  scr.x, scr.y, scr.w, scr.h, pose);
@@ -900,8 +900,8 @@ void PlayerRuntime::onEnvelope(const Envelope& env, std::uint64_t conn_id) {
                 for (const auto& tk : snapshot->timeline.tracks)
                     for (const auto& c : tk.clips)
                         std::fprintf(stderr,
-                                     "  [scene] 轨'%s' clip=%s asset=%s "
-                                     "域[%.2f,%.2f)s 矩形(%.1f,%.1f %.1fx%.1f)\n",
+                                     "  [scene] track '%s' clip=%s asset=%s "
+                                     "domain [%.2f,%.2f)s rect(%.1f,%.1f %.1fx%.1f)\n",
                                      tk.id.c_str(), c.id.c_str(),
                                      c.asset_id.c_str(),
                                      static_cast<double>(c.start_us) / 1e6,
@@ -909,7 +909,7 @@ void PlayerRuntime::onEnvelope(const Envelope& env, std::uint64_t conn_id) {
                                      c.transform.x, c.transform.y,
                                      c.transform.w, c.transform.h);
                 for (const auto& a : snapshot->assets)
-                    std::fprintf(stderr, "  [scene] 素材 %s kind=%d path=%s\n",
+                    std::fprintf(stderr, "    [scene] asset %s kind=%d path=%s\n",
                                  a.id.c_str(), static_cast<int>(a.kind),
                                  a.path.c_str());
             }
@@ -945,12 +945,12 @@ void PlayerRuntime::onEnvelope(const Envelope& env, std::uint64_t conn_id) {
         // 服务就绪会拿到 0——重新注册换取带端口的 Ack（自愈端口竞态）。
         if (http_port == 0) {
             std::fprintf(stderr,
-                         "player: 素材清单到达但 HTTP 端口未就绪 → 重新注册\n");
+                         "player: asset manifest arrived but HTTP port not ready -> re-register\n");
             sendRegister(conn_id); // 显式寻址：清单来自哪个连接就重注册哪个
             return;
         }
         std::fprintf(stderr,
-                     "[%lld][player] 收到素材清单: %u 项（scene=%s）→ 触发拉取\n",
+                     "[%lld][player] asset manifest received: %u items (scene=%s) -> triggering fetch\n",
                      tsMs(),
                      static_cast<unsigned>(sync.entries_size()),
                      sync.scene_version().c_str());
@@ -992,7 +992,7 @@ void PlayerRuntime::onEnvelope(const Envelope& env, std::uint64_t conn_id) {
                 scheduler_.clear();
             scheduler_.post(a);
         }
-        std::fprintf(stderr, "[%lld][player] 收到重锚: cmd=%d anchor_time=%lldus anchored=%lldus\n",
+        std::fprintf(stderr, "[%lld][player] re-anchor received: cmd=%d anchor_time=%lldus anchored=%lldus\n",
                     tsMs(),
                     static_cast<int>(a.cmd),
                     static_cast<long long>(a.anchor_time_us),
@@ -1064,8 +1064,8 @@ void PlayerRuntime::onUdpFrame(const SyncFrame& f,
     }
     if (!aligned_session.empty())
         std::fprintf(stderr,
-                     "player: 心跳软对齐（%s）: session=%s t=%lldus\n",
-                     rescue_kind ? rescue_kind : "未知",
+                     "player: heartbeat soft-align (%s): session=%s t=%lldus\n",
+                     rescue_kind ? rescue_kind : "unknown",
                      aligned_session.c_str(),
                      static_cast<long long>(aligned_t));
 
@@ -1126,12 +1126,12 @@ void PlayerRuntime::applyAnchorLocked(const Anchor& a,
         const std::int64_t domain_gap_us = a.anchor_time_us - aligned_now_us;
         session_start_us_ = aligned_now_us - a.anchored_session_time_us;
         std::fprintf(stderr,
-                     "\n[player] W-时钟域差兜底: 锚点在本机时钟%s %.3fs"
-                     "（%s；SNTP offset=%.3fs）→ 已按本机时钟重表达轴原点"
-                     "（画面不冻结不跳变；建议检查 UDP 双向连通/系统时间同步）\n\n",
-                     domain_gap_us > 0 ? "未来" : "过去",
+                     "\n[player] W-clock-domain fallback: anchor is %s the local clock by %.3fs"
+                     "(%s; SNTP offset=%.3fs) -> axis origin re-expressed in the local clock"
+                     "(no freeze or jump; check UDP bidirectional connectivity / system time sync)\n\n",
+                     domain_gap_us > 0 ? "ahead of" : "behind",
                      static_cast<double>(std::llabs(domain_gap_us)) / 1e6,
-                     domain_gap_us > 0 ? "本机钟慢于 Editor" : "本机钟快于 Editor",
+                     domain_gap_us > 0 ? "local clock slower than Editor" : "local clock faster than Editor",
                      static_cast<double>(clock_.offsetUs()) / 1e6);
         std::fflush(stderr);
         // 【加速自愈 2026-11-23】域差=校准通道失效的直接证据——立即解锁
@@ -1200,7 +1200,7 @@ void PlayerRuntime::applyLocalScene(std::shared_ptr<const Scene> s) {
         serial = static_cast<unsigned long long>(++scene_serial_); // 渲染线程据 sceneSerial() 判新 → 重建媒体源
     }
     // 锁外打印（锁内绝不做 I/O）：QuickEdit 拖选挂起时不持锁冻结渲染线程
-    std::fprintf(stderr, "player: 本机场景注入: serial=%llu\n", serial);
+    std::fprintf(stderr, "player: local scene injection: serial=%llu\n", serial);
 }
 
 void PlayerRuntime::localPlay(std::int64_t from_us) {
@@ -1309,8 +1309,8 @@ void PlayerRuntime::tick(std::int64_t aligned_now_us) {
                            : ai.cmd == AnchorCmd::Seek  ? "Seek"
                                                         : "Stop";
         std::fprintf(stderr,
-                     "[%lld][player] 锚点已应用: cmd=%s → state=%d "
-                     "current_us=%lld 迟到=%+.1fms%s\n",
+                     "[%lld][player] anchor applied: cmd=%s -> state=%d "
+                     "current_us=%lld late=%+.1fms%s\n",
                      tsMs(), name,
                      static_cast<int>(ai.state),
                      static_cast<long long>(ai.current_us),
@@ -1322,9 +1322,9 @@ void PlayerRuntime::tick(std::int64_t aligned_now_us) {
     }
     if (stuck_rescued >= 0) {
         std::fprintf(stderr,
-                     "[%lld][player] ⚠卡未来锚点兜底: cmd=%d 领先本机时钟>"
-                     "%lldms（SNTP 未校准实锤，锚点按本机时钟重表达立即应用）"
-                     "——观察后续「时钟差观测/校准」行\n",
+                     "[%lld][player] WARN future-stuck anchor fallback: cmd=%d ahead of local clock >"
+                     "%lldms (SNTP uncalibrated confirmed; anchor re-expressed in local clock, applied immediately)"
+                     "-- watch subsequent clock-delta/calibration lines\n",
                      tsMs(), stuck_rescued,
                      static_cast<long long>(kAnchorStuckAheadUs / 1000));
         std::fflush(stderr);
@@ -1432,8 +1432,8 @@ void PlayerRuntime::tick(std::int64_t aligned_now_us) {
             if (due) { // 锁外打印：控制台阻塞只拖慢主线程节拍（10ms 循环
                        // 自愈），不再阻塞渲染/解码线程的播放头读取
                 std::fprintf(stderr,
-                             "[%lld][player:%s] 诊断: t=%lldus delta=%lldus "
-                             "rate=%.4f frame=%u 重连=%u\n",
+                             "[%lld][player:%s] diag: t=%lldus delta=%lldus "
+                             "rate=%.4f frame=%u reconnects=%u\n",
                              tsMs(),
                              cfg_.player_id.c_str(),
                              static_cast<long long>(cur),
@@ -1452,7 +1452,7 @@ void PlayerRuntime::tick(std::int64_t aligned_now_us) {
         if (now_state != logged_state_) {
             logged_state_ = now_state;
             std::fprintf(stderr,
-                         "[%lld][player:%s] 状态: %d t=%lldus\n",
+                         "[%lld][player:%s] state: %d t=%lldus\n",
                          tsMs(),
                          cfg_.player_id.c_str(),
                          static_cast<int>(now_state),
@@ -1509,10 +1509,10 @@ void PlayerRuntime::sendAck(std::int64_t anchor_time_us, bool ok,
     const auto cid = editor_conn_.load();
     if (cid != 0) {
         if (!listener_.send_to(cid, env))
-            std::fprintf(stderr, "player: Ack 发送失败 cid=%llu\n",
+            std::fprintf(stderr, "player: ack send failed cid=%llu\n",
                          (unsigned long long)cid);
     } else {
-        std::fprintf(stderr, "player: Ack 未发送：无 Editor 连接\n");
+        std::fprintf(stderr, "player: ack not sent: no editor connection\n");
     }
 }
 
@@ -1572,7 +1572,7 @@ void PlayerRuntime::fetchAssetsAsync(const std::string& http_host,
     }
     // 诊断：列出被依赖过滤跳过的素材（联测可核对多屏各取所需）——锁外打印
     for (const auto& [diag_id, diag_path] : skipped_diag)
-        std::printf("player: 素材不在本机依赖内，跳过: %s (%s)\n",
+        std::printf("player: asset not in local deps, skipping: %s (%s)\n",
                     diag_id.c_str(), diag_path.c_str());
     const std::size_t total_assets = list.size(); // 本机相关素材总数（含就绪跳过项）
     assets_total_.store(total_assets);
@@ -1592,7 +1592,7 @@ void PlayerRuntime::fetchAssetsAsync(const std::string& http_host,
             asset_thread_.join();
         }
         assets_ready_.store(true);
-        std::printf("player: 场景无素材，跳过拉取\n");
+        std::printf("player: scene has no assets, skipping fetch\n");
         return;
     }
 
@@ -1615,7 +1615,7 @@ void PlayerRuntime::fetchAssetsAsync(const std::string& http_host,
                 asset_done_.emplace(kv.first, kv.second);
             if (!asset_done_.empty())
                 std::printf(
-                    "player: 就绪表已恢复: %zu 项（%s）\n",
+                    "player: readiness table restored: %zu items (%s)\n",
                     asset_done_.size(), ".asset_state.tsv");
         }
     }
@@ -1656,7 +1656,7 @@ void PlayerRuntime::fetchAssetsAsync(const std::string& http_host,
             // skipped/list 恒定，逐次打印即用户看到的"老是打印同步媒体"。
             if (list.size() != last_pending_assets_) {
                 std::printf(
-                    "player: 素材去重: %zu 项已就绪跳过，待拉 %zu 项\n",
+                    "player: asset dedup: %zu items already ready skipped, %zu to fetch\n",
                     skipped, list.size());
                 last_pending_assets_ = list.size();
             }
@@ -1722,7 +1722,7 @@ void PlayerRuntime::fetchAssetsAsync(const std::string& http_host,
             std::filesystem::create_directories(ms::u8Path(cfg_.assets_root),
                                                 ec);
             if (ec)
-                std::fprintf(stderr, "player: 素材目录创建失败: %s (%s)\n",
+                std::fprintf(stderr, "player: asset dir create failed: %s (%s)\n",
                              cfg_.assets_root.c_str(), ec.message().c_str());
 
             // ---- 【进度上报 2026-11-04】素材同步进度 → editor -------------
@@ -1859,7 +1859,7 @@ void PlayerRuntime::fetchAssetsAsync(const std::string& http_host,
                         std::filesystem::remove(entry.path(), rm_ec);
                         if (!rm_ec)
                             std::fprintf(stderr,
-                                         "player: 清理孤儿下载残件: %s"
+                                         "player: cleaning orphan download leftovers: %s"
                                          "（%.1f MB）\n",
                                          name.c_str(),
                                          static_cast<double>(bytes) /
@@ -2007,14 +2007,14 @@ void PlayerRuntime::fetchAssetsAsync(const std::string& http_host,
                             assets_ready_cnt_.store(done_now,
                                                     std::memory_order_relaxed);
                             std::printf(
-                                "player: 素材就绪 %zu/%zu: %s → %s (%llu 字节%s)\n",
+                                "player: asset ready %zu/%zu: %s -> %s (%llu bytes%s)\n",
                                 done_now, total_assets, a.id.c_str(),
                                 save.c_str(),
                                 static_cast<unsigned long long>(
                                     st.bytes_written ? st.bytes_written
                                                      : a.size_bytes),
-                                st.idempotent ? ",幂等命中"
-                                              : (st.resumed ? ",断点续传"
+                                st.idempotent ? ",idempotent hit"
+                                              : (st.resumed ? ",resumed"
                                                             : ""));
                         } else {
                             std::lock_guard<std::mutex> lk(fail_mx);
@@ -2057,7 +2057,7 @@ void PlayerRuntime::fetchAssetsAsync(const std::string& http_host,
                     ok_cnt += d.load(std::memory_order_relaxed);
                 if (ok_cnt == reps.size()) {
                     assets_ready_.store(true);
-                    std::printf("player: 全部素材就绪: %zu/%zu\n",
+                    std::printf("player: all assets ready: %zu/%zu\n",
                                 ok_total.load(std::memory_order_relaxed),
                                 total_assets);
                     emit(total_assets, {}, 0, 0, true); // 含跳过项，口径统一
@@ -2069,8 +2069,8 @@ void PlayerRuntime::fetchAssetsAsync(const std::string& http_host,
                 const int wait_ms =
                     std::min(2000 * (1 << std::min<unsigned>(round, 3)), 10000);
                 std::fprintf(stderr,
-                             "player: 素材未全部就绪 %zu/%zu（第 %u 轮自愈，"
-                             "%dms 后重试: %s）\n",
+                             "player: assets not all ready %zu/%zu (self-heal round %u,"
+                             "retry in %dms: %s)\n",
                              ok_total.load(std::memory_order_relaxed),
                              total_assets, round + 1, wait_ms,
                              round_failed.c_str());
@@ -2084,9 +2084,9 @@ void PlayerRuntime::fetchAssetsAsync(const std::string& http_host,
             }
         } catch (const std::exception& e) {
             std::fprintf(stderr,
-                         "player: 素材线程异常退出: %s\n", e.what());
+                         "player: asset thread exited with exception: %s\n", e.what());
         } catch (...) {
-            std::fprintf(stderr, "player: 素材线程未知异常退出\n");
+            std::fprintf(stderr, "player: asset thread exited with unknown error\n");
         }
         });
 }

@@ -170,10 +170,10 @@ void ArtnetService::initializeSocket() {
     if (mSocket->bind(QHostAddress::AnyIPv4, AppConstants::ARTNET_PORT,
                       QUdpSocket::ShareAddress | QUdpSocket::ReuseAddressHint)) {
         connect(mSocket, &QUdpSocket::readyRead, this, &ArtnetService::processPendingDatagrams);
-        qDebug() << "ArtnetService: 套接字已绑定 6454（收发/设备发现共用）";
+        qDebug() << "ArtnetService: socket bound to 6454 (shared by send/recv and device discovery)";
     } else {
         // 绑定失败仍允许发送（降级），但收包与设备发现不可用
-        qWarning() << "ArtnetService: 6454 端口绑定失败，接收与设备发现不可用："
+        qWarning() << "ArtnetService: failed to bind port 6454, receive and device discovery unavailable:"
                    << mSocket->errorString();
     }
 }
@@ -410,7 +410,7 @@ QByteArray ArtnetService::createArtnetPacket(const ArtnetFrame& frame)
 void ArtnetService::sendTimeCode(const TimeCodeFrame& frame, const QString& host, quint16 port)
 {
     if (host.trimmed().isEmpty()) {
-        qWarning() << "ArtnetService::sendTimeCode: 目标地址为空，忽略";
+        qWarning() << "ArtnetService::sendTimeCode: empty target address, ignoring";
         return;
     }
     if (QThread::currentThread() == mThread) {
@@ -428,14 +428,14 @@ void ArtnetService::sendTimeCode(const TimeCodeFrame& frame, const QString& host
 void ArtnetService::sendTimeCodeInternal(const TimeCodeFrame& frame, const QString& host, quint16 port)
 {
     if (!mSocket) {
-        qWarning() << "ArtnetService: ArtTimeCode 发送失败，套接字未初始化";
+        qWarning() << "ArtnetService: ArtTimeCode send failed, socket not initialized";
         return;
     }
 
     const QByteArray packet = createTimeCodePacket(frame);
     QHostAddress targetAddress(host);
     if (targetAddress.isNull()) {
-        qWarning() << "ArtnetService: ArtTimeCode 目标地址无效：" << host;
+        qWarning() << "ArtnetService: ArtTimeCode invalid target address:" << host;
         return;
     }
 

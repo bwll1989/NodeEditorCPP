@@ -288,8 +288,8 @@ void QtTimelineModelAdapter::loadSceneToModel(const Scene& scene) {
                     for (auto& wc : wt.clips)
                         if (wc.id == c.id) { wc.asset_id = la.id; break; }
                 std::fprintf(stderr,
-                             "adapter: 实况片段 %s 素材缺失（历史漏绑），"
-                             "装载自愈补建 %s\n", c.id.c_str(), la.id.c_str());
+                             "adapter: live clip %s asset missing (legacy unbound),"
+                             "load self-heal rebuilt %s\n", c.id.c_str(), la.id.c_str());
                 std::fflush(stderr);
             }
             // 素材引用镜像进模型（画布渲染/属性对话框联动用）+
@@ -492,7 +492,7 @@ void QtTimelineModelAdapter::configureClipPanel(SceneClipModel* sc,
             return aguard &&
                    aguard->applyTweenKeyRemove(clip_id, channel, key);
         });
-    std::fprintf(stderr, "clip-panel: 工厂已注入 clip=%s type=%s\n",
+    std::fprintf(stderr, "clip-panel: factory injected clip=%s type=%s\n",
                  clip_id.c_str(), type.toUtf8().constData());
     std::fflush(stderr);
 }
@@ -508,7 +508,7 @@ QWidget* QtTimelineModelAdapter::makeClipPropertyPanel(
     // 出口 1：宿主未注入 hooks（单测环境/时序异常）——退化为纯通用区
     if (!hooks_.import_media) {
         std::fprintf(stderr,
-                     "clip-panel: %s：hooks 未注入，无自定义区\n",
+                     "clip-panel: %s: hooks not injected, no custom section\n",
                      clip_id.c_str());
         std::fflush(stderr);
         return nullptr;
@@ -517,7 +517,7 @@ QWidget* QtTimelineModelAdapter::makeClipPropertyPanel(
     Clip* c = locateWorkClip(QString::fromStdString(clip_id));
     if (!c) {
         std::fprintf(stderr,
-                     "clip-panel: %s：工作副本中未定位到片段，无自定义区\n",
+                     "clip-panel: %s: clip not found in working copy, no custom section\n",
                      clip_id.c_str());
         std::fflush(stderr);
         return nullptr;
@@ -1217,7 +1217,7 @@ bool QtTimelineModelAdapter::sceneUndo() {
     refreshAllOpenPanels();    // 打开中属性面板灌值
     requestAutoPublish();      // display 防抖追平（编辑同链）
     hist_.setActive(true);
-    qDebug().noquote() << QStringLiteral("ms-adapter: 撤销 → %1")
+    qDebug().noquote() << QStringLiteral("ms-adapter: undo -> %1")
                               .arg(QString::fromStdString(hist_.redoLabel()));
     emit sceneRestored(); // 画布收尾（高亮/预览/重绘，setTimelineAdapter 内接线）
     return true;
@@ -1235,7 +1235,7 @@ bool QtTimelineModelAdapter::sceneRedo() {
     refreshAllOpenPanels();
     requestAutoPublish();
     hist_.setActive(true);
-    qDebug().noquote() << QStringLiteral("ms-adapter: 重做 → %1")
+    qDebug().noquote() << QStringLiteral("ms-adapter: redo -> %1")
                               .arg(QString::fromStdString(hist_.undoLabel()));
     emit sceneRestored(); // 画布收尾（高亮/预览/重绘，setTimelineAdapter 内接线）
     return true;
@@ -1541,9 +1541,9 @@ void QtTimelineModelAdapter::updateControlTriggers(std::int64_t now_us) {
                     if (c) {
                         ms::fireControlMessages(c->control_messages);
                         std::fprintf(stderr,
-                                     "control: 触发 clip=%s msgs=%s\n",
+                                     "control: trigger clip=%s msgs=%s\n",
                                      c->id.c_str(),
-                                     c->control_messages.empty() ? "(空)"
+                                     c->control_messages.empty() ? "(empty)"
                                          : c->control_messages.c_str());
                         std::fflush(stderr);
                     }
@@ -1597,7 +1597,7 @@ void fireFlowCommand(const Clip& c, std::int64_t step_us, const char* mode,
                      const std::vector<ms::Marker>* jump_markers = nullptr) {
     constexpr std::int64_t kFlowEdgeMaxStepUs = 250 * 1000; // 上升沿步长护栏
     if (step_us > kFlowEdgeMaxStepUs) {
-        std::fprintf(stderr, "flow: 跳越（步长 %lld μs > 250ms）不触发 clip=%s\n",
+        std::fprintf(stderr, "flow: jump (step %lld us > 250ms) does not trigger clip=%s\n",
                      static_cast<long long>(step_us), c.id.c_str());
         std::fflush(stderr);
         return;
@@ -1760,7 +1760,7 @@ public:
                     continue;
                 }
                 registerPlugin(clip_plugin); // 归基类类型表（同官方磁盘插件）
-                std::fprintf(stderr, "plugins: 已加载 %s（type=%s，%s）\n",
+                std::fprintf(stderr, "plugins: loaded %s (type=%s, %s)\n",
                              qPrintable(fname), qPrintable(type),
                              qPrintable(full));
                 std::fflush(stderr);
@@ -1930,7 +1930,7 @@ void QtTimelineModelAdapter::onAddClip(int trackIndex, qint64 startUs,
                                        const QString& type) {
     // 防御：未挂工作副本时基类造的片段会成"孤儿"（回写无门）→ 拒绝并引导
     if (!work_) {
-        std::fprintf(stderr, "adapter: 原生添加片段失败：工作副本未挂载\n");
+        std::fprintf(stderr, "adapter: native clip add failed: working copy not attached\n");
         std::fflush(stderr);
         return;
     }
@@ -1982,8 +1982,8 @@ void QtTimelineModelAdapter::onAddClip(int trackIndex, qint64 startUs,
         work_->assets.push_back(ta);
         text_asset_id = ta.id;
         std::fprintf(stderr,
-                     "adapter: 文本轨自动创建默认文本素材: %s（在片段属"
-                     "性面板文本区改内容/样式）\n", ta.id.c_str());
+                     "adapter: text track auto-created default text asset: %s (edit content/style in"
+                     "the clip property panel text area)\n", ta.id.c_str());
         std::fflush(stderr);
     }
 
@@ -2006,8 +2006,8 @@ void QtTimelineModelAdapter::onAddClip(int trackIndex, qint64 startUs,
         work_->assets.push_back(la);
         live_asset_id = la.id;
         std::fprintf(stderr,
-                     "adapter: 实况轨自动创建默认实况素材: %s（在片段属"
-                     "性面板实况区选 NDI 源）\n", la.id.c_str());
+                     "adapter: live track auto-created default live asset: %s (pick NDI source in"
+                     "the clip property panel live section)\n", la.id.c_str());
         std::fflush(stderr);
     }
 
@@ -2025,8 +2025,8 @@ void QtTimelineModelAdapter::onAddClip(int trackIndex, qint64 startUs,
     // 改按 work_ 自身尺寸再校验（不一致时防御跳过，UI 侧不受影响）。
     if (trackIndex < 0 || trackIndex >= (int)work_->timeline.tracks.size()) {
         std::fprintf(stderr,
-                     "adapter: onAddClip 工作副本同步跳过：trackIndex=%d "
-                     "越界（work tracks=%d——双表失步信号）\n",
+                     "adapter: onAddClip working-copy sync skipped: trackIndex=%d "
+                     "out of range (work tracks=%d -- dual-table desync signal)\n",
                      trackIndex, (int)work_->timeline.tracks.size());
         std::fflush(stderr);
         return;
@@ -2067,11 +2067,11 @@ void QtTimelineModelAdapter::onAddClip(int trackIndex, qint64 startUs,
         !text_asset_id.empty() ? text_asset_id : live_asset_id;
     if (bound_id.empty()) {
         std::fprintf(stderr,
-                     "adapter: 时间轴新增占位片段 %s（轨道 %d）：未绑定素材"
-                     "——双击片段指定媒体文件\n", id.c_str(), trackIndex);
+                     "adapter: timeline added placeholder clip %s (track %d): no asset bound"
+                     "-- double-click the clip to set a media file\n", id.c_str(), trackIndex);
     } else {
         std::fprintf(stderr,
-                     "adapter: 时间轴新增片段 %s（轨道 %d）：绑定 %s\n",
+                     "adapter: timeline added clip %s (track %d): bound %s\n",
                      id.c_str(), trackIndex, bound_id.c_str());
     }
     std::fflush(stderr);
@@ -2097,7 +2097,7 @@ void QtTimelineModelAdapter::onDropMediaFile(int trackIndex, qint64 startUs,
                                              const QString& file) {
     // 防御：与 onAddClip 同款（工作副本未挂载时无法导入/绑定）
     if (!work_) {
-        std::fprintf(stderr, "adapter: 拖入导入失败：工作副本未挂载\n");
+        std::fprintf(stderr, "adapter: drag-import failed: working copy not attached\n");
         std::fflush(stderr);
         return;
     }
@@ -2117,7 +2117,7 @@ void QtTimelineModelAdapter::onDropMediaFile(int trackIndex, qint64 startUs,
             // [E1] 导入失败：不再静默留 1 帧空占位（用户误以为导入成功，
             // 播放时才发现黑屏）——失败留痕（qWarning；原宿主连接只重复
             // 打日志，信号已删）并放弃本次拖入；轨道/工作副本零副作用
-            qWarning().noquote() << "ms-adapter: 拖入导入失败:" << file
+            qWarning().noquote() << "ms-adapter: drag-import failed:" << file
                                  << "-" << QString::fromStdString(err);
             return;
         }
@@ -2174,7 +2174,7 @@ void QtTimelineModelAdapter::onDropMediaFile(int trackIndex, qint64 startUs,
     }
 
     std::fprintf(stderr,
-                 "adapter: 拖入片段 %s（轨道 %d）：导入 %s（时长 %lld us）\n",
+                 "adapter: dropped clip %s (track %d): import %s (duration %lld us)\n",
                  note.toStdString().c_str(), trackIndex, a.id.c_str(),
                  (long long)a.duration_us);
     std::fflush(stderr);
@@ -2221,7 +2221,7 @@ void QtTimelineModelAdapter::onDropOscAddress(int trackIndex, qint64 startUs,
     c->control_messages =
         QJsonDocument(root).toJson(QJsonDocument::Compact).toStdString();
 
-    std::fprintf(stderr, "adapter: OSC 拖入 → Control 片段 %s：%s@%s:%d\n",
+    std::fprintf(stderr, "adapter: OSC drop -> Control clip %s: %s@%s:%d\n",
                  c->id.c_str(), msg.address.toStdString().c_str(),
                  m["host"].toString().toStdString().c_str(), m["port"].toInt());
     std::fflush(stderr);

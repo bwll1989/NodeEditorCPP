@@ -582,11 +582,11 @@ SceneCanvasWidget::SceneCanvasWidget(QWidget* parent) : QOpenGLWidget(parent) {
         QTimer::singleShot(3000, this, [this, path] {
             const QImage img = grabFramebuffer();
             if (img.save(path))
-                std::fprintf(stderr, "canvas-shot: 已保存 %s (%dx%d)\n",
+                std::fprintf(stderr, "canvas-shot: saved %s (%dx%d)\n",
                              path.toLocal8Bit().constData(), img.width(),
                              img.height());
             else
-                std::fprintf(stderr, "canvas-shot: 保存失败: %s\n",
+                std::fprintf(stderr, "canvas-shot: save failed: %s\n",
                              path.toLocal8Bit().constData());
             std::fflush(stderr);
         });
@@ -1264,9 +1264,9 @@ void SceneCanvasWidget::addScreen() {
         if (hist_) hist_->checkpoint("添加屏幕", *scene_);
         // 提示走 qDebug（对接 spdlog 日志存留）——如实打印所填绑定地址
         //（旧文案恒写 127.0.0.1，与实际登记脱节）。
-        qDebug() << QStringLiteral("屏幕 %1 已加入（显示端 %2 @%3:%4）——"
-                                   "显示端程序以 --id=%2 启动后自动接入；"
-                                   "%5x%6@%7,%8")
+        qDebug() << QStringLiteral("Screen %1 joined (display %2 @%3:%4) --"
+                                   " display app auto-joined via --id=%2;"
+                                   " %5x%6@%7,%8")
                         .arg(QString::fromStdString(landed.id),
                              QString::fromStdString(landed.player_id),
                              QString::fromStdString(host))
@@ -1301,7 +1301,7 @@ void SceneCanvasWidget::deleteScreen(int screen_idx) {
     if (preview_) preview_->invalidate();
     update();
     if (hist_) hist_->checkpoint("删除屏幕", *scene_); // 撤销收编（离散）
-    qDebug() << QStringLiteral("ms-canvas: 删除屏幕 %1")
+    qDebug() << QStringLiteral("ms-canvas: removed screen %1")
                 .arg(QString::fromStdString(id));
 }
 
@@ -2284,7 +2284,7 @@ void SceneCanvasWidget::paintGL() {
         if (s_nomark && composed) {
             static int s_n = 0;
             if (++s_n <= 10)
-                std::fprintf(stderr, "canvas-dbg: paint#%d 标注层跳过（诊断）\n",
+                std::fprintf(stderr, "canvas-dbg: paint#%d annotation layer skipped (diagnostic)\n",
                              s_n), std::fflush(stderr);
             return;
         }
@@ -3393,7 +3393,7 @@ bool SceneCanvasWidget::composeGpuFrame(
         gl_ = std::make_unique<GlRenderer>(
             GlRenderer::ExternalCtxTag{},
             preview_ ? preview_->gpuDeliveryFlag() : nullptr);
-        std::fprintf(stderr, "canvas: 预览 GL 合成器创建（ExternalCtx）\n");
+        std::fprintf(stderr, "canvas: preview GL compositor created (ExternalCtx)\n");
         std::fflush(stderr);
     }
     if (gl_->failed()) return false; // 初始化失败：调用方走 QPainter 回退

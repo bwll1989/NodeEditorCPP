@@ -193,7 +193,7 @@ bool MpegTsSender::setupEncoder(int w, int h) {
         // 时可一眼确认是否静默降级到了 x264 软编（霸核大头）
         char errbuf[AV_ERROR_MAX_STRING_SIZE] = {0};
         av_strerror(open_ret, errbuf, sizeof(errbuf));
-        std::fprintf(stderr, "mcast: %s 打开失败（%s）→ 尝试下一候选\n",
+        std::fprintf(stderr, "mcast: %s open failed (%s) -> trying next candidate\n",
                      name, errbuf);
         std::fflush(stderr);
         avcodec_free_context(&a->enc); // 探测失败（无 N 卡等）→ 下一候选
@@ -201,7 +201,7 @@ bool MpegTsSender::setupEncoder(int w, int h) {
         a->codec = nullptr;
     }
     if (a->enc == nullptr) {
-        std::fprintf(stderr, "mcast: 无可用 H.264 编码器（nvenc/x264 均失败）\n");
+        std::fprintf(stderr, "mcast: no usable H.264 encoder (both nvenc/x264 failed)\n");
         std::fflush(stderr);
         return false;
     }
@@ -254,7 +254,7 @@ bool MpegTsSender::setupEncoder(int w, int h) {
                    static_cast<std::int64_t>(0.5 * AV_TIME_BASE), 0);
     if (!(a->mux->oformat->flags & AVFMT_NOFILE)) {
         if (avio_open(&a->mux->pb, open_url.c_str(), AVIO_FLAG_WRITE) < 0) {
-            std::fprintf(stderr, "mcast: 组播地址打开失败: %s\n",
+            std::fprintf(stderr, "mcast: multicast address open failed: %s\n",
                          open_url.c_str());
             std::fflush(stderr);
             return false;
@@ -267,7 +267,7 @@ bool MpegTsSender::setupEncoder(int w, int h) {
     const int ret = avformat_write_header(a->mux, &opt);
     av_dict_free(&opt);
     if (ret < 0) {
-        std::fprintf(stderr, "mcast: TS 头写入失败: %s\n", url_.c_str());
+        std::fprintf(stderr, "mcast: TS header write failed: %s\n", url_.c_str());
         std::fflush(stderr);
         return false;
     }
@@ -275,7 +275,7 @@ bool MpegTsSender::setupEncoder(int w, int h) {
     enc_w_ = w; // 记录装配尺寸（runInner 帧尺寸变化检测用）
     enc_h_ = h;
     // 编码器名用 a->codec->name（探测成功即有效——启动诊断）
-    std::fprintf(stderr, "mcast: 组播启动 %s（%s %dx%d %.1fMbps%s）\n",
+    std::fprintf(stderr, "mcast: multicast started %s (%s %dx%d %.1fMbps%s)\n",
                  open_url.c_str(), a->codec->name, ew, eh,
                  static_cast<double>(bitrate) / 1e6,
                  a->nvenc_rgba ? "，RGBA 直喂" : "");
@@ -305,7 +305,7 @@ bool MpegTsSender::encodeAndSend(const LiveFrame& frame) {
     if (delta_us < last_delta_us_) { // 回拨：锚后移，PTS 延续上次值
         first_pts_us_ = stamp - last_delta_us_;
         delta_us      = last_delta_us_;
-        std::fprintf(stderr, "mcast: PTS 锚回拨收敛（墙钟回拨/休眠唤醒），排程不断\n");
+        std::fprintf(stderr, "mcast: PTS anchor backward-jump converged (wall clock jump/wake), schedule intact\n");
         std::fflush(stderr);
     } else if (delta_us - last_delta_us_ > 2'000'000) { // 前跳 >2s：锚前移
         first_pts_us_ = stamp - last_delta_us_ - 33333; // 推进 ≈1 帧间隔
@@ -342,9 +342,9 @@ bool MpegTsSender::encodeAndSend(const LiveFrame& frame) {
         if (avcodec_send_frame(a->enc, a->in) < 0) {
             a->enc_fatal = true; // 编码侧死刑（网络无涉）——runInner 计数降级
             std::fprintf(stderr,
-                         "mcast: %s send_frame 失败（%s）\n",
+                         "mcast: %s send_frame failed（%s）\n",
                          a->codec->name,
-                         a->nvenc_rgba ? "CUDA context 失效（显示模式变化？）"
+                         a->nvenc_rgba ? "CUDA context dead (display mode change?)"
                                        : "编码器内部错误");
             std::fflush(stderr);
             return false;
@@ -360,7 +360,7 @@ bool MpegTsSender::encodeAndSend(const LiveFrame& frame) {
                                       : AV_PICTURE_TYPE_NONE;
         if (avcodec_send_frame(a->enc, a->yuv) < 0) {
             a->enc_fatal = true;
-            std::fprintf(stderr, "mcast: %s send_frame 失败\n", a->codec->name);
+            std::fprintf(stderr, "mcast: %s send_frame failed\n", a->codec->name);
             std::fflush(stderr);
             return false;
         }
@@ -421,10 +421,10 @@ void MpegTsSender::run() {
     try {
         runInner();
     } catch (const std::exception& e) {
-        std::fprintf(stderr, "mcast: 转发线程异常退出：%s\n", e.what());
+        std::fprintf(stderr, "mcast: forward thread exited with exception: %s\n", e.what());
         std::fflush(stderr);
     } catch (...) {
-        std::fprintf(stderr, "mcast: 转发线程异常退出（未知异常）\n");
+        std::fprintf(stderr, "mcast: forward thread exited with unknown exception\n");
         std::fflush(stderr);
     }
 }
@@ -479,7 +479,7 @@ void MpegTsSender::runInner() {
                 idle_ms = now_gate;
                 std::fprintf(stderr, "mcast: %s %s\n", url_.c_str(),
                              (av_ != nullptr && av_ok_)
-                                 ? "源静止（保活转发中）"
+                                 ? "source static (keepalive forwarding)"
                                  : "等待首帧（源未出帧，组播未开始发送）");
                 std::fflush(stderr);
             }
@@ -499,7 +499,7 @@ void MpegTsSender::runInner() {
         // 拆会话，下方惰性装配按新尺寸重建（拆重建 <100ms，换源低频）。
         if (av_ != nullptr && av_ok_ &&
             (frame->w != enc_w_ || frame->h != enc_h_)) {
-            std::fprintf(stderr, "mcast: 源尺寸变化 %dx%d → %dx%d，重建编码会话\n",
+            std::fprintf(stderr, "mcast: source size changed %dx%d -> %dx%d, rebuilding encode session\n",
                          enc_w_, enc_h_, frame->w, frame->h);
             std::fflush(stderr);
             teardown(); // av_ok_=false → 下方装配分支按新帧重建
@@ -528,7 +528,7 @@ void MpegTsSender::runInner() {
             } else if (now_ms - stat_ms >= 5000) {
                 const double secs = double(now_ms - stat_ms) / 1000.0;
                 std::fprintf(stderr,
-                             "mcast: 转发速率 %.1f fps（累计发 %llu 跳 %llu）"
+                             "mcast: forward rate %.1f fps (sent %llu skipped %llu)"
                              "%dx%d\n",
                              double(win_sent) / secs,
                              static_cast<unsigned long long>(total_sent),
@@ -551,15 +551,15 @@ void MpegTsSender::runInner() {
                 if (nvenc_fail_streak_ >= 2 && !nvenc_banned_) {
                     nvenc_banned_ = true;
                     std::fprintf(stderr,
-                                 "mcast: nvenc 运行期连续失效（CUDA context "
-                                 "死亡），本次会话降级 libx264\n");
+                                 "mcast: nvenc runtime consecutive failures (CUDA context "
+                                 "dead), degrade to libx264 for this session\n");
                     std::fflush(stderr);
                 }
             } else {
                 nvenc_fail_streak_ = 0; // 网络成功 ≠ 编码复活，但链路活着——
                                         // 编码连击独立计数即可
             }
-            std::fprintf(stderr, "mcast: 发送失败，重装配 %s\n", url_.c_str());
+            std::fprintf(stderr, "mcast: send failed, reassembling %s\n", url_.c_str());
             std::fflush(stderr);
             teardown();
         }

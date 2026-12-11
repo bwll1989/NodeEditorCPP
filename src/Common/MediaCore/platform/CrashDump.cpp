@@ -146,7 +146,7 @@ void writeTextEvidence(const char* kind, const char* detail,
         ::CloseHandle(f);
     }
     std::fprintf(stderr,
-                 "\n[crash] %s\n%s\n证据： %ls\n", kind,
+                 "\n[crash] %s\n%s\nevidence: %ls\n", kind,
                  detail ? detail : "", path);
     std::fflush(stderr);
 }
@@ -259,8 +259,8 @@ LONG WINAPI vehBreadcrumb(PEXCEPTION_POINTERS pep) {
 
     char info[96] = {};
     std::snprintf(info, sizeof(info),
-                  "code=0x%08lX addr=%p（first-chance——若随后有 SEH 证据"
-                  "以那份为准）",
+                  "code=0x%08lX addr=%p (first-chance -- if SEH evidence follows"
+                  "that one takes precedence)",
                   static_cast<unsigned long>(code),
                   pep->ExceptionRecord->ExceptionAddress);
     writeTextEvidence("veh-first-chance", info, L"veh");
@@ -597,11 +597,11 @@ void installCrashDump() {
                 if (auto ep = std::current_exception())
                     std::rethrow_exception(ep);
                 else
-                    puts_("（terminate 无活动异常——直呼 abort/断言类）");
+                    puts_("(terminate with no active exception -- direct abort/assert)");
             } catch (const std::exception& e) {
                 puts_(": "); puts_(e.what());
             } catch (...) {
-                puts_(": 非标准异常类型");
+                puts_(": non-standard exception type");
             }
             msg[off] = '\0';
             if (g_dir[0]) {

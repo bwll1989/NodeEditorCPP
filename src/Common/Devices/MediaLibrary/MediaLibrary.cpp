@@ -152,7 +152,7 @@ MediaLibrary::MediaLibrary(QObject* parent)
         } else {
             MediaLibrary::consumeFapIntent(src);  // 失败：丢弃 FAP 意图防残留
             setEntryProgress(src, -1, tr("【转码失败】"));
-            qCWarning(logTranscoder) << "转码失败:" << src << msg;
+            qCWarning(logTranscoder) << "transcode failed:" << src << msg;
         }
     });
 }
@@ -195,7 +195,7 @@ QSet<QString>& fapIntentSet()
 void MediaLibrary::markFapIntent(const QString& src)
 {
     fapIntentSet().insert(src);
-    qCInfo(logTranscoder) << "FAP 意图标记:" << src;
+    qCInfo(logTranscoder) << "FAP intent flagged:" << src;
 }
 
 bool MediaLibrary::consumeFapIntent(const QString& src)
@@ -851,7 +851,7 @@ void MediaLibrary::finishBackgroundCopy(const QString& targetPath, bool ok, cons
         setEntryProgress(targetPath, -1, QString());
         maybeTranscode(targetPath, intent);
     } else {
-        qCWarning(logTranscoder) << "导入复制失败:" << targetPath << err;
+        qCWarning(logTranscoder) << "import copy failed:" << targetPath << err;
         setEntryProgress(targetPath, -1, tr("【复制失败】"));
     }
     emit libraryChanged();
@@ -1081,7 +1081,7 @@ void MediaLibrary::initializeStorageDir()
     const QFileInfoList all = storage.entryInfoList(QDir::Files | QDir::NoDotAndDotDot);
     for (const QFileInfo& fi : all) {
         if (fi.fileName().endsWith(QLatin1String(kCopyTempSuffix), Qt::CaseInsensitive)) {
-            qCWarning(logTranscoder) << "清理上次未完成的导入复制临时文件:" << fi.absoluteFilePath();
+            qCWarning(logTranscoder) << "removing stale import-copy temp file:" << fi.absoluteFilePath();
             QFile::remove(fi.absoluteFilePath());
         }
     }

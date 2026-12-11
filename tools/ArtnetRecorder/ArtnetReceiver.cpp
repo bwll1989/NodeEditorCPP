@@ -76,7 +76,7 @@ void ArtnetReceiver::processPendingDatagrams()
             quint16 dmxDataLength = qFromLittleEndian<quint16>(reinterpret_cast<const uchar *>(header + 16));
             // 检查数据包大小
             if (datagram.size() < 18) {
-                qWarning() << "无效的Art-Net数据包大小";
+                qWarning() << "invalid Art-Net packet size";
                 continue;
             }
 

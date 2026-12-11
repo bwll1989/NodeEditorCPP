@@ -150,7 +150,7 @@ void MainWindowHeadLess::init()
     // ---- 时间轴回放运行时（headless 回放半边）--------------------------------
     // GUI 版对应装配 = MainWindow：Scene + 下发桥 + 音频 bus 宿主 + 适配器 +
     // 播放总控；刻意不建预览渲染器/时间轴视图/画布（Deps 各指针允许 null）
-    // ——显示端（FlowDisplay）是唯一画面消费方。音频 bus 与 GUI 同款注册表
+    // ——显示端（Merge-Player）是唯一画面消费方。音频 bus 与 GUI 同款注册表
     // 路由（2026-12-03 接入）：audio 片段解码混音写 "BUS N" 队列，节点图
     // 音频链（TimeLineAudioBus 节点→声卡节点）照常消费；场景快照由适配器
     // publishScene 内 updateScene 自动喂入。运行时启动失败仅降级
@@ -160,8 +160,8 @@ void MainWindowHeadLess::init()
     msScene_->canvas_h = 1080.0;
     msRuntime_ = new ms::MsRuntimeBridge(this);
     if (!msRuntime_->start()) {
-        qWarning() << "ms-headless: 下发运行时启动失败（端口占用？）——"
-                      "时间轴可加载，display 下发不可用";
+        qWarning() << "ms-headless: runtime dispatch start failed (port in use?) --"
+                      " timeline loadable, display dispatch unavailable";
     }
     msAudioBusHost_ = new ms::TimelineAudioBusHost();
     msAudioBusHost_->start(); // worker 即起：getInstance() 钟线程随之激活
@@ -282,9 +282,9 @@ bool MainWindowHeadLess::loadFileFromPath(const QString &path)
             || !msScene_->assets.empty())) {
         msTimelineAdapter_->loadSceneToModel(*msScene_);
         if (msTimelineAdapter_->publishScene()) {
-            qDebug() << "ms-headless: 时间轴场景已下发（待外部命令起播）";
+            qDebug() << "ms-headless: timeline scene dispatched (awaiting external play command)";
         } else {
-            qWarning() << "ms-headless: 时间轴场景未下发（运行时未启动）";
+            qWarning() << "ms-headless: timeline scene not dispatched (runtime not started)";
         }
     }
 

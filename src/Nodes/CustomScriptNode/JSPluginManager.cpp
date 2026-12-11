@@ -113,7 +113,7 @@ JSPluginInfo JSPluginManager::parsePluginFile(const QString& filePath)
     
     QFile file(filePath);
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        qWarning() << "无法打开插件文件:" << filePath;
+        qWarning() << "failed to open plugin file:" << filePath;
         return plugin;
     }
     
@@ -175,11 +175,11 @@ QJsonObject JSPluginManager::extractMetadata(const QString& jsCode)
         if (error.error == QJsonParseError::NoError && doc.isObject()) {
             metadata = doc.object();
         } else {
-            qWarning() << "插件元数据JSON解析错误:" << error.errorString();
-            qWarning() << "JSON内容:" << jsonStr;
+            qWarning() << "plugin metadata JSON parse error:" << error.errorString();
+            qWarning() << "JSON content:" << jsonStr;
         }
     } else {
-        qDebug() << "未找到元数据注释块";
+        qDebug() << "metadata comment block not found";
     }
     
     return metadata;

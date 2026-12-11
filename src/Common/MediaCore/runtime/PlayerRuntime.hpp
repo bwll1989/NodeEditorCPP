@@ -129,7 +129,7 @@ public:
         /// 单测注入手工时钟序列，使渲染线程与 tick 驱动时间同域。
         std::function<std::int64_t()> clock_fn;
         /// 帧输出回调（透传 RenderThread::Config.frame_sink）：显示端预览
-        /// 窗口每帧收 RGBA 画面（FlowDisplay 装配；其余端留空不回调）
+        /// 窗口每帧收 RGBA 画面（Merge-Player 装配；其余端留空不回调）
         std::function<void(int, int, const std::uint8_t*, std::uint32_t)>
             render_frame_sink;
         /// 合成后端工厂（透传 RenderThread::Config.backend_factory；第②

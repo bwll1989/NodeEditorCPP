@@ -27,7 +27,7 @@ QStringList MtcReceiver::availableDevices()
             list << QString("%1: %2").arg(i).arg(QString::fromStdString(midi.getPortName(i)));
         }
     } catch (const RtMidiError &e) {
-        qWarning() << "MtcReceiver: 枚举 MIDI 输入设备失败:" << QString::fromStdString(e.getMessage());
+        qWarning() << "MtcReceiver: failed to enumerate MIDI input devices:" << QString::fromStdString(e.getMessage());
     }
     return list;
 }

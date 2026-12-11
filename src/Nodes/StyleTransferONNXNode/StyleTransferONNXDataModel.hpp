@@ -277,12 +277,12 @@ namespace Nodes
                 pushMatToRingBuffer(m_outImage, m_outImageBuffer, m_lastPushedTimestamp, std::move(resultImage));
             }, Qt::QueuedConnection);
         } catch (const Ort::Exception& e) {
-            qDebug() << "ONNX Runtime错误:" << e.what();
+            qDebug() << "ONNX Runtime error:" << e.what();
             m_isModelInitialized = false;
         } catch (const std::exception& e) {
-            qDebug() << "推理错误:" << e.what();
+            qDebug() << "inference error:" << e.what();
         } catch (...) {
-            qDebug() << "未知错误";
+            qDebug() << "unknown error";
         }
     }
 
@@ -308,7 +308,7 @@ namespace Nodes
                                    QVariantMap& transferResults)
     {
         if (outputTensors.empty()) {
-            qDebug() << "输出张量为空";
+            qDebug() << "output tensor is empty";
             return originalImage;
         }
 
@@ -319,7 +319,7 @@ namespace Nodes
 
             // 风格迁移模型输出格式通常为: [1, 3, H, W] (CHW格式)
             if (outputShape.size() != 4 || outputShape[3] != 3 || outputShape[1]*outputShape[2] == 0) {
-                qDebug() << "不支持的输出张量形状，期望 [1, 3, H, W]";
+                qDebug() << "unsupported output tensor shape, expected 1x3xHxW";
                 return originalImage;
             }
 
@@ -369,7 +369,7 @@ namespace Nodes
             return result;
             
         } catch (const std::exception& e) {
-            qDebug() << "风格迁移后处理错误:" << e.what();
+            qDebug() << "style-transfer postprocess error:" << e.what();
             
             transferResults["status"] = "error";
             transferResults["error_message"] = QString::fromStdString(e.what());
@@ -430,7 +430,7 @@ namespace Nodes
             // 验证模型文件
             QFileInfo modelFile(model_path);
             if (!modelFile.exists()) {
-                qDebug() << "模型文件不存在:" << model_path;
+                qDebug() << "model file not found:" << model_path;
                 return false;
             }
 
@@ -470,12 +470,12 @@ namespace Nodes
 
                         m_sessionOptions->AppendExecutionProvider_CUDA(cuda_options);
                         m_useCuda = true;
-                        qDebug() << "使用CUDA执行提供者";
+                        qDebug() << "using CUDA execution provider";
                         break;
                     }
                 }
             } catch (const std::exception& e) {
-                qDebug() << "CUDA配置失败，使用CPU:" << e.what();
+                qDebug() << "CUDA config failed, using CPU:" << e.what();
             }
 
             // 创建会话
@@ -511,14 +511,14 @@ namespace Nodes
             m_isModelInitialized = true;
             m_cachedModelPath = model_path;
 
-            qDebug() << "ONNX Runtime会话初始化成功, CUDA:" << m_useCuda;
+            qDebug() << "ONNX Runtime session initialized, CUDA:" << m_useCuda;
             return true;
 
         } catch (const Ort::Exception& e) {
-            qDebug() << "ONNX Runtime初始化错误:" << e.what();
+            qDebug() << "ONNX Runtime init error:" << e.what();
             return false;
         } catch (const std::exception& e) {
-            qDebug() << "初始化错误:" << e.what();
+            qDebug() << "init error:" << e.what();
             return false;
         }
     }

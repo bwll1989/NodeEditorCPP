@@ -93,8 +93,8 @@ void AbstractClipModel::initPropertyWidget()
     if (!m_clipPropertyWidget)
         m_clipPropertyWidget = clipPropertyWidget(); // 工厂闭包（适配器注入）
     if (!m_clipPropertyWidget)
-        qWarning() << "clip-panel: 属性面板工厂未返回产物（宿主未注入或"
-                      "片段缺位）——对话框空壳";
+        qWarning() << "clip-panel: property-panel factory returned null (host not injected or"
+                      " clip missing) -- empty dialog shell";
     if (m_clipPropertyWidget)
         body_layout->addWidget(m_clipPropertyWidget);
 
@@ -138,8 +138,8 @@ void AbstractClipModel::showPropertyWidget()
             if (!m_clipPropertyWidget)
                 m_clipPropertyWidget = clipPropertyWidget(); // 工厂闭包
             if (!m_clipPropertyWidget) {
-                qWarning() << "clip-panel 属性面板工厂未返回产物（宿主未"
-                              "注入或片段缺位）——对话框空壳";
+                qWarning() << "clip-panel property-panel factory returned null (host not"
+                              " injected or clip missing) -- empty dialog shell";
                 return;
             }
             if (auto* dlg = qobject_cast<FramelessDialog*>(shell_guard.data()))

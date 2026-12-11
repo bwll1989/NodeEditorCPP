@@ -110,7 +110,7 @@ namespace Nodes
             // 执行用户表达式
             QJSValue result = m_jsEngine->evaluate(expression);
             if (result.isError()) {
-                qDebug() << "JS表达式错误:" << result.toString();
+                qDebug() << "JS expression error:" << result.toString();
                 return std::make_shared<VariableData>();
             }
         

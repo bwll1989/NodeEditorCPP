@@ -39,7 +39,7 @@ static void setNodeEditorDarkStyle(bool isDarkTheme=true)
                 styleData = rsrcFile.readAll();
                 rsrcFile.close();
             } else {
-                qWarning("无法打开样式文件（磁盘与资源均失败）：%s / %s", qPrintable(diskPath), qPrintable(rsrcPath));
+                qWarning("failed to open style file (both disk and resource): %s / %s", qPrintable(diskPath), qPrintable(rsrcPath));
                 return;
             }
         }
@@ -47,7 +47,7 @@ static void setNodeEditorDarkStyle(bool isDarkTheme=true)
 
     QJsonDocument styleDoc = QJsonDocument::fromJson(styleData);
     if (styleDoc.isNull() || !styleDoc.isObject()) {
-        qWarning("样式文件格式错误，将使用默认样式");
+        qWarning("style file malformed, using default style");
         return;
     }
     QJsonObject styleObj = styleDoc.object();

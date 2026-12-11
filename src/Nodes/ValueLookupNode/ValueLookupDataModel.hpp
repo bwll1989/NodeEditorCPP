@@ -158,7 +158,7 @@ namespace Nodes
 
             const QJSValue result = m_jsEngine->evaluate(condition);
             if (result.isError()) {
-                qDebug() << "ValueLookup Condition JS表达式错误" << result.toString();
+                qDebug() << "ValueLookup condition JS expression error" << result.toString();
                 return false;
             }
 

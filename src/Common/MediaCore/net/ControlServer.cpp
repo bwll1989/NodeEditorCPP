@@ -62,7 +62,7 @@ bool ControlServer::start(std::uint16_t port, bool exclusive_bind) {
         // 端口占用等：交给调用方决定（打日志/退出）。
         // 【诊断留痕】显示端多实例 fallback 依赖"bind 失败的真实原因"——
         // 端口占用/权限不足在此一律可辨
-        std::fprintf(stderr, "ctrl-server: 监听绑定失败 port=%u: %s\n",
+        std::fprintf(stderr, "ctrl-server: listen bind failed port=%u: %s\n",
                      static_cast<unsigned>(port), e.displayText().c_str());
         return false;
     }
@@ -77,7 +77,7 @@ void ControlServer::stop() {
 
     // 【排障走 stderr】stop 的调用时机是连接生命周期关键事件：
     // 若会话中途出现本日志，说明有非退出路径调用了 stop（连接被静默掐断）
-    std::fprintf(stderr, "[%lld][ctrl-server] stop() 被调用\n", tsMs());
+    std::fprintf(stderr, "[%lld][ctrl-server] stop() called\n", tsMs());
     std::fflush(stderr);
 
     // 1) 关监听 → accept 线程的 poll 返回 false / 抛异常退出
@@ -123,7 +123,7 @@ void ControlServer::accept_loop() {
         } catch (const Poco::Exception& e) {
             // 【排障走 stderr】accept 线程死亡 = 后续所有接入永久失败
             // （联测出现过"重连永远无法被 accept"的偶发，死亡原因是关键）
-            std::fprintf(stderr, "[%lld][ctrl-server] accept 线程异常退出: %s\n",
+            std::fprintf(stderr, "[%lld][ctrl-server] accept thread exited with exception: %s\n",
                          tsMs(),
                          e.displayText().c_str());
             std::fflush(stderr);
@@ -168,7 +168,7 @@ void ControlServer::accept_loop() {
                 lock.unlock();
                 try { conn->socket.close(); } catch (...) {}
                 std::fprintf(stderr,
-                             "[%lld][ctrl-server] accept 后发现已 stop：丢弃 cid=%llu\n",
+                             "[%lld][ctrl-server] already stopped after accept: dropping cid=%llu\n",
                              tsMs(), (unsigned long long)cid);
                 std::fflush(stderr);
                 continue; // 循环条件 running_ 已 false，下轮即退出
@@ -230,7 +230,7 @@ void ControlServer::recv_loop(std::uint64_t conn_id, const ConnPtr& conn) {
             readable = conn->socket.poll(Poco::Timespan(200 * 1000),
                                          Poco::Net::Socket::SELECT_READ);
         } catch (const Poco::Exception& e) {
-            std::fprintf(stderr, "[%lld][ctrl-server] conn %llu poll 异常: %s\n",
+            std::fprintf(stderr, "[%lld][ctrl-server] conn %llu poll exception: %s\n",
                      tsMs(),
                          (unsigned long long)conn_id, e.displayText().c_str());
             std::fflush(stderr);
@@ -245,7 +245,7 @@ void ControlServer::recv_loop(std::uint64_t conn_id, const ConnPtr& conn) {
         } catch (const Poco::Exception& e) {
             // 【排障走 stderr】receive 异常（对端 RST/网络栈错误）需要留痕：
             // 联测中出现过"第一条连接被静默重置"的偶发，错误码是关键线索
-            std::fprintf(stderr, "[%lld][ctrl-server] conn %llu receive 异常: %s\n",
+            std::fprintf(stderr, "[%lld][ctrl-server] conn %llu receive exception: %s\n",
                      tsMs(),
                          (unsigned long long)conn_id, e.displayText().c_str());
             std::fflush(stderr);
@@ -253,7 +253,7 @@ void ControlServer::recv_loop(std::uint64_t conn_id, const ConnPtr& conn) {
         }
         if (n <= 0) {
             // 【排障走 stderr】对端优雅关闭（n=0）——连接生命周期关键事件
-            std::fprintf(stderr, "[%lld][ctrl-server] conn %llu 对端关闭 (n=%d)\n",
+            std::fprintf(stderr, "[%lld][ctrl-server] conn %llu peer closed (n=%d)\n",
                      tsMs(),
                          (unsigned long long)conn_id, n);
             std::fflush(stderr);
@@ -263,7 +263,7 @@ void ControlServer::recv_loop(std::uint64_t conn_id, const ConnPtr& conn) {
         // 【排障走 stderr】TCP 信令帧到达即留痕（低频信令：注册/场景/补丁/
         // 重锚）——联测定位"editor 写成功但 display 未收到"必须知道字节
         // 是否到达对端传输层
-        std::fprintf(stderr, "[%lld][ctrl-server] conn %llu 收到 %d 字节\n",
+        std::fprintf(stderr, "[%lld][ctrl-server] conn %llu received %d bytes\n",
                      tsMs(),
                      (unsigned long long)conn_id, n);
         std::fflush(stderr);
@@ -279,7 +279,7 @@ void ControlServer::recv_loop(std::uint64_t conn_id, const ConnPtr& conn) {
                 // 【排障走 stderr】协议错误是连接被踢的唯一主动路径，
                 // 必须留痕（缓冲大小 + 错误码定位帧损坏原因）
                 std::fprintf(stderr,
-                             "[%lld][ctrl-server] conn %llu 协议错误 r=%d（缓冲 %zu 字节）\n",
+                             "[%lld][ctrl-server] conn %llu protocol error r=%d (buffer %zu bytes)\n",
                      tsMs(),
                              (unsigned long long)conn_id, r, conn->recv_buf.size());
                 std::fflush(stderr);
@@ -303,14 +303,14 @@ void ControlServer::recv_loop(std::uint64_t conn_id, const ConnPtr& conn) {
                     on_envelope_(conn_id, env);
                 } catch (const std::exception& e) {
                     std::fprintf(stderr,
-                                 "[%lld][ctrl-server] conn %llu 信令处理"
-                                 "异常: %s\n", tsMs(),
+                                 "[%lld][ctrl-server] conn %llu signaling handling"
+                                 "exception: %s\n", tsMs(),
                                  (unsigned long long)conn_id, e.what());
                     std::fflush(stderr);
                 } catch (...) {
                     std::fprintf(stderr,
-                                 "[%lld][ctrl-server] conn %llu 信令处理"
-                                 "未知异常\n", tsMs(),
+                                 "[%lld][ctrl-server] conn %llu signaling handling"
+                                 "unknown exception\n", tsMs(),
                                  (unsigned long long)conn_id);
                     std::fflush(stderr);
                 }
@@ -325,7 +325,7 @@ void ControlServer::recv_loop(std::uint64_t conn_id, const ConnPtr& conn) {
     // 打 alive 标记，条目由 stop() join 全部线程后统一清理。
     conn->alive.store(false);
     // 【排障走 stderr】连接结束事件（与 accept 日志配对，诊断半开/误断）
-    std::fprintf(stderr, "[%lld][ctrl-server] conn %llu 结束\n",
+    std::fprintf(stderr, "[%lld][ctrl-server] conn %llu finished\n",
                  tsMs(),
                  (unsigned long long)conn_id);
     std::fflush(stderr);

@@ -1,4 +1,4 @@
-# sim_editor.py —— 模拟 Editor 与 FlowDisplay（sync 模式）全链路握手
+# sim_editor.py —— 模拟 Editor 与 Merge-Player（sync 模式）全链路握手
 #
 # 帧格式：4 字节大端长度前缀 + sync.proto Envelope（手写 protobuf wire
 # format，零依赖）。验证路径：
@@ -98,12 +98,12 @@ def check(name, ok, detail=""):
 
 # ---------------------------------------------------------------------------
 sock = socket.create_connection((HOST, PORT), timeout=5)
-print("[sim] TCP 已连接 17100")
+print("[sim] TCP connected 17100")
 
 # 1) 收 MsgRegister
 raw = read_frame(sock)
 if raw is None:
-    print("[sim] 致命：连接后未收到任何帧（display 未发 Register）")
+    print("[sim] FATAL: no frames after connect (display sent no Register)")
     sys.exit(1)
 env = parse_fields(raw)
 reg = sub(env, 1)
@@ -119,19 +119,19 @@ check("MsgRegister.player_id 可解析", bool(pid), f"id={pid!r} version={ver!r}
 # 2) 回 MsgRegisterAck{accepted=1, session_id="s-1"}（udp/http 端口 0=未启用）
 ack_body = vint(1, 1) + s(2, "s-1")
 sock.sendall(frame(ld(2, ack_body)))
-print("[sim] 已回 MsgRegisterAck(accepted=true, session='s-1')")
+print("[sim] replied MsgRegisterAck(accepted=true, session='s-1')")
 
 # 3) 发 MsgScene：最小合法 Scene{id,version,canvas_w,canvas_h}
 scene_pb = (s(1, "sc-sim-1") + s(2, "v1")
             + dbl(3, 1920.0) + dbl(4, 1080.0))
 sock.sendall(frame(ld(3, s(1, "sc-sim-1") + s(2, "v1") + ld(3, scene_pb))))
-print("[sim] 已发 MsgScene（空场景 sc-sim-1/v1 1920x1080）")
+print("[sim] sent MsgScene (empty scene sc-sim-1/v1 1920x1080)")
 
 # 4) 发 MsgReAnchor CMD_PLAY（锚点 = now + 300ms，位置 0）
 anchor_us = int(time.time() * 1_000_000) + 300_000
 ra_body = (vint(1, anchor_us) + vint(2, 0) + vint(3, 1) + s(4, "s-1"))
 sock.sendall(frame(ld(4, ra_body)))
-print(f"[sim] 已发 MsgReAnchor CMD_PLAY anchor=+300ms")
+print(f"[sim] sent MsgReAnchor CMD_PLAY anchor=+300ms")
 
 # 5) 收 MsgAck（Envelope.field5）
 got_ack = None
@@ -176,5 +176,5 @@ while time.time() < deadline:
 check("CMD_STOP 回执", got_stop)
 
 sock.close()
-print(f"[sim] 完成：{'全部通过' if not fails else f'{len(fails)} 项失败'}")
+print(f"[sim] done: {'all passed' if not fails else f'{len(fails)} failures'}")
 sys.exit(1 if fails else 0)

@@ -135,7 +135,7 @@ void MpcdiService::set_paths(const std::string& config_dir) {
     }
     config_dir_ = path_to_utf8(base);
     // 【默认缓存区迁移 2026-11-30】上传包缓存默认改挂
-    // <文档>\FlowDisplay\mpcdi_cache——与 MediaServer 的 Documents/Flow
+    // <文档>\Merge-Player\mpcdi_cache（2026-12-11 品牌迁移；原挂 FlowDisplay）
     // 惯例同构，且避开 Program Files 安装位的 UAC 写保护（与素材根迁
     // 视频库、timelines 迁文档同批）。旧区（config 目录旁 mpcdi_cache，
     // 含历史升级数据）在"新根 packages/active 均为空"时一次性 copy
@@ -145,12 +145,12 @@ void MpcdiService::set_paths(const std::string& config_dir) {
     const std::string docs = ms::config::documentsDirectory();
     cache_dir_ = docs.empty()
                      ? legacy_cache
-                     : path_to_utf8(utf8_to_path(docs) / "FlowDisplay" /
+                     : path_to_utf8(utf8_to_path(docs) / "Merge-Player" /
                                     "mpcdi_cache");
     if (docs.empty())
         std::fprintf(stderr,
-                     "[mpcdi] 警告：文档目录解析失败，上传缓存回退配置"
-                     "目录旁（%s；Program Files 安装位可能不可写）\n",
+                     "[mpcdi] WARN: Documents dir resolution failed, upload cache falls back beside config"
+                     "dir (%s; Program Files install location may be unwritable)\n",
                      cache_dir_.c_str());
     // 探针判定（create_directories 对"已存在目录"返回成功，不能证明
     // 可写——真实写入才知道）。
@@ -180,7 +180,7 @@ void MpcdiService::set_paths(const std::string& config_dir) {
         const std::string lad = ms::config::localAppDataDirectory();
         if (!lad.empty()) {
             const std::string new_cache =
-                path_to_utf8(utf8_to_path(lad) / "FlowDisplay" /
+                path_to_utf8(utf8_to_path(lad) / "Merge-Player" /
                              "mpcdi_cache");
             std::error_code mec;
             fs::create_directories(utf8_to_path(new_cache) / "packages",
@@ -188,8 +188,8 @@ void MpcdiService::set_paths(const std::string& config_dir) {
             fs::create_directories(utf8_to_path(new_cache) / "active", mec);
             if (!mec) {
                 std::fprintf(stderr,
-                             "[mpcdi] 缓存目录不可写（%s）→ 已迁移用户"
-                             "数据目录：%s\n",
+                             "[mpcdi] cache dir unwritable (%s) -> migrated to user"
+                             " data dir: %s\n",
                              cache_dir_.c_str(), new_cache.c_str());
                 cache_dir_ = new_cache;
             }

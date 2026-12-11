@@ -1,5 +1,5 @@
 // ============================================================================
-//  BenchReport.hpp —— FlowDisplayBench 评分/报告框架（header-only）
+//  BenchReport.hpp —— MergePlayerBench 评分/报告框架（header-only）
 // ----------------------------------------------------------------------------
 //  定位（2026-12-03 硬件选型需求）：display 端播放链路性能基准测试的
 //  数据模型 + 评分规则 + 双输出（控制台文本 / JSON）。
@@ -224,41 +224,41 @@ double weightedScore(const std::vector<TestResult>& tests,
 // 控制台输出（UTF-8；ConsoleUtf8 已由 main 初始化）
 // ---------------------------------------------------------------------------
 inline void printReport(const Report& r) {
-    std::printf("\n================ FlowDisplayBench 硬件评估报告 ================\n");
-    std::printf("CPU: %s（%d 逻辑核）\n", r.cpu_name.c_str(), r.cpu_cores);
+    std::printf("\n================ MergePlayerBench Hardware Assessment Report ================\n");
+    std::printf("CPU: %s (%d logical cores)\n", r.cpu_name.c_str(), r.cpu_cores);
     if (r.gl_ok)
         std::printf("GPU: %s\nGL : %s（%s）\n",
                     r.gpu_name.c_str(), r.gl_version.c_str(),
                     r.gpu_vendor.c_str());
     else
-        std::printf("GPU: 不可用（GL 上下文创建失败——GPU 组测试跳过）\n");
+        std::printf("GPU: unavailable (GL context creation failed -- GPU suite skipped)\n");
     if (r.fap_mode)
-        std::printf("素材: 真实 .fap %s（解码项=真实码流口径）\n",
+        std::printf("Asset: real .fap %s (decode entries measured on real bitstream)\n",
                     r.fap_info.c_str());
 
-    std::printf("\n---- CPU 测试（评分 60=实时及格 100=1.67x 余量）----\n");
+    std::printf("\n---- CPU suite (score 60=realtime pass, 100=1.67x headroom) ----\n");
     for (const auto& t : r.cpu_tests) {
         if (!t.ok) {
-            std::printf("  %-26s 失败  %s\n", t.name.c_str(), t.note.c_str());
+            std::printf("  %-26s FAILED  %s\n", t.name.c_str(), t.note.c_str());
             continue;
         }
         char line[256];
         if (t.fps > 0) {
             if (t.mbps > 0.0)
                 std::snprintf(line, sizeof(line),
-                              "%7.1f fps %5.2f ms/帧 码流%5.0f/DXT%5.0f Mb",
+                              "%7.1f fps %5.2f ms/frame bitrate %5.0f/DXT %5.0f Mb",
                               t.fps, t.ms_frame, t.mbps, t.dxt_mbps);
             else
-                std::snprintf(line, sizeof(line), "%7.1f fps  %6.2f ms/帧",
+                std::snprintf(line, sizeof(line), "%7.1f fps  %6.2f ms/frame",
                               t.fps, t.ms_frame);
         } else
             std::snprintf(line, sizeof(line), "%7.2f GB/s            ",
                           t.gbps);
-        std::printf("  %-26s %s  得分 %5.1f\n", t.name.c_str(), line, t.score);
+        std::printf("  %-26s %s  score %5.1f\n", t.name.c_str(), line, t.score);
         if (t.stability.has)
             std::printf(
-                "      └ 稳定性: p50=%.2f p95=%.2f p99=%.2f max=%.2f ms "
-                "(预算%.1f) 抖动%.2f 超预算%.2f%% 最长连续%d帧\n",
+                "      stability: p50=%.2f p95=%.2f p99=%.2f max=%.2f ms "
+                "(budget %.1f) jitter %.2f over-budget %.2f%% max-consecutive %d frames\n",
                 t.stability.p50_ms, t.stability.p95_ms, t.stability.p99_ms,
                 t.stability.max_ms, t.stability.budget_ms,
                 t.stability.jitter_ms, t.stability.over_pct,
@@ -266,26 +266,26 @@ inline void printReport(const Report& r) {
     }
 
     if (r.gl_ok) {
-        std::printf("\n---- GPU 测试（同上）----\n");
+        std::printf("\n---- GPU suite (same as above) ----\n");
         for (const auto& t : r.gpu_tests) {
             if (!t.ok) {
-                std::printf("  %-26s 失败  %s\n", t.name.c_str(),
+                std::printf("  %-26s FAILED  %s\n", t.name.c_str(),
                             t.note.c_str());
                 continue;
             }
             char line[256];
             if (t.fps > 0)
-                std::snprintf(line, sizeof(line), "%7.1f fps  %6.2f ms/帧",
+                std::snprintf(line, sizeof(line), "%7.1f fps  %6.2f ms/frame",
                               t.fps, t.ms_frame);
             else
                 std::snprintf(line, sizeof(line), "%7.2f GB/s",
                               t.gbps);
-            std::printf("  %-26s %s  得分 %5.1f\n", t.name.c_str(), line,
+            std::printf("  %-26s %s  score %5.1f\n", t.name.c_str(), line,
                         t.score);
             if (t.stability.has)
                 std::printf(
-                    "      └ 稳定性: p50=%.2f p95=%.2f p99=%.2f max=%.2f ms "
-                    "(预算%.1f) 抖动%.2f 超预算%.2f%% 最长连续%d帧\n",
+                    "      stability: p50=%.2f p95=%.2f p99=%.2f max=%.2f ms "
+                    "(budget %.1f) jitter %.2f over-budget %.2f%% max-consecutive %d frames\n",
                     t.stability.p50_ms, t.stability.p95_ms,
                     t.stability.p99_ms, t.stability.max_ms,
                     t.stability.budget_ms, t.stability.jitter_ms,
@@ -293,20 +293,20 @@ inline void printReport(const Report& r) {
         }
     }
 
-    std::printf("\n---- 硬件选型场景判定（需求已含 30%% 运行余量）----\n");
+    std::printf("\n---- Hardware sizing scenarios (requirement includes 30%% runtime headroom) ----\n");
     for (const auto& s : r.scenarios) {
-        std::printf("  %-28s %s  能力/需求 = %5.2fx\n", s.name.c_str(),
-                    s.pass() ? "[ 通过 ]" : "[ 不达标 ]",
+        std::printf("  %-28s %s  capability/requirement = %5.2fx\n", s.name.c_str(),
+                    s.pass() ? "[ PASS ]" : "[ FAIL ]",
                     s.ratio());
     }
 
-    std::printf("\n综合评分:  CPU %5.1f 分   GPU %5.1f 分\n", r.cpu_score,
+    std::printf("\nOverall score:  CPU %5.1f   GPU %5.1f\n", r.cpu_score,
                 r.gpu_score);
     const char* grade_desc =
         r.grade() == 'A' ? "A —— 满足全部评估场景，硬件富余"
         : r.grade() == 'B' ? "B —— 满足单路基础播放，多路场景需降配"
                            : "C —— 基础播放不达标，建议升级硬件";
-    std::printf("综合评级:  %s\n", grade_desc);
+    std::printf("Overall grade:  %s\n", grade_desc);
     std::printf("===============================================================\n");
 }
 
@@ -343,7 +343,7 @@ inline std::string jsonStr(const std::string& s) {
 
 inline std::string toJson(const Report& r) {
     std::string j = "{\n";
-    j += "  \"tool\": " + jsonStr("FlowDisplayBench") + ",\n";
+    j += "  \"tool\": " + jsonStr("MergePlayerBench") + ",\n";
     j += "  \"version\": " + jsonStr("1.1.0") + ",\n";
     j += "  \"cpu_score\": " + std::to_string(r.cpu_score) + ",\n";
     j += "  \"gpu_score\": " + std::to_string(r.gpu_score) + ",\n";

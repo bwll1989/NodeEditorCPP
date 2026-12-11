@@ -14,14 +14,14 @@
 #   D) 指派后重锚链路照旧可用（PLAY/STOP Ack）。
 #
 # 帧格式：4 字节【小端】长度前缀 + sync.proto Envelope（手写 pb wire）。
-# 用法：python sim_editor_v2.py   （先启动 FlowDisplay 由本脚本拉起）
+# 用法：python sim_editor_v2.py   （先启动 Merge-Player 由本脚本拉起）
 # 退出码 0 = 全部通过。
 
 import socket, struct, sys, os, time, threading, zlib, subprocess
 import http.server
 
 BIN     = r"D:\19_NodeEditorCPP\NodeEditorCPP\build\bin"
-EXE     = os.path.join(BIN, "display", "FlowDisplay.exe")  # bin/display 全自含布局（2026-11-20 修正）
+EXE     = os.path.join(BIN, "display", "Merge-Player.exe")  # bin/display 全自含布局（2026-11-20 修正）
 WORK    = r"D:\19_NodeEditorCPP\NodeEditorCPP\build\test_asset_sync"
 ASSETS  = os.path.join(WORK, "display_assets")
 CFG_INI = os.path.join(BIN, "config.ini")
@@ -164,7 +164,7 @@ class AssetHandler(http.server.BaseHTTPRequestHandler):
 
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", HTTP_PORT), AssetHandler)
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-print("[sim] 素材 HTTP 服务就绪 127.0.0.1:%d  size=%d crc32=%s"
+print("[sim] asset HTTP service ready 127.0.0.1:%d  size=%d crc32=%s"
       % (HTTP_PORT, len(FILE_BYTES), FILE_CRC))
 
 # ---------------------------------------------------------------------------
@@ -184,7 +184,7 @@ proc = subprocess.Popen(
     [EXE, "--mode=sync", "--id=player-1", "--port=17100",
      "--assets-root=" + ASSETS, "--no-preview", "--quit-after-ms=60000"],
     stdout=out_log, stderr=err_log, cwd=WORK)
-print("[sim] FlowDisplay 已拉起 pid=%d" % proc.pid)
+print("[sim] Merge-Player launched pid=%d" % proc.pid)
 
 sock = None
 deadline = time.time() + 20
@@ -197,16 +197,16 @@ while time.time() < deadline:
             break
         time.sleep(0.3)
 if sock is None:
-    print("[sim] 致命：20s 内未能连上 17100（display 未监听或已退出）")
+    print("[sim] FATAL: could not reach 17100 within 20s (display not listening or exited)")
     sys.exit(1)
-print("[sim] TCP 已连接 17100")
+print("[sim] TCP connected 17100")
 
 # ---------------------------------------------------------------------------
 # 4) Register#1 → Ack#1（指派 player-9 + http 端口）
 # ---------------------------------------------------------------------------
 raw = read_frame(sock)
 if raw is None:
-    print("[sim] 致命：未收到 Register#1")
+    print("[sim] FATAL: no Register#1 received")
     proc.terminate(); sys.exit(1)
 reg1 = sub(parse_fields(raw), 1)
 pid1 = next((v.decode() for f, w, v in (reg1 or []) if f == 1 and w == 2), "")
@@ -218,7 +218,7 @@ def ack_envelope(session):
     return frame(ld(2, body))
 
 sock.sendall(ack_envelope("s-1"))
-print("[sim] Ack#1 已发（accepted + http=%d + 指派 %s）" % (HTTP_PORT, ASSIGNED))
+print("[sim] Ack#1 sent (accepted + http=%d + assigned %s)" % (HTTP_PORT, ASSIGNED))
 
 # Register#2：指派采纳后重注册换键
 raw2 = read_frame(sock, timeout=8)
@@ -250,7 +250,7 @@ screen1 = (s(1, "scr-1") + s(2, ASSIGNED) + dbl(3, 0.0) + dbl(4, 0.0)
 scene_pb = (s(1, "sc-asset-1") + s(2, "v1") + dbl(3, 1920.0) + dbl(4, 1080.0)
             + ld(5, screen1) + ld(6, timeline) + ld(7, asset1) + ld(7, asset2))
 sock.sendall(frame(ld(3, s(1, "sc-asset-1") + s(2, "v1") + ld(3, scene_pb))))
-print("[sim] MsgScene 已发（sc-asset-1/v1，2 素材 2 片段 1 屏）")
+print("[sim] MsgScene sent (sc-asset-1/v1, 2 assets 2 clips 1 screen)")
 
 # 等 HTTP GET /asset/media-1 到达
 def wait_http_hit(path, timeout=15):
@@ -314,9 +314,9 @@ sync_body = (ld(1, entry("media-1", "test.png", len(FILE_BYTES),
              + s(2, "v1"))
 n_hits_before = len(http_hits)
 sock.sendall(frame(ld(7, sync_body)))
-print("[sim] MsgAssetSync 已发（2 项清单）")
+print("[sim] MsgAssetSync sent (2-item manifest)")
 fin2 = wait_progress_finished()
-check("清单重推 → 幂等 finished（无新增 HTTP 拉取）",
+check("manifest re-push -> idempotent finished (no new HTTP fetches)",
       fin2 is not None and len(http_hits) == n_hits_before,
       "hits_before=%d hits_now=%d finished=%s"
       % (n_hits_before, len(http_hits), fin2 is not None))
@@ -345,10 +345,10 @@ time.sleep(0.3)
 def read_log(name):
     with open(os.path.join(WORK, name), "rb") as f:
         return f.read().decode("utf-8", "replace")   # display 输出为 UTF-8
-disp_out = read_log("display_out.log")   # std::printf 诊断在 stdout
-disp_err = read_log("display_err.log")   # std::fprintf(stderr) 在 stderr
+disp_out = read_log("display_out.log")   # std::printf diagnostics go to stdout
+disp_err = read_log("display_err.log")   # std::fprintf(stderr) goes to stderr
 disp_all = disp_out + disp_err
-check("依赖过滤：media-2 被跳过（诊断日志）",
+check("dependency filter: media-2 skipped (diag log)",
       "素材不在本机依赖内" in disp_all and "media-2" in disp_all,
       "out=%d B err=%d B" % (len(disp_out), len(disp_err)))
 check("HTTP 服务未收到 skip.png 请求",
@@ -406,7 +406,7 @@ elif os.path.exists(CFG_INI):
 
 print("-" * 64)
 if fails:
-    print("[sim] %d 项失败: %s" % (len(fails), "; ".join(fails)))
+    print("[sim] %d failures: %s" % (len(fails), "; ".join(fails)))
     sys.exit(1)
-print("[sim] 全部通过（指派模型 + 文件下发 + 依赖过滤 + 幂等 + 重锚）")
+print("[sim] all passed (assignment model + file push + dependency filter + idempotency + re-anchor)")
 sys.exit(0)

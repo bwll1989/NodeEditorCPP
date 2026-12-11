@@ -40,7 +40,7 @@ MediaLibraryWidget::MediaLibraryWidget(QWidget* parent)
             if (!fap) return out;  // 非 FAP 意图：直通（跳过时 out 空 = 不动作）
             const QString prod = out.isEmpty() ? src : out;
             if (!prod.endsWith(QLatin1String(".mov"), Qt::CaseInsensitive)) {
-                qInfo() << "ms-library: FAP 封装跳过（非 MOV 产物）:" << prod;
+                qInfo() << "ms-library: FAP packaging skipped (not a MOV product):" << prod;
                 return out;
             }
             const QFileInfo fi(prod);
@@ -50,11 +50,11 @@ MediaLibraryWidget::MediaLibraryWidget(QWidget* parent)
                                                   fapPath.toUtf8().toStdString());
             if (res.err == fap::Err::Ok) {
                 QFile::remove(prod);  // 封装成功：删中间 MOV/源 MOV，只留 .fap
-                qInfo() << "ms-library: FAP 封装完成:" << fapPath;
+                qInfo() << "ms-library: FAP packaging done:" << fapPath;
                 return fapPath;
             }
             // 封装失败：回退（转码路径回退 MOV 入库；跳过路径返回空串不动作）
-            qWarning() << "ms-library: FAP 封装失败，回退:"
+            qWarning() << "ms-library: FAP packaging failed, falling back:"
                        << QString::fromStdString(res.message);
             return out;
         });
@@ -201,7 +201,7 @@ void MediaLibraryWidget::initializeContextMenu()
                                             .arg(QDir::toNativeSeparators(path));
                 if (!ms::spawnNoInherit(explorer, rawArgs)) {
                     // 派生失败如实留痕（qDebug → 终端显示/日志，用户定案通道）
-                    qDebug() << "ms-library: 在资源管理器中显示失败（explorer 派生）:"
+                    qDebug() << "ms-library: show-in-explorer failed (spawn):"
                              << path;
                 }
             }
@@ -311,7 +311,7 @@ bool MediaLibraryWidget::resolveImportTranscode(MediaLibrary::TranscodeIntent& i
     }
     if ((mode == QLatin1String("hap5") || mode == QLatin1String("fap")) && !ffmpegOk) {
         // 设置了转码但 ffmpeg 缺失：留痕后原格式导入（不中断）
-        qWarning() << "ms-library: 导入转码被跳过（未找到 ffmpeg.exe），按原格式导入";
+        qWarning() << "ms-library: import transcode skipped (ffmpeg.exe not found), importing as-is";
         intent = MediaLibrary::TranscodeIntent::KeepOriginal;
         return true;
     }

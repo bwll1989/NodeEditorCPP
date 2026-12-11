@@ -1,8 +1,8 @@
 // ============================================================================
-//  PreviewWindowWin32 —— 显示端输出预览窗口（Win32 GDI；FlowDisplay 专用）
+//  PreviewWindowWin32 —— 显示端输出预览窗口（Win32 GDI；Merge-Player 专用）
 //
 //  需求背景（用户反馈"显示端打开后只有终端窗口，没有输出画面"）：
-//    显示端 FlowDisplay.exe 是无 Qt 的命令行程序，渲染结果原本只有
+//    显示端 Merge-Player.exe 是无 Qt 的命令行程序，渲染结果原本只有
 //    诊断 BMP 导出（--render-out）可查。本类用纯 Win32 API 画一个独立
 //    预览窗口，把渲染线程合成的每一帧拉伸显示——零新依赖（GDI 系统库），
 //    不影响"显示端无 Qt"的部署约定。
@@ -27,7 +27,7 @@
 
 #include <cstdint>
 
-#if defined(_WIN32) // 非 Windows 平台无本类（FlowDisplay 保持 headless）
+#if defined(_WIN32) // 非 Windows 平台无本类（Merge-Player 保持 headless）
 
 namespace ms {
 
@@ -49,7 +49,7 @@ public:
     ///                     需求：输出窗被普通窗口遮挡——置顶后普通窗口
     ///                     永远压不到预览窗）
     /// \return false = 窗口创建失败（调用方降级 headless，不影响渲染）
-    static bool start(const wchar_t* title = L"FlowDisplay 输出预览",
+    static bool start(const wchar_t* title = L"Merge-Player 输出预览",
                       int screen_index = -1, bool fullscreen = false,
                       int win_x = -1, int win_y = -1,
                       int win_w = 0, int win_h = 0,

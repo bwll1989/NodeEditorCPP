@@ -801,7 +801,7 @@ namespace Nodes
          */
         void onLoopToggled(bool checked) {
             setLoopProperty(checked);
-            qDebug() << "循环播放:" << (checked ? "启用" : "禁用");
+            qDebug() << "loop playback:" << (checked ? "enabled" : "disabled");
         }
 
         QString filePathProperty() const

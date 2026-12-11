@@ -141,7 +141,7 @@ namespace Nodes
 
             const QJSValue result = m_jsEngine->evaluate(expression);
             if (result.isError()) {
-                qDebug() << "Condition JS表达式错误" << result.toString();
+                qDebug() << "Condition JS expression error" << result.toString();
                 m_boolOutput = std::make_shared<VariableData>(QVariant(false));
                 Q_EMIT dataUpdated(ConditionPort);
                 return;

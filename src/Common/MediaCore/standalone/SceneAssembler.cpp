@@ -415,8 +415,8 @@ std::shared_ptr<const Scene> SceneAssembler::assemble(
     if (!skipped.empty())
         err = "部分片段已跳过:\n" + skipped; // 非致命：err 作诊断说明
 
-    std::printf("standalone: 场景装配: 轨道=%zu 片段=%zu 素材=%zu "
-                "时长=%.2fs\n",
+    std::printf("standalone: scene assembled: tracks=%zu clips=%zu assets=%zu "
+                "duration=%.2fs\n",
                 scene->timeline.tracks.size(), clip_total,
                 scene->assets.size(),
                 static_cast<double>(timeline_end_us) / 1e6);

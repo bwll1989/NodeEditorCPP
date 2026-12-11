@@ -45,9 +45,9 @@ VALID_NAME_RE = re.compile(r"^[?A-Za-z_][^|]*$")
 def objs_from_build_ninja(ninja_path, dll_name):
     """从 build.ninja 提取 dll_name 链接行的全部 obj 输入（绝对路径列表）。
 
-    build 行格式：`build <outputs>: <rule> <explicit_inputs> | <implicit> || <order>`
-    Ninja 转义：`$:` → `:`（盘符）、`$ ` → 空格、行尾 `$` 续行。
-    解析失败返回 None，调用方退回目录扫描。
+    build line format: `build <outputs>: <rule> <explicit_inputs> | <implicit> || <order>`
+    Ninja escaping: `$:` -> `:` (drive letter), `$ ` -> space, trailing `$` line continuation.
+    Return None on parse failure; caller falls back to directory scan.
     """
     try:
         with open(ninja_path, "r", encoding="utf-8", errors="ignore") as f:
@@ -119,7 +119,7 @@ def main():
     if ninja_path and dll_name:
         objs = objs_from_build_ninja(ninja_path, dll_name)
         if objs is None:
-            print("gen_exports: WARN %s 中未找到 %s 链接行，退回目录扫描"
+            print("gen_exports: WARN %s: no %s link line found, fall back to dir scan"
                   % (ninja_path, dll_name), file=sys.stderr)
     if not objs:
         objs = glob.glob(os.path.join(obj_dir, "**", "*.obj"), recursive=True)

@@ -150,7 +150,7 @@ void NetworkIngest::recvLoop() {
             std::this_thread::sleep_for(std::chrono::milliseconds(500));
             continue;
         }
-        std::fprintf(stderr, "net: 已连接 %s（%s %dx%d）\n",
+        std::fprintf(stderr, "net: connected %s (%s %dx%d)\n",
                      open_url.c_str(), dec_desc->name,
                      dec->width, dec->height);
         std::fflush(stderr);
@@ -280,8 +280,8 @@ void NetworkIngest::recvLoop() {
                         const std::uint64_t n =
                             frames_received_.load(std::memory_order_relaxed);
                         std::fprintf(stderr,
-                                     "live-ingest: 收帧速率 %.1f fps"
-                                     "（累计收 %llu 丢 %llu 重锚 %llu） %dx%d\n",
+                                     "live-ingest: recv rate %.1f fps"
+                                     "(recv %llu drop %llu re-anchor %llu) %dx%d\n",
                                      double(n - s_last_n) /
                                          double(now_ms - s_last_ms) * 1000.0,
                                      static_cast<unsigned long long>(n),
