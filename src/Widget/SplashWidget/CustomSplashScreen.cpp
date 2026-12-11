@@ -43,15 +43,15 @@ void CustomSplashScreen::finish(QMainWindow *mainWindow) {
 
 /**
  * 渲染当前状态到图片
- * 复制底图，在其下方白色区域居中绘制状态文字，再设置到 QSplashScreen。
+ * 复制底图，在其底部暗色渐变区居中绘制状态文字，再设置到 QSplashScreen。
  */
 /**
- * @brief 渲染启动画面（严格按底图白框比例绘制文字）
+ * @brief 渲染启动画面（按底图底部暗色渐变区绘制文字）
  * 函数级注释：
- * - 白框高度按底图设计固定为整体高度的 20%（例如 200px 高图的白框为 40px）
- * - 文本矩形严格位于白框内部，并按白框尺寸计算左右/上下内边距
+ * - 状态文字区固定为整体高度的 15%（loading.svg 底部 splash-scrim 渐变最深段）
+ * - 文本矩形严格位于该区域内，并按区域尺寸计算左右/上下内边距
  * - 文本居中绘制，字号按空间自动缩减以避免溢出（支持高 DPI）
- * - 不再额外绘制底带或渐变，完全依赖底图的白框区域
+ * - 文字颜色为品牌薄荷色 #A3E0D6，底图不再包含灰色状态条
  */
 void CustomSplashScreen::render() {
     if (!splash) return;
@@ -65,14 +65,14 @@ void CustomSplashScreen::render() {
     const int h = composed.height();
 
     /**
-     * @brief 严格垂直居中文本到白框内
+     * @brief 严格垂直居中文本到底部暗色区内
      * 函数级注释：
-     * - 先按比例确定白框与文本可绘制区域
+     * - 先按比例确定文字区与可绘制区域
      * - 使用 QFontMetrics 计算文本紧致高度
      * - 将紧致高度在文本区域内进行二次垂直居中，避免视觉偏高
      * - 绘制时仅水平居中，垂直位置由我们计算好的 finalRect 控制
      */
-    const qreal bandRatio = 0.15;
+    const qreal bandRatio = 0.13;
     const int bandHeight = qRound(h * bandRatio);
     const QRect bandRect(0, h - bandHeight, w, bandHeight);
 
@@ -83,7 +83,9 @@ void CustomSplashScreen::render() {
     QFont font = painter.font();
     font.setPointSizeF(qMax<qreal>(10.0, h / 26.0));
     painter.setFont(font);
-    painter.setPen(Qt::black);
+    // 状态文字画在底图底部暗色渐变区上（loading.svg 的 splash-scrim），
+    // 用暗底专用品牌亮橙 #FFA733（与暗色 QSS primary 一致），与 logo 橙菱形上下呼应
+    painter.setPen(QColor(0xFF, 0xA7, 0x33));
 
     // 自适应缩放字号至文本矩形内
     QFontMetrics fm(font);

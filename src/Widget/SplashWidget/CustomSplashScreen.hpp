@@ -28,7 +28,7 @@ public:
 public slots:
     /**
      * 更新状态文本
-     * 在底图下方白色区域绘制状态文字，并立即刷新显示。
+     * 在底图底部暗色渐变区绘制状态文字，并立即刷新显示。
      * @param status 状态描述文本
      */
     void updateStatus(const QString &status);
@@ -43,7 +43,7 @@ public slots:
 private:
     /**
      * 渲染当前状态到图片
-     * 复制底图，在其下方白色区域居中绘制状态文字，再设置到 QSplashScreen。
+     * 复制底图，在其底部暗色渐变区居中绘制状态文字，再设置到 QSplashScreen。
      */
     void render();
 
