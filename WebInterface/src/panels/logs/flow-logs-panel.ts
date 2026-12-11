@@ -344,7 +344,7 @@ export class FlowLogsPanel extends LitElement {
     }
     .resume {
       padding: 2px 10px;
-      border: 1px solid var(--primary-color, #79ae31);
+      border: 1px solid var(--primary-color, #ff8c01);
       border-radius: 999px;
       background: rgba(var(--rgb-primary-color), 0.08);
       color: var(--primary-color, #0288d1);

@@ -95,7 +95,7 @@ export class HuiStatusCard extends LitElement implements LovelaceCard {
   public static getStubConfig(): LovelaceCardConfig {
     return {
       type: "status",
-      name: t("Flow 连接"),
+      name: t("Merge-Link 连接"),
       icon: "mdi:lan-connect",
       color: "green",
       entities: [

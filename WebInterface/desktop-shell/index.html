@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <title>FlowViewer</title>
+  <title>MergeLink Viewer</title>
   <style>
     html, body {
       margin: 0;
@@ -210,11 +210,11 @@
 <body>
   <main>
     <div class="panel">
-      <h1>FlowViewer</h1>
-      <p class="hint">扫描局域网中的 Flow，点列表进入。已记住的条目可点 × 删除，手填地址默认折叠。</p>
+      <h1>MergeLink Viewer</h1>
+      <p class="hint">扫描局域网中的 Merge-Link，点列表进入。已记住的条目可点 × 删除，手填地址默认折叠。</p>
 
       <div class="section-title">
-        <span>可用 Flow</span>
+        <span>可用 Merge-Link</span>
         <button id="refresh" class="secondary" type="button">重新扫描</button>
       </div>
       <div id="endpoint-list"></div>
@@ -280,7 +280,7 @@
       const next = {
         host,
         port,
-        name: endpoint.name || "Flow",
+        name: endpoint.name || "Merge-Link",
         version: endpoint.version || "",
         project: endpoint.project || "",
         lastUsed: Date.now(),
@@ -327,7 +327,7 @@
     function displayTitle(item) {
       const project = String(item.project || "").trim();
       if (project) return project;
-      return item.name || "Flow";
+      return item.name || "Merge-Link";
     }
 
     function mergedEndpoints() {
@@ -337,7 +337,7 @@
         map.set(key, {
           host: item.host,
           port: Number(item.port),
-          name: item.name || "Flow",
+          name: item.name || "Merge-Link",
           version: item.version || "",
           project: item.project || "",
           online: false,
@@ -350,7 +350,7 @@
         map.set(key, {
           host: item.host,
           port: Number(item.port),
-          name: item.name || (prev && prev.name) || "Flow",
+          name: item.name || (prev && prev.name) || "Merge-Link",
           version: item.version || (prev && prev.version) || "",
           project: item.project || (prev && prev.project) || "",
           online: true,
@@ -448,7 +448,7 @@
         rememberEndpoint({
           host,
           port,
-          name: (endpoint && endpoint.name) || "Flow",
+          name: (endpoint && endpoint.name) || "Merge-Link",
           version: (endpoint && endpoint.version) || "",
           project: (endpoint && endpoint.project) || "",
         });
@@ -476,8 +476,8 @@
         discovered = await invoke("discover_flows", { timeoutMs: 900 });
         if (!Array.isArray(discovered)) discovered = [];
         status.textContent = discovered.length
-          ? `发现 ${discovered.length} 台 Flow。`
-          : "没有发现在线的 Flow。";
+          ? `发现 ${discovered.length} 台 Merge-Link。`
+          : "没有发现在线的 Merge-Link。";
       } catch (error) {
         discovered = [];
         status.textContent = typeof error === "string" ? error : "扫描失败。";
@@ -505,7 +505,7 @@
         await connectToConsole({
           host: defaults.host,
           port: defaults.port,
-          name: "Flow",
+          name: "Merge-Link",
           project: "",
         });
         if (!connecting) {

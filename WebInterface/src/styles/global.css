@@ -1,10 +1,11 @@
 /**
- * Flow 品牌主题（唯一主题源）
+ * Merge-Link 品牌主题（唯一主题源）
  *
- * 品牌标准对齐 Flow 桌面端 res/styles/DefaultLight.qss / DefaultDark.qss：
- *   主品牌色  #79AE31（草绿）
- *   深色变体  #629327 / #4A7021
- *   浅色变体  #E8F1D2 / #F5F9EB / #B6D47B
+ * 品牌标准对齐 MergeLink VI 手册与桌面端 res/styles/DefaultLight.qss / DefaultDark.qss：
+ *   强调橙   #FF8C01（亮色主）/ #FFA733（暗色提亮）/ #C96A00（深橙）
+ *   浅橙变体 #FFA733 / #FFE3BF / #FFF4E5
+ *   青绿家族 #A3E0D6 / #8CD9CC / #62CBB9 / #40BFAA（图标四象限）
+ *   品牌墨色 #1B2C29（橙面配墨字，不排白）
  *
  * 结构：
  *   :root                    —— 品牌色板 + 亮色语义变量（默认主题）
@@ -19,13 +20,14 @@
  * 品牌色板（不随主题变化）
  * ============================================ */
 :root {
-  --flow-brand-color: #79ae31;
-  --flow-brand-color-dark: #629327;
-  --flow-brand-color-darker: #4a7021;
-  --flow-brand-color-light: #b6d47b;
-  --flow-brand-color-pale: #e8f1d2;
-  --flow-brand-color-faint: #f5f9eb;
-  --flow-brand-ink: #141a0d;
+  --flow-brand-color: #ff8c01;
+  --flow-brand-color-dark: #c96a00;
+  --flow-brand-color-darker: #a85a00;
+  --flow-brand-color-light: #ffa733;
+  --flow-brand-color-pale: #ffe3bf;
+  --flow-brand-color-faint: #fff4e5;
+  --flow-brand-ink: #1b2c29;
+  --flow-brand-teal: #40bfaa;
 
   /* HA 调色板 token（供主题色选择器/卡片配色使用） */
   --primary-color: var(--flow-brand-color);
@@ -51,7 +53,7 @@
   --blue-grey-color: #607d8b;
 
   /* 品牌主色 RGB（供 rgba(var(--rgb-primary-color), x) 使用） */
-  --rgb-primary-color: 121, 174, 49;
+  --rgb-primary-color: 255, 140, 1;
   --rgb-primary-text-color: 26, 26, 26;
   --rgb-secondary-text-color: 112, 115, 100;
   --rgb-card-background-color: 255, 255, 255;
@@ -111,12 +113,12 @@
   --ha-heading-card-subtitle-color: var(--secondary-text-color);
   --ha-heading-card-subtitle-font-size: var(--ha-font-size-m);
 
-  /* 错误/状态色 */
-  --error-color: #b91c1c;
-  --error-state-color: #b91c1c;
-  --warning-color: #b45309;
-  --success-color: #3f6212;
-  --info-color: #0277bd;
+  /* 错误/状态色（对齐 MergeLink VI 语义色） */
+  --error-color: #c8543e;
+  --error-state-color: #c8543e;
+  --warning-color: #b26a00;
+  --success-color: #3f9e86;
+  --info-color: #3f7e8e;
   --state-icon-color: var(--flow-brand-color-dark);
   --state-inactive-color: var(--grey-color);
 
@@ -144,18 +146,18 @@
 
   --primary-background-color: #f7f8fa;
   --theme-color: #f7f8fa;
-  --secondary-background-color: #eef1e6;
+  --secondary-background-color: #eef4f1;
   --card-background-color: #ffffff;
   --primary-text-color: #1a1a1a;
-  --secondary-text-color: #6f7364;
+  --secondary-text-color: #66736f;
   --text-primary-color: #ffffff;
   --divider-color: rgba(0, 0, 0, 0.12);
   --disabled-color: rgba(0, 0, 0, 0.38);
-  --error-state-color: #c62828;
+  --error-state-color: #c8543e;
 
   --sidebar-background-color: #ffffff;
   --sidebar-text-color: #1a1a1a;
-  --sidebar-icon-color: #6f7364;
+  --sidebar-icon-color: #66736f;
   --sidebar-selected-icon-color: var(--primary-color);
   --sidebar-selected-background-color: rgba(var(--rgb-primary-color), 0.12);
   --border-color: rgba(0, 0, 0, 0.15);
@@ -168,9 +170,9 @@
   --app-header-background-color: var(--primary-background-color);
   --app-header-text-color: var(--primary-text-color);
   --app-header-border-bottom: 1px solid var(--divider-color);
-  --app-header-edit-background-color: #39571e;
-  --app-header-edit-text-color: #f5f9eb;
-  --edit-toolbar-background: #39571e;
+  --app-header-edit-background-color: #c96a00;
+  --app-header-edit-text-color: #fff6ea;
+  --edit-toolbar-background: #c96a00;
 
   --ha-card-box-shadow:
     0px 2px 1px -1px rgba(0, 0, 0, 0.06),
@@ -211,22 +213,22 @@
   --app-header-background-color: var(--primary-background-color);
   --app-header-text-color: var(--primary-text-color);
   --app-header-border-bottom: 1px solid var(--divider-color);
-  --app-header-edit-background-color: #39571e;
-  --app-header-edit-text-color: #f5f9eb;
-  --edit-toolbar-background: #39571e;
+  --app-header-edit-background-color: #c96a00;
+  --app-header-edit-text-color: #fff6ea;
+  --edit-toolbar-background: #c96a00;
 
   --ha-card-box-shadow: none;
   --ha-card-border-color: rgba(255, 255, 255, 0.1);
 
   /* 暗色下品牌主色微调：亮一档保证对比度 */
-  --primary-color: #8fc23e;
-  --rgb-primary-color: 143, 194, 62;
+  --primary-color: #ffa733;
+  --rgb-primary-color: 255, 167, 51;
 
   /* 暗色下状态色提亮保证可读 */
   --error-color: #ff8a80;
   --error-state-color: #ff8a80;
   --warning-color: #fbbf24;
-  --success-color: #a3e635;
+  --success-color: #40bfaa;
   --info-color: #7dd3fc;
 
   /* 日志/代码表面（比卡片更深一档，保留内嵌终端凹陷感） */

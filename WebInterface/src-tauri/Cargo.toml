@@ -1,13 +1,13 @@
 [package]
-name = "flow-viewer"
+name = "merge-link-viewer"
 version = "0.1.0"
-description = "Desktop window for FlowViewer"
+description = "Desktop window for MergeLink Viewer"
 edition = "2024"
 rust-version = "1.90"
 autobins = false
 
 [[bin]]
-name = "FlowViewer"
+name = "MergeLinkViewer"
 path = "src/main.rs"
 
 [lib]

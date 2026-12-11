@@ -32,7 +32,7 @@ if %ERRORLEVEL% GEQ 8 goto :fail
 
 echo.
 echo 网页已更新：build\bin\www
-echo 重新打开网页控制台即可，不必重编 FlowViewer.exe。
+echo 重新打开网页控制台即可，不必重编 MergeLinkViewer.exe。
 echo.
 pause
 popd

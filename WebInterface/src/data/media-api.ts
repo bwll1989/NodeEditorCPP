@@ -98,7 +98,7 @@ export async function fetchMediaFiles(): Promise<{
     }
     return { ok: true, items: Array.isArray(data.items) ? data.items : [] };
   } catch {
-    return { ok: false, items: [], error: t("无法连接 Flow 媒体服务") };
+    return { ok: false, items: [], error: t("无法连接 Merge-Link 媒体服务") };
   }
 }
 

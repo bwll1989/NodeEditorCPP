@@ -7,7 +7,7 @@ import "./ha-icon";
 
 export type FlowPanel = "home" | "actions" | "logs" | "media" | "config";
 
-const SIDEBAR_TITLE = "Flow Dashboard";
+const SIDEBAR_TITLE = "Merge-Link";
 
 @customElement("ha-sidebar")
 export class HaSidebar extends LitElement {
@@ -189,7 +189,7 @@ export class HaSidebar extends LitElement {
 
     .menu-toggle:focus-visible,
     .nav-item:focus-visible {
-      outline: 2px solid var(--primary-color, #79ae31);
+      outline: 2px solid var(--primary-color, #ff8c01);
       outline-offset: -2px;
     }
 
@@ -264,7 +264,7 @@ export class HaSidebar extends LitElement {
     }
 
     .nav-item.selected {
-      color: var(--sidebar-selected-icon-color, var(--primary-color, #79ae31));
+      color: var(--sidebar-selected-icon-color, var(--primary-color, #ff8c01));
     }
 
     .nav-item.selected::before {
@@ -272,7 +272,7 @@ export class HaSidebar extends LitElement {
       position: absolute;
       inset: 0;
       border-radius: inherit;
-      background: var(--sidebar-selected-icon-color, var(--primary-color, #79ae31));
+      background: var(--sidebar-selected-icon-color, var(--primary-color, #ff8c01));
       opacity: 0.12;
       pointer-events: none;
     }
@@ -310,7 +310,7 @@ export class HaSidebar extends LitElement {
     }
 
     .nav-item.selected .nav-label {
-      color: var(--sidebar-selected-icon-color, var(--primary-color, #79ae31));
+      color: var(--sidebar-selected-icon-color, var(--primary-color, #ff8c01));
     }
 
     .nav-badge {

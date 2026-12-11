@@ -541,7 +541,7 @@ export const CARD_CONFIG_SCHEMAS: Record<string, ConfigFieldSchema[]> = {
   ],
 
   status: [
-    { name: "name", label: t("名称"), type: "text", optional: true, placeholder: t("Flow 连接") },
+    { name: "name", label: t("名称"), type: "text", optional: true, placeholder: t("Merge-Link 连接") },
     {
       name: "",
       label: "",

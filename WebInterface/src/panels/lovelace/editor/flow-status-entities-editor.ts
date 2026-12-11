@@ -110,7 +110,7 @@ export class FlowStatusEntitiesEditor extends LitElement {
     .add {
       border: none;
       background: transparent;
-      color: var(--primary-color, #79ae31);
+      color: var(--primary-color, #ff8c01);
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;

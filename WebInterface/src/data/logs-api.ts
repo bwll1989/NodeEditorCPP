@@ -37,7 +37,7 @@ export async function fetchLogTail(options?: {
     const items = Array.isArray(data.items) ? data.items : [];
     return { ok: true, items };
   } catch {
-    return { ok: false, items: [], error: t("无法连接 Flow 日志服务") };
+    return { ok: false, items: [], error: t("无法连接 Merge-Link 日志服务") };
   }
 }
 
@@ -78,7 +78,7 @@ export async function fetchLogFiles(): Promise<{
     }
     return { ok: true, items: Array.isArray(data.items) ? data.items : [] };
   } catch {
-    return { ok: false, items: [], error: t("无法连接 Flow 日志服务") };
+    return { ok: false, items: [], error: t("无法连接 Merge-Link 日志服务") };
   }
 }
 

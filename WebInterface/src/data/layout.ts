@@ -2,7 +2,7 @@ import type { LovelaceConfig } from "../types";
 import { t } from "../common/i18n/i18n";
 import { migrateConfig } from "./section-config";
 
-const WELCOME_MARKDOWN = t(`欢迎使用 **Flow Dashboard**。
+const WELCOME_MARKDOWN = t(`欢迎使用 **Merge-Link Dashboard**。
 
 布局采用 Section + Card 结构，仿照 [Home Assistant Sections](https://www.home-assistant.io/dashboards/sections/)。
 
@@ -13,7 +13,7 @@ const WELCOME_MARKDOWN = t(`欢迎使用 **Flow Dashboard**。
 /** 与产品演示一致的 Home 默认布局（空白页 / 无布局时回退） */
 function createDefaultHomeLayout(): LovelaceConfig {
   return migrateConfig({
-    title: "Flow",
+    title: "Merge-Link",
     views: [
       {
         title: "Home",
@@ -128,7 +128,7 @@ function createDefaultHomeLayout(): LovelaceConfig {
               },
               {
                 type: "status",
-                name: t("Flow 连接"),
+                name: t("Merge-Link 连接"),
                 icon: "mdi:lan-connect",
                 color: "green",
                 entities: [
@@ -200,7 +200,7 @@ function createDefaultHomeLayout(): LovelaceConfig {
               },
               {
                 type: "status",
-                name: t("Flow 连接"),
+                name: t("Merge-Link 连接"),
                 icon: "mdi:lan-connect",
                 color: "green",
                 list_columns: 2,
@@ -267,7 +267,7 @@ export async function fetchLayout(): Promise<LovelaceConfig> {
       return DEMO_CONFIG;
     }
     if (data.version === 2 && Array.isArray(data.views)) {
-      return migrateConfig({ title: "Flow", views: data.views });
+      return migrateConfig({ title: "Merge-Link", views: data.views });
     }
     return DEMO_CONFIG;
   } catch {

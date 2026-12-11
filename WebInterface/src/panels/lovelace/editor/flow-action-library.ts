@@ -284,8 +284,8 @@ export class FlowActionLibrary extends LitElement {
       white-space: nowrap;
     }
     .tag.used {
-      background: color-mix(in srgb, var(--primary-color, #79ae31) 18%, transparent);
-      color: var(--primary-color, #79ae31);
+      background: color-mix(in srgb, var(--primary-color, #ff8c01) 18%, transparent);
+      color: var(--primary-color, #ff8c01);
     }
     .tag.idle {
       background: color-mix(in srgb, #94a3b8 20%, transparent);
@@ -314,10 +314,10 @@ export class FlowActionLibrary extends LitElement {
       padding: 0 8px;
       font-size: 12px;
       font-weight: 600;
-      color: var(--primary-color, #79ae31);
+      color: var(--primary-color, #ff8c01);
     }
     .test:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--primary-color, #79ae31) 10%, #fff);
+      background: color-mix(in srgb, var(--primary-color, #ff8c01) 10%, #fff);
     }
     .remove {
       width: 26px;

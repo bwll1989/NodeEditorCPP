@@ -100,12 +100,12 @@ export class FlowAside extends LitElement {
               <span class="conn-dot" aria-hidden="true"></span>
               <div class="conn-text">
                 <span class="conn-title">
-                  ${this.connected ? t("已连接 Flow") : t("未连接 · 演示模式")}
+                  ${this.connected ? t("已连接 Merge-Link") : t("未连接 · 演示模式")}
                 </span>
                 <span class="conn-hint">
                   ${this.connected
                     ? t("实时同步实体状态与控制指令。")
-                    : t("未连接到 Flow 主程序，界面数据仅为演示。")}
+                    : t("未连接到 Merge-Link 主程序，界面数据仅为演示。")}
                 </span>
               </div>
             </div>
@@ -323,7 +323,7 @@ export class FlowAside extends LitElement {
       border: none;
       border-radius: var(--ha-border-radius-md, 8px);
       background: rgba(var(--rgb-primary-color), 0.1);
-      color: var(--primary-color, #79ae31);
+      color: var(--primary-color, #ff8c01);
       font: inherit;
       font-size: 13px;
       font-weight: 500;
@@ -369,7 +369,7 @@ export class FlowAside extends LitElement {
 
     .view-item.active {
       background: var(--sidebar-selected-background-color, rgba(var(--rgb-primary-color), 0.12));
-      color: var(--sidebar-selected-icon-color, var(--primary-color, #79ae31));
+      color: var(--sidebar-selected-icon-color, var(--primary-color, #ff8c01));
       font-weight: 600;
     }
 
@@ -382,7 +382,7 @@ export class FlowAside extends LitElement {
     }
 
     .view-item.active .view-icon {
-      color: var(--sidebar-selected-icon-color, var(--primary-color, #79ae31));
+      color: var(--sidebar-selected-icon-color, var(--primary-color, #ff8c01));
     }
 
     .view-label {
@@ -436,10 +436,10 @@ export class FlowAside extends LitElement {
       min-height: 40px;
       margin-top: 10px;
       padding: 0 12px;
-      border: 1px solid var(--primary-color, #79ae31);
+      border: 1px solid var(--primary-color, #ff8c01);
       border-radius: var(--ha-border-radius-md, 8px);
       background: transparent;
-      color: var(--primary-color, #79ae31);
+      color: var(--primary-color, #ff8c01);
       font: inherit;
       font-size: 13px;
       font-weight: 500;
@@ -452,7 +452,7 @@ export class FlowAside extends LitElement {
     }
 
     .edit-btn.active {
-      background: var(--primary-color, #79ae31);
+      background: var(--primary-color, #ff8c01);
       color: var(--text-primary-color, #fff);
     }
 
@@ -462,7 +462,7 @@ export class FlowAside extends LitElement {
     }
 
     button:focus-visible {
-      outline: 2px solid var(--primary-color, #79ae31);
+      outline: 2px solid var(--primary-color, #ff8c01);
       outline-offset: 2px;
     }
 

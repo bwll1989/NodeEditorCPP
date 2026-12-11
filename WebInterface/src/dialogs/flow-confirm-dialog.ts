@@ -120,13 +120,13 @@ export class FlowConfirmDialog extends LitElement {
       min-width: 64px;
     }
     .btn.cancel {
-      color: var(--primary-color, #79ae31);
+      color: var(--primary-color, #ff8c01);
     }
     .btn.cancel:hover {
       background: rgba(var(--rgb-primary-color), 0.08);
     }
     .btn.confirm {
-      color: var(--primary-color, #79ae31);
+      color: var(--primary-color, #ff8c01);
     }
     .btn.confirm.destructive {
       background: color-mix(in srgb, var(--error-state-color, #c62828) 72%, #fff);

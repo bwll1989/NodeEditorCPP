@@ -142,7 +142,7 @@ fn parse_discover_reply(bytes: &[u8]) -> Option<FlowEndpoint> {
         name: value
             .get("name")
             .and_then(|v| v.as_str())
-            .unwrap_or("Flow")
+            .unwrap_or("Merge-Link")
             .to_string(),
         version: value
             .get("version")
@@ -212,7 +212,7 @@ fn connect_console(app: AppHandle, host: String, port: u16) -> Result<(), String
     window
         .navigate(url)
         .map_err(|_| "无法打开控制台页面".to_string())?;
-    let title = format!("FlowViewer · {host}:{port}");
+    let title = format!("MergeLink Viewer · {host}:{port}");
     let _ = window.set_title(&title);
     Ok(())
 }
@@ -226,7 +226,7 @@ pub fn run() {
         .setup(move |app| {
             let window =
                 WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
-                    .title("FlowViewer")
+                    .title("MergeLink Viewer")
                     .inner_size(1280.0, 800.0)
                     .min_inner_size(960.0, 640.0)
                     .center()
@@ -254,5 +254,5 @@ pub fn run() {
             Ok(())
         })
         .run(tauri::generate_context!())
-        .expect("error while running FlowViewer");
+        .expect("error while running MergeLink Viewer");
 }

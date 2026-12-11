@@ -202,7 +202,7 @@ export class FlowViewTabs extends LitElement {
       opacity: 1;
       border-bottom-color: var(
         --ha-tab-indicator-color,
-        var(--app-header-edit-text-color, var(--primary-color, #79ae31))
+        var(--app-header-edit-text-color, var(--primary-color, #ff8c01))
       );
     }
 

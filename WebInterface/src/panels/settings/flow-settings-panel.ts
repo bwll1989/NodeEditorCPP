@@ -37,7 +37,7 @@ export class FlowSettingsPanel extends LitElement {
   @state() private _authLoading = false;
   @state() private _layoutEditEnabled = false;
 
-  @state() private _appName = "Flow";
+  @state() private _appName = "Merge-Link";
   @state() private _appVersion = "…";
   @state() private _currentFlowName = t("检测中...");
 
@@ -472,7 +472,7 @@ export class FlowSettingsPanel extends LitElement {
     }
     .text-input:focus {
       outline: none;
-      border-color: var(--primary-color, #79ae31);
+      border-color: var(--primary-color, #ff8c01);
       box-shadow: 0 0 0 2px rgba(var(--rgb-primary-color), 0.15);
     }
     .alert {
@@ -499,7 +499,7 @@ export class FlowSettingsPanel extends LitElement {
       width: 18px;
       height: 18px;
       cursor: pointer;
-      accent-color: var(--primary-color, #79ae31);
+      accent-color: var(--primary-color, #ff8c01);
     }
     .card-body {
       padding: 14px 16px;
@@ -557,13 +557,13 @@ export class FlowSettingsPanel extends LitElement {
       cursor: default;
     }
     .btn.primary {
-      background: var(--primary-color, #79ae31);
-      border-color: var(--primary-color, #79ae31);
+      background: var(--primary-color, #ff8c01);
+      border-color: var(--primary-color, #ff8c01);
       color: #fff;
     }
     .btn.success {
-      background: var(--primary-color, #79ae31);
-      border-color: var(--primary-color, #79ae31);
+      background: var(--primary-color, #ff8c01);
+      border-color: var(--primary-color, #ff8c01);
       color: #fff;
     }
     .dropzone {
@@ -576,11 +576,11 @@ export class FlowSettingsPanel extends LitElement {
       color: var(--secondary-text-color, #6f7364);
     }
     .dropzone.dragover {
-      border-color: var(--primary-color, #79ae31);
+      border-color: var(--primary-color, #ff8c01);
       background: rgba(var(--rgb-primary-color), 0.04);
     }
     .dropzone em {
-      color: var(--primary-color, #79ae31);
+      color: var(--primary-color, #ff8c01);
       font-style: normal;
     }
     .file-input {
@@ -633,7 +633,7 @@ export class FlowSettingsPanel extends LitElement {
     .link-btn {
       border: none;
       background: transparent;
-      color: var(--primary-color, #79ae31);
+      color: var(--primary-color, #ff8c01);
       cursor: pointer;
       font-size: 12px;
       padding: 0;
@@ -666,7 +666,7 @@ export class FlowSettingsPanel extends LitElement {
       font-size: 13px;
     }
     .file-chip.success {
-      background: color-mix(in srgb, var(--primary-color, #79ae31) 16%, transparent);
+      background: color-mix(in srgb, var(--primary-color, #ff8c01) 16%, transparent);
       color: var(--success-color, #3f6212);
     }
     .file-chip.fail {
@@ -682,7 +682,7 @@ export class FlowSettingsPanel extends LitElement {
       font-size: 12px;
     }
     .tag.success {
-      background: color-mix(in srgb, var(--primary-color, #79ae31) 16%, transparent);
+      background: color-mix(in srgb, var(--primary-color, #ff8c01) 16%, transparent);
       color: var(--success-color, #3f6212);
     }
     .about-row {
@@ -710,11 +710,11 @@ export class FlowSettingsPanel extends LitElement {
     }
     .progress-fill {
       height: 100%;
-      background: var(--primary-color, #79ae31);
+      background: var(--primary-color, #ff8c01);
       transition: width 0.2s ease;
     }
     .progress-fill.success {
-      background: var(--primary-color, #79ae31);
+      background: var(--primary-color, #ff8c01);
     }
     .progress-label {
       display: block;

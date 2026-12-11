@@ -54,7 +54,7 @@ export class ChartMultiBarTracker {
 
   private _flow?: Flow;
 
-  private _defaultColor = "#79ae31";
+  private _defaultColor = "#ff8c01";
 
   private _unsubs: Array<() => void> = [];
 
@@ -69,7 +69,7 @@ export class ChartMultiBarTracker {
     this.dispose();
     this._flow = flow;
     this._configs = configs;
-    this._defaultColor = defaultColor || "#79ae31";
+    this._defaultColor = defaultColor || "#ff8c01";
     this._onChange = onChange;
 
     if (!flow) {

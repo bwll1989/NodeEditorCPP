@@ -8,17 +8,17 @@ export interface AppInfo {
 export async function fetchAppInfo(): Promise<AppInfo> {
   try {
     const resp = await fetch("/api/info/app");
-    if (!resp.ok) return { name: "Flow", version: t("未知") };
+    if (!resp.ok) return { name: "Merge-Link", version: t("未知") };
     const json = (await resp.json()) as { ok?: boolean; name?: string; version?: string };
     if (json.ok) {
       return {
-        name: json.name ? String(json.name) : "Flow",
+        name: json.name ? String(json.name) : "Merge-Link",
         version: json.version ? String(json.version) : t("未知"),
       };
     }
-    return { name: "Flow", version: t("未知") };
+    return { name: "Merge-Link", version: t("未知") };
   } catch {
-    return { name: "Flow", version: t("获取失败") };
+    return { name: "Merge-Link", version: t("获取失败") };
   }
 }
 

@@ -33,13 +33,13 @@ export class HaChart2d extends LitElement {
 
   @property({ type: Number }) lineWidth = 2;
 
-  @property({ type: String }) lineColor = "#79ae31";
+  @property({ type: String }) lineColor = "#ff8c01";
 
   @property({ type: Number }) symbolSize = 8;
 
-  @property({ type: String }) pointColor = "#79ae31";
+  @property({ type: String }) pointColor = "#ff8c01";
 
-  @property({ type: String }) barColor = "#79ae31";
+  @property({ type: String }) barColor = "#ff8c01";
 
   @property({ type: String }) xLabel = "X";
 
@@ -183,7 +183,7 @@ export class HaChart2d extends LitElement {
             data: bars.map((bar) => ({
               value: bar.value,
               itemStyle: {
-                color: bar.color || this.barColor || "#79ae31",
+                color: bar.color || this.barColor || "#ff8c01",
                 borderRadius: [4, 4, 0, 0],
               },
             })),
@@ -200,7 +200,7 @@ export class HaChart2d extends LitElement {
               type: "scatter" as const,
               data,
               symbolSize: Number(this.symbolSize) || 8,
-              itemStyle: { color: this.pointColor || "#79ae31", opacity: 0.92 },
+              itemStyle: { color: this.pointColor || "#ff8c01", opacity: 0.92 },
             },
           ]
         : [
@@ -210,7 +210,7 @@ export class HaChart2d extends LitElement {
               showSymbol: false,
               lineStyle: {
                 width: Number(this.lineWidth) || 2,
-                color: this.lineColor || "#79ae31",
+                color: this.lineColor || "#ff8c01",
               },
             },
           ];
@@ -265,7 +265,7 @@ export class HaChart2d extends LitElement {
             data: bars.map((bar) => ({
               value: bar.value,
               itemStyle: {
-                color: bar.color || this.barColor || "#79ae31",
+                color: bar.color || this.barColor || "#ff8c01",
                 borderRadius: [4, 4, 0, 0],
               },
             })),

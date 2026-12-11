@@ -15,10 +15,59 @@ export class FlowManualActionForm extends LitElement {
 
   @state() private _success = "";
 
+  /** 学习模式：捕获下一条 WS 推送的地址自动填入控制地址框 */
+  @state() private _learning = false;
+
+  private _learnHandler: ((ev: Event) => void) | null = null;
+
+  private _learnTimer: ReturnType<typeof setTimeout> | null = null;
+
+  disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this._stopLearning();
+  }
+
   private _reset(): void {
     this._entity = "";
     this._name = "";
     this._error = "";
+  }
+
+  /** 进入/退出学习模式：监听下一条 flow-ws-message，取其地址填入（10s 超时自动取消） */
+  private _toggleLearning(): void {
+    if (this._learning) {
+      this._stopLearning();
+      this._error = "";
+      return;
+    }
+    this._learning = true;
+    this._error = "";
+    this._success = "";
+    this._learnHandler = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ address?: string }>).detail;
+      const address = String(detail?.address ?? "").trim();
+      if (!address) return;
+      this._entity = address;
+      this._stopLearning();
+      this._success = t("已捕获地址，请核对后点击添加。");
+    };
+    document.addEventListener("flow-ws-message", this._learnHandler as EventListener);
+    this._learnTimer = setTimeout(() => {
+      this._stopLearning();
+      this._error = t("10 秒内未捕获地址，请确认已连接主程序，并去主程序操作目标节点。");
+    }, 10000);
+  }
+
+  private _stopLearning(): void {
+    if (this._learnHandler) {
+      document.removeEventListener("flow-ws-message", this._learnHandler as EventListener);
+      this._learnHandler = null;
+    }
+    if (this._learnTimer) {
+      clearTimeout(this._learnTimer);
+      this._learnTimer = null;
+    }
+    this._learning = false;
   }
 
   private async _submit(): Promise<void> {
@@ -80,6 +129,17 @@ export class FlowManualActionForm extends LitElement {
         <div class="actions">
           <button
             type="button"
+            class="btn learn ${this._learning ? "active" : ""}"
+            ?disabled=${this._adding}
+            title=${this._learning
+              ? t("正在监听主程序推送，再次点击停止")
+              : t("点击后到主程序操作目标节点，下一条推送地址自动填入")}
+            @click=${() => this._toggleLearning()}
+          >
+            ${this._learning ? t("监听中…") : t("学习")}
+          </button>
+          <button
+            type="button"
             class="btn primary"
             ?disabled=${this._adding}
             @click=${() => void this._submit()}
@@ -88,6 +148,9 @@ export class FlowManualActionForm extends LitElement {
           </button>
         </div>
       </div>
+      ${this._learning
+        ? html`<p class="listening">${t("正在监听主程序推送，请到主程序操作目标节点（10 秒超时）。")}</p>`
+        : nothing}
       ${this._error ? html`<p class="error">${this._error}</p>` : nothing}
       ${this._success ? html`<p class="success">${this._success}</p>` : nothing}
     `;
@@ -142,9 +205,15 @@ export class FlowManualActionForm extends LitElement {
     .success {
       color: var(--success-color, #0f9d58);
     }
+    .hint-learning {
+      margin: 6px 0 0;
+      font-size: 12px;
+      color: var(--primary-color);
+    }
     .actions {
       display: flex;
       align-items: flex-end;
+      gap: 6px;
     }
     .btn {
       border: 1px solid var(--divider-color);
@@ -164,9 +233,31 @@ export class FlowManualActionForm extends LitElement {
       background: var(--primary-color);
       color: #fff;
     }
+    .btn.learn {
+      color: var(--primary-color);
+      border-color: var(--primary-color);
+      background: var(--card-background-color, #fff);
+    }
+    .btn.learn.active {
+      background: var(--primary-color);
+      color: #fff;
+      animation: learn-pulse 1.2s ease-in-out infinite;
+    }
     .btn:disabled {
       opacity: 0.6;
       cursor: not-allowed;
+    }
+    @keyframes pulse {
+      0%,
+      100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.55;
+      }
+    }
+    .btn.learn.active {
+      animation: pulse 1.2s ease-in-out infinite;
     }
     @media (max-width: 520px) {
       .form {

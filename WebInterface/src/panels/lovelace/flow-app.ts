@@ -810,7 +810,7 @@ export class FlowApp extends LitElement {
       this._sectionEditorTarget !== undefined && active
         ? active.sections[this._sectionEditorTarget]
         : undefined;
-    const viewTitle = active?.title ?? active?.path ?? this.lovelace.title ?? "Flow";
+    const viewTitle = active?.title ?? active?.path ?? this.lovelace.title ?? "Merge-Link";
     const headerTitle = this._headerTitle(viewTitle);
     const showEditActions = this._panel === "home";
     const editMode = showEditActions && this._editMode;
@@ -887,7 +887,7 @@ export class FlowApp extends LitElement {
                 ></ha-icon-button>
                 <span
                   class="conn-status ${this._connected ? "online" : "offline"}"
-                  title=${this._connected ? t("已连接到 Flow") : t("未连接到 Flow（演示模式）")}
+                  title=${this._connected ? t("已连接到 Merge-Link") : t("未连接到 Merge-Link（演示模式）")}
                   role="status"
                   aria-live="polite"
                 >
@@ -1180,16 +1180,16 @@ export class FlowApp extends LitElement {
       transition: transform 0.2s ease;
     }
     .aside-toggle[aria-pressed="true"] {
-      color: var(--primary-color, #79ae31);
+      color: var(--primary-color, #ff8c01);
     }
     .edit-mode .aside-toggle {
-      color: var(--app-header-edit-text-color, #f5f9eb);
+      color: var(--app-header-edit-text-color, #fff6ea);
     }
     .theme-toggle {
       color: var(--sidebar-icon-color, var(--secondary-text-color));
     }
     .edit-mode .theme-toggle {
-      color: var(--app-header-edit-text-color, #f5f9eb);
+      color: var(--app-header-edit-text-color, #fff6ea);
     }
     .conn-status {
       display: inline-flex;
@@ -1212,7 +1212,7 @@ export class FlowApp extends LitElement {
       color: var(--error-state-color, #c62828);
     }
     .edit-mode .conn-status.online {
-      color: var(--flow-brand-color-light, #b6d47b);
+      color: var(--flow-brand-color-light, #ffa733);
     }
     .edit-mode .conn-status.offline {
       color: #ffccbc;

@@ -33,11 +33,11 @@ export class HaChart3d extends LitElement {
 
   @property({ type: Number }) lineWidth = 3;
 
-  @property({ type: String }) lineColor = "#79ae31";
+  @property({ type: String }) lineColor = "#ff8c01";
 
   @property({ type: Number }) symbolSize = 8;
 
-  @property({ type: String }) pointColor = "#79ae31";
+  @property({ type: String }) pointColor = "#ff8c01";
 
   @property({ type: String }) xLabel = "X";
 
@@ -254,7 +254,7 @@ export class HaChart3d extends LitElement {
               silent: true,
               symbolSize: Number(this.symbolSize) || 8,
               itemStyle: {
-                color: this.pointColor || "#79ae31",
+                color: this.pointColor || "#ff8c01",
                 opacity: 0.92,
               },
               emphasis: {
@@ -269,7 +269,7 @@ export class HaChart3d extends LitElement {
               silent: true,
               lineStyle: {
                 width: Number(this.lineWidth) || 3,
-                color: this.lineColor || "#79ae31",
+                color: this.lineColor || "#ff8c01",
                 opacity: 0.95,
               },
             },

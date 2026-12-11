@@ -167,7 +167,7 @@ export class FlowAuthDialog extends LitElement {
     }
     .field input:focus {
       outline: none;
-      border-color: var(--primary-color, #79ae31);
+      border-color: var(--primary-color, #ff8c01);
       box-shadow: 0 0 0 2px rgba(var(--rgb-primary-color), 0.2);
     }
     .error {
@@ -198,13 +198,13 @@ export class FlowAuthDialog extends LitElement {
       cursor: default;
     }
     .btn.cancel {
-      color: var(--primary-color, #79ae31);
+      color: var(--primary-color, #ff8c01);
     }
     .btn.cancel:hover:not(:disabled) {
       background: rgba(var(--rgb-primary-color), 0.08);
     }
     .btn.confirm {
-      background: var(--primary-color, #79ae31);
+      background: var(--primary-color, #ff8c01);
       color: #fff;
     }
     .btn.confirm:hover:not(:disabled) {

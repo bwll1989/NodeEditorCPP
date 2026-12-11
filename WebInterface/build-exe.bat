@@ -1,7 +1,7 @@
 @echo off
 chcp 936 >nul
 setlocal
-title Build FlowViewer
+title Build MergeLinkViewer
 pushd "%~dp0"
 
 echo ============================================
@@ -27,17 +27,17 @@ echo.
 call npm run desktop:build
 if errorlevel 1 goto :fail
 
-set "SRC=%~dp0src-tauri\target\release\FlowViewer.exe"
+set "SRC=%~dp0src-tauri\target\release\MergeLinkViewer.exe"
 set "BIN=%~dp0..\build\bin"
 if not exist "%BIN%" mkdir "%BIN%"
 
-copy /Y "%SRC%" "%BIN%\FlowViewer.exe" >nul
+copy /Y "%SRC%" "%BIN%\MergeLinkViewer.exe" >nul
 if errorlevel 1 goto :fail
 
 echo.
 echo 已生成：
 echo   %SRC%
-echo   %BIN%\FlowViewer.exe
+echo   %BIN%\MergeLinkViewer.exe
 echo.
 echo 只改了控制台页面时不必运行本脚本，用 build-web.bat 替换 www 即可。
 echo.

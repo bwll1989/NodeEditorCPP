@@ -48,7 +48,7 @@ export class HaIconButton extends LitElement {
       background: color-mix(in srgb, currentColor 8%, transparent);
     }
     .button:focus-visible {
-      outline: 2px solid var(--primary-color, #79ae31);
+      outline: 2px solid var(--primary-color, #ff8c01);
       outline-offset: 2px;
     }
     .button:disabled {

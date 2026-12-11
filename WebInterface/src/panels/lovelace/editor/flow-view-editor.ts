@@ -299,7 +299,7 @@ export class FlowViewEditor extends LitElement {
       outline: none;
     }
     input[type="text"]:focus {
-      border-bottom-color: var(--primary-color, #79ae31);
+      border-bottom-color: var(--primary-color, #ff8c01);
       border-bottom-width: 2px;
     }
     input[type="range"] {
@@ -335,8 +335,8 @@ export class FlowViewEditor extends LitElement {
       color: var(--primary-text-color);
     }
     button.primary {
-      background: var(--primary-color, #79ae31);
-      border-color: var(--primary-color, #79ae31);
+      background: var(--primary-color, #ff8c01);
+      border-color: var(--primary-color, #ff8c01);
       color: #fff;
     }
     button.primary:disabled {
