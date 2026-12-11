@@ -7,7 +7,7 @@
 //     → pending 合并 → ImageFrame::fromMat → pushFrame
 //   m_outImageData ──共享句柄──→ 下游 Display / ImageOperates
 //   下游按 TimestampGenerator tick 调用 getLatestFrame()，无需每帧 dataUpdated
-//   设备名写入 values.device，load() 后自行 startCapture（FlowRuntime 无属性面板）
+//   设备名写入 values.device，load() 后自行 startCapture（Merge-Link Runtime 无属性面板）
 //
 
 #pragma once
@@ -123,7 +123,7 @@ public:
         m_deviceOpenName = values.value(QStringLiteral("device")).toString().trimmed();
         m_deviceDisplayName = values.value(QStringLiteral("displayName")).toString().trimmed();
 
-        // 采集不依赖属性面板。FlowRuntime 没有界面，加载后必须自己打开设备。
+        // 采集不依赖属性面板。Merge-Link Runtime 没有界面，加载后必须自己打开设备。
         QTimer::singleShot(0, this, [self = QPointer<CameraModel>(this)]() {
             if (self) {
                 self->ensureCaptureStarted();

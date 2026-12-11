@@ -33,7 +33,7 @@ FLOW_SPEC = Path(__file__).resolve().with_name("flow_spec.md")
 mcp = FastMCP(
     "flow",
     instructions=(
-        "驱动 Flow 节点图编辑器：用自然语言需求生成/修改节点图并应用到软件，"
+        "驱动 Merge-Link 节点图编辑器：用自然语言需求生成/修改节点图并应用到软件，"
         "运行时调参数。改图前先 get_current_graph，查节点用 search_nodes/get_node_doc。"
     ),
 )
@@ -76,10 +76,10 @@ def get_flow_format_spec() -> str:
 # ----------------------------------------------------------------------
 @mcp.tool()
 def get_app_info() -> str:
-    """查询 Flow 软件名称与版本，兼做在线探活。
+    """查询 Merge-Link 软件名称与版本，兼做在线探活。
 
-    返回 {"ok":true,"name":"Flow","version":"1.6.14"}。
-    连接失败会给出明确错误（Flow 未运行 / 地址不对）。
+    返回 {"ok":true,"name":"Merge-Link","version":"1.6.14"}。
+    连接失败会给出明确错误（Merge-Link 未运行 / 地址不对）。
     """
     try:
         return _j(_client.get_app_info())
@@ -92,20 +92,20 @@ def get_app_info() -> str:
 # ----------------------------------------------------------------------
 @mcp.tool()
 def get_current_graph(full: bool = False) -> str:
-    """读取 Flow 当前加载的节点图 JSON。
+    """读取 Merge-Link 当前加载的节点图 JSON。
 
     返回的 graph 为 DataFlow 内容对象 {"nodes":[...], "connections":[...], "groups":[...]}
     （工具已自动处理 .flow 中 DataFlow→scene 的包装层，模型无需感知）。
     full=false（默认）：精简版——剥离 internal-data（内部状态长文本），适合增量改图。
     full=true：完整版——含 internal-data，仅在需要查看/修改节点内部配置时使用。
-    Flow 无工程时返回错误说明。
+    Merge-Link 无工程时返回错误说明。
     """
     data = _client.download_current_flow()
     if data is None:
         return _j(
             {
                 "ok": False,
-                "error": "Flow 当前没有打开的工程。请让用户在 Flow 中新建并保存一个工程，"
+                "error": "Merge-Link 当前没有打开的工程。请让用户在 Merge-Link 中新建并保存一个工程，"
                 "或直接用 apply_graph 从空图开始（将自动以最小模板打底）。",
             }
         )
@@ -350,7 +350,7 @@ def apply_graph(dataflow_json: str, filename: str = "") -> str:
             "connection_count": len(new_df.get("connections", [])),
             "warnings": warnings,
             "hint": "图已加载。运行时调参数用 send_command；"
-            "若要把改动固化到用户原工程文件，请在 Flow 中 Ctrl+S 保存。",
+            "若要把改动固化到用户原工程文件，请在 Merge-Link 中 Ctrl+S 保存。",
         }
     )
 

@@ -1,8 +1,8 @@
-# Flow
+# Merge-Link
 
-**Flow** 是一款面向演出、展陈与现场控制的**可视化节点编排软件**。它将**数据流编辑器**、**时间轴**与**外部协议控制**整合在同一套工程中，让你用「连线」的方式搭建灯光、音视频、设备通信与自动化逻辑，而无需编写大量底层代码。
+**Merge-Link** 是一款面向演出、展陈与现场控制的**可视化节点编排软件**。它将**数据流编辑器**、**时间轴**与**外部协议控制**整合在同一套工程中，让你用「连线」的方式搭建灯光、音视频、设备通信与自动化逻辑，而无需编写大量底层代码。
 
-同时提供无界面版本 **FlowRuntime**，适合部署在控台、服务器或长期运行的现场环境。
+同时提供无界面版本 **Merge-Link Runtime**，适合部署在控台、服务器或长期运行的现场环境。
 
 ---
 
@@ -23,8 +23,8 @@
 
 | 程序 | 用途 |
 |------|------|
-| **Flow** | 完整 GUI：编辑、调试、预览、媒体管理 |
-| **FlowRuntime** | 无界面后台运行：加载同一套 `.flow` 工程，保留 HTTP 服务、系统托盘、插件加载与数据流执行 |
+| **Merge-Link** | 完整 GUI：编辑、调试、预览、媒体管理 |
+| **Merge-Link Runtime** | 无界面后台运行：加载同一套 `.flow` 工程，保留 HTTP 服务、系统托盘、插件加载与数据流执行 |
 
 两者**互斥单实例**（不可同时运行）。
 
@@ -36,7 +36,7 @@
 
 ```mermaid
 flowchart TB
-    subgraph UI["Flow 桌面端"]
+    subgraph UI["Merge-Link 桌面端"]
         DF[数据流编辑器]
         TL[时间轴]
         ST[舞台 / 屏幕视图]
@@ -122,7 +122,7 @@ flowchart TB
 | Child Flows | `.childflow` |
 | **Gestures** | `.gesture`（手势动作库） |
 
-导入对话框按上述分类提供筛选；可将文件拖入画布创建对应节点（如 Video Decoder、Vioso、ISF、Gesture、Container 等）。存储目录默认：`文档/Flow/Medias`。
+导入对话框按上述分类提供筛选；可将文件拖入画布创建对应节点（如 Video Decoder、Vioso、ISF、Gesture、Container 等）。存储目录默认：`文档/Merge-Link/Medias`。
 
 ### 3. 时间轴
 
@@ -149,7 +149,7 @@ flowchart TB
 
 ### 4. 外部控制与网页控制台
 
-Flow 通过 **GlobalEventBus** 将节点参数映射为统一的 OSC 风格地址树，便于外部系统读写。
+Merge-Link 通过 **GlobalEventBus** 将节点参数映射为统一的 OSC 风格地址树，便于外部系统读写。
 
 **典型地址格式：**
 
@@ -176,7 +176,7 @@ Flow 通过 **GlobalEventBus** 将节点参数映射为统一的 OSC 风格地�
 | 计划任务 | 日历式定时触发，与时间轴 / 数据流配合 |
 | MCP 桥接器 | Claude 等外部 AI 智能体经 MCP 读写工程参数、触发流程（示例见 `MCPInterfaceTest`） |
 
-#### Flow WebInterface
+#### Merge-Link WebInterface
 
 网页控制台前端位于 [`WebInterface/`](WebInterface/)，采用 **Lit 3 + TypeScript** 重构，布局与交互大量参考 [Home Assistant Lovelace Sections](https://demo.home-assistant.io/?demo=sections)：
 
@@ -184,7 +184,7 @@ Flow 通过 **GlobalEventBus** 将节点参数映射为统一的 OSC 风格地�
 |------|------|
 | 布局 | **View → Section → Card** + CSS Grid（布局格式 v2） |
 | 状态 | **FlowStore**（对标 `hass.states`） |
-| 通信 | **WebSocket**（Flow 现有 `/ws` 协议） |
+| 通信 | **WebSocket**（Merge-Link 现有 `/ws` 协议） |
 | 卡片 | 注册表 + `createCardElement`（tile、slider、switch、chart 2D/3D、climate、media 等） |
 | 扩展 | `registerCard` 注册第三方卡片 |
 
@@ -196,7 +196,7 @@ Flow 通过 **GlobalEventBus** 将节点参数映射为统一的 OSC 风格地�
 
 **开发与部署**详见 [`WebInterface/README.md`](WebInterface/README.md)；第三方卡片开发见 [`WebInterface/docs/third-party-cards.md`](WebInterface/docs/third-party-cards.md)。
 
-静态资源部署目录（与 `Flow.exe` 同目录）：
+静态资源部署目录（与 `Merge-Link.exe` 同目录）：
 
 ```
 build/bin/www/
@@ -283,8 +283,8 @@ Object Detection、Pose Detection、Face Detection、Style Transfer（YOLO v11n�
 
 ### 运行
 
-1. 启动 **Flow.exe**
-2. **文件 → 打开文件**，选择 `.flow` 工程；或命令行：`Flow.exe "path/to/project.flow"`
+1. 启动 **Merge-Link.exe**
+2. **文件 → 打开文件**，选择 `.flow` 工程；或命令行：`"Merge-Link.exe" "path/to/project.flow"`
 3. 从底部**节点库**拖拽节点到画布，连接端口
 4. 需要远程控制时，打开 **工具 → 打开网页控制台**
 
@@ -293,11 +293,11 @@ Object Detection、Pose Detection、Face Detection、Style Transfer（YOLO v11n�
 | 类型 | 默认位置（Windows） |
 |------|---------------------|
 | 工程文件 `.flow` | 用户自选路径 |
-| 媒体库 | `文档/Flow/Medias` |
-| 默认 Flow 目录 | `文档/Flow/Flows` |
-| 日志 | `文档/Flow/Logs` |
-| 配置 / 最近文件 | `文档/Flow/Cfg` |
-| 崩溃恢复 | `文档/Flow/Recovery` |
+| 媒体库 | `文档/Merge-Link/Medias` |
+| 默认 Flow 目录 | `文档/Merge-Link/Flows` |
+| 日志 | `文档/Merge-Link/Logs` |
+| 配置 / 最近文件 | `文档/Merge-Link/Cfg` |
+| 崩溃恢复 | `文档/Merge-Link/Recovery` |
 
 ### 示例工程
 
@@ -356,13 +356,13 @@ npm install
 npm run build
 ```
 
-将 `WebInterface/dist/` **内的全部文件**复制到 `build/bin/www/`（与 `Flow.exe` 同级），详见 [`WebInterface/README.md`](WebInterface/README.md)。
+将 `WebInterface/dist/` **内的全部文件**复制到 `build/bin/www/`（与 `Merge-Link.exe` 同级），详见 [`WebInterface/README.md`](WebInterface/README.md)。
 
 ### 输出目录
 
 ```
-build/bin/Flow.exe
-build/bin/FlowRuntime.exe
+build/bin/Merge-Link.exe
+build/bin/Merge-Link Runtime.exe
 build/bin/GestureRecorder.exe    # 手势动作库录制工具（放在 bin 下运行，复用 plugins/Models）
 build/bin/ArtnetRecorder.exe     # Art-Net 信号录制工具
 build/bin/display/               # media_display 显示端（自含目录，配置见其中 config.ini）
@@ -376,8 +376,8 @@ build/bin/plugins/DataFlow/*.node
 
 ```
 NodeEditorCPP/
-├── main.cpp                      # Flow 入口
-├── headless_main.cpp             # FlowRuntime 入口
+├── main.cpp                      # Merge-Link GUI 入口
+├── headless_main.cpp             # Merge-Link Runtime 入口
 ├── CMakeLists.txt                # 主工程与依赖配置
 ├── WebInterface/                 # 网页控制台前端（Lit + TypeScript + Vite）
 │   ├── src/                      # 卡片、布局编辑器、FlowStore

@@ -65,7 +65,7 @@ public:
      */
     int getSceneAutoPublishMs() const;
     /**
-     * @brief 获取 headless（FlowRuntime）时间轴自动回放循环开关
+     * @brief 获取 headless（Merge-Link Runtime）时间轴自动回放循环开关
      * @return bool true = 播到时间轴末尾回零续播；false = 播完停止
      * @note 仅 headless 运行时消费（Settings.ini Runtime/HeadlessTimelineLoop，
      *       默认开）；GUI 循环态由播放控制器会话内维护，不读此项

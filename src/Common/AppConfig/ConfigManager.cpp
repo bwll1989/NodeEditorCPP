@@ -209,7 +209,7 @@ void ConfigManager::loadConfig()
     //（拖拽 mousemove 频率全量广播），高于 2000 跟手感尽失
     m_sceneAutoPublishMs = qBound(20, settings.value("Network/SceneAutoPublishMs",
                                                      AppConfigs::SCENE_AUTO_PUBLISH_MS).toInt(), 2000);
-    // headless（FlowRuntime）时间轴自动回放循环开关（默认开：无人值守场景
+    // headless（Merge-Link Runtime）时间轴自动回放循环开关（默认开：无人值守场景
     // 播完回零续播；false = 播完停止）
     m_headlessTimelineLoop = settings.value("Runtime/HeadlessTimelineLoop", true).toBool();
     // 界面语言（zh/en/ja/zh_TW/fr，见 SettingWidget 语言下拉）；非法值一律回退 "zh"

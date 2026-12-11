@@ -842,7 +842,7 @@ private:
         m_outInfo->insert(QStringLiteral("updates_per_second"), m_updatesPerSecond);
         m_outInfo->insert(QStringLiteral("active"), m_active);
         m_outInfo->insert(QStringLiteral("browser"),
-                          QStringLiteral("FlowCefHelper (libcef 156.0.8078.100)"));
+                          QStringLiteral("MergeLinkCefHelper (libcef 156.0.8078.100)"));
         m_outInfo->insert(QStringLiteral("engine"), QStringLiteral("cef"));
         m_outInfo->insert(QStringLiteral("frame_path"),
                           m_framePathGpu ? QStringLiteral("gpu") : QStringLiteral("cpu"));

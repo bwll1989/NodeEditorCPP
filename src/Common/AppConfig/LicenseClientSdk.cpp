@@ -98,7 +98,7 @@ LicenseClientSdk::LicenseClientSdk()
 
     m_status = QCoreApplication::translate("LicenseClientSdk",
                           "未找到 SDK 原生库 licensingclient.dll"
-                          "（需与 Flow.exe 同目录，或用环境变量 LICENSE_SDK_LIB 指定完整路径）。"
+                          "（需与 Merge-Link.exe 同目录，或用环境变量 LICENSE_SDK_LIB 指定完整路径）。"
                           "授权功能不可用。");
 #else
     m_status = QCoreApplication::translate("LicenseClientSdk",

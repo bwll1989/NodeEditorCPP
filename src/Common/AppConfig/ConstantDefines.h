@@ -10,28 +10,30 @@
 #endif
 // 应用程序常量定义
 namespace AppConstants {
-    // 产品信息
+    // 产品信息（品牌定名 2026-12-11：Flow -> Merge-Link，无头 = Merge-Link Runtime）
     const QString COMPANY_NAME = "WuBin";
-    const QString PRODUCT_NAME = "Flow";
-    const QString PRODUCT_RUNTIME_NAME = "FlowRuntime";
-    const QString FILE_DESCRIPTION = "Flow based on Qt 6.10.1 (MSVC, 64 bit)";
+    const QString PRODUCT_NAME = "Merge-Link";
+    const QString PRODUCT_RUNTIME_NAME = "Merge-Link Runtime";
+    const QString FILE_DESCRIPTION = "Merge-Link based on Qt 6.10.1 (MSVC, 64 bit)";
     const QString LEGAL_COPYRIGHT = "Copyright 2008-2026 WuBin. All rights reserved.";
+    // 数据根目录（原 Documents/Flow 迁移至 Documents/Merge-Link；旧目录数据需手动迁移）
+    const QString APP_DATA_ROOT = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)+"/Merge-Link";
     // 日志存储目录
-    const QString LOGS_STORAGE_DIR = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)+"/Flow/Logs";
+    const QString LOGS_STORAGE_DIR = APP_DATA_ROOT + "/Logs";
     // 媒体库存储目录
-    const QString MEDIA_LIBRARY_STORAGE_DIR = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)+"/Flow/Medias";
+    const QString MEDIA_LIBRARY_STORAGE_DIR = APP_DATA_ROOT + "/Medias";
     // 物体跟踪取样缓存
-    const QString OBJECT_TRACK_REFS_DIR = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)+"/Flow/Cache/ObjectTrackRefs";
+    const QString OBJECT_TRACK_REFS_DIR = APP_DATA_ROOT + "/Cache/ObjectTrackRefs";
     // 音频波形峰值缓存
-    const QString AUDIO_PEAKS_DIR = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)+"/Flow/Cache/Peaks";
+    const QString AUDIO_PEAKS_DIR = APP_DATA_ROOT + "/Cache/Peaks";
     // 模拟器存档落盘目录（LibretroNode：游戏内 SRAM 与即时存档 <ROM 文件名>.state）
-    const QString GAME_SAVES_DIR = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)+"/Flow/Cache/GameSaves";
+    const QString GAME_SAVES_DIR = APP_DATA_ROOT + "/Cache/GameSaves";
     // FLOW文件存储目录
-    const QString MEDIA_LIBRARY_FLOW_DIR = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)+"/Flow/Flows";
+    const QString MEDIA_LIBRARY_FLOW_DIR = APP_DATA_ROOT + "/Flows";
     // 最近打开文件存储路径
-    const QString RECENT_FILES_STORAGE_DIR = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)+"/Flow/Cfg";
+    const QString RECENT_FILES_STORAGE_DIR = APP_DATA_ROOT + "/Cfg";
     // 崩溃恢复自动保存目录
-    const QString RECOVERY_STORAGE_DIR = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)+"/Flow/Recovery";
+    const QString RECOVERY_STORAGE_DIR = APP_DATA_ROOT + "/Recovery";
     // Art-Net 相关常量
     constexpr int ARTNET_PORT = 6454;
     // Art-Net 输出FPS

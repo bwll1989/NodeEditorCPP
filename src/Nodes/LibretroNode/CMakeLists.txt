@@ -45,7 +45,7 @@ SET_TARGET_PROPERTIES(${Module_Name} PROPERTIES
 # 默认 core 随构建部署到 bin/；示例 ROM 部署到媒体库存储目录（启动扫描自动入库）
 # 注意：带 ../.. 的混合路径在 CLion 捆绑 cmake 下 copy 会失败，必须 get_filename_component 绝对化
 get_filename_component(LIBRETRO_CORES_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../../3rdParty/libretro-cores" ABSOLUTE)
-set(MEDIA_LIB_DIR "$ENV{USERPROFILE}/Documents/Flow/Medias")
+set(MEDIA_LIB_DIR "$ENV{USERPROFILE}/Documents/Merge-Link/Medias")
 add_custom_command(TARGET ${Module_Name} POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_BINARY_DIR}/bin"
         COMMAND ${CMAKE_COMMAND} -E make_directory "${MEDIA_LIB_DIR}"

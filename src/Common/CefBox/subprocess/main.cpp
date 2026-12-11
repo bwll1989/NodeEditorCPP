@@ -1,8 +1,8 @@
 // =============================================================================
-// FlowCefHelper.exe — CEF 子进程宿主（browser/renderer/gpu 等进程统一入口）
+// MergeLinkCefHelper.exe — CEF 子进程宿主（browser/renderer/gpu 等进程统一入口）
 //
-// 为什么不让 Flow.exe 充当子进程：
-// - Flow.exe 有单实例互斥、重启参数解析、CrashDump 安装，被 CEF 以特殊参数
+// 为什么不让 Merge-Link.exe 充当子进程：
+// - Merge-Link.exe 有单实例互斥、重启参数解析、CrashDump 安装，被 CEF 以特殊参数
 //   二次拉起会走错分支；
 // - 子进程树统一挂到 JobGuard（KILL_ON_JOB_CLOSE），退出时整体收割，杜绝
 //   幽灵进程。

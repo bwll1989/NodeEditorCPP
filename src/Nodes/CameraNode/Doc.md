@@ -69,7 +69,7 @@ m_outImageData ──→ Image Display / ImageOperates / …
 1. 添加节点，在属性面板中选择摄像头。未保存过设备时，使用枚举到的第一路。
 2. 输出接到 Image Display、Image Scale、Image Blur 等下游节点。
 3. 更换设备时重新选择下拉项并保存工程；停止时 ring buffer 会被清空，Display 下一 tick 清屏。
-4. FlowRuntime 不创建属性面板，加载工程后按保存的设备名直接 `startCapture`。旧工程没有设备字段时，同样回退到第一路摄像头。
+4. Merge-Link Runtime 不创建属性面板，加载工程后按保存的设备名直接 `startCapture`。旧工程没有设备字段时，同样回退到第一路摄像头。
 5. 运行时需能加载工程 `3rdParty/ffmpeg-*-full_build-shared/bin` 下的 `avdevice` 等 DLL（与 VideoDecoder / RTSP 相同）。
 
 ## 7. 示例

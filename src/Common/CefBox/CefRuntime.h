@@ -8,9 +8,9 @@
 // - external_message_pump=true（D1 决策）：全部 CEF 回调（含 OnPaint）落在
 //   initialize() 调用线程 = GUI 主线程，与 ImageGpuUpload 的 GUI 线程契约一致。
 //   泵实现 = message-only 窗口 + SetTimer → CefDoMessageLoopWork（细节在 .cpp）。
-// - 子进程 = FlowCefHelper.exe（与本进程 exe 同目录），Flow.exe 绝不充当 CEF
-//   子进程（单实例互斥/重启参数/CrashDump 均会受干扰）。
-// - CEF 运行时文件（libcef.dll/*.pak/locales 等）平铺在 Flow.exe 旁。
+// - 子进程 = MergeLinkCefHelper.exe（与本进程 exe 同目录），Merge-Link.exe 绝不充当
+//   CEF 子进程（单实例互斥/重启参数/CrashDump 均会受干扰）。
+// - CEF 运行时文件（libcef.dll/*.pak/locales 等）平铺在 Merge-Link.exe 旁。
 //
 // 线程约定：所有公开方法必须在 initialize() 的调用线程（CEF 主线程）使用。
 // =============================================================================

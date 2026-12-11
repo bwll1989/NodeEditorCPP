@@ -131,7 +131,7 @@ bool CefRuntime::initialize(const Settings& settings) {
     std::filesystem::path exeDir = std::filesystem::path(exePathW).parent_path();
 
     CefString(&cefSettings.browser_subprocess_path)
-        .FromWString((exeDir / L"FlowCefHelper.exe").wstring());
+        .FromWString((exeDir / L"MergeLinkCefHelper.exe").wstring());
     CefString(&cefSettings.resources_dir_path).FromWString(exeDir.wstring());
     CefString(&cefSettings.locales_dir_path).FromWString((exeDir / L"locales").wstring());
     if (!settings.cacheDir.empty())

@@ -47,7 +47,7 @@
 - **发送架构**：MtcSender 用 5ms 精确 QTimer 按耗时折算应发 QF 数（追赶式，单次追赶上限 64 条），不依赖 Windows 定时器精度，长期走带不漂移。
 - **消息形态**：播放启动/跳转/停止/同步对齐时先发一条 Full-Frame SysEx（`F0 7F 7F 01 01 …`）定位，随后进入 QF 流（0xF1，4×帧率）。piece 0~3 携带 2 帧窗口起始时间，piece 4~7 携带 +1 帧时间（MTC 规范）。
 - **帧率标志**：Full-Frame 小时字节高 2 位与 QF piece 7 编码帧率（24/25/30DF/30），接收端据此自动识别格式。
-- **SYNC 跟随**：每 tick 读源快照，`期望位置 = expectedNowSec() + syncOffset`；与当前编码位置帧差 >1 帧时 `setTimecode + Full-Frame` 重对齐；源失效（active=false 或 >500ms 无心跳）→ 定格（`_syncHold`），恢复后自动重新锁定。
+- **SYNC 跟随（SyncData v2）**：worker 内 `SyncReader` 轻量读侧（懒解析通道，连线早于源首写时逐 tick 重试）；每 tick `readLive()` 判活+取快照，`期望位置 = SyncReader::expectedNowSec() + syncOffset`（帧锚外推并扣 `env.latencySec`，可听/可见位口径）；与当前编码位置帧差 >1 帧时 `setTimecode + Full-Frame` 重对齐；源失效（active=false 或 seq 静默 >160ms）→ 定格（`_syncHold`），恢复后自动重新锁定；换源（`setSyncSource`）重置读侧基线。
 - **设备防御**：未选设备/空设备名不打开任何端口；设备或类型变更时重建发送器并恢复播放状态。
 - **持久化**：工程 JSON 顶层 `offset / device / timecodeType / running / syncOffset` 字段。
 

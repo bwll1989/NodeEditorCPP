@@ -52,7 +52,7 @@ public Q_SLOTS:
     void onTimelineCommand(const GlobalEvent& ev);
 
     // ---- 程序化播放控制（2026-11-23 headless 集成）--------------------------
-    // 与工具栏/OSC 命令同源（handle* 直通）；宿主（FlowRuntime 无界面，
+    // 与工具栏/OSC 命令同源（handle* 直通）；宿主（Merge-Link Runtime 无界面，
     // 加载后只下发不起播）经此或 /timeline/master/* OSC 命令驱动回放。
     // preview_/audioBus_/timeline_ 允许为 null——headless 装配（无预览/
     // 无音频总线/无时间轴视图）下全链可用。

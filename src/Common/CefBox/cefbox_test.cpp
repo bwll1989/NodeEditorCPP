@@ -2,7 +2,7 @@
 // cefbox_test — P0 冒烟测试
 //
 // 验收（CefRefactorPlan.md P0）：
-// 1. CefRuntime 初始化 + FlowCefHelper 子进程树拉起
+// 1. CefRuntime 初始化 + MergeLinkCefHelper 子进程树拉起
 // 2. 本地动画 HTML 加载 → OnPaint BGRA 帧计数（>100 帧）
 // 3. close → OnBeforeClose → CefShutdown → 进程自然退出（零挂起、零残留进程）
 // 返回码：0=PASS，非 0=FAIL

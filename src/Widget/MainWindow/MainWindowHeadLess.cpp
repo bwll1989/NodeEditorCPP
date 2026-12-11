@@ -182,7 +182,7 @@ void MainWindowHeadLess::init()
 
     if (QSystemTrayIcon::isSystemTrayAvailable()) {
         trayIcon = new QSystemTrayIcon(this);
-        trayIcon->setIcon(QIcon(":/icons/icons/FlowMono.png"));
+        trayIcon->setIcon(QIcon(":/icons/icons/merge-link-runtime.svg"));
         trayMenu = new QMenu(this);
         trayExitAction = trayMenu->addAction(tr("  退出  "));
         connect(trayExitAction, &QAction::triggered, this, []() {

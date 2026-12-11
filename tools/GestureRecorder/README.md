@@ -1,10 +1,10 @@
-# Flow Gesture Recorder — 手势动作库录制工具
+# Merge-Link Gesture Recorder — 手势动作库录制工具
 
-独立小工具，用于录制手势动作库（`.gesture` 文件），供 Flow 的 **Gesture** 节点加载做实时手势识别。
+独立小工具，用于录制手势动作库（`.gesture` 文件），供 Merge-Link 的 **Gesture** 节点加载做实时手势识别。
 
 ## 运行前提
 
-把编译产物 `GestureRecorder.exe` 放在 **Flow 的 bin 目录**下运行（与 Flow.exe 同级），
+把编译产物 `GestureRecorder.exe` 放在 **Merge-Link 的 bin 目录**下运行（与 Merge-Link.exe 同级），
 它复用 `plugins/Models/` 里的两个 MediaPipe ONNX，不携带自己的模型。
 
 ## 使用流程
@@ -14,7 +14,7 @@
 3. 对着镜头比划手势，**按住「按住采样」**（约 5 帧/秒，每次采集自动入库 5 个增广模板：原样/旋转 ±12°/缩放 0.9/1.1 + 微噪声）。
 4. 换角度 / 换距离再采几帧（每个标签建议采 3~5 次，即 15~25 个模板）。
 5. 点「保存」，输出 `.gesture` 文件（首次保存会弹路径对话框；之后采样释放时自动保存）。
-6. 把 `.gesture` 导入 Flow **媒体库**（自动进入 Gestures 分类），拖到画布即可创建 Gesture 节点。
+6. 把 `.gesture` 导入 Merge-Link **媒体库**（自动进入 Gestures 分类），拖到画布即可创建 Gesture 节点。
 
 **只需录一只手**：特征提取时左手会自动镜像成右手等效，录制与识别左右手通用。
 
