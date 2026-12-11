@@ -373,6 +373,11 @@ private:
     std::atomic<double> m_pendingSeekSec{-1.0};  ///< >=0 表示待执行的目标位置（秒）
     std::atomic<qint64> m_seekVersion{0};        ///< 每次 seekTo 自增
     std::atomic<bool> m_audioPendingRecalib{false}; ///< 音频 seek 后用首个 packet.pts 重锚
+    /// videoLoop 线程私有：seek 后 skip-to-target 目标（秒）。AVSEEK_FLAG_BACKWARD
+    /// 落关键帧 K ≤ target，K~target 之间的帧解码但不显示/不发布——落地误差从
+    /// 关键帧间隔（GOP 0.5~2s+）收敛到 ≤1 帧。executePendingSeekVideo 写、
+    /// videoLoop 消费，同属视频线程，普通 double 即可。
+    double m_videoSkipTargetSec = -1.0;
 
     /// 最近已知播放头（跨线程读写，GUI 线程 getPositionSec / stopPlay 定格发布用）
     std::atomic<double> m_lastKnownSec{0.0};

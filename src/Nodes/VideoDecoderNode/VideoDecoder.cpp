@@ -706,11 +706,17 @@ void VideoDecoder::seekTo(double sec)
  */
 void VideoDecoder::publishVideoPts(double ptsSec, bool playing)
 {
-    // 【v2 伺服挂点】每解码帧广播引擎实时位（无节流）：从机 committed 上报
-    // 专用主通道。UI 进度仍走 0.1s 节流的 playbackProgress（职责分离）——
-    // committed 曾唯一走该节流通道，err 锯齿约半数时间超 2 帧 Seek 阈值，
-    // Seek 每 200ms 全量 flush = 节奏性顿挫（2026-12-12 回归修复）。
-    emit enginePositionChanged(ptsSec);
+    // 【v2 伺服挂点】每解码帧广播引擎实时位（无节流）：仅纯视频文件的
+    // committed 主通道。AV 文件的 committed 由音频锚点 publishAudioAnchor
+    // 供——本函数 pts 相位域是 videoLoop 本地 QElapsedTimer（与全局帧钟
+    // 独立、seek 后相位随机化），曾致 AV 从机 committed 与源恒差 δ →
+    // 伺服不规律纠偏（2026-12-12 不规律顿挫修复，根因①）。
+    // UI 进度仍走 0.1s 节流的 playbackProgress（职责分离）——committed
+    // 曾唯一走该节流通道，err 锯齿约半数时间超 2 帧 Seek 阈值，Seek 每
+    // 200ms 全量 flush = 节奏性顿挫（2026-12-12 回归修复）。
+    if (!hasAudioStream()) {
+        emit enginePositionChanged(ptsSec);
+    }
     std::shared_ptr<NodeDataTypes::SyncSharedState> pub;
     {
         QMutexLocker locker(&syncPtrMutex_);
@@ -724,16 +730,27 @@ void VideoDecoder::publishVideoPts(double ptsSec, bool playing)
 }
 
 /**
- * @brief 主机发布（音频侧，仅纯音频文件）：切片锚点外推播放头写入共享状态
- * 在 audioLoop 线程、每个固定切片发出后调用
+ * @brief 音频锚点发布：切片锚点外推播放头
+ * v2 伺服 committed：对所有含音频流的文件生效（锚点积分锁定全局帧钟）
+ * 主机位写入：仅纯音频文件（AV 文件主机位仍由 videoLoop 的 pts 负责）
+ * 在 audioLoop 线程、每个音频 packet 处理后调用
  */
 void VideoDecoder::publishAudioAnchor(bool playing)
 {
     const double chunkSec = double(SAMPLES_PER_CHANNEL) / double(SAMPLE_RATE);
     const double curSec = audioAnchorSec_
         + double(lastTimestamp_ - audioAnchorTick_) * chunkSec;
-    // 【v2 伺服挂点】每音频切片广播引擎实时位（无节流，纯音频文件路径）
+    // 【v2 伺服挂点】每音频 packet 广播引擎实时位（无节流）：锚点积分与
+    // 全局钟同源（lastTimestamp_ 按 timestampGenerator pacing 递增），相位
+    // 与源外推一致——AV 文件 committed 曾走 videoLoop 本地钟 pts 流，相位
+    // 差每次 seek 后随机化，|δ|>2 帧即伺服纠偏→新随机 δ 重锚=不规律顿挫
+    // （2026-12-12 修复，根因①）
     emit enginePositionChanged(curSec);
+    // 主机位写入仅纯音频文件：AV 文件的主机发布仍由 videoLoop 的
+    // publishVideoPts 负责（原语义不变）
+    if (hasVideoStream()) {
+        return;
+    }
     std::shared_ptr<NodeDataTypes::SyncSharedState> pub;
     {
         QMutexLocker locker(&syncPtrMutex_);
@@ -802,6 +819,11 @@ bool VideoDecoder::executePendingSeekVideo(bool &started)
         avcodec_flush_buffers(videoCodecContext);
     }
     started = false; // 首个解码帧重设 firstPtsSec / timer，从新位置起算节奏
+    // skip-to-target：BACKWARD 落点=关键帧 K ≤ target，K~target 之间的帧由
+    // videoLoop 解码但跳过显示/发布，节奏锚=首个 ≥target 帧——否则落地误差
+    // =关键帧间隔（GOP 0.5~2s+），每次纠偏落点不同 → 伺服不规律 seek 循环
+    // （2026-12-12 不规律顿挫修复，根因②）
+    m_videoSkipTargetSec = target;
     return true;
 }
 
@@ -1115,9 +1137,11 @@ void VideoDecoder::audioLoop() {
                 }
             }
 
-            // 纯音频文件：由音频切片驱动 SYNC 发布（有视频时发布由 videoLoop 负责）。
-            // （v2 迁移）从机位置纠偏已上收 SyncFollowerBase，引擎侧消费退役。
-            if (!hasVideoStream() && packet.stream_index == audioStreamIndex) {
+            // 含音频流的文件：音频切片锚点统一驱动 v2 伺服 committed 上报
+            // （锚点积分锁定全局帧钟；videoLoop 的 pts 是本地钟相位域，不可作
+            // 从机 committed——AV 文件曾走它导致伺服不规律纠偏，2026-12-12 修复）。
+            // 主机位写入由 publishAudioAnchor 内部按纯音频文件门控。
+            if (packet.stream_index == audioStreamIndex) {
                 publishAudioAnchor(true);
             }
             av_packet_unref(&packet);
@@ -1162,6 +1186,7 @@ void VideoDecoder::videoLoop() {
     bool started = false;
     double firstPtsSec = 0.0;
     double lastEmitTime = -1.0;
+    m_videoSkipTargetSec = -1.0; // 新播放会话清上一次 seek 残留的跳帧目标
     // 主循环：按 PTS 节奏输出，避免解码速度远快于实时导致 pending/GPU 积压
     while (videoRunning.load() && isPlaying.load()) {
         // ---- SYNC/用户 seek：版本变化即执行（音/视频双路同目标 seek）----
@@ -1177,6 +1202,7 @@ void VideoDecoder::videoLoop() {
                     avcodec_flush_buffers(videoCodecContext);
                 }
                 started = false;
+                m_videoSkipTargetSec = -1.0; // 回绕从头播，清残留跳帧目标
                 continue;
             }
             break;
@@ -1190,6 +1216,15 @@ void VideoDecoder::videoLoop() {
                     if (ts != AV_NOPTS_VALUE) {
                         const AVRational tb = formatContextVideo->streams[videoStreamIndex]->time_base;
                         ptsSec = ts * av_q2d(tb);
+                        // ---- skip-to-target（见 executePendingSeekVideo）：关键帧
+                        // K~target 之间的帧解码但不显示/不发布，节奏锚=首个 ≥target 帧
+                        if (m_videoSkipTargetSec >= 0.0) {
+                            if (ptsSec + 1e-6 < m_videoSkipTargetSec) {
+                                av_frame_unref(videoFrame);
+                                continue;
+                            }
+                            m_videoSkipTargetSec = -1.0;
+                        }
                         if (!started) {
                             started = true;
                             firstPtsSec = ptsSec;
