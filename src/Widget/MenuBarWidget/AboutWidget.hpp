@@ -97,7 +97,7 @@ public:
         headerRow->setSpacing(20);
 
         auto *logoLabel = new QLabel(this);
-        const QPixmap logoPixmap(QStringLiteral(":/icons/icons/Flow.png"));
+        const QPixmap logoPixmap(QStringLiteral(":/icons/icons/merge-link.png"));
         logoLabel->setPixmap(
             logoPixmap.scaled(96, 96, Qt::KeepAspectRatio, Qt::SmoothTransformation));
         logoLabel->setFixedSize(96, 96);

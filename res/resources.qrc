@@ -65,10 +65,11 @@
     <file>icons/audio.png</file>
     <file>icons/unknown.png</file>
     <file>icons/explore.png</file>
-    <file>icons/Flow.svg</file>
-    <file>icons/Flow.png</file>
-    <file>icons/FlowRed.png</file>
-    <file>icons/FlowMono.png</file>
+    <file>icons/merge-link.svg</file>
+    <file>icons/merge-link.png</file>
+    <file>icons/merge-link-mono.svg</file>
+    <file>icons/merge-link-mono.png</file>
+    <file>icons/merge-link-runtime.svg</file>
     <file>icons/search.png</file>
     <file>icons/curve.png</file>
     <file>icons/export.png</file>

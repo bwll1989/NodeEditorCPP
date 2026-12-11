@@ -656,7 +656,7 @@ QIcon MediaLibrary::categoryIcon(int cat)
     case Cat::Document:  return QIcon(QStringLiteral(":/icons/icons/document.png"));
     case Cat::Vioso:     return QIcon(QStringLiteral(":/icons/icons/vioso.png"));
     case Cat::ISF:       return QIcon(QStringLiteral(":/icons/icons/isf.png"));
-    case Cat::ChildFlow: return QIcon(QStringLiteral(":/icons/icons/Flow.png"));
+    case Cat::ChildFlow: return QIcon(QStringLiteral(":/icons/icons/merge-link.png"));
     case Cat::Mpcdi:     return QIcon(QStringLiteral(":/icons/icons/image.png"));
     case Cat::Fixture:   return QIcon(QStringLiteral(":/icons/icons/gdtf.png"));
     case Cat::Game:      return QIcon(QStringLiteral(":/icons/icons/games.png"));
