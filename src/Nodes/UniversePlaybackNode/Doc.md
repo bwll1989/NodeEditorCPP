@@ -88,11 +88,11 @@
 - **输出包结构**：每路输出为 Art-Net 变量包 `{protocol:"Art-Net", version:14, opcode:0x5000, universe:(起始+索引) mod 16, subnet, net, fullUniverse:(net<<8)|(subnet<<4)|universe, dmxData:512 字节列表, dataLength:512, activeChannels:0, timestamp}`。
 - **seek（新增）**：`seekToSec` 按秒定位（钳制 [0, 时长]），seek 后 flush 解码器，下一 tick 输出目标位置帧；入口：`/position` OSC、`position` 属性、从机纠偏。
 - **循环与停止**：读到文件尾时循环模式 seek 回 0 继续，否则自动停止；**非从机模式下停止操作会 seek 回 0**（再次播放从头开始，暂停用 PLAY=false）；**从机模式下停止定格在当前位置**（以源为准，不本地回绕），EOF 也不本地回绕。
-- **SYNC 从机（In 4）**：100ms watcher 联动源播放态启停——源开始播放时**先定位到源位置再起播**（不从文件头闪帧）；位置纠偏在播放定时器内（源期望位置偏差超 1.5 帧时长即 seek 对齐）。**源位置超出本媒体时长时不起播**（定格待命，避免"起播→EOF 停→又起播"闪烁循环），源位置回到媒体范围内自动恢复跟随。
+- **SYNC 从机（In 4，SyncData v2 Clocked）**：连线即经 SyncChannelRegistry 订阅源 v2 通道（源未首写时 40ms 重试收敛）；四命令由 SyncFollowerBase 伺服基类驱动——Play=EOF 待命守卫（恢复点超媒体时长-50ms 拒收定格待命，避免"起播→EOF 停→又起播"闪烁循环）+ committed==恢复点零定位续播/否则 seekToSec 定位起播；Stop=原地定格零 seek（差 >1 帧防御对齐）；Locate=忠实跳；纠偏=Step（≤2 帧小跳）/Seek（>2 帧限频 200ms）双向（落后/超前均纠），Slew 降级。本地起播=脱离跟随（源 Play 沿自动重跟）；本地停时源播放中脱离、源暂停中回归；源失联（seq 静默 >160ms）跟随中自动定格。
 - **SYNC 主机（Out 末端口）**：每帧发布回放位置 + 全局帧计数锚点；停止/自然播完发布定格快照（playing=false），下游跟随端联动停止。
 - **播放前无文件**：`isPlaying=true` 时若视频未打开且 `fileName` 非空，会自动尝试按媒体库路径重新打开再播放。
 - **持久化**：`UniverseSettings` 子对象（**非 values**）：`universe`/`subnet`/`net`/`isLooping`/`videoFilePath`/`isPlaying`（兼容 `play`/`autoPlay` 旧键）；加载后恢复文件与编号，若文件存在则延迟 100ms 按保存状态恢复播放。
-- **析构**：停止定时器（含 SYNC watcher）、清理 FFmpeg 上下文。
+- **析构**：停止定时器、v2 从机退订（detach）、清理 FFmpeg 上下文。
 
 ## 6. 使用说明与典型接法
 
