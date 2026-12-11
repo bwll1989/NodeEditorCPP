@@ -5,6 +5,8 @@
 #include <cmath>
 #include <vector>
 
+#include "Common/DataTypes/Sync/SyncChannelRegistry.h"
+
 namespace {
 constexpr int kTickIntervalMs = 5; ///< 定时器粒度；发送数量按耗时折算，与精度无关
 constexpr int kMaxQfPerTick = 64;  ///< 单次 tick 追赶上限，防止挂起后猛发
@@ -124,10 +126,10 @@ void MtcSender::setSyncSource(std::shared_ptr<NodeDataTypes::SyncSharedState> sr
 {
     const bool hadSource = (_syncSource != nullptr);
     _syncSource = std::move(src);
-    // 状态切换：清 hold 标记与心跳基线，让下一轮 followSync 重新对齐
-    // （重置守卫防旧源 version 基线把新源首拍误判为失联）
+    // 状态切换：清 hold 标记并解绑 v2 通道（清静默基线，下拍 lazy 重解析；
+    // 重置防旧源 seq 基线把新源首拍误判为失联）
     _syncHold = false;
-    _syncGuard.reset();
+    _reader.unbind();
 
     // 源被移除（SYNC 连接断开）：立即定格并停发，避免按旧时钟"幽灵自跑"
     if (!_syncSource && hadSource) {
@@ -260,20 +262,29 @@ void MtcSender::tick()
 
 void MtcSender::followSync()
 {
-    if (!_syncWatchClock.isValid()) {
-        _syncWatchClock.start();
+    // v2 lazy 解析：SYNC 连线早于源首写时桥未建通道，落空逐拍重试
+    if (!_reader.bound() && _syncSource) {
+        if (auto ch = NodeDataTypes::syncv2::SyncChannelRegistry::instance()
+                          .resolve(_syncSource.get())) {
+            _reader.bind(std::move(ch));
+        }
     }
-    const NodeDataTypes::SyncState snap = _syncSource->read();
-    // SyncData 协议 v3：源存活 && 播放中 && 心跳未失联——
-    // 失联（version 静默 >160ms / active=false）与源暂停同走定格路径：
-    // 时间码对齐到源最后定格位置并停发 QF，不跟冻结快照幽灵外推
-    const bool active = snap.active && snap.playing
-                        && !_syncGuard.lost(snap, _syncWatchClock.elapsed());
+    if (!_reader.bound()) {
+        _playing = false;
+        return;
+    }
+    NodeDataTypes::syncv2::SyncState snap;
+    // SyncData v2：源存活 && 播放中 && 未失联——失联（active=false / 播放中
+    // seq 静默 >160ms）与源暂停同走定格路径：时间码对齐到源最后定格位置并
+    // 停发 QF，不跟冻结快照幽灵外推。时间源=monoNowMs 当前单调坐标。
+    const bool alive = _reader.readLive(snap, NodeDataTypes::monoNowMs());
+    const bool active = alive && snap.playing;
 
     if (!active) {
         if (!_syncHold) {
             // 首次进入定格：时间码对齐到源位置并停发 QF
-            double targetSec = _syncSource->expectedNowSec() + _syncOffsetSec;
+            double targetSec = NodeDataTypes::syncv2::SyncReader::expectedNowSec(snap)
+                               + _syncOffsetSec;
             if (targetSec < 0.0) {
                 targetSec = 0.0;
             }
@@ -289,7 +300,8 @@ void MtcSender::followSync()
 
     // 外推期望位置 → 目标帧号，与当前编码帧号比较，超死区（1 帧）重新对齐
     const int fps = timecode_frames_per_sec(_type);
-    double targetSec = _syncSource->expectedNowSec() + _syncOffsetSec;
+    double targetSec = NodeDataTypes::syncv2::SyncReader::expectedNowSec(snap)
+                       + _syncOffsetSec;
     if (targetSec < 0.0) {
         targetSec = 0.0;
     }

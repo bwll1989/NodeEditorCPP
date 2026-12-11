@@ -3,12 +3,12 @@
 #include <QObject>
 #include <QMutex>
 #include <QVector>
-#include <QElapsedTimer>
 #include <thread>
 #include <atomic>
 #include "NodeDataList.hpp"
 #include "Common/AppConfig/TimeCodeDefines.h"
 #include "TimestampGenerator/TimestampGenerator.hpp"
+#include "Common/DataTypes/Sync/SyncReader.h"          // SyncData v2 轻量读侧（主从型发生器消费原语）
 #include <ltc.h>
 static const int SAMPLE_RATE = 48000;
 // 源端固定超前 1 拍：同拍被 wake 的下游按「当前帧」取数时，能取到上一拍已写入的块。
@@ -100,11 +100,12 @@ namespace Nodes
         std::thread _tickThread;
         qint64 _lastOutputTimestamp = 0;
 
-        // ---- SYNC→LTC 跟随（SyncData 体系）----
-        std::shared_ptr<NodeDataTypes::SyncSharedState> _syncSource; ///< 外部同步源（未绑定=自由生成）
+        // ---- SYNC→LTC 跟随（SyncData v2 体系）----
+        std::shared_ptr<NodeDataTypes::SyncSharedState> _syncSource; ///< SYNC 输入句柄（v2 通道 resolve 键，未绑定=自由生成）
         double _syncOffsetSec = 0.0;      ///< SYNC 秒 → LTC 时间码偏移
         bool _syncHold = false;           ///< 源暂停/失效：输出静音、时间码定格（仅生成线程访问）
-        NodeDataTypes::SyncFollowGuard _syncGuard; ///< 协议 v3 心跳失联检测（静默 >160ms 或 active=false，仅生成线程访问）
-        QElapsedTimer _syncWatchClock;    ///< 心跳静默计时基线（单调毫秒，仅生成线程访问）
+        /// v2 轻量读侧（SyncReader.h）：生成线程直读 v2 通道判活+外推；
+        /// 通道经 SyncChannelRegistry 指针键控 lazy resolve（源首写后落位）
+        NodeDataTypes::syncv2::SyncReader _reader;
     };
 }

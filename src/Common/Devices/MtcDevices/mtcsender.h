@@ -12,6 +12,7 @@
 
 #include "Common/AppConfig/TimeCodeDefines.h"
 #include "Common/DataTypes/SyncData.h"
+#include "Common/DataTypes/Sync/SyncReader.h"   // SyncData v2 轻量读侧（主从型发生器消费原语）
 
 // MtcDevices 以 DLL 形式提供（与其他设备库一致）：编译本 DLL 时导出，使用者导入
 #if defined(MTCDEVICES_LIBRARY)
@@ -95,12 +96,13 @@ private:
     QElapsedTimer _clock;
     std::vector<unsigned char> _msgBuffer; ///< 发送缓冲（复用避免每条消息堆分配，仅主线程 tick 使用）
 
-    // ---- SYNC→MTC 跟随（SyncData 体系）----
-    std::shared_ptr<NodeDataTypes::SyncSharedState> _syncSource; ///< 外部同步源（未绑定=自由生成）
+    // ---- SYNC→MTC 跟随（SyncData v2 体系）----
+    std::shared_ptr<NodeDataTypes::SyncSharedState> _syncSource; ///< SYNC 输入句柄（v2 通道 resolve 键；未绑定=自由生成）
     double _syncOffsetSec {0.0};   ///< SYNC 秒 → MTC 时间码偏移
     bool _syncHold {false};        ///< 源暂停/失效：停发 QF、定格
-    NodeDataTypes::SyncFollowGuard _syncGuard; ///< 协议 v3 心跳失联检测（静默 >160ms 或 active=false）
-    QElapsedTimer _syncWatchClock; ///< 心跳静默计时基线（单调毫秒，仅 tick 线程访问）
+    /// v2 轻量读侧（SyncReader.h）：生成/tick 侧直读 v2 通道判活+外推，
+    /// 通道经 SyncChannelRegistry 指针键控 lazy resolve（落空下拍重试）
+    NodeDataTypes::syncv2::SyncReader _reader;
 };
 
 #endif // MTCSENDER_H

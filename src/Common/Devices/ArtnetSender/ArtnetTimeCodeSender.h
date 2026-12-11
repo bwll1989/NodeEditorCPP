@@ -20,6 +20,7 @@
 
 #include "Common/AppConfig/TimeCodeDefines.h"
 #include "Common/DataTypes/SyncData.h"
+#include "Common/DataTypes/Sync/SyncReader.h"   // SyncData v2 轻量读侧（主从型发生器消费原语）
 
 #if defined(ARTNETSERVICE_LIBRARY)
 #define ARTNETSERVICE_EXPORT Q_DECL_EXPORT
@@ -101,10 +102,11 @@ private:
     quint16 _port {6454};
     QElapsedTimer _clock;
 
-    // ---- SYNC→Art-Net TC 跟随（SyncData 体系，范式与 MtcSender 一致）----
-    std::shared_ptr<NodeDataTypes::SyncSharedState> _syncSource; ///< 外部同步源（未绑定=自由生成）
+    // ---- SYNC→Art-Net TC 跟随（SyncData v2 体系，范式与 MtcSender 一致）----
+    std::shared_ptr<NodeDataTypes::SyncSharedState> _syncSource; ///< SYNC 输入句柄（v2 通道 resolve 键；未绑定=自由生成）
     double _syncOffsetSec {0.0};     ///< SYNC 秒 → 时间码偏移
     bool _syncHold {false};          ///< 源暂停/失效：停发、定格
-    NodeDataTypes::SyncFollowGuard _syncGuard; ///< 协议 v3 心跳失联检测（静默 >160ms 或 active=false）
-    QElapsedTimer _syncWatchClock;   ///< 心跳静默计时基线（单调毫秒，仅 tick 线程访问）
+    /// v2 轻量读侧（SyncReader.h）：tick 侧直读 v2 通道判活+外推，
+    /// 通道经 SyncChannelRegistry 指针键控 lazy resolve（落空下拍重试）
+    NodeDataTypes::syncv2::SyncReader _reader;
 };

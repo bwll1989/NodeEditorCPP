@@ -1,6 +1,7 @@
 #include "LTCGeneratorWorker.hpp"
 #include "TimestampGenerator/TimestampGenerator.hpp"
 #include "TimestampGenerator/AudioThreadRealtime.hpp"
+#include "Common/DataTypes/Sync/SyncChannelRegistry.h"     // v2 通道解析（指针键控）
 #include <QDebug>
 #include <QtCore/QMetaObject>
 #include <cmath>
@@ -258,10 +259,10 @@ namespace Nodes
     {
         QMutexLocker locker(&_mutex);
         _syncSource = std::move(src);
-        // 状态切换：清 hold 标记与心跳基线，让下一轮 followSync 重新对齐
-        // （重置守卫防旧源 version 基线把新源首拍误判为失联）
+        // 状态切换：清 hold 标记并解绑 v2 通道（清静默基线，下拍 lazy 重解析；
+        // 重置防旧源 seq 基线把新源首拍误判为失联）
         _syncHold = false;
-        _syncGuard.reset();
+        _reader.unbind();
     }
 
     void LTCGeneratorWorker::setSyncOffsetSec(double sec)
@@ -301,30 +302,37 @@ namespace Nodes
     }
 
     /**
-     * @brief SYNC→LTC 跟随：读源快照，帧差超死区（1帧）时重置编码器时间码
-     * SyncData 协议 v3：源存活 && 播放中 && 心跳未失联才跟随——失联
-     * （version 静默 >160ms / active=false）与源暂停同走定格路径（时间码
-     * 对齐源位置+清缓冲+静音），不跟冻结快照幽灵外推。仅生成线程调用（持锁）。
+     * @brief SYNC→LTC 跟随：读 v2 通道快照，帧差超死区（1帧）时重置编码器时间码
+     * SyncData v2 轻量读侧（SyncReader）：源存活 && 播放中 && 未失联才跟随——
+     * 失联（active=false / 播放中 seq 静默 >160ms）与源暂停同走定格路径
+     * （时间码对齐源位置+清缓冲+静音），不跟冻结快照幽灵外推。
+     * 通道经 Registry 指针键控 lazy resolve（源首写后桥自动建通道，落空
+     * 下拍重试——生成拍频自带重试节奏）。仅生成线程调用（持锁）。
      */
     void LTCGeneratorWorker::followSyncLocked()
     {
-        std::shared_ptr<NodeDataTypes::SyncSharedState> src = _syncSource;
-        if (!src) {
+        // v2 lazy 解析：SYNC 连线早于源首写时桥未建通道，逐拍重试直至收敛
+        if (!_reader.bound() && _syncSource) {
+            if (auto ch = NodeDataTypes::syncv2::SyncChannelRegistry::instance()
+                              .resolve(_syncSource.get())) {
+                _reader.bind(std::move(ch));
+            }
+        }
+        if (!_reader.bound()) {
             _syncHold = false;
             return;
         }
 
-        if (!_syncWatchClock.isValid()) {
-            _syncWatchClock.start();
-        }
-        const NodeDataTypes::SyncState snap = src->read();
-        const bool active = snap.active && snap.playing
-                            && !_syncGuard.lost(snap, _syncWatchClock.elapsed());
+        NodeDataTypes::syncv2::SyncState snap;
+        const bool alive = _reader.readLive(snap, NodeDataTypes::monoNowMs());
+        const bool active = alive && snap.playing;
 
         if (!active) {
             if (!_syncHold) {
                 // 首次进入定格：时间码对齐到源位置并清缓冲，随后输出静音
-                const double targetSec = src->expectedNowSec() + _syncOffsetSec;
+                const double targetSec =
+                    NodeDataTypes::syncv2::SyncReader::expectedNowSec(snap)
+                    + _syncOffsetSec;
                 secToSmpteLocked(targetSec, _timecode);
                 syncEncoderFromTimecodeLocked();
                 _pendingSamples.clear();
@@ -340,7 +348,8 @@ namespace Nodes
         _syncHold = false;
 
         // 外推期望位置 → 目标帧号，与编码器当前帧号比较
-        const double targetSec = src->expectedNowSec() + _syncOffsetSec;
+        const double targetSec =
+            NodeDataTypes::syncv2::SyncReader::expectedNowSec(snap) + _syncOffsetSec;
         const qint64 targetFrames = llround(targetSec * double(int(std::floor(_fps + 0.5)) > 0 ? int(std::floor(_fps + 0.5)) : 25));
         const qint64 curFrames = smpteToTotalFramesLocked(_timecode);
 
