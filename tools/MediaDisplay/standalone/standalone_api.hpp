@@ -72,7 +72,7 @@ class NodeController;
 
 namespace media_api {
 
-/// display 程序版本号（与 Merge-Link 主程序 PRODUCT_VERSION 同步演进）。
+/// display 程序版本号（与 MergeLink 主程序 PRODUCT_VERSION 同步演进）。
 /// 宏 + constexpr 双形态：宏供 printf 字面量拼接（main 启动横幅/用法），
 /// constexpr 供运行时 JSON 输出（GET /api/v1/status → version 字段）。
 /// 网页设置页/顶栏经 status 轮询展示；输出窗口标题同源（main.cpp）。

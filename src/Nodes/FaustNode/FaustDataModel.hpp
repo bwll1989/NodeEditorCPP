@@ -12,7 +12,7 @@
  *
  * 架构记忆：
  * - 素材统一走媒体库管理（2026-11-12 用户定案）：节点内只存文件名，
- *   加载时经 allFiles() 反查绝对路径（兜底 Documents/Merge-Link/Medias），不存绝对路径。
+ *   加载时经 allFiles() 反查绝对路径（兜底 Documents/MergeLink/Medias），不存绝对路径。
  *   .dsp 由 MediaLibrary::Category::Faust 分类，媒体库面板可直接导入/拖放到画布。
  * - 中文路径：QString → QFile 读取（Qt 内部 UTF-16，不经 filesystem），
  *   源码以 UTF-8 std::string 喂 createDSPFactoryFromString，天然绕开 u8Path 坑。

@@ -1154,7 +1154,7 @@ FAP is a proprietary format: third-party software can neither open it nor extrac
     </message>
     <message>
         <location filename="../../src/Common/AppConfig/LicenseClientSdk.cpp" line="109"/>
-        <source>未找到 SDK 原生库 licensingclient.dll（需与 Merge-Link.exe 同目录，或用环境变量 LICENSE_SDK_LIB 指定完整路径）。授权功能不可用。</source>
+        <source>未找到 SDK 原生库 licensingclient.dll（需与 MergeLink.exe 同目录，或用环境变量 LICENSE_SDK_LIB 指定完整路径）。授权功能不可用。</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -8575,8 +8575,8 @@ Shift+click = rebuild browser instance</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/DisplayControllerNode/PluginDefinition.hpp" line="21"/>
-        <source>Merge-Player standalone HTTP 控制（时间轴 Index/播放/停止/暂停）</source>
-        <translation>Merge-Player standalone HTTP control (timeline Index/Play/Stop/Pause)</translation>
+        <source>MergePlayer standalone HTTP 控制（时间轴 Index/播放/停止/暂停）</source>
+        <translation>MergePlayer standalone HTTP control (timeline Index/Play/Stop/Pause)</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/FT_AJTNode/PluginDefinition.hpp" line="17"/>

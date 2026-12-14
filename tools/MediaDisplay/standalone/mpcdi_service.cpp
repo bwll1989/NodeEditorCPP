@@ -135,7 +135,7 @@ void MpcdiService::set_paths(const std::string& config_dir) {
     }
     config_dir_ = path_to_utf8(base);
     // 【默认缓存区迁移 2026-11-30】上传包缓存默认改挂
-    // <文档>\Merge-Player\mpcdi_cache（2026-12-11 品牌迁移；原挂 FlowDisplay）
+    // <文档>\MergePlayer\mpcdi_cache（2026-12-11 品牌迁移；原挂 FlowDisplay）
     // 惯例同构，且避开 Program Files 安装位的 UAC 写保护（与素材根迁
     // 视频库、timelines 迁文档同批）。旧区（config 目录旁 mpcdi_cache，
     // 含历史升级数据）在"新根 packages/active 均为空"时一次性 copy
@@ -145,7 +145,7 @@ void MpcdiService::set_paths(const std::string& config_dir) {
     const std::string docs = ms::config::documentsDirectory();
     cache_dir_ = docs.empty()
                      ? legacy_cache
-                     : path_to_utf8(utf8_to_path(docs) / "Merge-Player" /
+                     : path_to_utf8(utf8_to_path(docs) / "MergePlayer" /
                                     "mpcdi_cache");
     if (docs.empty())
         std::fprintf(stderr,
@@ -180,7 +180,7 @@ void MpcdiService::set_paths(const std::string& config_dir) {
         const std::string lad = ms::config::localAppDataDirectory();
         if (!lad.empty()) {
             const std::string new_cache =
-                path_to_utf8(utf8_to_path(lad) / "Merge-Player" /
+                path_to_utf8(utf8_to_path(lad) / "MergePlayer" /
                              "mpcdi_cache");
             std::error_code mec;
             fs::create_directories(utf8_to_path(new_cache) / "packages",

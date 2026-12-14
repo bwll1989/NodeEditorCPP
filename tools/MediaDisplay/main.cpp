@@ -1,5 +1,5 @@
 // ============================================================================
-//  display/main.cpp —— 显示端主程序入口（Merge-Player.exe，原 FlowDisplay）
+//  display/main.cpp —— 显示端主程序入口（MergePlayer.exe，原 FlowDisplay）
 //
 //  角色模型（设计文档 §2.1 + 第五迭代"显示端极简"改造）：
 //    Player = 引擎 SLAVE 角色：监听端口等待 Editor 接入 → 上报身份 →
@@ -11,7 +11,7 @@
 //    engine_core 静态库，但本程序为独立 exe（无 Qt 依赖）。
 //
 //  用法：
-//    Merge-Player [--config=config.ini]（启动设置见 config.display.example.ini）
+//    MergePlayer [--config=config.ini]（启动设置见 config.display.example.ini）
 //                  [--id=player-1] [--port=17100]
 //                  [--assets-root=<dir>]  （素材落盘目录，收场景后自动拉取）
 //                  [--render-fps=60] [--render-out=<dir>]
@@ -273,15 +273,15 @@ struct Args {
     /// [standalone] max_upload_mb：网页上传素材单文件上限（0=不限）
     long max_upload_mb = 2048;              ///< --max-upload-mb= 覆盖
     /// [standalone] timelines_dir：网页编排时间轴文档目录（<id>.json）；
-    /// 空 = <文档>\Merge-Player\timelines（2026-12-11 品牌迁移，exe/timelines 兜底）
+    /// 空 = <文档>\MergePlayer\timelines（2026-12-11 品牌迁移，exe/timelines 兜底）
     std::string timelines_dir;              ///< --timelines-dir= 覆盖
     /// --restart-wait-pid=<pid>（M5 自重启接力内部参数，非用户配置）：
     /// 新实例启动先等该 pid 的旧实例退出（端口/文件句柄释放）再初始化，
     /// 避免 HTTP 8995/TCP 17100 bind 撞车。正常启动不出现此参数。
     long restart_wait_pid = 0;
     /// --console（2026-11-24）：挂父控制台回显日志（终端/脚本调试形态）。
-    /// 默认 false——Merge-Player 已转 Windows 子系统（无终端黑窗），日志
-    /// 经 log_hub 重定向进网页「运行日志」窗口 + <文档>\Merge-Player\logs\
+    /// 默认 false——MergePlayer 已转 Windows 子系统（无终端黑窗），日志
+    /// 经 log_hub 重定向进网页「运行日志」窗口 + <文档>\MergePlayer\logs\
     /// display.log（exe\logs 回退）；
     /// 显式 --console 时 AttachConsole(ATTACH_PARENT_PROCESS) 同步回显。
     bool console = false;
@@ -435,7 +435,7 @@ std::optional<Args> parseArgs(int argc, char** argv, const Args& defaults) {
             }
         } else if (auto v = value_of("timelines-dir")) {
             args.timelines_dir = *v; // 网页编排时间轴文档目录（ini
-                                     // [standalone].timelines_dir；空=文档\Merge-Player/timelines）
+                                     // [standalone].timelines_dir；空=文档\MergePlayer/timelines）
         } else if (value_num("restart-wait-pid", args.restart_wait_pid)) {
             // M5 自重启接力内部参数（旧实例退出等待；非用户配置，用法不印）
         } else if (arg.rfind("--config=", 0) == 0) {
@@ -455,10 +455,10 @@ std::optional<Args> parseArgs(int argc, char** argv, const Args& defaults) {
 
 void printUsage() {
     std::printf(
-        "Merge-Player -- standalone display player (multi-screen frame-sync) v" DISPLAY_VERSION "\n"
+        "MergePlayer -- standalone display player (multi-screen frame-sync) v" DISPLAY_VERSION "\n"
         "[zero-config] auto-listens for the Editor on startup (no setup needed)\n"
         "usage:\n"
-        "  Merge-Player [--config=<ini>] (startup settings; default search: exe dir ->\n"
+        "  MergePlayer [--config=<ini>] (startup settings; default search: exe dir ->\n"
         "      cwd for config.ini; template: config.display.example.ini)\n"
         "      [--id=player-1] [--port=17100]\n"
         "      (--id: local label (initial preview title); once the Editor connects\n"
@@ -490,7 +490,7 @@ void printUsage() {
         "                               overrides config.ini pairing_code)\n"
         "      [--no-preview]         (disable the output preview window; on by default on Windows)\n"
         "      [--console]            (attach the parent console for log echo -- by default no\n"
-        "      console window; logs live in the web \"Runtime Logs\" page and Documents\\Merge-Player\\logs\\\n"
+        "      console window; logs live in the web \"Runtime Logs\" page and Documents\\MergePlayer\\logs\\\n"
         "      display.log；\n"
         "      add this flag to also echo to the console for terminal/script debugging)\n"
         "      [--render-backend=gl|soft] (compose backend: gl = GPU shader compose (default,\n"
@@ -513,7 +513,7 @@ void printUsage() {
         "      web authoring at http://<local-ip>:<port>/, settings page only in sync mode)\n"
         "      [--max-upload-mb=2048] (web asset upload per-file cap, 0=unlimited)\n"
         "      [--timelines-dir=<dir>] (web-authored timeline doc dir <id>.json,\n"
-        "      ini [standalone].timelines_dir; default Documents\\Merge-Player\\timelines)\n"
+        "      ini [standalone].timelines_dir; default Documents\\MergePlayer\\timelines)\n"
         "config precedence: explicit CLI flags > config.ini > built-in defaults\n"
         "onboarding: enter local IP:<port> in the editor \"Add Display\", or use\n"
         "\"Scan LAN Displays\" to auto-fill (auto re-config when a multi-instance port is busy,\n"
@@ -739,7 +739,7 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
     // 生效，见 main 内 2026-11-16 注释）。
 
     // ---- 版本横幅（2026-11-15 对齐 Flow 版本号口径；status API/网页/窗标题同源）----
-    std::printf("[display] Merge-Player v%s\n", DISPLAY_VERSION);
+    std::printf("[display] MergePlayer v%s\n", DISPLAY_VERSION);
     std::fflush(stdout);
 
     // ---- 组播收流接口显式指定（2026-11-26 用户需求：手动指定网卡）--------
@@ -846,15 +846,15 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
                             ? static_cast<int>(args.asset_workers)
                             : 1;
     // 【素材路径兜底（裸启动无素材修复→统一数据区 2026-11-30）】
-    // assets_root 未配置时默认 <文档>\Merge-Player\assets——display 用户
-    // 数据统一挂 <文档>\Merge-Player\（timelines/mpcdi_cache 同批；品牌
+    // assets_root 未配置时默认 <文档>\MergePlayer\assets——display 用户
+    // 数据统一挂 <文档>\MergePlayer\（timelines/mpcdi_cache 同批；品牌
     // 2026-12-11 由 FlowDisplay 迁移，旧目录数据需手动搬运）。空根目录双重禁用素材链
     // 路：①RenderThread 跳过全部媒体源注册 → 每帧刷"[sched] 素材类型
     // 未注册"且画面全占位；②fetchAssetsAsync 直接视为就绪不拉取。裸
     // 启动（双击 exe / 只给 --id）是交付包的常态用法——默认安装位于
     // C:\Program Files 时 exe 目录写入受 UAC 限制，文档区才是素材缺省根。
     if (cfg.assets_root.empty()) {
-        // 兜底链：<文档>\Merge-Player\assets（统一数据区）→ <视频库>\assets
+        // 兜底链：<文档>\MergePlayer\assets（统一数据区）→ <视频库>\assets
         // （次选：用户级可写、容量随数据盘）→ exe 目录（旧行为）。旧素材
         // 缓存不自动搬（GB 级会拖慢启动；素材为编辑器同步的再生缓存，缺
         // 了随场景下发按清单重拉），仅提示残留。
@@ -866,7 +866,7 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
         bool root_ok = false;
         if (!docs.empty()) {
             std::error_code fs_ec;
-            const std::string root_str = docs + "/Merge-Player/assets";
+            const std::string root_str = docs + "/MergePlayer/assets";
             // 中文/西文用户名：路径全程 UTF-8，进 filesystem 前走
             // char8_t 重解释（与 config 落盘路径同款转换，勿传 char*）
             std::filesystem::create_directories(to_fs_path(root_str), fs_ec);
@@ -875,7 +875,7 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
                 root_ok = true;
                 std::fprintf(stderr,
                              "[display] assets_root not set, default asset root"
-                             "(Documents\\Merge-Player): %s"
+                             "(Documents\\MergePlayer): %s"
                              "(override with --assets-root=)\n",
                              cfg.assets_root.c_str());
                 // 旧素材缓存残留提示（视频库/exe 旁非空才提示，不自动搬）
@@ -1042,7 +1042,7 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
             std::fprintf(stderr, "[display] window topmost: on (output window above all"
                                  "regular windows; close with --topmost=0)\n");
         }
-        g.title      = L"Merge-Player 输出（GL）v" +
+        g.title      = L"MergePlayer 输出（GL）v" +
                        std::wstring(DISPLAY_VERSION, DISPLAY_VERSION + strlen(DISPLAY_VERSION)) +
                        L" " + std::wstring(cfg.player_id.begin(), cfg.player_id.end());
         // 协商旗标进闭包（shared_ptr 副本——渲染后端与解码端各持一份）
@@ -1179,10 +1179,10 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
     std::string exe_dir = ms::config::exeDirectory();
     namespace fs = std::filesystem; // 局部别名（与 loadTimelineDocs 同款）
     // 【默认数据区迁移 2026-11-30】网页编排文档目录默认改挂
-    // <文档>\Merge-Player\timelines——品牌 2026-12-11（原 FlowDisplay），
+    // <文档>\MergePlayer\timelines——品牌 2026-12-11（原 FlowDisplay），
     // 且避开 Program Files 安装位的 UAC 写保护（与 mpcdi
     // 缓存同批迁移）。优先级：--timelines-dir= > ini
-    // [standalone].timelines_dir > <文档>\Merge-Player\timelines >
+    // [standalone].timelines_dir > <文档>\MergePlayer\timelines >
     // exe/timelines 兜底（Documents 解析失败才走，显著警告）。
     // 旧 exe/timelines 有 *.json 而新目录还没有文档时一次性 copy
     // （copy 不 move——旧区只读（UAC）也搬得走，升级不丢编排文档）。
@@ -1206,7 +1206,7 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
         if (docs.empty()) {
             timelines_dir = fallback_timelines();
         } else {
-            timelines_dir = docs + "/Merge-Player/timelines";
+            timelines_dir = docs + "/MergePlayer/timelines";
             std::error_code tec;
             fs::create_directories(to_fs_path(timelines_dir), tec);
             if (tec) {
@@ -1365,7 +1365,7 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
     if (want_preview) {
         // 窗口标题带实例身份（同机多开时窗口可辨认；id 通常为 ASCII，
         // 逐字节扩展转换足够——非 ASCII 字符显示不完美但不影响功能）
-        std::wstring title = L"Merge-Player 输出预览";
+        std::wstring title = L"MergePlayer 输出预览";
         if (!cfg.player_id.empty()) {
             title += L"  [" + std::wstring(cfg.player_id.begin(),
                                            cfg.player_id.end()) + L"]";
@@ -1464,7 +1464,7 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
                 }
                 std::fflush(stdout);
                 if (want_preview) {
-                    std::wstring title = L"Merge-Player 输出预览  [" +
+                    std::wstring title = L"MergePlayer 输出预览  [" +
                                          std::wstring(eid.begin(), eid.end()) +
                                          L"]";
                     ms::PreviewWindowWin32::updateTitle(title.c_str());
@@ -1595,8 +1595,8 @@ int main(int argc, char** argv) {
     installCrashDump();
 
     // ---- 日志枢纽安装（2026-11-24；必须先于一切 printf/fprintf）----------
-    // Merge-Player 已转 Windows 子系统（无终端黑窗）——stdout/stderr 全量
-    // 重定向进 log_hub 环形缓冲（网页「运行日志」窗口 + <文档>\Merge-Player\
+    // MergePlayer 已转 Windows 子系统（无终端黑窗）——stdout/stderr 全量
+    // 重定向进 log_hub 环形缓冲（网页「运行日志」窗口 + <文档>\MergePlayer\
     // logs\display.log 兜底，exe\logs 回退）。--console 显式挂父控制台
     // 回显（终端/脚本调试形态）。
     // argv 预扫：install 必须早于 parseArgs（其报错 fprintf 也须进枢纽），
@@ -1720,7 +1720,7 @@ int main(int argc, char** argv) {
         return 0;
     }
 
-    std::printf("[Merge-Player] display SLAVE engine, same-source EngineCore build"
+    std::printf("[MergePlayer] display SLAVE engine, same-source EngineCore build"
                 "(listen mode: listens on open, waits for editor)\n");
     return runDisplay(*args, ini, config_write_path);
 }

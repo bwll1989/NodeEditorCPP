@@ -150,7 +150,7 @@ void MainWindowHeadLess::init()
     // ---- 时间轴回放运行时（headless 回放半边）--------------------------------
     // GUI 版对应装配 = MainWindow：Scene + 下发桥 + 音频 bus 宿主 + 适配器 +
     // 播放总控；刻意不建预览渲染器/时间轴视图/画布（Deps 各指针允许 null）
-    // ——显示端（Merge-Player）是唯一画面消费方。音频 bus 与 GUI 同款注册表
+    // ——显示端（MergePlayer）是唯一画面消费方。音频 bus 与 GUI 同款注册表
     // 路由（2026-12-03 接入）：audio 片段解码混音写 "BUS N" 队列，节点图
     // 音频链（TimeLineAudioBus 节点→声卡节点）照常消费；场景快照由适配器
     // publishScene 内 updateScene 自动喂入。运行时启动失败仅降级

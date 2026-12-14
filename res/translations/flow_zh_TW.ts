@@ -1160,7 +1160,7 @@
         <source>时钟检查异常</source>
         <translation>時鐘檢查異常</translation>
     </message>
-<message><source>未找到 SDK 原生库 licensingclient.dll（需与 Merge-Link.exe 同目录，或用环境变量 LICENSE_SDK_LIB 指定完整路径）。授权功能不可用。</source><translation>未找到 SDK 原生庫 licensingclient.dll（需與 Merge-Link.exe 同目錄，或用環境變數 LICENSE_SDK_LIB 指定完整路徑）。授權功能不可用。</translation></message></context>
+<message><source>未找到 SDK 原生库 licensingclient.dll（需与 MergeLink.exe 同目录，或用环境变量 LICENSE_SDK_LIB 指定完整路径）。授权功能不可用。</source><translation>未找到 SDK 原生庫 licensingclient.dll（需與 MergeLink.exe 同目錄，或用環境變數 LICENSE_SDK_LIB 指定完整路徑）。授權功能不可用。</translation></message></context>
 <context>
     <name>LicenseManager</name>
     <message>
@@ -9033,8 +9033,8 @@ loop=%4</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/DisplayControllerNode/PluginDefinition.hpp" line="21" />
-        <source>Merge-Player standalone HTTP 控制（时间轴 Index/播放/停止/暂停）</source>
-        <translation>Merge-Player standalone HTTP 控制（時間軸 Index/播放/停止/暫停）</translation>
+        <source>MergePlayer standalone HTTP 控制（时间轴 Index/播放/停止/暂停）</source>
+        <translation>MergePlayer standalone HTTP 控制（時間軸 Index/播放/停止/暫停）</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/FT_AJTNode/PluginDefinition.hpp" line="17" />

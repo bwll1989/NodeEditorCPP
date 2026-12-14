@@ -10,14 +10,14 @@
 #endif
 // 应用程序常量定义
 namespace AppConstants {
-    // 产品信息（品牌定名 2026-12-11：Flow -> Merge-Link，无头 = Merge-Link Runtime）
+    // 产品信息（品牌定名 2026-12-11：Flow -> MergeLink，无头 = MergeLink Runtime）
     const QString COMPANY_NAME = "WuBin";
-    const QString PRODUCT_NAME = "Merge-Link";
-    const QString PRODUCT_RUNTIME_NAME = "Merge-Link Runtime";
-    const QString FILE_DESCRIPTION = "Merge-Link based on Qt 6.10.1 (MSVC, 64 bit)";
+    const QString PRODUCT_NAME = "MergeLink";
+    const QString PRODUCT_RUNTIME_NAME = "MergeLink Runtime";
+    const QString FILE_DESCRIPTION = "MergeLink based on Qt 6.10.1 (MSVC, 64 bit)";
     const QString LEGAL_COPYRIGHT = "Copyright 2008-2026 WuBin. All rights reserved.";
-    // 数据根目录（原 Documents/Flow 迁移至 Documents/Merge-Link；旧目录数据需手动迁移）
-    const QString APP_DATA_ROOT = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)+"/Merge-Link";
+    // 数据根目录（原 Documents/Flow 迁移至 Documents/MergeLink；旧目录数据需手动迁移）
+    const QString APP_DATA_ROOT = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)+"/MergeLink";
     // 日志存储目录
     const QString LOGS_STORAGE_DIR = APP_DATA_ROOT + "/Logs";
     // 媒体库存储目录

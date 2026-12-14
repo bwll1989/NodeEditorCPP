@@ -19,8 +19,8 @@
   "bundle": {
     "active": true,
     "targets": ["nsis"],
-    "shortDescription": "Merge-Link web console",
-    "longDescription": "Desktop window for the Merge-Link web console served by the running application.",
+    "shortDescription": "MergeLink web console",
+    "longDescription": "Desktop window for the MergeLink web console served by the running application.",
     "category": "Utility",
     "icon": [
       "icons/32x32.png",

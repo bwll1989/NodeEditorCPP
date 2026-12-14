@@ -100,12 +100,12 @@ export class FlowAside extends LitElement {
               <span class="conn-dot" aria-hidden="true"></span>
               <div class="conn-text">
                 <span class="conn-title">
-                  ${this.connected ? t("已连接 Merge-Link") : t("未连接 · 演示模式")}
+                  ${this.connected ? t("已连接 MergeLink") : t("未连接 · 演示模式")}
                 </span>
                 <span class="conn-hint">
                   ${this.connected
                     ? t("实时同步实体状态与控制指令。")
-                    : t("未连接到 Merge-Link 主程序，界面数据仅为演示。")}
+                    : t("未连接到 MergeLink 主程序，界面数据仅为演示。")}
                 </span>
               </div>
             </div>

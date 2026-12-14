@@ -44,7 +44,7 @@ std::thread               g_thread; ///< 消息泵线程
 /// 裸读非原子指针是数据竞争 UB（TSan 实报级）；atomic 隐式 load/store 使
 /// 全部既有读写表达式照常编译，仅声明变更。
 std::atomic<HWND>         g_hwnd{nullptr};
-std::wstring              g_title = L"Merge-Player 输出预览"; // 内部拷贝
+std::wstring              g_title = L"MergePlayer 输出预览"; // 内部拷贝
 int                       g_screen_index = -1; ///< 目标显示器（-1=系统默认）
 bool                      g_fullscreen   = false; ///< 无边框铺满目标屏
 int                       g_win_x = -1, g_win_y = -1; ///< 窗口位置（<0=居中/默认）
@@ -499,6 +499,6 @@ void PreviewWindowWin32::setAssetProgress(bool active, int done, int total,
 
 } // namespace ms
 
-#else // 非 Windows：空翻译单元（Merge-Player 不含预览逻辑，保持 headless）
+#else // 非 Windows：空翻译单元（MergePlayer 不含预览逻辑，保持 headless）
 typedef int ms_preview_window_win32_unused_t;
 #endif // _WIN32

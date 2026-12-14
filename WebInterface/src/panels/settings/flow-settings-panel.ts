@@ -37,7 +37,7 @@ export class FlowSettingsPanel extends LitElement {
   @state() private _authLoading = false;
   @state() private _layoutEditEnabled = false;
 
-  @state() private _appName = "Merge-Link";
+  @state() private _appName = "MergeLink";
   @state() private _appVersion = "…";
   @state() private _currentFlowName = t("检测中...");
 

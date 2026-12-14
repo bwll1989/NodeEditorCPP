@@ -1160,7 +1160,7 @@ Erreur : %2</translation>
         <source>时钟检查异常</source>
         <translation>Échec de la vérification de l'horloge</translation>
     </message>
-<message><source>未找到 SDK 原生库 licensingclient.dll（需与 Merge-Link.exe 同目录，或用环境变量 LICENSE_SDK_LIB 指定完整路径）。授权功能不可用。</source><translation type="unfinished" /></message></context>
+<message><source>未找到 SDK 原生库 licensingclient.dll（需与 MergeLink.exe 同目录，或用环境变量 LICENSE_SDK_LIB 指定完整路径）。授权功能不可用。</source><translation type="unfinished" /></message></context>
 <context>
     <name>LicenseManager</name>
     <message>
@@ -9029,8 +9029,8 @@ Clic avec Maj maintenue = reconstruit l'instance du navigateur</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/DisplayControllerNode/PluginDefinition.hpp" line="21" />
-        <source>Merge-Player standalone HTTP 控制（时间轴 Index/播放/停止/暂停）</source>
-        <translation>Contrôle HTTP autonome Merge-Player (Index/lecture/arrêt/pause de la chronologie)</translation>
+        <source>MergePlayer standalone HTTP 控制（时间轴 Index/播放/停止/暂停）</source>
+        <translation>Contrôle HTTP autonome MergePlayer (Index/lecture/arrêt/pause de la chronologie)</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/FT_AJTNode/PluginDefinition.hpp" line="17" />

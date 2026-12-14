@@ -57,7 +57,7 @@ target_compile_definitions(cefbox_test PRIVATE ${CEF_COMMON_DEFINES})
 target_compile_options(cefbox_test PRIVATE ${CEF_COMMON_FLAGS})
 target_link_libraries(cefbox_test PRIVATE CefBox user32)
 
-# ---------- CEF 运行时文件平铺到 bin/（Merge-Link.exe / MergeLinkCefHelper.exe 旁） ----------
+# ---------- CEF 运行时文件平铺到 bin/（MergeLink.exe / MergeLinkCefHelper.exe 旁） ----------
 add_custom_command(TARGET CefBox POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory "${CEF_ROOT}/Release/"   "$<TARGET_FILE_DIR:CefBox>"
     COMMAND ${CMAKE_COMMAND} -E copy_directory "${CEF_ROOT}/Resources/" "$<TARGET_FILE_DIR:CefBox>"

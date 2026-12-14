@@ -810,7 +810,7 @@ export class FlowApp extends LitElement {
       this._sectionEditorTarget !== undefined && active
         ? active.sections[this._sectionEditorTarget]
         : undefined;
-    const viewTitle = active?.title ?? active?.path ?? this.lovelace.title ?? "Merge-Link";
+    const viewTitle = active?.title ?? active?.path ?? this.lovelace.title ?? "MergeLink";
     const headerTitle = this._headerTitle(viewTitle);
     const showEditActions = this._panel === "home";
     const editMode = showEditActions && this._editMode;
@@ -887,7 +887,7 @@ export class FlowApp extends LitElement {
                 ></ha-icon-button>
                 <span
                   class="conn-status ${this._connected ? "online" : "offline"}"
-                  title=${this._connected ? t("已连接到 Merge-Link") : t("未连接到 Merge-Link（演示模式）")}
+                  title=${this._connected ? t("已连接到 MergeLink") : t("未连接到 MergeLink（演示模式）")}
                   role="status"
                   aria-live="polite"
                 >

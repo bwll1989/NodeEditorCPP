@@ -1,12 +1,12 @@
 cmake_minimum_required(VERSION 3.10)
 # 标准程序
-# 标准程序（CMake 目标名不含连字符；用户可见 exe 名经 OUTPUT_NAME 定为 Merge-Link）
+# 标准程序（CMake 目标名不含连字符；用户可见 exe 名经 OUTPUT_NAME 定为 MergeLink）
 set(ProjectName "MergeLink")
-# Headless 程序（产物 Merge-Link Runtime.exe）
+# Headless 程序（产物 MergeLink Runtime.exe）
 set(HeadlessProjectName ${ProjectName}Runtime)
-# 产物名（资源管理器/任务栏/命令行可见）：Merge-Link.exe 与 Merge-Link Runtime.exe
-set(PRODUCT_EXE_NAME "Merge-Link")
-set(HEADLESS_EXE_NAME "Merge-Link Runtime")
+# 产物名（资源管理器/任务栏/命令行可见）：MergeLink.exe 与 MergeLink Runtime.exe
+set(PRODUCT_EXE_NAME "MergeLink")
+set(HEADLESS_EXE_NAME "MergeLink Runtime")
 project(${ProjectName} VERSION 1.1 LANGUAGES CXX)
 # set(CMAKE_BUILD_TYPE "Release" CACHE STRING "Choose the type of build." FORCE)
 # 产品版本号见 src/Common/AppConfig/ConstantDefines.h（PRODUCT_VERSION）
@@ -247,7 +247,7 @@ add_subdirectory(src/Common/MediaCore)
 # 面板 + Tween 合并区自主程序迁入；依赖 MediaCore/MediaManger/GUIElements/
 # BaseClass，必须在四者之后）
 add_subdirectory(src/Common/ClipPanelBase)
-# Merge-Player：显示端独立程序（原 FlowDisplay，品牌 2026-12-11）
+# MergePlayer：显示端独立程序（原 FlowDisplay，品牌 2026-12-11）
 add_subdirectory(tools/MediaDisplay)
 
 set(CALC_SOURCE_FILES
@@ -414,9 +414,9 @@ set(CALC_SOURCE_FILES
 # 函数级注释：定义 Headless 版本源文件（用 headless_main.cpp 替换 main.cpp）
 set(HEADLESS_SOURCE_FILES ${CALC_SOURCE_FILES})
 list(REMOVE_ITEM HEADLESS_SOURCE_FILES main.cpp)
-# Merge-Link Runtime 使用 MainWindowHeadLess，无需 GUI 主窗口与 QWindowKit 标题栏源码
+# MergeLink Runtime 使用 MainWindowHeadLess，无需 GUI 主窗口与 QWindowKit 标题栏源码
 # 【2026-11-23】TimelinePlaybackController 不再剔除——headless 时间轴回放
-# （Merge-Link Runtime 加载含 mediaTimeline 的 .flow 后自动下发+驱动 display 播放）
+# （MergeLink Runtime 加载含 mediaTimeline 的 .flow 后自动下发+驱动 display 播放）
 # 复用 GUI 同一播放总控（preview_/audioBus_/timeline_ Deps 允许 null）
 list(REMOVE_ITEM HEADLESS_SOURCE_FILES
         src/Widget/MainWindow/MainWindow.cpp
@@ -595,12 +595,12 @@ target_link_libraries(${HeadlessProjectName} PRIVATE
         "${FFMPEG_LIB_DIRS}/avformat.lib"
         "${FFMPEG_LIB_DIRS}/avcodec.lib"
         "${FFMPEG_LIB_DIRS}/avutil.lib")
-# 设置主程序属性（品牌产物名：Merge-Link.exe）
+# 设置主程序属性（品牌产物名：MergeLink.exe）
 set_target_properties(${ProjectName} PROPERTIES
     WIN32_EXECUTABLE TRUE
     OUTPUT_NAME "${PRODUCT_EXE_NAME}"
 )
-# 设置 Headless 目标属性与输出名，与主程序一致（产物 Merge-Link Runtime.exe）
+# 设置 Headless 目标属性与输出名，与主程序一致（产物 MergeLink Runtime.exe）
 set_target_properties(${HeadlessProjectName} PROPERTIES
     WIN32_EXECUTABLE TRUE
     OUTPUT_NAME "${HEADLESS_EXE_NAME}"

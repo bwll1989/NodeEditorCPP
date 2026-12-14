@@ -7,7 +7,7 @@ import "./ha-icon";
 
 export type FlowPanel = "home" | "actions" | "logs" | "media" | "config";
 
-const SIDEBAR_TITLE = "Merge-Link";
+const SIDEBAR_TITLE = "MergeLink";
 
 @customElement("ha-sidebar")
 export class HaSidebar extends LitElement {

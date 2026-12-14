@@ -18,7 +18,7 @@
 #ifndef PLUGIN_VERSION
 #define PLUGIN_VERSION "dev"
 #endif
-#define PLUGIN_DESCRIBE QT_TRANSLATE_NOOP("Plugin", "Merge-Player standalone HTTP 控制（时间轴 Index/播放/停止/暂停）")
+#define PLUGIN_DESCRIBE QT_TRANSLATE_NOOP("Plugin", "MergePlayer standalone HTTP 控制（时间轴 Index/播放/停止/暂停）")
 #define PLUGIN_TAG "Devices"
 
 class DLL_EXPORT Plugin

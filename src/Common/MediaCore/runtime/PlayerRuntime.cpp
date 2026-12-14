@@ -442,7 +442,7 @@ bool PlayerRuntime::start() {
         if (authed_conn_.load() == cid) authed_conn_.store(0);
     });
     // 【同机多实例（2026-11-03）】默认端口被占（典型：同一台电脑开了
-    // 第二个 Merge-Player）时自动改用系统分配端口，第二实例照常服务
+    // 第二个 MergePlayer）时自动改用系统分配端口，第二实例照常服务
     // 而不是启动失败退出。实际端口两条途径让 Editor 知晓：
     //   1. 局域网发现应答帧 listen_port（屏幕属性面板扫描列表自动带出）；
     //   2. 下面的控制台日志（人工登记兜底）。

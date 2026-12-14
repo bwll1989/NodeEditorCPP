@@ -457,7 +457,7 @@ void MainWindow::init()
      if (QSystemTrayIcon::isSystemTrayAvailable()) {
         trayIcon = new QSystemTrayIcon(this);
         trayIcon->setIcon(QIcon(":/icons/icons/merge-link-runtime.svg"));
-        trayIcon->setToolTip(QStringLiteral("Merge-Link"));
+        trayIcon->setToolTip(QStringLiteral("MergeLink"));
         // 托盘菜单
         trayMenu = new QMenu(this);
         trayMenu->setWindowFlags(trayMenu->windowFlags() | Qt::NoDropShadowWindowHint);
@@ -1058,7 +1058,7 @@ void MainWindow::setupFramelessWindow()
     // --- 应用图标后侧的品牌文字 ---
     // 以菜单栏左上角 corner widget 的形式呈现，视觉上紧随应用图标，
     // 不改动 WindowBar 的内部布局结构；样式见 QSS #win-brand-label
-    auto *brandLabel = new QLabel(QStringLiteral("Merge-Link"), this);
+    auto *brandLabel = new QLabel(QStringLiteral("MergeLink"), this);
     brandLabel->setObjectName(QStringLiteral("win-brand-label"));
     menuBar->setCornerWidget(brandLabel, Qt::TopLeftCorner);
 
