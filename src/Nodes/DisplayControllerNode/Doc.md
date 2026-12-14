@@ -1,4 +1,4 @@
-# FlowDisplay Controller
+﻿# Display Controller
 
 ## 1. 节点说明
 通过 **Merge-Player**（display 独立程序；v1.8.01 起前身名 FlowDisplay，2026-12-11 起现名）的 **standalone HTTP 控制面**控制时间轴播放。固定轮询保活、按排序号切换、双击播放；播放、停止与循环均可走端口。
@@ -112,7 +112,7 @@
 
 ## 7. 与 Mpv Controller / VLC Remote 的对应
 
-| 维度 | FlowDisplay Controller | Mpv Controller | VLC Remote |
+| 维度 | Display Controller | Mpv Controller | VLC Remote |
 |------|------------------------|----------------|------------|
 | 对象 | Merge-Player standalone | mpv + media-api | VLC 播放器 |
 | 保活 | 5s `GET /timelines` | 5s `GET /library` | 5s `playlist.json` |

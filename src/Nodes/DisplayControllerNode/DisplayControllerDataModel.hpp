@@ -1,6 +1,6 @@
-/**
- * @file FlowDisplayControllerDataModel.hpp
- * @brief FlowDisplay Controller 节点（standalone HTTP 控制面，交互对齐 MpvController / VLC Remote）
+﻿/**
+ * @file DisplayControllerDataModel.hpp
+ * @brief Display Controller 节点（standalone HTTP 控制面，交互对齐 MpvController / VLC Remote）
  *
  * - 每 5 秒 GET /api/v1/timelines（时间轴列表 + 保活，含 is_active 活跃标记与各条目 loop）
  * - 切换：POST /api/v1/timelines/{id}/play（由排序号取时间轴 id）
@@ -40,7 +40,7 @@
 #include "Common/BaseClass/AbstractDelegateModel.h"
 #include "Common/DataTypes/NodeDataList.hpp"
 #include "Common/Devices/StatusContainer/GlobalEventBus.hpp"
-#include "FlowDisplayControllerInterface.hpp"
+#include "DisplayControllerInterface.hpp"
 #include "PluginDefinition.hpp"
 
 using QtNodes::ConnectionPolicy;
@@ -53,7 +53,7 @@ using namespace NodeDataTypes;
 
 namespace Nodes
 {
-    class FlowDisplayControllerDataModel : public AbstractDelegateModel
+    class DisplayControllerDataModel : public AbstractDelegateModel
     {
         Q_OBJECT
 
@@ -76,7 +76,7 @@ namespace Nodes
         Q_PROPERTY(bool connected READ connected NOTIFY connectedChanged)
 
     public:
-        FlowDisplayControllerDataModel()
+        DisplayControllerDataModel()
         {
             InPortCount = 4;
             OutPortCount = 2;
@@ -93,11 +93,11 @@ namespace Nodes
             // 兜底超时：目标不可达时 TCP SYN 重试可卡 20s+，会堵住"在途跳过"的轮询守卫
             m_manager->setTransferTimeout(kTransferTimeoutMs);
             connect(m_manager, &QNetworkAccessManager::finished,
-                    this, &FlowDisplayControllerDataModel::onReplyFinished);
+                    this, &DisplayControllerDataModel::onReplyFinished);
 
             m_pollTimer = new QTimer(this);
             m_pollTimer->setInterval(kPollIntervalMs);
-            connect(m_pollTimer, &QTimer::timeout, this, &FlowDisplayControllerDataModel::fetchTimelines);
+            connect(m_pollTimer, &QTimer::timeout, this, &DisplayControllerDataModel::fetchTimelines);
 
             m_baseUrl = widget->baseUrlEdit->text().trimmed();
             m_index = widget->indexSpinBox->value();
@@ -246,7 +246,7 @@ namespace Nodes
                                this, SLOT(onGlobalEvent(GlobalEvent)));
             }
             m_pollTimer->start();
-            QTimer::singleShot(0, this, &FlowDisplayControllerDataModel::fetchTimelines);
+            QTimer::singleShot(0, this, &DisplayControllerDataModel::fetchTimelines);
         }
 
     private slots:
@@ -331,7 +331,7 @@ namespace Nodes
 
             const QString timelineId = timelineIdAtIndex(index);
             if (timelineId.isEmpty()) {
-                setStatus(QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "序号 %1 无对应时间轴").arg(index));
+                setStatus(QCoreApplication::translate("Nodes::DisplayControllerDataModel", "序号 %1 无对应时间轴").arg(index));
                 publishDone(false);
                 return;
             }
@@ -363,7 +363,7 @@ namespace Nodes
             m_pendingPlay = true;
             m_pendingIndex = -1;
             m_pendingUpdateIndex = true;
-            setStatus(QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "切换 [%1] \"%2\"...").arg(index).arg(timelineId));
+            setStatus(QCoreApplication::translate("Nodes::DisplayControllerDataModel", "切换 [%1] \"%2\"...").arg(index).arg(timelineId));
             AbstractDelegateModel::stateFeedBack("/play", true);
         }
 
@@ -409,14 +409,14 @@ namespace Nodes
 
             const QString timelineId = timelineIdAtIndex(m_index);
             if (timelineId.isEmpty()) {
-                setStatus(QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "序号 %1 无对应时间轴，无法设置循环").arg(m_index));
+                setStatus(QCoreApplication::translate("Nodes::DisplayControllerDataModel", "序号 %1 无对应时间轴，无法设置循环").arg(m_index));
                 return;
             }
 
             if (m_pendingLoopGet || m_pendingLoopPut) {
                 m_pendingLoopValue = loop;
                 m_resendLoop = true;
-                setStatus(QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "循环设置已排队..."));
+                setStatus(QCoreApplication::translate("Nodes::DisplayControllerDataModel", "循环设置已排队..."));
                 return;
             }
 
@@ -489,7 +489,7 @@ namespace Nodes
                 setLoop(checked);
             });
             connect(widget->timelineListWidget, &QListWidget::itemDoubleClicked,
-                    this, &FlowDisplayControllerDataModel::onTimelineItemPlay);
+                    this, &DisplayControllerDataModel::onTimelineItemPlay);
         }
 
         void registerOscBindings()
@@ -671,7 +671,7 @@ namespace Nodes
                 setConnected(false);
                 const QString msg = dataOrError.toObject().value(QStringLiteral("message")).toString();
                 setStatus(msg.isEmpty()
-                              ? QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "连接失败")
+                              ? QCoreApplication::translate("Nodes::DisplayControllerDataModel", "连接失败")
                               : QStringLiteral("Connection failed: %1").arg(msg));
                 scheduleNextPoll(false);
                 return;
@@ -715,7 +715,7 @@ namespace Nodes
                     item->setData(kRoleLoop, obj.value(QStringLiteral("loop")).toBool());
 
                     const qint64 durationUs = static_cast<qint64>(obj.value(QStringLiteral("duration_us")).toDouble());
-                    QString tip = QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "index=%1\nid=%2\n时长=%3s\nloop=%4")
+                    QString tip = QCoreApplication::translate("Nodes::DisplayControllerDataModel", "index=%1\nid=%2\n时长=%3s\nloop=%4")
                                       .arg(displayIndex)
                                       .arg(id)
                                       .arg(durationUs / 1000000)
@@ -744,7 +744,7 @@ namespace Nodes
             syncActiveHighlight();
             syncLoopFromList(m_index);
             scheduleNextPoll(true);
-            setStatus(QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "已加载 %1 个时间轴").arg(loadedCount));
+            setStatus(QCoreApplication::translate("Nodes::DisplayControllerDataModel", "已加载 %1 个时间轴").arg(loadedCount));
         }
 
         void handlePlayFinished(QNetworkReply *reply)
@@ -768,7 +768,7 @@ namespace Nodes
                     : idFromResp;
                 syncActiveHighlight();
                 publishDone(true);
-                setStatus(QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "正在播放 \"%1\"").arg(m_activeTimelineId));
+                setStatus(QCoreApplication::translate("Nodes::DisplayControllerDataModel", "正在播放 \"%1\"").arg(m_activeTimelineId));
             }
 
             flushQueuedControl();
@@ -827,7 +827,7 @@ namespace Nodes
             reply->setProperty("loop", loop);
             reply->setProperty("timelineId", timelineId);
             m_pendingLoopGet = true;
-            setStatus(QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "读取 \"%1\"...").arg(timelineId));
+            setStatus(QCoreApplication::translate("Nodes::DisplayControllerDataModel", "读取 \"%1\"...").arg(timelineId));
         }
 
         void handleLoopGetFinished(QNetworkReply *reply)
@@ -841,15 +841,15 @@ namespace Nodes
             if (!ok) {
                 const QString msg = dataOrError.toObject().value(QStringLiteral("message")).toString();
                 setStatus(msg.isEmpty()
-                              ? QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "读取时间轴失败")
-                              : QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "读取时间轴失败: %1").arg(msg));
+                              ? QCoreApplication::translate("Nodes::DisplayControllerDataModel", "读取时间轴失败")
+                              : QCoreApplication::translate("Nodes::DisplayControllerDataModel", "读取时间轴失败: %1").arg(msg));
                 flushLoopResend();
                 return;
             }
 
             QJsonObject doc = dataOrError.toObject();
             if (doc.value(QStringLiteral("readonly")).toBool()) {
-                setStatus(QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "\"%1\" 为只读条目（.show/ini 装配），无法设置循环").arg(timelineId));
+                setStatus(QCoreApplication::translate("Nodes::DisplayControllerDataModel", "\"%1\" 为只读条目（.show/ini 装配），无法设置循环").arg(timelineId));
                 flushLoopResend();
                 return;
             }
@@ -880,8 +880,8 @@ namespace Nodes
             putReply->setProperty("loop", wantLoop);
             putReply->setProperty("timelineId", timelineId);
             m_pendingLoopPut = true;
-            setStatus(QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "设置循环: %1...")
-                          .arg(wantLoop ? QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "开") : QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "关")));
+            setStatus(QCoreApplication::translate("Nodes::DisplayControllerDataModel", "设置循环: %1...")
+                          .arg(wantLoop ? QCoreApplication::translate("Nodes::DisplayControllerDataModel", "开") : QCoreApplication::translate("Nodes::DisplayControllerDataModel", "关")));
         }
 
         void handleLoopPutFinished(QNetworkReply *reply)
@@ -897,7 +897,7 @@ namespace Nodes
                 // 乐观锁冲突：文档已被其他窗口修改，重读重写（有限次）
                 if (statusCode == 409 && m_loopRetries < kMaxLoopRetries) {
                     ++m_loopRetries;
-                    setStatus(QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "文档已被修改，重读重试 (%1)...").arg(m_loopRetries));
+                    setStatus(QCoreApplication::translate("Nodes::DisplayControllerDataModel", "文档已被修改，重读重试 (%1)...").arg(m_loopRetries));
                     QTimer::singleShot(0, this, [this, wantLoop, timelineId]() {
                         startLoopGet(timelineId, wantLoop);
                     });
@@ -905,16 +905,16 @@ namespace Nodes
                 }
                 const QString msg = dataOrError.toObject().value(QStringLiteral("message")).toString();
                 setStatus(msg.isEmpty()
-                              ? QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "设置循环失败")
-                              : QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "设置循环失败: %1").arg(msg));
+                              ? QCoreApplication::translate("Nodes::DisplayControllerDataModel", "设置循环失败")
+                              : QCoreApplication::translate("Nodes::DisplayControllerDataModel", "设置循环失败: %1").arg(msg));
                 flushLoopResend();
                 return;
             }
 
             m_loopRetries = 0;
             applyLoopToControl(wantLoop, false);
-            setStatus(QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "\"%1\" 循环: %2")
-                          .arg(timelineId, wantLoop ? QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "开") : QCoreApplication::translate("Nodes::FlowDisplayControllerDataModel", "关")));
+            setStatus(QCoreApplication::translate("Nodes::DisplayControllerDataModel", "\"%1\" 循环: %2")
+                          .arg(timelineId, wantLoop ? QCoreApplication::translate("Nodes::DisplayControllerDataModel", "开") : QCoreApplication::translate("Nodes::DisplayControllerDataModel", "关")));
             flushLoopResend();
         }
 
@@ -937,7 +937,7 @@ namespace Nodes
             if (m_resendStop) {
                 m_resendStop = false;
                 m_resendPlay = false;
-                QTimer::singleShot(0, this, &FlowDisplayControllerDataModel::stopPlayback);
+                QTimer::singleShot(0, this, &DisplayControllerDataModel::stopPlayback);
                 return;
             }
             if (m_resendPlay) {
@@ -1006,7 +1006,7 @@ namespace Nodes
             return text == QLatin1String("true") || text == QLatin1String("1");
         }
 
-        FlowDisplayControllerInterface *widget = new FlowDisplayControllerInterface();
+        DisplayControllerInterface *widget = new DisplayControllerInterface();
         QNetworkAccessManager *m_manager = nullptr;
         QTimer *m_pollTimer = nullptr;
 

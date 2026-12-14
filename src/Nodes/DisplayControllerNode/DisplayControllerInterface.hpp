@@ -1,6 +1,6 @@
-/**
- * @file FlowDisplayControllerInterface.hpp
- * @brief FlowDisplay Controller 嵌入式界面（布局对齐 MpvController / VLC Remote）
+﻿/**
+ * @file DisplayControllerInterface.hpp
+ * @brief Display Controller 嵌入式界面（布局对齐 MpvController / VLC Remote）
  *
  * Base URL → Index/播放/停止/暂停 → 连接与状态 → 时间轴列表。
  */
@@ -19,10 +19,10 @@
 
 namespace Nodes
 {
-    class FlowDisplayControllerInterface : public QWidget
+    class DisplayControllerInterface : public QWidget
     {
     public:
-        explicit FlowDisplayControllerInterface(QWidget *parent = nullptr)
+        explicit DisplayControllerInterface(QWidget *parent = nullptr)
         {
             auto *layout = new QVBoxLayout(this);
             layout->setContentsMargins(0, 0, 0, 0);
@@ -44,16 +44,16 @@ namespace Nodes
             indexSpinBox->setMinimum(0);
             indexSpinBox->setMaximum(9999);
             indexSpinBox->setValue(0);
-            indexSpinBox->setToolTip(QCoreApplication::translate("Nodes::FlowDisplayControllerInterface", "时间轴排序号（从 0 起）"));
+            indexSpinBox->setToolTip(QCoreApplication::translate("Nodes::DisplayControllerInterface", "时间轴排序号（从 0 起）"));
 
             playButton->setText(QStringLiteral("Play"));
-            playButton->setToolTip(QCoreApplication::translate("Nodes::FlowDisplayControllerInterface", "按当前 Index 播放时间轴"));
+            playButton->setToolTip(QCoreApplication::translate("Nodes::DisplayControllerInterface", "按当前 Index 播放时间轴"));
             stopButton->setText(QStringLiteral("Stop"));
-            stopButton->setToolTip(QCoreApplication::translate("Nodes::FlowDisplayControllerInterface", "停止播放并回待机（播放头归零）"));
+            stopButton->setToolTip(QCoreApplication::translate("Nodes::DisplayControllerInterface", "停止播放并回待机（播放头归零）"));
 
             loopCheckBox->setText(QStringLiteral("Loop"));
             loopCheckBox->setChecked(false);
-            loopCheckBox->setToolTip(QCoreApplication::translate("Nodes::FlowDisplayControllerInterface", "勾选 = 当前 Index 指向的时间轴循环播放；取消 = 单次播放（写回时间轴文档 loop 字段）"));
+            loopCheckBox->setToolTip(QCoreApplication::translate("Nodes::DisplayControllerInterface", "勾选 = 当前 Index 指向的时间轴循环播放；取消 = 单次播放（写回时间轴文档 loop 字段）"));
 
             connectionLabel->setFlat(true);
             connectionLabel->setCheckable(true);

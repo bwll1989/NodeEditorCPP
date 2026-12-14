@@ -1,5 +1,5 @@
-cmake_minimum_required(VERSION 3.10)
-set(Module_Name "FlowDisplayControllerNode")
+﻿cmake_minimum_required(VERSION 3.10)
+set(Module_Name "DisplayControllerNode")
 project(${Module_Name})
 
 set(CMAKE_CXX_STANDARD 17)
@@ -8,8 +8,8 @@ string(TIMESTAMP BUILD_TS "%Y%m%d")
 add_definitions(-DPLUGIN_VERSION="${BUILD_TS}")
 
 add_library(${Module_Name} SHARED
-        FlowDisplayControllerDataModel.hpp
-        FlowDisplayControllerInterface.hpp
+        DisplayControllerDataModel.hpp
+        DisplayControllerInterface.hpp
         PluginDefinition.hpp
         PluginDefinition.cpp
 )

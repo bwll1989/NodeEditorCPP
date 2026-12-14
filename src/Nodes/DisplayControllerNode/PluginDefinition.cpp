@@ -1,9 +1,9 @@
-/**
+﻿/**
  * @file PluginDefinition.cpp
- * @brief 注册 FlowDisplayControllerDataModel
+ * @brief 注册 DisplayControllerDataModel
  */
 #include "PluginDefinition.hpp"
-#include "FlowDisplayControllerDataModel.hpp"
+#include "DisplayControllerDataModel.hpp"
 
 Plugin *Plugin::_this_plugin = nullptr;
 
@@ -17,5 +17,5 @@ Plugin::~Plugin() = default;
 void Plugin::registerDataModels(std::shared_ptr<QtNodes::NodeDelegateModelRegistry> &reg)
 {
     assert(reg);
-    reg->registerModel<Nodes::FlowDisplayControllerDataModel>(name(), tag());
+    reg->registerModel<Nodes::DisplayControllerDataModel>(name(), tag());
 }
