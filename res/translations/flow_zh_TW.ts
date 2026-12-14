@@ -825,7 +825,7 @@
         <translation>連線載入失敗:
 %1</translation>
     </message>
-</context>
+<message><source>Nodes</source><translation>Nodes</translation></message><message><source>Groups</source><translation>Groups</translation></message><message><source>Links</source><translation>Links</translation></message></context>
 <context>
     <name>CustomFlowGraphicsScene</name>
     <message>
@@ -1160,7 +1160,7 @@
         <source>时钟检查异常</source>
         <translation>時鐘檢查異常</translation>
     </message>
-</context>
+<message><source>未找到 SDK 原生库 licensingclient.dll（需与 Merge-Link.exe 同目录，或用环境变量 LICENSE_SDK_LIB 指定完整路径）。授权功能不可用。</source><translation>未找到 SDK 原生庫 licensingclient.dll（需與 Merge-Link.exe 同目錄，或用環境變數 LICENSE_SDK_LIB 指定完整路徑）。授權功能不可用。</translation></message></context>
 <context>
     <name>LicenseManager</name>
     <message>
@@ -1515,7 +1515,7 @@
         <source>重启打开失败：无法启动新进程</source>
         <translation>重啟開啟失敗：無法啟動新程序</translation>
     </message>
-<message><source>%1</source><translation>%1</translation></message></context>
+<message><source>%1</source><translation>%1</translation></message><message><source>Log component initialized</source><translation>Log component initialized</translation></message><message><source>Dataflow views initialized</source><translation>Dataflow views initialized</translation></message><message><source>Scheduled tasks initialized</source><translation>Scheduled tasks initialized</translation></message><message><source>External control initialized</source><translation>External control initialized</translation></message><message><source>HTTP server failed to start; port may be in use: %1</source><translation>HTTP server failed to start; port may be in use: %1</translation></message><message><source>HTTP service initialized</source><translation>HTTP service initialized</translation></message><message><source>Timeline playback runtime initialized</source><translation>Timeline playback runtime initialized</translation></message><message><source>  Exit  </source><translation>  Exit  </translation></message><message><source>Path is empty</source><translation>Path is empty</translation></message><message><source>Flow file loaded</source><translation>Flow file loaded</translation></message><message><source>Restart-and-open failed: cannot spawn new process</source><translation>Restart-and-open failed: cannot spawn new process</translation></message></context>
 <context>
     <name>MediaLibrary</name>
     <message>
@@ -9536,7 +9536,7 @@ loop=%4</translation>
         <source>未授权，已跳过 %1</source>
         <translation>未授權，已跳過 %1</translation>
     </message>
-</context>
+<message><source>Loading built-in plugins</source><translation>Loading built-in plugins</translation></message><message><source>Unauthorized, skipped: %1</source><translation>Unauthorized, skipped: %1</translation></message></context>
 <context>
     <name>PropertyWidget</name>
     <message>
@@ -9844,7 +9844,7 @@ loop=%4</translation>
         <source>正在加载 %1</source>
         <translation>正在載入 %1</translation>
     </message>
-</context>
+<message><source>Path is empty</source><translation>Path is empty</translation></message><message><source>Preparing to open: %1</source><translation>Preparing to open: %1</translation></message><message><source>Resolved path: %1</source><translation>Resolved path: %1</translation></message><message><source>Failed to open file: %1</source><translation>Failed to open file: %1</translation></message><message><source>File too large: %1 bytes</source><translation>File too large: %1 bytes</translation></message><message><source>Reading file: %1</source><translation>Reading file: %1</translation></message><message><source>Reading file... %1% (%2/%3)</source><translation>Reading file... %1% (%2/%3)</translation></message><message><source>Reading file... %1 bytes</source><translation>Reading file... %1 bytes</translation></message><message><source>Failed to read file: %1</source><translation>Failed to read file: %1</translation></message><message><source>Parsing flow file...</source><translation>Parsing flow file...</translation></message><message><source>Unknown error</source><translation>Unknown error</translation></message><message><source>Failed to parse flow file: %1</source><translation>Failed to parse flow file: %1</translation></message><message><source>Loading dataflow model...</source><translation>Loading dataflow model...</translation></message><message><source>DataflowViewsManger is null</source><translation>DataflowViewsManger is null</translation></message><message><source>DataFlow data missing or malformed</source><translation>DataFlow data missing or malformed</translation></message><message><source>Failed to load DataFlow: %1</source><translation>Failed to load DataFlow: %1</translation></message><message><source>Failed to load DataFlow</source><translation>Failed to load DataFlow</translation></message><message><source>Skipping timeline model...</source><translation>Skipping timeline model...</translation></message><message><source>mediaTimeline data malformed</source><translation>mediaTimeline data malformed</translation></message><message><source>Failed to load mediaTimeline: %1</source><translation>Failed to load mediaTimeline: %1</translation></message><message><source>scene data is empty</source><translation>scene data is empty</translation></message><message><source>MediaServer timeline loaded</source><translation>MediaServer timeline loaded</translation></message><message><source>mediaDisplays data malformed</source><translation>mediaDisplays data malformed</translation></message><message><source>Loading display registry...</source><translation>Loading display registry...</translation></message><message><source>Display registry loaded (%1 entries)</source><translation>Display registry loaded (%1 entries)</translation></message><message><source>Loading scheduled task model...</source><translation>Loading scheduled task model...</translation></message><message><source>Scheduled task model is null</source><translation>Scheduled task model is null</translation></message><message><source>ScheduledTasks data missing or malformed</source><translation>ScheduledTasks data missing or malformed</translation></message><message><source>Failed to load ScheduledTasks: %1</source><translation>Failed to load ScheduledTasks: %1</translation></message><message><source>Failed to load ScheduledTasks</source><translation>Failed to load ScheduledTasks</translation></message><message><source>Loading visual layout...</source><translation>Loading visual layout...</translation></message><message><source>Loading web layout...</source><translation>Loading web layout...</translation></message><message><source>Built-in plugins loaded</source><translation>Built-in plugins loaded</translation></message><message><source>Loading plugin: %1</source><translation>Loading plugin: %1</translation></message></context>
 <context>
     <name>QtNodes</name>
     <message>

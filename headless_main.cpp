@@ -93,8 +93,8 @@ int main(int argc, char *argv[])
     parser.setApplicationDescription(AppConstants::FILE_DESCRIPTION);
     parser.addHelpOption();
     parser.addVersionOption();
-    parser.addPositionalArgument("file", "要打开的flow文件路径");
-    QCommandLineOption restartDelayOpt("restart-delay-ms", "自重启启动前延迟毫秒（避免单实例冲突）", "ms");
+    parser.addPositionalArgument("file", "Path of the flow file to open");
+    QCommandLineOption restartDelayOpt("restart-delay-ms", "Delay in ms before self-restart (avoids single-instance conflict)", "ms");
     parser.addOption(restartDelayOpt);
     parser.process(app);
     const QString flowFile = parseFlowFileArg(parser);
@@ -113,7 +113,7 @@ int main(int argc, char *argv[])
     // 单实例检查（无头模式不弹窗，避免阻塞自重启流程）
     QSharedMemory sharedMemory(makeSingleInstanceKey());
     if (isApplicationRunning(sharedMemory)) {
-        qWarning() << "应用程序已经在运行中。";
+        qWarning() << "Application is already running.";
         return 1;
     }
     // 创建统一的启动画面（程序启动到文件加载完成期间共用）
@@ -138,7 +138,7 @@ int main(int argc, char *argv[])
             splashScreen->updateStatus( "Flow file loaded successfully: " + flowFile);
             splashScreen->finish(mainWindow.data());
         } else {
-            splashScreen->updateStatus( "Flow file loaded fail,try open recent file... ");
+            splashScreen->updateStatus( "Flow file load failed; trying recent file..." );
             if (!mainWindow->loadRecentFile()) {
                 splashScreen->updateStatus( "Failed to load recent file (headless)...");
                 splashScreen->finish(mainWindow.data());
@@ -148,7 +148,7 @@ int main(int argc, char *argv[])
             }
         }
     }else {
-        splashScreen->updateStatus( " load recent file..." );
+        splashScreen->updateStatus( "Loading recent file..." );
         if (!mainWindow->loadRecentFile()) {
             splashScreen->updateStatus( "Failed to load recent file (headless)...");
             splashScreen->finish(mainWindow.data());

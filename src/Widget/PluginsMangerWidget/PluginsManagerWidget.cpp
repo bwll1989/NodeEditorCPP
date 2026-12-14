@@ -187,7 +187,7 @@ void registerBuildInPlugins(QtNodes::PluginsManager* pluginsManager)
 
 void PluginsManagerWidget::loadBuildInPlugin()
 {
-    emit loadPluginStatus(tr("正在加载内置插件"));
+    emit loadPluginStatus(tr("Loading built-in plugins"));
     registerBuildInPlugins(PluginsManager::instance());
 }
 
@@ -202,9 +202,9 @@ void PluginsManagerWidget::loadAllFromDefaultFolder(const std::function<void(con
     PluginsManager* pluginsManager = PluginsManager::instance();
     auto registry = pluginsManager->registry();
 
-    report(tr("正在加载内置插件"));
+    report(tr("Loading built-in plugins"));
     registerBuildInPlugins(pluginsManager);
-    report(QObject::tr("内置插件加载完成"));
+    report(QObject::tr("Built-in plugins loaded"));
 
     pluginsManager->loadPlugins(defaultDataFlowPluginsFolder(),
                                 QStringList() << QStringLiteral("*.node")
@@ -217,11 +217,11 @@ void PluginsManagerWidget::loadAllFromDefaultFolder(const std::function<void(con
         }
         if (!pluginAllowed(plugin)) {
             const QString pluginName = plugin->name();
-            report(tr("未授权，已跳过 %1").arg(pluginName));
+            report(tr("Unauthorized, skipped: %1").arg(pluginName));
             pluginsManager->unloadPluginFromName(pluginName);
             continue;
         }
-        report(QObject::tr("正在加载 %1").arg(plugin->name()));
+        report(QObject::tr("Loading plugin: %1").arg(plugin->name()));
         plugin->registerDataModels(registry);
     }
     // 外部插件注册后再刷一次，保证 Container 子图能创建全部节点类型

@@ -825,7 +825,7 @@ Erreur : %2</translation>
         <translation>Échec du chargement de la connexion :
 %1</translation>
     </message>
-</context>
+<message><source>Nodes</source><translation type="unfinished" /></message><message><source>Groups</source><translation type="unfinished" /></message><message><source>Links</source><translation type="unfinished" /></message></context>
 <context>
     <name>CustomFlowGraphicsScene</name>
     <message>
@@ -1160,7 +1160,7 @@ Erreur : %2</translation>
         <source>时钟检查异常</source>
         <translation>Échec de la vérification de l'horloge</translation>
     </message>
-</context>
+<message><source>未找到 SDK 原生库 licensingclient.dll（需与 Merge-Link.exe 同目录，或用环境变量 LICENSE_SDK_LIB 指定完整路径）。授权功能不可用。</source><translation type="unfinished" /></message></context>
 <context>
     <name>LicenseManager</name>
     <message>
@@ -1515,7 +1515,7 @@ Erreur : %2</translation>
         <source>重启打开失败：无法启动新进程</source>
         <translation>Échec de la réouverture : impossible de démarrer un nouveau processus</translation>
     </message>
-<message><source>%1</source><translation>%1</translation></message></context>
+<message><source>%1</source><translation>%1</translation></message><message><source>Log component initialized</source><translation type="unfinished" /></message><message><source>Dataflow views initialized</source><translation type="unfinished" /></message><message><source>Scheduled tasks initialized</source><translation type="unfinished" /></message><message><source>External control initialized</source><translation type="unfinished" /></message><message><source>HTTP server failed to start; port may be in use: %1</source><translation type="unfinished" /></message><message><source>HTTP service initialized</source><translation type="unfinished" /></message><message><source>Timeline playback runtime initialized</source><translation type="unfinished" /></message><message><source>  Exit  </source><translation type="unfinished" /></message><message><source>Path is empty</source><translation type="unfinished" /></message><message><source>Flow file loaded</source><translation type="unfinished" /></message><message><source>Restart-and-open failed: cannot spawn new process</source><translation type="unfinished" /></message></context>
 <context>
     <name>MediaLibrary</name>
     <message>
@@ -9532,7 +9532,7 @@ Clic avec Maj maintenue = reconstruit l'instance du navigateur</translation>
         <source>未授权，已跳过 %1</source>
         <translation>Non sous licence, %1 ignoré(s)</translation>
     </message>
-</context>
+<message><source>Loading built-in plugins</source><translation type="unfinished" /></message><message><source>Unauthorized, skipped: %1</source><translation type="unfinished" /></message></context>
 <context>
     <name>PropertyWidget</name>
     <message>
@@ -9840,7 +9840,7 @@ Voulez-vous restaurer la version sauvegardée automatiquement ?</translation>
         <source>正在加载 %1</source>
         <translation>Chargement de %1</translation>
     </message>
-</context>
+<message><source>Path is empty</source><translation type="unfinished" /></message><message><source>Preparing to open: %1</source><translation type="unfinished" /></message><message><source>Resolved path: %1</source><translation type="unfinished" /></message><message><source>Failed to open file: %1</source><translation type="unfinished" /></message><message><source>File too large: %1 bytes</source><translation type="unfinished" /></message><message><source>Reading file: %1</source><translation type="unfinished" /></message><message><source>Reading file... %1% (%2/%3)</source><translation type="unfinished" /></message><message><source>Reading file... %1 bytes</source><translation type="unfinished" /></message><message><source>Failed to read file: %1</source><translation type="unfinished" /></message><message><source>Parsing flow file...</source><translation type="unfinished" /></message><message><source>Unknown error</source><translation type="unfinished" /></message><message><source>Failed to parse flow file: %1</source><translation type="unfinished" /></message><message><source>Loading dataflow model...</source><translation type="unfinished" /></message><message><source>DataflowViewsManger is null</source><translation type="unfinished" /></message><message><source>DataFlow data missing or malformed</source><translation type="unfinished" /></message><message><source>Failed to load DataFlow: %1</source><translation type="unfinished" /></message><message><source>Failed to load DataFlow</source><translation type="unfinished" /></message><message><source>Skipping timeline model...</source><translation type="unfinished" /></message><message><source>mediaTimeline data malformed</source><translation type="unfinished" /></message><message><source>Failed to load mediaTimeline: %1</source><translation type="unfinished" /></message><message><source>scene data is empty</source><translation type="unfinished" /></message><message><source>MediaServer timeline loaded</source><translation type="unfinished" /></message><message><source>mediaDisplays data malformed</source><translation type="unfinished" /></message><message><source>Loading display registry...</source><translation type="unfinished" /></message><message><source>Display registry loaded (%1 entries)</source><translation type="unfinished" /></message><message><source>Loading scheduled task model...</source><translation type="unfinished" /></message><message><source>Scheduled task model is null</source><translation type="unfinished" /></message><message><source>ScheduledTasks data missing or malformed</source><translation type="unfinished" /></message><message><source>Failed to load ScheduledTasks: %1</source><translation type="unfinished" /></message><message><source>Failed to load ScheduledTasks</source><translation type="unfinished" /></message><message><source>Loading visual layout...</source><translation type="unfinished" /></message><message><source>Loading web layout...</source><translation type="unfinished" /></message><message><source>Built-in plugins loaded</source><translation type="unfinished" /></message><message><source>Loading plugin: %1</source><translation type="unfinished" /></message></context>
 <context>
     <name>QtNodes</name>
     <message>

@@ -1123,12 +1123,12 @@ void CustomDataFlowGraphModel::load(QJsonObject const &jsonDocument)
     try { // 节点加载阶段
         QJsonArray nodesJsonArray = jsonDocument["nodes"].toArray();
         const int total = nodesJsonArray.size();
-        emitProgress(tr("节点"), 0, total);
+        emitProgress(tr("Nodes"), 0, total);
         int i = 0;
         for (QJsonValueRef nodeJson : nodesJsonArray) {
             loadNode(nodeJson.toObject());
             ++i;
-            emitProgress(tr("节点"), i, total);
+            emitProgress(tr("Nodes"), i, total);
         }
     } catch (const std::exception& e) {
         qCritical() << "Node load failed:\n" << e.what();
@@ -1153,12 +1153,12 @@ void CustomDataFlowGraphModel::load(QJsonObject const &jsonDocument)
                 return a.nodeIds.size() > b.nodeIds.size();
             });
 
-        emitProgress(tr("分组"), 0, total);
+        emitProgress(tr("Groups"), 0, total);
         int i = 0;
         for (const auto& groupId : allGroups) {
             addGroup(groupId);
             ++i;
-            emitProgress(tr("分组"), i, total);
+            emitProgress(tr("Groups"), i, total);
         }
     } catch (const std::exception& e) {
         qWarning() << "Group load failed:\n" << e.what();
@@ -1167,7 +1167,7 @@ void CustomDataFlowGraphModel::load(QJsonObject const &jsonDocument)
     try { // 连接加载阶段
         QJsonArray connectionJsonArray = jsonDocument["connections"].toArray();
         const int total = connectionJsonArray.size();
-        emitProgress(tr("连接"), 0, total);
+        emitProgress(tr("Links"), 0, total);
         int i = 0;
         for (QJsonValueRef connection : connectionJsonArray) {
             QJsonObject connJson = connection.toObject();
@@ -1180,7 +1180,7 @@ void CustomDataFlowGraphModel::load(QJsonObject const &jsonDocument)
                     setConnectionData(connId, ConnectionRole::VirtualLabel, label);
             }
             ++i;
-            emitProgress(tr("连接"), i, total);
+            emitProgress(tr("Links"), i, total);
         }
     } catch (const std::exception& e) {
         qCritical() << "Connection load failed:\n" << e.what();

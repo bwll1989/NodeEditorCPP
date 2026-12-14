@@ -763,10 +763,8 @@ Error: %2</translation>
 <context>
     <name>CustomDataFlowGraphModel</name>
     <message>
-        <location filename="../../src/Widget/NodeWidget/CustomDataFlowGraphModel.cpp" line="1126"/>
-        <location filename="../../src/Widget/NodeWidget/CustomDataFlowGraphModel.cpp" line="1131"/>
         <source>节点</source>
-        <translation>Node</translation>
+        <translation type="vanished">Node</translation>
     </message>
     <message>
         <source>节点加载失败:
@@ -775,10 +773,8 @@ Error: %2</translation>
 %1</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/NodeWidget/CustomDataFlowGraphModel.cpp" line="1156"/>
-        <location filename="../../src/Widget/NodeWidget/CustomDataFlowGraphModel.cpp" line="1161"/>
         <source>分组</source>
-        <translation>Group</translation>
+        <translation type="vanished">Group</translation>
     </message>
     <message>
         <source>分组加载失败:
@@ -787,16 +783,32 @@ Error: %2</translation>
 %1</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/NodeWidget/CustomDataFlowGraphModel.cpp" line="1170"/>
-        <location filename="../../src/Widget/NodeWidget/CustomDataFlowGraphModel.cpp" line="1183"/>
         <source>连接</source>
-        <translation>Connection</translation>
+        <translation type="vanished">Connection</translation>
     </message>
     <message>
         <source>连接加载失败:
 %1</source>
         <translation type="vanished">Failed to load connection:
 %1</translation>
+    </message>
+    <message>
+        <location filename="../../src/Widget/NodeWidget/CustomDataFlowGraphModel.cpp" line="1126"/>
+        <location filename="../../src/Widget/NodeWidget/CustomDataFlowGraphModel.cpp" line="1131"/>
+        <source>Nodes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/Widget/NodeWidget/CustomDataFlowGraphModel.cpp" line="1156"/>
+        <location filename="../../src/Widget/NodeWidget/CustomDataFlowGraphModel.cpp" line="1161"/>
+        <source>Groups</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/Widget/NodeWidget/CustomDataFlowGraphModel.cpp" line="1170"/>
+        <location filename="../../src/Widget/NodeWidget/CustomDataFlowGraphModel.cpp" line="1183"/>
+        <source>Links</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -1123,9 +1135,13 @@ FAP is a proprietary format: third-party software can neither open it nor extrac
         <translation>licensingclient.dll is missing required export (%1); check the SDK version</translation>
     </message>
     <message>
-        <location filename="../../src/Common/AppConfig/LicenseClientSdk.cpp" line="99"/>
         <source>未找到 SDK 原生库 licensingclient.dll（需与 Flow.exe 同目录，或用环境变量 LICENSE_SDK_LIB 指定完整路径）。授权功能不可用。</source>
-        <translation>Native SDK library licensingclient.dll not found (place it next to Flow.exe, or set the LICENSE_SDK_LIB environment variable to its full path). Licensing unavailable.</translation>
+        <translation type="vanished">Native SDK library licensingclient.dll not found (place it next to Flow.exe, or set the LICENSE_SDK_LIB environment variable to its full path). Licensing unavailable.</translation>
+    </message>
+    <message>
+        <location filename="../../src/Common/AppConfig/LicenseClientSdk.cpp" line="99"/>
+        <source>未找到 SDK 原生库 licensingclient.dll（需与 Merge-Link.exe 同目录，或用环境变量 LICENSE_SDK_LIB 指定完整路径）。授权功能不可用。</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/Common/AppConfig/LicenseClientSdk.cpp" line="104"/>
@@ -1463,49 +1479,85 @@ FAP is a proprietary format: third-party software can neither open it nor extrac
 <context>
     <name>MainWindowHeadLess</name>
     <message>
-        <location filename="../../src/Widget/MainWindow/MainWindowHeadLess.cpp" line="145"/>
         <source>HTTP Server 启动失败，端口可能被占用: %1</source>
-        <translation>HTTP server failed to start, port may be in use: %1</translation>
+        <translation type="vanished">HTTP server failed to start, port may be in use: %1</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MainWindow/MainWindowHeadLess.cpp" line="187"/>
         <source>  退出  </source>
-        <translation>  Exit  </translation>
+        <translation type="vanished">  Exit  </translation>
+    </message>
+    <message>
+        <source>日志组件初始化完成</source>
+        <translation type="vanished">Log widget initialized</translation>
+    </message>
+    <message>
+        <source>数据流视图初始化完成</source>
+        <translation type="vanished">Dataflow views initialized</translation>
+    </message>
+    <message>
+        <source>计划任务初始化完成</source>
+        <translation type="vanished">Scheduled task initialized</translation>
+    </message>
+    <message>
+        <source>外部控制初始化完成</source>
+        <translation type="vanished">External control initialized</translation>
+    </message>
+    <message>
+        <source>HTTP 服务初始化完成</source>
+        <translation type="vanished">HTTP service initialized</translation>
+    </message>
+    <message>
+        <source>时间轴播放运行时初始化完成</source>
+        <translation type="vanished">Timeline playback runtime initialized</translation>
+    </message>
+    <message>
+        <source>路径为空</source>
+        <translation type="vanished">Path is empty</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/MainWindowHeadLess.cpp" line="126"/>
-        <source>日志组件初始化完成</source>
-        <translation>Log widget initialized</translation>
+        <source>Log component initialized</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/MainWindowHeadLess.cpp" line="129"/>
-        <source>数据流视图初始化完成</source>
-        <translation>Dataflow views initialized</translation>
+        <source>Dataflow views initialized</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/MainWindowHeadLess.cpp" line="137"/>
-        <source>计划任务初始化完成</source>
-        <translation>Scheduled task initialized</translation>
+        <source>Scheduled tasks initialized</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/MainWindowHeadLess.cpp" line="140"/>
-        <source>外部控制初始化完成</source>
-        <translation>External control initialized</translation>
+        <source>External control initialized</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/Widget/MainWindow/MainWindowHeadLess.cpp" line="145"/>
+        <source>HTTP server failed to start; port may be in use: %1</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/MainWindowHeadLess.cpp" line="148"/>
-        <source>HTTP 服务初始化完成</source>
-        <translation>HTTP service initialized</translation>
+        <source>HTTP service initialized</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/MainWindowHeadLess.cpp" line="181"/>
-        <source>时间轴播放运行时初始化完成</source>
-        <translation>Timeline playback runtime initialized</translation>
+        <source>Timeline playback runtime initialized</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/Widget/MainWindow/MainWindowHeadLess.cpp" line="187"/>
+        <source>  Exit  </source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/MainWindowHeadLess.cpp" line="222"/>
-        <source>路径为空</source>
-        <translation>Path is empty</translation>
+        <source>Path is empty</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/MainWindowHeadLess.cpp" line="250"/>
@@ -1519,8 +1571,17 @@ FAP is a proprietary format: third-party software can neither open it nor extrac
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/MainWindowHeadLess.cpp" line="291"/>
+        <source>Flow file loaded</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/Widget/MainWindow/MainWindowHeadLess.cpp" line="327"/>
+        <source>Restart-and-open failed: cannot spawn new process</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>流程文件加载完成</source>
-        <translation>Flow file loaded</translation>
+        <translation type="vanished">Flow file loaded</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/MainWindowHeadLess.cpp" line="295"/>
@@ -1532,9 +1593,8 @@ FAP is a proprietary format: third-party software can neither open it nor extrac
         <translation type="vanished">Running %1</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MainWindow/MainWindowHeadLess.cpp" line="327"/>
         <source>重启打开失败：无法启动新进程</source>
-        <translation>Failed to reopen: could not start new process</translation>
+        <translation type="vanished">Failed to reopen: could not start new process</translation>
     </message>
 </context>
 <context>
@@ -1854,22 +1914,22 @@ Media files in the storage directory will also be deleted. This action cannot be
 <context>
     <name>MtcSender</name>
     <message>
-        <location filename="../../src/Common/Devices/MtcDevices/mtcsender.cpp" line="63"/>
+        <location filename="../../src/Common/Devices/MtcDevices/mtcsender.cpp" line="65"/>
         <source>未选择 MIDI 输出设备</source>
         <translation>No MIDI output device selected</translation>
     </message>
     <message>
-        <location filename="../../src/Common/Devices/MtcDevices/mtcsender.cpp" line="78"/>
+        <location filename="../../src/Common/Devices/MtcDevices/mtcsender.cpp" line="80"/>
         <source>找不到指定的 MIDI 输出设备</source>
         <translation>The specified MIDI output device was not found</translation>
     </message>
     <message>
-        <location filename="../../src/Common/Devices/MtcDevices/mtcsender.cpp" line="85"/>
+        <location filename="../../src/Common/Devices/MtcDevices/mtcsender.cpp" line="87"/>
         <source>打开 MIDI 设备失败: %1</source>
         <translation>Failed to open MIDI device: %1</translation>
     </message>
     <message>
-        <location filename="../../src/Common/Devices/MtcDevices/mtcsender.cpp" line="181"/>
+        <location filename="../../src/Common/Devices/MtcDevices/mtcsender.cpp" line="183"/>
         <source>MIDI 输出设备未打开</source>
         <translation>MIDI output device not open</translation>
     </message>
@@ -2058,7 +2118,7 @@ Media files in the storage directory will also be deleted. This action cannot be
         <translation type="vanished">Play</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/AudioDecoderNode/AudioDecoderDataModel.hpp" line="905"/>
+        <location filename="../../src/Nodes/AudioDecoderNode/AudioDecoderDataModel.hpp" line="1031"/>
         <source>波形解码失败，显示占位波形</source>
         <translation>Waveform decoding failed, showing placeholder waveform</translation>
     </message>
@@ -7609,7 +7669,7 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation type="vanished">Cannot open video file</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/UniversePlaybackNode/UniversePlaybackDataModel.cpp" line="591"/>
+        <location filename="../../src/Nodes/UniversePlaybackNode/UniversePlaybackDataModel.cpp" line="621"/>
         <source>无法打开视频文件: %1</source>
         <translation>Cannot open video file: %1</translation>
     </message>
@@ -7622,27 +7682,27 @@ Unchecked: stop current hold and process the new signal</translation>
         <translation type="vanished">No video stream found</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/UniversePlaybackNode/UniversePlaybackDataModel.cpp" line="619"/>
+        <location filename="../../src/Nodes/UniversePlaybackNode/UniversePlaybackDataModel.cpp" line="649"/>
         <source>尺寸必须为512x1，当前尺寸: %1x%2</source>
         <translation>Size must be 512x1, current: %1x%2</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/UniversePlaybackNode/UniversePlaybackDataModel.cpp" line="627"/>
+        <location filename="../../src/Nodes/UniversePlaybackNode/UniversePlaybackDataModel.cpp" line="657"/>
         <source>未找到合适的解码器</source>
         <translation>No suitable decoder found</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/UniversePlaybackNode/UniversePlaybackDataModel.cpp" line="632"/>
+        <location filename="../../src/Nodes/UniversePlaybackNode/UniversePlaybackDataModel.cpp" line="662"/>
         <source>视频必须使用FFV1编码</source>
         <translation>Video must use FFV1 encoding</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/UniversePlaybackNode/UniversePlaybackDataModel.cpp" line="638"/>
+        <location filename="../../src/Nodes/UniversePlaybackNode/UniversePlaybackDataModel.cpp" line="668"/>
         <source>无法分配编解码器上下文</source>
         <translation>Cannot allocate codec context</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/UniversePlaybackNode/UniversePlaybackDataModel.cpp" line="643"/>
+        <location filename="../../src/Nodes/UniversePlaybackNode/UniversePlaybackDataModel.cpp" line="673"/>
         <source>无法复制编解码器参数</source>
         <translation>Cannot copy codec parameters</translation>
     </message>
@@ -9055,13 +9115,21 @@ Shift+click = rebuild browser instance</translation>
     <message>
         <location filename="../../src/Widget/PluginsMangerWidget/PluginsManagerWidget.cpp" line="190"/>
         <location filename="../../src/Widget/PluginsMangerWidget/PluginsManagerWidget.cpp" line="205"/>
-        <source>正在加载内置插件</source>
-        <translation>Loading build-in plugins</translation>
+        <source>Loading built-in plugins</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/Widget/PluginsMangerWidget/PluginsManagerWidget.cpp" line="220"/>
+        <source>Unauthorized, skipped: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>正在加载内置插件</source>
+        <translation type="vanished">Loading build-in plugins</translation>
+    </message>
+    <message>
         <source>未授权，已跳过 %1</source>
-        <translation>Unlicensed, skipped %1</translation>
+        <translation type="vanished">Unlicensed, skipped %1</translation>
     </message>
 </context>
 <context>
@@ -9106,164 +9174,292 @@ Shift+click = rebuild browser instance</translation>
         <translation>DataFlow [%1] %2 %3</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="135"/>
         <source>路径为空</source>
-        <translation>Path is empty</translation>
+        <translation type="vanished">Path is empty</translation>
+    </message>
+    <message>
+        <source>准备打开: %1</source>
+        <translation type="vanished">Prepare to open: %1</translation>
+    </message>
+    <message>
+        <source>解析路径: %1</source>
+        <translation type="vanished">Analyzing path: %1</translation>
+    </message>
+    <message>
+        <source>打开文件失败: %1</source>
+        <translation type="vanished">Failed to open file: %1</translation>
+    </message>
+    <message>
+        <source>文件过大: %1 字节</source>
+        <translation type="vanished">File is too large: %1 bytes</translation>
+    </message>
+    <message>
+        <source>读取文件: %1</source>
+        <translation type="vanished">Reading file: %1</translation>
+    </message>
+    <message>
+        <source>读取文件... %1% (%2/%3)</source>
+        <translation type="vanished">Reading file... %1% (%2/%3)</translation>
+    </message>
+    <message>
+        <source>读取文件... %1 字节</source>
+        <translation type="vanished">Reading file... %1 bytes</translation>
+    </message>
+    <message>
+        <source>读取文件失败: %1</source>
+        <translation type="vanished">Failed to read file: %1</translation>
+    </message>
+    <message>
+        <source>解析流程文件...</source>
+        <translation type="vanished">Parsing flow file...</translation>
+    </message>
+    <message>
+        <source>未知错误</source>
+        <translation type="vanished">Unknown error</translation>
+    </message>
+    <message>
+        <source>解析流程文件失败: %1</source>
+        <translation type="vanished">Failed to parse flow file: %1</translation>
+    </message>
+    <message>
+        <source>加载数据流模型...</source>
+        <translation type="vanished">Loading dataflow model...</translation>
+    </message>
+    <message>
+        <source>DataflowViewsManger 为空</source>
+        <translation type="vanished">DataflowViewsManger is null</translation>
+    </message>
+    <message>
+        <source>DataFlow 数据缺失或格式错误</source>
+        <translation type="vanished">DataFlow data is missing or malformed</translation>
+    </message>
+    <message>
+        <source>加载 DataFlow 失败: %1</source>
+        <translation type="vanished">Failed to load DataFlow: %1</translation>
+    </message>
+    <message>
+        <source>加载 DataFlow 失败</source>
+        <translation type="vanished">Failed to load DataFlow</translation>
+    </message>
+    <message>
+        <source>跳过时间轴模型...</source>
+        <translation type="vanished">Skipping timeline model...</translation>
+    </message>
+    <message>
+        <source>MediaServer 时间轴已加载</source>
+        <translation type="vanished">MediaServer timeline loaded</translation>
+    </message>
+    <message>
+        <source>加载显示端注册表...</source>
+        <translation type="vanished">Loading display registry...</translation>
+    </message>
+    <message>
+        <source>显示端注册表已加载（%1 项）</source>
+        <translation type="vanished">Display registry loaded (%1 entries)</translation>
+    </message>
+    <message>
+        <source>加载计划任务模型...</source>
+        <translation type="vanished">Loading scheduled tasks model...</translation>
+    </message>
+    <message>
+        <source>计划任务模型为空</source>
+        <translation type="vanished">Scheduled task model is null</translation>
+    </message>
+    <message>
+        <source>加载视觉布局...</source>
+        <translation type="vanished">Loading visual layout...</translation>
+    </message>
+    <message>
+        <source>加载 Web 布局...</source>
+        <translation type="vanished">Loading web layout...</translation>
+    </message>
+    <message>
+        <source>mediaTimeline 数据格式错误</source>
+        <translation type="vanished">mediaTimeline data is malformed</translation>
+    </message>
+    <message>
+        <source>加载 mediaTimeline 失败: %1</source>
+        <translation type="vanished">Failed to load mediaTimeline: %1</translation>
+    </message>
+    <message>
+        <source>场景数据为空</source>
+        <translation type="vanished">Scene data is empty</translation>
+    </message>
+    <message>
+        <source>mediaDisplays 数据格式错误</source>
+        <translation type="vanished">mediaDisplays data is malformed</translation>
+    </message>
+    <message>
+        <source>ScheduledTasks 数据缺失或格式错误</source>
+        <translation type="vanished">ScheduledTasks data is missing or malformed</translation>
+    </message>
+    <message>
+        <source>加载 ScheduledTasks 失败: %1</source>
+        <translation type="vanished">Failed to load ScheduledTasks: %1</translation>
+    </message>
+    <message>
+        <source>加载 ScheduledTasks 失败</source>
+        <translation type="vanished">Failed to load ScheduledTasks</translation>
+    </message>
+    <message>
+        <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="135"/>
+        <source>Path is empty</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="142"/>
-        <source>准备打开: %1</source>
-        <translation>Prepare to open: %1</translation>
+        <source>Preparing to open: %1</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="143"/>
-        <source>解析路径: %1</source>
-        <translation>Analyzing path: %1</translation>
+        <source>Resolved path: %1</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="147"/>
-        <source>打开文件失败: %1</source>
-        <translation>Failed to open file: %1</translation>
+        <source>Failed to open file: %1</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="154"/>
-        <source>文件过大: %1 字节</source>
-        <translation>File is too large: %1 bytes</translation>
+        <source>File too large: %1 bytes</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="159"/>
-        <source>读取文件: %1</source>
-        <translation>Reading file: %1</translation>
+        <source>Reading file: %1</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="176"/>
-        <source>读取文件... %1% (%2/%3)</source>
-        <translation>Reading file... %1% (%2/%3)</translation>
+        <source>Reading file... %1% (%2/%3)</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="178"/>
-        <source>读取文件... %1 字节</source>
-        <translation>Reading file... %1 bytes</translation>
+        <source>Reading file... %1 bytes</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="183"/>
-        <source>读取文件失败: %1</source>
-        <translation>Failed to read file: %1</translation>
+        <source>Failed to read file: %1</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="188"/>
-        <source>解析流程文件...</source>
-        <translation>Parsing flow file...</translation>
+        <source>Parsing flow file...</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="194"/>
-        <source>未知错误</source>
-        <translation>Unknown error</translation>
+        <source>Unknown error</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="196"/>
-        <source>解析流程文件失败: %1</source>
-        <translation>Failed to parse flow file: %1</translation>
+        <source>Failed to parse flow file: %1</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="237"/>
-        <source>加载数据流模型...</source>
-        <translation>Loading dataflow model...</translation>
+        <source>Loading dataflow model...</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="239"/>
-        <source>DataflowViewsManger 为空</source>
-        <translation>DataflowViewsManger is null</translation>
+        <source>DataflowViewsManger is null</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="261"/>
-        <source>DataFlow 数据缺失或格式错误</source>
-        <translation>DataFlow data is missing or malformed</translation>
+        <source>DataFlow data missing or malformed</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="268"/>
-        <source>加载 DataFlow 失败: %1</source>
-        <translation>Failed to load DataFlow: %1</translation>
+        <source>Failed to load DataFlow: %1</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="273"/>
-        <source>加载 DataFlow 失败</source>
-        <translation>Failed to load DataFlow</translation>
+        <source>Failed to load DataFlow</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="279"/>
-        <source>跳过时间轴模型...</source>
-        <translation>Skipping timeline model...</translation>
-    </message>
-    <message>
-        <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="316"/>
-        <source>MediaServer 时间轴已加载</source>
-        <translation>MediaServer timeline loaded</translation>
-    </message>
-    <message>
-        <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="331"/>
-        <source>加载显示端注册表...</source>
-        <translation>Loading display registry...</translation>
-    </message>
-    <message>
-        <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="360"/>
-        <source>显示端注册表已加载（%1 项）</source>
-        <translation>Display registry loaded (%1 entries)</translation>
-    </message>
-    <message>
-        <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="365"/>
-        <source>加载计划任务模型...</source>
-        <translation>Loading scheduled tasks model...</translation>
-    </message>
-    <message>
-        <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="367"/>
-        <source>计划任务模型为空</source>
-        <translation>Scheduled task model is null</translation>
-    </message>
-    <message>
-        <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="389"/>
-        <source>加载视觉布局...</source>
-        <translation>Loading visual layout...</translation>
-    </message>
-    <message>
-        <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="400"/>
-        <source>加载 Web 布局...</source>
-        <translation>Loading web layout...</translation>
+        <source>Skipping timeline model...</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="290"/>
-        <source>mediaTimeline 数据格式错误</source>
-        <translation>mediaTimeline data is malformed</translation>
+        <source>mediaTimeline data malformed</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="298"/>
-        <source>加载 mediaTimeline 失败: %1</source>
-        <translation>Failed to load mediaTimeline: %1</translation>
+        <source>Failed to load mediaTimeline: %1</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="299"/>
-        <source>场景数据为空</source>
-        <translation>Scene data is empty</translation>
+        <source>scene data is empty</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="316"/>
+        <source>MediaServer timeline loaded</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="329"/>
-        <source>mediaDisplays 数据格式错误</source>
-        <translation>mediaDisplays data is malformed</translation>
+        <source>mediaDisplays data malformed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="331"/>
+        <source>Loading display registry...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="360"/>
+        <source>Display registry loaded (%1 entries)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="365"/>
+        <source>Loading scheduled task model...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="367"/>
+        <source>Scheduled task model is null</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="372"/>
-        <source>ScheduledTasks 数据缺失或格式错误</source>
-        <translation>ScheduledTasks data is missing or malformed</translation>
+        <source>ScheduledTasks data missing or malformed</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="381"/>
-        <source>加载 ScheduledTasks 失败: %1</source>
-        <translation>Failed to load ScheduledTasks: %1</translation>
+        <source>Failed to load ScheduledTasks: %1</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="383"/>
-        <source>加载 ScheduledTasks 失败</source>
-        <translation>Failed to load ScheduledTasks</translation>
+        <source>Failed to load ScheduledTasks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="389"/>
+        <source>Loading visual layout...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="400"/>
+        <source>Loading web layout...</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="485"/>
@@ -9361,14 +9557,22 @@ Restore the autosaved version?</translation>
         <translation>Search Node</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PluginsMangerWidget/PluginsManagerWidget.cpp" line="207"/>
         <source>内置插件加载完成</source>
-        <translation>Build-in plugins loaded</translation>
+        <translation type="vanished">Build-in plugins loaded</translation>
+    </message>
+    <message>
+        <location filename="../../src/Widget/PluginsMangerWidget/PluginsManagerWidget.cpp" line="207"/>
+        <source>Built-in plugins loaded</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/Widget/PluginsMangerWidget/PluginsManagerWidget.cpp" line="224"/>
+        <source>Loading plugin: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>正在加载 %1</source>
-        <translation>Loading %1</translation>
+        <translation type="vanished">Loading %1</translation>
     </message>
 </context>
 <context>
