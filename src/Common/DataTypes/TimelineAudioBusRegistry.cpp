@@ -5,8 +5,13 @@ namespace NodeDataTypes
 
 TimelineAudioBusRegistry* TimelineAudioBusRegistry::instance()
 {
-    static TimelineAudioBusRegistry s_instance;
-    return &s_instance;
+    // 【leaky 单例】进程级注册表永不析构：其成员 externalSyncSource 持有
+    // shared_ptr<SyncSharedState>，若正常析构会在静态析构期触发
+    // ~SyncSharedState → autoBridgeErase 幽灵回调，查询可能已析构的
+    // bridgeTable = c0000005（2026-12-14 退出崩溃实证，栈闭环）。
+    // new 泄漏由 OS 回收。
+    static TimelineAudioBusRegistry* s_instance = new TimelineAudioBusRegistry;
+    return s_instance;
 }
 
 TimelineAudioBusRegistry::TimelineAudioBusRegistry() = default;

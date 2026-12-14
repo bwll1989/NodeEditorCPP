@@ -9,8 +9,11 @@ namespace syncv2 {
 
 SyncChannelRegistry& SyncChannelRegistry::instance()
 {
-    static SyncChannelRegistry registry;
-    return registry;
+    // 【leaky 单例】进程级注册表永不析构：退出期 follower/源侧幽灵回调
+    // （静态析构顺序不可控）仍可能 ensure/resolve，若 registry 先亡则
+    // 在已析构 QHash 上查找 = c0000005。new 泄漏由 OS 回收。
+    static SyncChannelRegistry* registry = new SyncChannelRegistry;
+    return *registry;
 }
 
 ChannelHandle SyncChannelRegistry::ensure(const void* key, const QString& label)

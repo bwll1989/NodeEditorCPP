@@ -29,14 +29,19 @@ struct AutoBridgeRecord {
 
 QMutex& bridgeMutex()
 {
-    static QMutex mutex;
-    return mutex;
+    // 【leaky 单例】进程级锁永不析构：静态析构期的幽灵回调（如
+    // TimelineAudioBusRegistry 析构 → ~SyncSharedState → autoBridgeErase）
+    // 发生顺序不可控，若锁/表先亡则在已析构对象上操作 = c0000005
+    // （2026-12-14 退出崩溃实证，DataTypes+0x1348e）。new 泄漏由 OS 回收。
+    static QMutex* mutex = new QMutex;
+    return *mutex;
 }
 
 QHash<const void*, AutoBridgeRecord>& bridgeTable()
 {
-    static QHash<const void*, AutoBridgeRecord> table;
-    return table;
+    static QHash<const void*, AutoBridgeRecord>* table =
+        new QHash<const void*, AutoBridgeRecord>;
+    return *table;
 }
 
 } // namespace
