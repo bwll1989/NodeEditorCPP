@@ -6,6 +6,7 @@
 //
 
 #include "ArtnetService.h"
+#include <QCoreApplication>
 #include <QHostAddress>
 #include <QNetworkInterface>
 #include <QNetworkAddressEntry>
@@ -15,6 +16,8 @@
 #include <QDateTime>
 #include <algorithm>
 #include <cstring>
+
+ArtnetService* ArtnetService::s_exitInstance = nullptr;
 
 namespace {
     /// Art-Net 节点短名称（ArtPollReply 内最多 18 字节）
@@ -36,12 +39,42 @@ ARTNETSERVICE_EXPORT ArtnetService* getArtnetServiceInstance()
 }
 
 /**
- * @brief 获取单例实例（Meyers 单例：C++11 保证静态局部变量初始化的线程安全性）
+ * @brief 获取单例实例（leaky 常驻单例：进程级对象永不析构，退出交 OS 回收）
+ *
+ * 【2026-12-14 退出崩溃实证】Meyers static 的 dynamic atexit 析构发生在
+ * DLL_PROCESS_DETACH，~ArtnetService 的 quit/wait + ~QObject 与进程退出
+ * 竞速：Qt 线程全局数据可能已部分拆除 → QObject::thread() 读悬垂
+ * threadData（Qt6Core+0xfa6f4）/堆 free 崩溃（两种崩点同一析构路径随机
+ * 命中）。对齐 NDVController 模式：leaky + aboutToQuit 前置优雅停。
  */
 ArtnetService* ArtnetService::getInstance()
 {
-    static ArtnetService instance;
-    return &instance;
+    static ArtnetService* instance = new ArtnetService;
+    s_exitInstance = instance;
+    static const bool exitHooked = [] {
+        if (QCoreApplication* app = QCoreApplication::instance()) {
+            QObject::connect(app, &QCoreApplication::aboutToQuit, app, []() {
+                ArtnetService::prepareForAppExit();
+            }, Qt::DirectConnection);
+        }
+        return true;
+    }();
+    Q_UNUSED(exitHooked);
+    return instance;
+}
+
+void ArtnetService::prepareForAppExit()
+{
+    // aboutToQuit（事件循环仍存活）：阻断对外信号（防退出期直连槽踩已死
+    // 接收者）+ 停发送队列定时器。不 quit/wait 工作线程、不析构套接字。
+    if (!s_exitInstance) {
+        return;
+    }
+    s_exitInstance->blockSignals(true);
+    if (s_exitInstance->mQueueTimer) {
+        QMetaObject::invokeMethod(s_exitInstance->mQueueTimer, "stop",
+                                  Qt::QueuedConnection);
+    }
 }
 
 /**

@@ -51,10 +51,18 @@ class ARTNETSERVICE_EXPORT ArtnetService : public QObject {
 
 public:
     /**
-     * @brief 获取单例实例（Meyers 单例，线程安全；首次调用即启动工作线程）
+     * @brief 获取单例实例（leaky 常驻单例，线程安全；首次调用即启动工作线程）
      * @return ArtnetService* 单例实例指针
      */
     static ArtnetService* getInstance();
+
+    /**
+     * @brief 应用退出前置（aboutToQuit 直连）：阻断对外信号 + 停发送队列定时器
+     *
+     * 进程退出阶段严禁拆线程/套接字（Qt 线程全局数据在退出竞态中可能已
+     * 部分拆除，~QObject/quit/wait 会撞 UAF/堆崩）；对齐 NDVController 模式。
+     */
+    static void prepareForAppExit();
 
 private:
     /**
@@ -292,6 +300,9 @@ private:
 private:
     // 工作线程（收/发/应答共用）
     QThread* mThread = nullptr;
+
+    // prepareForAppExit 的单例快照（leaky 实例地址；getInstance 首调时写入）
+    static ArtnetService* s_exitInstance;
 
     // UDP 套接字（绑定 :6454，收发共用——全进程唯一一个 Art-Net 套接字）
     QUdpSocket* mSocket = nullptr;
