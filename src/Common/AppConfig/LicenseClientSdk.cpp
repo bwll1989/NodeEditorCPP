@@ -19,7 +19,9 @@ constexpr int kVersionCapacity = 64;
 constexpr int kLastSeenCapacity = 64;
 constexpr int kErrorCapacity = 1024;
 constexpr int kPayloadCapacity = 16384;
+constexpr int kResultCapacity = 4096;
 
+/// 内置授权页导出签名（ff134bf9f66a 新增）
 /// 调用文本型 C ABI 导出：返回值 >=0 为写入字节数，<0 为错误
 QString callText(int (*fn)(char*, int), int capacity)
 {
@@ -77,6 +79,14 @@ LicenseClientSdk::LicenseClientSdk()
             resolve("lc_verify_license_embedded"));
         m_readLicensePayload = reinterpret_cast<int (*)(const char*, char*, int)>(
             resolve("lc_read_license_payload"));
+        // 可选导出（ff134bf9f66a 内置授权页 / 公钥指纹）：缺失不判定加载失败，
+        // 旧库仍可走 .ft 离线闭环
+        m_getEmbeddedKeySha256 = reinterpret_cast<int (*)(char*, int)>(
+            resolve("lc_get_embedded_key_sha256"));
+        // 非阻塞授权页（新 SDK）：可选导出，旧库缺失时回退阻塞版
+        m_beginActivationPage = reinterpret_cast<int (*)(const char*, const char*)>(
+            resolve("lc_begin_activation_page"));
+        m_takePageResult = reinterpret_cast<int (*)(int, char*, int)>(resolve("lc_take_page_result"));
 
         // 核心导出必须齐全，否则视为加载失败
         const bool complete = m_getMachineCode && m_generateRequest
@@ -240,4 +250,57 @@ QString LicenseClientSdk::licensePayload(const QString& path) const
         return {};
     }
     return QString::fromUtf8(buffer.data(), written);
+}
+
+QString LicenseClientSdk::embeddedKeySha256() const
+{
+    return callText(m_getEmbeddedKeySha256, 64);
+}
+
+
+
+
+int LicenseClientSdk::beginActivationPage(const QString& qrUrl) const
+{
+    if (!m_beginActivationPage) {
+        return -1;  // SDK 库过旧：缺少非阻塞授权页导出
+    }
+    const QByteArray utf8Qr = qrUrl.toUtf8();
+    return m_beginActivationPage(qrUrl.isEmpty() ? nullptr : utf8Qr.constData(), nullptr);
+}
+
+int LicenseClientSdk::takePageResult(int waitMs, QString* message) const
+{
+    if (!m_takePageResult) {
+        if (message) {
+            *message = m_status;
+        }
+        return -1;
+    }
+    std::vector<char> buffer(kResultCapacity, 0);
+    const int rc = m_takePageResult(waitMs, buffer.data(), kResultCapacity);
+    QString msg = QString::fromUtf8(buffer.data());
+    if (msg.isEmpty()) {
+        switch (rc) {
+            case 3:
+                msg = QCoreApplication::translate("LicenseClientSdk", "授权页还开着");
+                break;
+            case 4:
+                msg = QCoreApplication::translate("LicenseClientSdk", "没有打开的授权页");
+                break;
+            case 2:
+                msg = QCoreApplication::translate("LicenseClientSdk",
+                                      "结果缓冲区不足（至少 1024 字节）");
+                break;
+            case 1:
+                msg = QCoreApplication::translate("LicenseClientSdk", "已取消或授权未通过");
+                break;
+            default:
+                break;
+        }
+    }
+    if (message) {
+        *message = msg;
+    }
+    return rc;
 }

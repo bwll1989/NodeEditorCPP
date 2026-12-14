@@ -162,6 +162,23 @@ QString LicenseManager::tokenSummary(const QString& code)
     return summary;
 }
 
+
+int LicenseManager::openActivationWizardAsync()
+{
+    return LicenseClientSdk::instance().beginActivationPage();
+}
+
+int LicenseManager::takeActivationResult(int waitMs, QString* message)
+{
+    return LicenseClientSdk::instance().takePageResult(waitMs, message);
+}
+
+
+QString LicenseManager::embeddedKeySha256()
+{
+    return LicenseClientSdk::instance().embeddedKeySha256();
+}
+
 bool LicenseManager::generateActivationRequest(const QString& activationCode, const QString& outPath,
                                                QString* error)
 {

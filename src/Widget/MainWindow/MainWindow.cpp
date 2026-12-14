@@ -1190,6 +1190,8 @@ void MainWindow::showEvent(QShowEvent *event)
 {
     QMainWindow::showEvent(event);
     syncFramelessWindowState();
+    // 【2026-12-14 调整】按需求取消启动时自动弹出激活页：未授权仅以红色图标提示，
+    // 由用户在 设置→授权 页手动"扫码激活/授权向导"
 }
 
 /**

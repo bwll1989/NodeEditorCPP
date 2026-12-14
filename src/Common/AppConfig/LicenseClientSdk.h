@@ -15,7 +15,7 @@
  * 库缺失或导出不完整时 available() 返回 false，所有接口安全返回"未授权/失败"，
  * 不会令宿主程序崩溃（授权因此处于关闭状态，属于有意的 fail-closed 语义）。
  *
- * C ABI 返回值约定（见 3rdParty/license-sdk-c-windows-1.0.0/include/license_client.h）：
+ * C ABI 返回值约定（见 3rdParty/license-sdk-ff134bf9f66a/cpp/include/license_client.h）：
  *  - 文本函数：>= 0 为写入缓冲区字节数（UTF-8，不含结尾 0）；< 0 为错误
  *  - 状态函数：0 = 成功/有效；1 = 授权无效；2 = 参数或文件错误；-1 = 未知异常
  */
@@ -60,6 +60,19 @@ public:
     /// 读取 .lic 载荷 JSON（不校验签名，仅供展示/排障）
     QString licensePayload(const QString& path) const;
 
+    /// 内嵌公钥 SHA-256 指纹（发布完整性核对；库不可用时返回空串）
+    QString embeddedKeySha256() const;
+
+    /// 打开 SDK 内置"获取授权"页（展示机器码/二维码，可进入导入页），阻塞至完成或取消。
+    /// 打开 SDK 内置授权状态页（剩余时间/到期/机器码/客户/产品）；关闭不改授权文件，
+    /// valid=true 表示当前授权有效
+    /// 非阻塞打开 SDK 内置"获取授权"页：立即返回，UI 不冻结。
+    /// 返回 0=已打开，1=已有页面在开（同进程仅一个），-1=异常（含 SDK 库过旧）
+    int beginActivationPage(const QString& qrUrl = {}) const;
+    /// 轮询/获取授权页结果：返回 0=有效，1=取消或未通过，3=页面还开着，4=没有打开的页面，-1=异常，
+    /// message 为 LicenseUiResult JSON 或中文说明
+    int takePageResult(int waitMs, QString* message = nullptr) const;
+
 private:
     LicenseClientSdk();
     ~LicenseClientSdk();
@@ -79,4 +92,7 @@ private:
     int (*m_verifyTokenEmbedded)(const char*, const char*, char*, int) = nullptr;
     int (*m_verifyLicenseEmbedded)(const char*, const char*, char*, int) = nullptr;
     int (*m_readLicensePayload)(const char*, char*, int) = nullptr;
+    int (*m_getEmbeddedKeySha256)(char*, int) = nullptr;
+    int (*m_beginActivationPage)(const char*, const char*) = nullptr;
+    int (*m_takePageResult)(int, char*, int) = nullptr;
 };

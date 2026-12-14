@@ -3512,91 +3512,91 @@
     </message>
 </context>
 <context>
-    <name>Nodes::FlowDisplayControllerDataModel</name>
+    <name>Nodes::DisplayControllerDataModel</name>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="264" />
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="343" />
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="383" />
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="810" />
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="862" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="264" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="343" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="383" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="810" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="862" />
         <source>无效的 URL</source>
         <translation>無効な URL</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="274" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="274" />
         <source>查询失败</source>
         <translation>クエリ失敗</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="281" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="281" />
         <source>正在连接...</source>
         <translation>接続中...</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="317" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="317" />
         <source>已排队...</source>
         <translation>キューに追加しました...</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="323" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="323" />
         <source>无效的时间轴序号</source>
         <translation>無効なタイムライン番号</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="334" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="334" />
         <source>序号 %1 无对应时间轴</source>
         <translation>番号 %1 に対応するタイムラインがありません</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="355" />
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="394" />
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="821" />
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="874" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="355" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="394" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="821" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="874" />
         <source>请求失败</source>
         <translation>リクエスト失敗</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="366" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="366" />
         <source>切换 [%1] "%2"...</source>
         <translation>[%1] "%2" に切り替え中...</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="376" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="376" />
         <source>停止已排队...</source>
         <translation>停止をキューに追加しました...</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="401" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="401" />
         <source>正在停止...</source>
         <translation>停止中...</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="412" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="412" />
         <source>序号 %1 无对应时间轴，无法设置循环</source>
         <translation>番号 %1 に対応するタイムラインがなく、ループを設定できません</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="419" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="419" />
         <source>循环设置已排队...</source>
         <translation>ループ変更をキューに追加しました...</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="538" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="538" />
         <source>状态: %1</source>
         <translation>状態: %1</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="674" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="674" />
         <source>连接失败</source>
         <translation>接続失敗</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="675" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="675" />
         <source>连接失败: %1</source>
         <translation>接続失敗: %1</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="718" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="718" />
         <source>index=%1
 id=%2
 时长=%3s
@@ -3607,163 +3607,163 @@ id=%2
 loop=%4</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="747" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="747" />
         <source>已加载 %1 个时间轴</source>
         <translation>%1 本のタイムラインを読み込みました</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="760" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="760" />
         <source>播放失败</source>
         <translation>再生失敗</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="761" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="761" />
         <source>播放失败: %1</source>
         <translation>再生失敗: %1</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="771" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="771" />
         <source>正在播放 "%1"</source>
         <translation>"%1" を再生中</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="787" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="787" />
         <source>停止失败</source>
         <translation>停止失敗</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="788" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="788" />
         <source>停止失败: %1</source>
         <translation>停止失敗: %1</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="794" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="794" />
         <source>已停止</source>
         <translation>停止しました</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="830" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="830" />
         <source>读取 "%1"...</source>
         <translation>"%1" を読み取り中...</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="844" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="844" />
         <source>读取时间轴失败</source>
         <translation>タイムラインの読み取りに失敗しました</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="845" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="845" />
         <source>读取时间轴失败: %1</source>
         <translation>タイムラインの読み取りに失敗しました: %1</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="852" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="852" />
         <source>"%1" 为只读条目（.show/ini 装配），无法设置循环</source>
         <translation>"%1" は読み取り専用エントリ（.show/ini 組み立て）のため、ループを設定できません</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="883" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="883" />
         <source>设置循环: %1...</source>
         <translation>ループ設定: %1...</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="884" />
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="917" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="884" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="917" />
         <source>开</source>
         <translation>オン</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="884" />
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="917" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="884" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="917" />
         <source>关</source>
         <translation>オフ</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="900" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="900" />
         <source>文档已被修改，重读重试 (%1)...</source>
         <translation>ドキュメントが変更されているため、再読み込みして再試行します (%1)...</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="908" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="908" />
         <source>设置循环失败</source>
         <translation>ループの設定に失敗しました</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="909" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="909" />
         <source>设置循环失败: %1</source>
         <translation>ループの設定に失敗しました: %1</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="916" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="916" />
         <source>"%1" 循环: %2</source>
         <translation>"%1" ループ: %2</translation>
     </message>
 </context>
 <context>
-    <name>Nodes::FlowDisplayControllerInterface</name>
+    <name>Nodes::DisplayControllerInterface</name>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerInterface.hpp" line="47" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerInterface.hpp" line="47" />
         <source>时间轴排序号（从 0 起）</source>
         <translation>タイムラインの並び番号（0 起点）</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerInterface.hpp" line="49" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerInterface.hpp" line="49" />
         <source>播放</source>
         <translation>再生</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerInterface.hpp" line="50" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerInterface.hpp" line="50" />
         <source>按当前 Index 播放时间轴</source>
         <translation>現在の Index のタイムラインを再生</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerInterface.hpp" line="51" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerInterface.hpp" line="51" />
         <source>停止</source>
         <translation>停止</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerInterface.hpp" line="52" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerInterface.hpp" line="52" />
         <source>停止播放并回待机（播放头归零）</source>
         <translation>再生を停止してスタンバイに戻る（再生ヘッドを 0 に戻す）</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerInterface.hpp" line="54" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerInterface.hpp" line="54" />
         <source>循环</source>
         <translation>ループ</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerInterface.hpp" line="56" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerInterface.hpp" line="56" />
         <source>勾选 = 当前 Index 指向的时间轴循环播放；取消 = 单次播放（写回时间轴文档 loop 字段）</source>
         <translation>チェック = 現在の Index のタイムラインをループ再生。解除 = 1 回だけ再生（タイムラインドキュメントの loop フィールドに書き戻します）</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerInterface.hpp" line="61" />
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerInterface.hpp" line="95" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerInterface.hpp" line="61" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerInterface.hpp" line="95" />
         <source>连接: 未连接</source>
         <translation>接続: 未接続</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerInterface.hpp" line="66" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerInterface.hpp" line="66" />
         <source>状态: —</source>
         <translation>状態: —</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerInterface.hpp" line="68" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerInterface.hpp" line="68" />
         <source>基础 URL：</source>
         <translation>ベース URL：</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerInterface.hpp" line="69" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerInterface.hpp" line="69" />
         <source>序号：</source>
         <translation>番号：</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerInterface.hpp" line="83" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerInterface.hpp" line="83" />
         <source>时间轴列表:</source>
         <translation>タイムラインリスト:</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerInterface.hpp" line="94" />
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerInterface.hpp" line="94" />
         <source>连接: 已连接</source>
         <translation>接続: 接続済み</translation>
     </message>
@@ -9028,9 +9028,9 @@ Shift+クリック = ブラウザーインスタンスを再構築</translation>
         <translation>ファイルのインポート（JSON、CSV、INI、Image）</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/PluginDefinition.hpp" line="21" />
-        <source>FlowDisplay standalone HTTP 控制（时间轴 Index/播放/停止/暂停）</source>
-        <translation>FlowDisplay スタンドアロン HTTP 制御（タイムライン Index/再生/停止/一時停止）</translation>
+        <location filename="../../src/Nodes/DisplayControllerNode/PluginDefinition.hpp" line="21" />
+        <source>Merge-Player standalone HTTP 控制（时间轴 Index/播放/停止/暂停）</source>
+        <translation>Merge-Player スタンドアロン HTTP 制御（タイムライン Index/再生/停止/一時停止）</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/FT_AJTNode/PluginDefinition.hpp" line="17" />

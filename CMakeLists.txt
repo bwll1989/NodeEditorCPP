@@ -461,7 +461,20 @@ else()
     endif()
 endif()
 
-set(LicenseSDK_RUNTIME_DLL "${DEPENDS_DIR}/license-sdk-c-windows-1.0.0/lib/win-x64/licensingclient.dll")
+set(LicenseSDK_RUNTIME_DLL "${DEPENDS_DIR}/license-sdk-ff134bf9f66a/native/lib/win-x64/licensingclient.dll")
+# 【2026-12-14 License SDK 迁移 ff134bf9f66a】内置授权页版 SDK；licensingclient.dll 随构建
+# 拷到 GUI/Headless exe 同目录（LicenseClientSdk 按"应用程序目录 → 搜索路径"加载，
+# 此前该变量悬空、DLL 依赖部署脚本手工摆放）
+if(WIN32 AND EXISTS "${LicenseSDK_RUNTIME_DLL}")
+    foreach(_license_target ${ProjectName} ${HeadlessProjectName})
+        if(TARGET ${_license_target})
+            add_custom_command(TARGET ${_license_target} POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                    "${LicenseSDK_RUNTIME_DLL}"
+                    $<TARGET_FILE_DIR:${_license_target}>)
+        endif()
+    endforeach()
+endif()
 target_compile_definitions(${ProjectName} PRIVATE -DNODE_EDITOR_SHARED)
 # GL 直通预览走恒失败桩（CUDA 互操作仅 display 端启用；GlRenderer.cpp 内部按此宏裁剪）
 target_compile_definitions(${ProjectName} PRIVATE MS_GL_NO_CUDA)

@@ -21,8 +21,7 @@
 #include <QFile>
 #include <QStandardPaths>
 #include <QCoreApplication>
-
-#include "PushButton.h"
+#include <QTimer>
 
 SettingWidget::SettingWidget(QWidget* parent)
     : QDialog(parent)
@@ -332,6 +331,9 @@ SettingWidget::SettingWidget(QWidget* parent)
     activationRow->addWidget(generateRequestButton);
     formLicense->addRow(tr("激活码:"), activationRow);
 
+
+
+
     // 导入平台签发的授权文件（LP1. 令牌）：导入即验签并写入配置立即生效；清除激活可撤销
     auto* importLicenseButton = new QPushButton(tr("导入授权文件(.lic)..."), this);
     auto* clearAuthButton = new QPushButton(tr("清除激活"), this);
@@ -379,6 +381,9 @@ SettingWidget::SettingWidget(QWidget* parent)
         }
         refreshLicenseStatus();
     });
+
+
+
     connect(clearAuthButton, &QPushButton::clicked, this, [this]() {
         if (QMessageBox::question(this, tr("清除激活"),
                                   tr("确定清除本机授权吗？\n清除后 Advanced 插件不再加载，需重新导入授权文件。"))
@@ -398,6 +403,32 @@ SettingWidget::SettingWidget(QWidget* parent)
 
     m_licenseStatusLabel = new QLabel(this);
     formLicense->addRow(tr("状态:"), m_licenseStatusLabel);
+
+    // 立即激活：位于激活状态之后，未授权时才显示（见 refreshLicenseStatus）
+    m_activateNowButton = new QPushButton(tr("立即激活"), this);
+    formLicense->addRow(QString(), m_activateNowButton);
+
+    // 立即激活：完全使用 SDK 内置页（浏览器）——二维码/机器码/导入流程均由
+    // SDK（licensingclient.dll）负责，宿主不自绘二维码；成功后刷新授权状态
+    // 非阻塞打开 SDK 授权页：0 = 已打开，
+    // 经 500ms 轻量轮询取结果，页面关闭后刷新授权状态
+    connect(m_activateNowButton, &QPushButton::clicked, this, [this]() {
+        if (!LicenseManager::sdkAvailable()) {
+            QMessageBox::warning(this, tr("立即激活"), LicenseManager::sdkStatusText());
+            return;
+        }
+        const int rc = LicenseManager::openActivationWizardAsync();
+        if (rc == 1) {
+            QMessageBox::information(this, tr("立即激活"),
+                                     tr("已有授权页在打开中，请在浏览器完成操作。"));
+            return;
+        }
+        if (rc != 0) {
+            QMessageBox::warning(this, tr("立即激活"), tr("打开授权页失败，请重试。"));
+            return;
+        }
+        QTimer::singleShot(500, this, &SettingWidget::pollActivationPageResult);
+    });
 
     layoutLicense->addLayout(formLicense);
 
@@ -516,6 +547,9 @@ void SettingWidget::loadCurrentSettings() {
 }
 
 void SettingWidget::refreshLicenseStatus() {
+    // 立即激活按钮：未授权显示、授权后隐藏（放在所有提前 return 之前，保证全路径生效）
+    m_activateNowButton->setVisible(!LicenseManager::isAuthorized());
+
     // 展示优先级：配置中的令牌 > exe 旁 license.lic
     const QString token = ConfigManager::instance().getLicenseCode();
     if (!token.trimmed().isEmpty() && LicenseManager::isCodeValid(token)) {
@@ -541,7 +575,17 @@ void SettingWidget::refreshLicenseStatus() {
     m_licenseStatusLabel->setStyleSheet(QString());
     m_licenseStatusLabel->setToolTip(QString());
 }
-
+// 非阻塞轮询 SDK 授权页结果：页面开着（3）时每 500ms 再查；结束后刷新状态，
+// 失败原因（SDK 返回的中文说明）弹窗提示。0=有效 / 1=取消 / 4=无页面 不打断用户。
+void SettingWidget::pollActivationPageResult()
+{
+    const int rc = LicenseManager::takeActivationResult(0);
+    if (rc == 3) {
+        QTimer::singleShot(500, this, &SettingWidget::pollActivationPageResult);
+        return;
+    }
+    refreshLicenseStatus();
+}
 void SettingWidget::saveSettings() {
     QJsonObject obj;
     obj["MaxRecentFiles"] = m_maxRecentFilesSpin->value();

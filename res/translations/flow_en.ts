@@ -1130,7 +1130,7 @@ FAP is a proprietary format: third-party software can neither open it nor extrac
 <context>
     <name>LicenseClientSdk</name>
     <message>
-        <location filename="../../src/Common/AppConfig/LicenseClientSdk.cpp" line="85"/>
+        <location filename="../../src/Common/AppConfig/LicenseClientSdk.cpp" line="95"/>
         <source>licensingclient.dll 缺少必需导出函数（%1），请核对 SDK 版本</source>
         <translation>licensingclient.dll is missing required export (%1); check the SDK version</translation>
     </message>
@@ -1139,61 +1139,85 @@ FAP is a proprietary format: third-party software can neither open it nor extrac
         <translation type="vanished">Native SDK library licensingclient.dll not found (place it next to Flow.exe, or set the LICENSE_SDK_LIB environment variable to its full path). Licensing unavailable.</translation>
     </message>
     <message>
-        <location filename="../../src/Common/AppConfig/LicenseClientSdk.cpp" line="99"/>
+        <location filename="../../src/Common/AppConfig/LicenseClientSdk.cpp" line="292"/>
+        <source>结果缓冲区不足（至少 1024 字节）</source>
+        <translation>Result buffer too small (at least 1024 bytes required)</translation>
+    </message>
+    <message>
+        <source>打开授权页失败</source>
+        <translation type="vanished">Failed to open the license page</translation>
+    </message>
+    <message>
+        <location filename="../../src/Common/AppConfig/LicenseClientSdk.cpp" line="296"/>
+        <source>已取消或授权未通过</source>
+        <translation>Canceled or license validation failed</translation>
+    </message>
+    <message>
+        <location filename="../../src/Common/AppConfig/LicenseClientSdk.cpp" line="109"/>
         <source>未找到 SDK 原生库 licensingclient.dll（需与 Merge-Link.exe 同目录，或用环境变量 LICENSE_SDK_LIB 指定完整路径）。授权功能不可用。</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/Common/AppConfig/LicenseClientSdk.cpp" line="104"/>
+        <location filename="../../src/Common/AppConfig/LicenseClientSdk.cpp" line="114"/>
         <source>当前平台未实现 LicenseClient SDK 加载</source>
         <translation>LicenseClient SDK loading is not implemented on this platform</translation>
     </message>
     <message>
-        <location filename="../../src/Common/AppConfig/LicenseClientSdk.cpp" line="143"/>
+        <location filename="../../src/Common/AppConfig/LicenseClientSdk.cpp" line="153"/>
         <source>授权内容为空</source>
         <translation>License payload is empty</translation>
     </message>
     <message>
-        <location filename="../../src/Common/AppConfig/LicenseClientSdk.cpp" line="152"/>
-        <location filename="../../src/Common/AppConfig/LicenseClientSdk.cpp" line="172"/>
+        <location filename="../../src/Common/AppConfig/LicenseClientSdk.cpp" line="162"/>
+        <location filename="../../src/Common/AppConfig/LicenseClientSdk.cpp" line="182"/>
         <source>授权有效</source>
         <translation>License valid</translation>
     </message>
     <message>
-        <location filename="../../src/Common/AppConfig/LicenseClientSdk.cpp" line="153"/>
-        <location filename="../../src/Common/AppConfig/LicenseClientSdk.cpp" line="173"/>
+        <location filename="../../src/Common/AppConfig/LicenseClientSdk.cpp" line="163"/>
+        <location filename="../../src/Common/AppConfig/LicenseClientSdk.cpp" line="183"/>
         <source>授权无效</source>
         <translation>License invalid</translation>
     </message>
     <message>
-        <location filename="../../src/Common/AppConfig/LicenseClientSdk.cpp" line="196"/>
+        <location filename="../../src/Common/AppConfig/LicenseClientSdk.cpp" line="206"/>
         <source>生成激活请求失败：参数错误（请检查激活码与保存路径）</source>
         <translation>Failed to create activation request: invalid parameters (check the activation code and save path)</translation>
     </message>
     <message>
-        <location filename="../../src/Common/AppConfig/LicenseClientSdk.cpp" line="200"/>
+        <location filename="../../src/Common/AppConfig/LicenseClientSdk.cpp" line="210"/>
         <source>生成激活请求失败：SDK 内部异常</source>
         <translation>Failed to create activation request: internal SDK error</translation>
     </message>
     <message>
-        <location filename="../../src/Common/AppConfig/LicenseClientSdk.cpp" line="204"/>
+        <location filename="../../src/Common/AppConfig/LicenseClientSdk.cpp" line="214"/>
         <source>生成激活请求失败（错误码 %1）</source>
         <translation>Failed to create activation request (error code %1)</translation>
     </message>
     <message>
-        <location filename="../../src/Common/AppConfig/LicenseClientSdk.cpp" line="223"/>
+        <location filename="../../src/Common/AppConfig/LicenseClientSdk.cpp" line="233"/>
         <source>检测到系统时间回拨</source>
         <translation>System clock rollback detected</translation>
     </message>
     <message>
-        <location filename="../../src/Common/AppConfig/LicenseClientSdk.cpp" line="225"/>
+        <location filename="../../src/Common/AppConfig/LicenseClientSdk.cpp" line="235"/>
         <source>时钟存储不可用</source>
         <translation>Clock storage unavailable</translation>
     </message>
     <message>
-        <location filename="../../src/Common/AppConfig/LicenseClientSdk.cpp" line="227"/>
+        <location filename="../../src/Common/AppConfig/LicenseClientSdk.cpp" line="237"/>
         <source>时钟检查异常</source>
         <translation>Clock check failed</translation>
+    </message>
+    <message>
+        <location filename="../../src/Common/AppConfig/LicenseClientSdk.cpp" line="286"/>
+        <source>授权页还开着</source>
+        <translation>License page is still open</translation>
+    </message>
+    <message>
+        <location filename="../../src/Common/AppConfig/LicenseClientSdk.cpp" line="289"/>
+        <source>没有打开的授权页</source>
+        <translation>No license page is open</translation>
     </message>
 </context>
 <context>
@@ -1229,7 +1253,11 @@ FAP is a proprietary format: third-party software can neither open it nor extrac
         <translation> · Customer %1</translation>
     </message>
     <message>
-        <location filename="../../src/Common/AppConfig/LicenseManager.cpp" line="173"/>
+        <source>未完成授权或授权校验未通过</source>
+        <translation type="vanished">Activation not completed or license validation failed</translation>
+    </message>
+    <message>
+        <location filename="../../src/Common/AppConfig/LicenseManager.cpp" line="190"/>
         <source>生成激活请求文件失败</source>
         <translation>Failed to write activation request file</translation>
     </message>
@@ -3250,6 +3278,231 @@ Unchecked: stop the current hold immediately and handle new signals</translation
     </message>
 </context>
 <context>
+    <name>Nodes::DisplayControllerDataModel</name>
+    <message>
+        <source>无效的 URL</source>
+        <translation type="vanished">Invalid URL</translation>
+    </message>
+    <message>
+        <source>查询失败</source>
+        <translation type="vanished">Query failed</translation>
+    </message>
+    <message>
+        <source>正在连接...</source>
+        <translation type="vanished">Connecting...</translation>
+    </message>
+    <message>
+        <source>已排队...</source>
+        <translation type="vanished">Queued...</translation>
+    </message>
+    <message>
+        <source>无效的时间轴序号</source>
+        <translation type="vanished">Invalid timeline index</translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="334"/>
+        <source>序号 %1 无对应时间轴</source>
+        <translation>Index %1 has no matching timeline</translation>
+    </message>
+    <message>
+        <source>请求失败</source>
+        <translation type="vanished">Request failed</translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="366"/>
+        <source>切换 [%1] &quot;%2&quot;...</source>
+        <translation>Switching to [%1] &quot;%2&quot;...</translation>
+    </message>
+    <message>
+        <source>停止已排队...</source>
+        <translation type="vanished">Stop queued...</translation>
+    </message>
+    <message>
+        <source>正在停止...</source>
+        <translation type="vanished">Stopping...</translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="412"/>
+        <source>序号 %1 无对应时间轴，无法设置循环</source>
+        <translation>Index %1 has no matching timeline; cannot set loop</translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="419"/>
+        <source>循环设置已排队...</source>
+        <translation>Loop change queued...</translation>
+    </message>
+    <message>
+        <source>状态: %1</source>
+        <translation type="vanished">Status: %1</translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="674"/>
+        <source>连接失败</source>
+        <translation>Connection failed</translation>
+    </message>
+    <message>
+        <source>连接失败: %1</source>
+        <translation type="vanished">Connection failed: %1</translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="718"/>
+        <source>index=%1
+id=%2
+时长=%3s
+loop=%4</source>
+        <translation>index=%1
+id=%2
+duration=%3s
+loop=%4</translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="747"/>
+        <source>已加载 %1 个时间轴</source>
+        <translation>Loaded %1 timelines</translation>
+    </message>
+    <message>
+        <source>播放失败</source>
+        <translation type="vanished">Play failed</translation>
+    </message>
+    <message>
+        <source>播放失败: %1</source>
+        <translation type="vanished">Play failed: %1</translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="771"/>
+        <source>正在播放 &quot;%1&quot;</source>
+        <translation>Playing &quot;%1&quot;</translation>
+    </message>
+    <message>
+        <source>停止失败</source>
+        <translation type="vanished">Stop failed</translation>
+    </message>
+    <message>
+        <source>停止失败: %1</source>
+        <translation type="vanished">Stop failed: %1</translation>
+    </message>
+    <message>
+        <source>已停止</source>
+        <translation type="vanished">Stopped</translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="830"/>
+        <source>读取 &quot;%1&quot;...</source>
+        <translation>Reading &quot;%1&quot;...</translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="844"/>
+        <source>读取时间轴失败</source>
+        <translation>Failed to read timeline</translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="845"/>
+        <source>读取时间轴失败: %1</source>
+        <translation>Failed to read timeline: %1</translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="852"/>
+        <source>&quot;%1&quot; 为只读条目（.show/ini 装配），无法设置循环</source>
+        <translation>&quot;%1&quot; is a read-only entry (assembled from .show/ini); cannot set loop</translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="883"/>
+        <source>设置循环: %1...</source>
+        <translation>Setting loop: %1...</translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="884"/>
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="917"/>
+        <source>开</source>
+        <translation>On</translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="884"/>
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="917"/>
+        <source>关</source>
+        <translation>Off</translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="900"/>
+        <source>文档已被修改，重读重试 (%1)...</source>
+        <translation>Document modified, re-reading and retrying (%1)...</translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="908"/>
+        <source>设置循环失败</source>
+        <translation>Failed to set loop</translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="909"/>
+        <source>设置循环失败: %1</source>
+        <translation>Failed to set loop: %1</translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerDataModel.hpp" line="916"/>
+        <source>&quot;%1&quot; 循环: %2</source>
+        <translation>&quot;%1&quot; loop: %2</translation>
+    </message>
+</context>
+<context>
+    <name>Nodes::DisplayControllerInterface</name>
+    <message>
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerInterface.hpp" line="47"/>
+        <source>时间轴排序号（从 0 起）</source>
+        <translation>Timeline sort index (starting from 0)</translation>
+    </message>
+    <message>
+        <source>播放</source>
+        <translation type="vanished">Play</translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerInterface.hpp" line="50"/>
+        <source>按当前 Index 播放时间轴</source>
+        <translation>Play the timeline at the current Index</translation>
+    </message>
+    <message>
+        <source>停止</source>
+        <translation type="vanished">Stop</translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerInterface.hpp" line="52"/>
+        <source>停止播放并回待机（播放头归零）</source>
+        <translation>Stop playback and return to standby (playhead resets)</translation>
+    </message>
+    <message>
+        <source>循环</source>
+        <translation type="vanished">Loop</translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/DisplayControllerNode/DisplayControllerInterface.hpp" line="56"/>
+        <source>勾选 = 当前 Index 指向的时间轴循环播放；取消 = 单次播放（写回时间轴文档 loop 字段）</source>
+        <translation>Checked = loop the timeline at current Index; unchecked = play once (writes back the timeline document&apos;s loop field)</translation>
+    </message>
+    <message>
+        <source>连接: 未连接</source>
+        <translation type="vanished">Connection: disconnected</translation>
+    </message>
+    <message>
+        <source>状态: —</source>
+        <translation type="vanished">Status: —</translation>
+    </message>
+    <message>
+        <source>基础 URL：</source>
+        <translation type="vanished">Base URL:</translation>
+    </message>
+    <message>
+        <source>序号：</source>
+        <translation type="vanished">Index:</translation>
+    </message>
+    <message>
+        <source>时间轴列表:</source>
+        <translation type="vanished">Timeline list:</translation>
+    </message>
+    <message>
+        <source>连接: 已连接</source>
+        <translation type="vanished">Connection: connected</translation>
+    </message>
+</context>
+<context>
     <name>Nodes::DistributeInterface</name>
     <message>
         <source>添加</source>
@@ -3330,7 +3583,7 @@ Unchecked: stop the current hold immediately and handle new signals</translation
 <context>
     <name>Nodes::FaustDataModel</name>
     <message>
-        <location filename="../../src/Nodes/FaustNode/FaustDataModel.hpp" line="108"/>
+        <location filename="../../src/Nodes/FaustNode/FaustDataModel.hpp" line="109"/>
         <source>媒体库中找不到: %1</source>
         <translation>Not found in media library: %1</translation>
     </message>
@@ -3339,22 +3592,22 @@ Unchecked: stop the current hold immediately and handle new signals</translation
         <translation type="vanished">Cannot open: %1</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FaustNode/FaustDataModel.hpp" line="343"/>
+        <location filename="../../src/Nodes/FaustNode/FaustDataModel.hpp" line="377"/>
         <source>从媒体库选择 .dsp</source>
         <translation>Select a .dsp from media library</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FaustNode/FaustDataModel.hpp" line="344"/>
+        <location filename="../../src/Nodes/FaustNode/FaustDataModel.hpp" line="378"/>
         <source>.dsp 文件在媒体库 Faust DSP 分类中导入</source>
         <translation>Import .dsp files under the Faust DSP category in the media library</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FaustNode/FaustDataModel.hpp" line="349"/>
+        <location filename="../../src/Nodes/FaustNode/FaustDataModel.hpp" line="383"/>
         <source>重新编译（重置参数）</source>
         <translation>Recompile (resets parameters)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FaustNode/FaustDataModel.hpp" line="363"/>
+        <location filename="../../src/Nodes/FaustNode/FaustDataModel.hpp" line="399"/>
         <source>载入 .dsp 文件以开始</source>
         <translation>Load a .dsp file to start</translation>
     </message>
@@ -3367,12 +3620,12 @@ Unchecked: stop the current hold immediately and handle new signals</translation
         <translation type="vanished">Unknown error</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FaustNode/FaustDataModel.hpp" line="409"/>
+        <location filename="../../src/Nodes/FaustNode/FaustDataModel.hpp" line="445"/>
         <source>编译成功但无法创建 DSP 实例</source>
         <translation>Compiled but failed to create DSP instance</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FaustNode/FaustDataModel.hpp" line="446"/>
+        <location filename="../../src/Nodes/FaustNode/FaustDataModel.hpp" line="484"/>
         <source>已加载 %1 · %2 参数 · %3 入 %4 出</source>
         <translation>Loaded %1 · %2 params · %3 in / %4 out</translation>
     </message>
@@ -3588,231 +3841,6 @@ Unchecked: stop the current hold immediately and handle new signals</translation
         <location filename="../../src/Nodes/ToFiles/FfmpegWriters.cpp" line="438"/>
         <source>发送视频帧失败: %1</source>
         <translation>Failed to send video frame: %1</translation>
-    </message>
-</context>
-<context>
-    <name>Nodes::FlowDisplayControllerDataModel</name>
-    <message>
-        <source>无效的 URL</source>
-        <translation type="vanished">Invalid URL</translation>
-    </message>
-    <message>
-        <source>查询失败</source>
-        <translation type="vanished">Query failed</translation>
-    </message>
-    <message>
-        <source>正在连接...</source>
-        <translation type="vanished">Connecting...</translation>
-    </message>
-    <message>
-        <source>已排队...</source>
-        <translation type="vanished">Queued...</translation>
-    </message>
-    <message>
-        <source>无效的时间轴序号</source>
-        <translation type="vanished">Invalid timeline index</translation>
-    </message>
-    <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="334"/>
-        <source>序号 %1 无对应时间轴</source>
-        <translation>Index %1 has no matching timeline</translation>
-    </message>
-    <message>
-        <source>请求失败</source>
-        <translation type="vanished">Request failed</translation>
-    </message>
-    <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="366"/>
-        <source>切换 [%1] &quot;%2&quot;...</source>
-        <translation>Switching to [%1] &quot;%2&quot;...</translation>
-    </message>
-    <message>
-        <source>停止已排队...</source>
-        <translation type="vanished">Stop queued...</translation>
-    </message>
-    <message>
-        <source>正在停止...</source>
-        <translation type="vanished">Stopping...</translation>
-    </message>
-    <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="412"/>
-        <source>序号 %1 无对应时间轴，无法设置循环</source>
-        <translation>Index %1 has no matching timeline; cannot set loop</translation>
-    </message>
-    <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="419"/>
-        <source>循环设置已排队...</source>
-        <translation>Loop change queued...</translation>
-    </message>
-    <message>
-        <source>状态: %1</source>
-        <translation type="vanished">Status: %1</translation>
-    </message>
-    <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="674"/>
-        <source>连接失败</source>
-        <translation>Connection failed</translation>
-    </message>
-    <message>
-        <source>连接失败: %1</source>
-        <translation type="vanished">Connection failed: %1</translation>
-    </message>
-    <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="718"/>
-        <source>index=%1
-id=%2
-时长=%3s
-loop=%4</source>
-        <translation>index=%1
-id=%2
-duration=%3s
-loop=%4</translation>
-    </message>
-    <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="747"/>
-        <source>已加载 %1 个时间轴</source>
-        <translation>Loaded %1 timelines</translation>
-    </message>
-    <message>
-        <source>播放失败</source>
-        <translation type="vanished">Play failed</translation>
-    </message>
-    <message>
-        <source>播放失败: %1</source>
-        <translation type="vanished">Play failed: %1</translation>
-    </message>
-    <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="771"/>
-        <source>正在播放 &quot;%1&quot;</source>
-        <translation>Playing &quot;%1&quot;</translation>
-    </message>
-    <message>
-        <source>停止失败</source>
-        <translation type="vanished">Stop failed</translation>
-    </message>
-    <message>
-        <source>停止失败: %1</source>
-        <translation type="vanished">Stop failed: %1</translation>
-    </message>
-    <message>
-        <source>已停止</source>
-        <translation type="vanished">Stopped</translation>
-    </message>
-    <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="830"/>
-        <source>读取 &quot;%1&quot;...</source>
-        <translation>Reading &quot;%1&quot;...</translation>
-    </message>
-    <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="844"/>
-        <source>读取时间轴失败</source>
-        <translation>Failed to read timeline</translation>
-    </message>
-    <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="845"/>
-        <source>读取时间轴失败: %1</source>
-        <translation>Failed to read timeline: %1</translation>
-    </message>
-    <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="852"/>
-        <source>&quot;%1&quot; 为只读条目（.show/ini 装配），无法设置循环</source>
-        <translation>&quot;%1&quot; is a read-only entry (assembled from .show/ini); cannot set loop</translation>
-    </message>
-    <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="883"/>
-        <source>设置循环: %1...</source>
-        <translation>Setting loop: %1...</translation>
-    </message>
-    <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="884"/>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="917"/>
-        <source>开</source>
-        <translation>On</translation>
-    </message>
-    <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="884"/>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="917"/>
-        <source>关</source>
-        <translation>Off</translation>
-    </message>
-    <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="900"/>
-        <source>文档已被修改，重读重试 (%1)...</source>
-        <translation>Document modified, re-reading and retrying (%1)...</translation>
-    </message>
-    <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="908"/>
-        <source>设置循环失败</source>
-        <translation>Failed to set loop</translation>
-    </message>
-    <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="909"/>
-        <source>设置循环失败: %1</source>
-        <translation>Failed to set loop: %1</translation>
-    </message>
-    <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerDataModel.hpp" line="916"/>
-        <source>&quot;%1&quot; 循环: %2</source>
-        <translation>&quot;%1&quot; loop: %2</translation>
-    </message>
-</context>
-<context>
-    <name>Nodes::FlowDisplayControllerInterface</name>
-    <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerInterface.hpp" line="47"/>
-        <source>时间轴排序号（从 0 起）</source>
-        <translation>Timeline sort index (starting from 0)</translation>
-    </message>
-    <message>
-        <source>播放</source>
-        <translation type="vanished">Play</translation>
-    </message>
-    <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerInterface.hpp" line="50"/>
-        <source>按当前 Index 播放时间轴</source>
-        <translation>Play the timeline at the current Index</translation>
-    </message>
-    <message>
-        <source>停止</source>
-        <translation type="vanished">Stop</translation>
-    </message>
-    <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerInterface.hpp" line="52"/>
-        <source>停止播放并回待机（播放头归零）</source>
-        <translation>Stop playback and return to standby (playhead resets)</translation>
-    </message>
-    <message>
-        <source>循环</source>
-        <translation type="vanished">Loop</translation>
-    </message>
-    <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/FlowDisplayControllerInterface.hpp" line="56"/>
-        <source>勾选 = 当前 Index 指向的时间轴循环播放；取消 = 单次播放（写回时间轴文档 loop 字段）</source>
-        <translation>Checked = loop the timeline at current Index; unchecked = play once (writes back the timeline document&apos;s loop field)</translation>
-    </message>
-    <message>
-        <source>连接: 未连接</source>
-        <translation type="vanished">Connection: disconnected</translation>
-    </message>
-    <message>
-        <source>状态: —</source>
-        <translation type="vanished">Status: —</translation>
-    </message>
-    <message>
-        <source>基础 URL：</source>
-        <translation type="vanished">Base URL:</translation>
-    </message>
-    <message>
-        <source>序号：</source>
-        <translation type="vanished">Index:</translation>
-    </message>
-    <message>
-        <source>时间轴列表:</source>
-        <translation type="vanished">Timeline list:</translation>
-    </message>
-    <message>
-        <source>连接: 已连接</source>
-        <translation type="vanished">Connection: connected</translation>
     </message>
 </context>
 <context>
@@ -8546,9 +8574,9 @@ Shift+click = rebuild browser instance</translation>
         <translation>Import files (JSON, CSV, INI, Image)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/FlowDisplayControllerNode/PluginDefinition.hpp" line="21"/>
-        <source>FlowDisplay standalone HTTP 控制（时间轴 Index/播放/停止/暂停）</source>
-        <translation>FlowDisplay standalone HTTP control (timeline Index/Play/Stop/Pause)</translation>
+        <location filename="../../src/Nodes/DisplayControllerNode/PluginDefinition.hpp" line="21"/>
+        <source>Merge-Player standalone HTTP 控制（时间轴 Index/播放/停止/暂停）</source>
+        <translation>Merge-Player standalone HTTP control (timeline Index/Play/Stop/Pause)</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/FT_AJTNode/PluginDefinition.hpp" line="17"/>
@@ -9062,6 +9090,11 @@ Shift+click = rebuild browser instance</translation>
     <message>
         <location filename="../../src/Nodes/ArtnetTimeCodeGeneratorNode/PluginDefinition.hpp" line="18"/>
         <source>Art-Net 时间码生成（ArtTimeCode）</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/AudioDSPNode/PluginDefinition.hpp" line="28"/>
+        <source>AudioDSP：自动扫描 plugins/DSP 目录，每个 .dsp 注册为一个音频处理节点</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -10030,58 +10063,58 @@ Restore the autosaved version?</translation>
 <context>
     <name>SettingWidget</name>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="30"/>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="585"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="29"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="629"/>
         <source>设置</source>
         <translation>Settings</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="50"/>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="65"/>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="98"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="49"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="64"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="97"/>
         <source>常规设置</source>
         <translation>General Settings</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="51"/>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="68"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="50"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="67"/>
         <source>WEB设置</source>
         <translation>Web Settings</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="52"/>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="71"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="51"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="70"/>
         <source>OSC设置</source>
         <translation>OSC Settings</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="53"/>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="74"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="52"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="73"/>
         <source>MQTT设置</source>
         <translation>MQTT Settings</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="54"/>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="77"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="53"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="76"/>
         <source>Artnet设置</source>
         <translation>Artnet Settings</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="55"/>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="80"/>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="286"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="54"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="79"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="285"/>
         <source>日志设置</source>
         <translation>Log Settings</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="56"/>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="83"/>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="314"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="55"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="82"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="313"/>
         <source>授权</source>
         <translation>License</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="115"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="114"/>
         <source>最近文件数量:</source>
         <translation>Recent Files Count:</translation>
     </message>
@@ -10090,52 +10123,52 @@ Restore the autosaved version?</translation>
         <translation type="vanished">Enable dark theme (takes effect after restart)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="120"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="119"/>
         <source>浅色</source>
         <translation>Light</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="121"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="120"/>
         <source>深色</source>
         <translation>Dark</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="122"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="121"/>
         <source>界面主题，切换后重启生效</source>
         <translation>Interface theme, takes effect after restart</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="123"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="122"/>
         <source>主题:</source>
         <translation>Theme:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="129"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="128"/>
         <source>简体中文</source>
         <translation>Simplified Chinese</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="132"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="131"/>
         <source>繁体中文</source>
         <translation>Traditional Chinese</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="134"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="133"/>
         <source>界面语言，切换后重启生效</source>
         <translation>Interface language. Takes effect after restart.</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="135"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="134"/>
         <source>语言:</source>
         <translation>Language:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="140"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="139"/>
         <source>每次询问</source>
         <translation>Ask every time</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="141"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="140"/>
         <source>转码为 HAP5（推荐，GPU 直传）</source>
         <translation>Transcode to HAP5 (recommended, GPU passthrough)</translation>
     </message>
@@ -10144,7 +10177,7 @@ Restore the autosaved version?</translation>
         <translation type="vanished">Convert to FAP (Flow-specific)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="143"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="142"/>
         <source>保持原格式</source>
         <translation>Keep original format</translation>
     </message>
@@ -10157,193 +10190,193 @@ Restore the autosaved version?</translation>
         <translation type="vanished">Default handling for imported video files. HAP5 can be decoded and displayed directly by the display GPU for the smoothest playback; FAP is a Flow-specific format that third-party software cannot open</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="142"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="141"/>
         <source>转为 FAP（专有格式）</source>
         <translation>Convert to FAP (proprietary format)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="145"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="144"/>
         <source>导入视频文件的默认处理方式。HAP5 可被显示端 GPU 直接解码上屏，播放最流畅；FAP 为专有格式，第三方软件无法打开</source>
         <translation>Default handling for imported video files. HAP5 can be decoded and displayed directly by the display GPU for the smoothest playback; FAP is a proprietary format that third-party software cannot open</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="146"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="145"/>
         <source>导入视频:</source>
         <translation>Import video:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="148"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="147"/>
         <source>自动保存</source>
         <translation>Autosave</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="152"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="151"/>
         <source>启用自动保存</source>
         <translation>Enable Autosave</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="153"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="152"/>
         <source>自动保存:</source>
         <translation>Autosave:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="157"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="156"/>
         <source> 秒</source>
         <translation> s</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="158"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="157"/>
         <source>保存间隔:</source>
         <translation>Save Interval:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="161"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="160"/>
         <source>时钟设置</source>
         <translation>Clock Settings</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="165"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="164"/>
         <source>全局时钟频率已固定，不可在此修改</source>
         <translation>The global clock frequency is fixed and cannot be changed here</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="166"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="165"/>
         <source>全局时钟频率:</source>
         <translation>Global Clock Frequency:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="170"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="169"/>
         <source> 帧</source>
         <translation> frames</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="171"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="170"/>
         <source>多源音频处理节点写出时在时间戳上追加的帧数。50 Hz 下 1 帧约 20 ms。越大越稳，延迟越高。</source>
         <translation>Number of frames appended to timestamps when multi-source audio processing nodes write out. At 50 Hz, 1 frame ≈ 20 ms. Larger values are more stable but add latency.</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="174"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="173"/>
         <source>音频输出延时:</source>
         <translation>Audio Output Latency:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="193"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="192"/>
         <source>WEB设置 (重启生效)</source>
         <translation>Web Settings (restart to apply)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="198"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="197"/>
         <source>HTTP 服务器端口:</source>
         <translation>HTTP Server Port:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="200"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="199"/>
         <source>网页访问密码:</source>
         <translation>Web Access Password:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="208"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="207"/>
         <source>OSC设置 (重启生效)</source>
         <translation>OSC Settings (restart to apply)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="212"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="211"/>
         <source>OSC 反馈主机 IP:</source>
         <translation>OSC Feedback Host IP:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="215"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="214"/>
         <source>OSC 反馈端口:</source>
         <translation>OSC Feedback Port:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="218"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="217"/>
         <source>OSC 控制端口:</source>
         <translation>OSC Control Port:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="220"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="219"/>
         <source>OSC 内部主机 IP:</source>
         <translation>OSC Internal Host IP:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="221"/>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="249"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="220"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="248"/>
         <source>启用</source>
         <translation>Enable</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="222"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="221"/>
         <source>OSC外部反馈/控制:</source>
         <translation>OSC External Feedback/Control:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="230"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="229"/>
         <source>MQTT设置 (重启生效)</source>
         <translation>MQTT Settings (restart to apply)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="234"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="233"/>
         <source>broker.emqx.io（仅主机名，勿填 mqtt://）</source>
         <translation>broker.emqx.io (hostname only, do not include mqtt://)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="235"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="234"/>
         <source>MQTT Broker 地址:</source>
         <translation>MQTT Broker Address:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="238"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="237"/>
         <source>MQTT Broker 端口:</source>
         <translation>MQTT Broker Port:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="240"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="239"/>
         <source>公共 Broker 可留空</source>
         <translation>Leave empty for public brokers</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="241"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="240"/>
         <source>MQTT 用户名:</source>
         <translation>MQTT Username:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="244"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="243"/>
         <source>MQTT 密码:</source>
         <translation>MQTT Password:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="246"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="245"/>
         <source>MQTT 控制主题:</source>
         <translation>MQTT Control Topic:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="248"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="247"/>
         <source>MQTT 反馈主题:</source>
         <translation>MQTT Feedback Topic:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="250"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="249"/>
         <source>MQTT外部反馈/控制:</source>
         <translation>MQTT External Feedback/Control:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="258"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="257"/>
         <source>Artnet 设置（即时生效）</source>
         <translation>Artnet Settings (applied immediately)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="263"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="262"/>
         <source>HTP（取大，强度合并，多源同写不闪烁）</source>
         <translation>HTP (take highest; merges intensities; no flicker with multiple writers)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="264"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="263"/>
         <source>LTP（后写优先，最近更新的源整包胜出）</source>
         <translation>LTP (latest wins; the most recently updated source takes over entirely)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="265"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="264"/>
         <source>多个节点同时向同一 universe 写入数据时的合并策略。
 HTP：逐通道取最大值，适合强度合并；
 LTP：最近更新的源整包胜出，适合单源活跃的接管场景。</source>
@@ -10352,137 +10385,155 @@ HTP: per-channel maximum, suitable for merging intensities;
 LTP: the most recently updated source wins as a whole, suitable for takeover by a single active source.</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="269"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="268"/>
         <source>合并策略:</source>
         <translation>Merge Strategy:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="274"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="273"/>
         <source>Art-Net 发送节拍频率：发送器以固定频率重发所有活跃端点的最后状态。
 默认 50 Hz（20ms）；降低可减小网络流量，升高可降低控制延迟。</source>
         <translation>Art-Net send clock rate: the sender re-transmits the last state of all active endpoints at a fixed rate.
 Default 50 Hz (20 ms); lowering it reduces network traffic, raising it reduces control latency.</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="277"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="276"/>
         <source>发送频率:</source>
         <translation>Send Rate:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="300"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="299"/>
         <source>最大日志显示条目:</source>
         <translation>Max Log Entries Displayed:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="304"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="303"/>
         <source>最大日志保存文件数:</source>
         <translation>Max Log Files Kept:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="328"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="327"/>
         <source>向运营索取的激活码</source>
         <translation>Activation code obtained from the vendor</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="331"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="330"/>
         <source>生成激活请求(.ft)</source>
         <translation>Generate Activation Request (.ft)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="333"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="332"/>
         <source>激活码:</source>
         <translation>Activation Code:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="336"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="338"/>
         <source>导入授权文件(.lic)...</source>
         <translation>Import License File (.lic)...</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="337"/>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="383"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="339"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="388"/>
         <source>清除激活</source>
         <translation>Deactivate</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="341"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="343"/>
         <source>授权文件:</source>
         <translation>License File:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="344"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="346"/>
         <source>选择授权文件</source>
         <translation>Select License File</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="346"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="348"/>
         <source>授权文件</source>
         <translation>License Files</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="346"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="348"/>
         <source>所有文件</source>
         <translation>All Files</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="352"/>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="366"/>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="376"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="354"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="368"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="378"/>
         <source>导入授权</source>
         <translation>Import License</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="353"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="355"/>
         <source>无法读取文件：
 %1</source>
         <translation>Cannot read file:
 %1</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="367"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="369"/>
         <source>文件内容为空：%1</source>
         <translation>File is empty: %1</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="377"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="379"/>
         <source>授权文件无效：
 %1</source>
         <translation>Invalid license file:
 %1</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="384"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="408"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="417"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="422"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="427"/>
+        <source>立即激活</source>
+        <translation>Activate Now</translation>
+    </message>
+    <message>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="389"/>
         <source>确定清除本机授权吗？
 清除后 Advanced 插件不再加载，需重新导入授权文件。</source>
         <translation>Deactivate the license on this machine?
 After clearing, the Advanced plugin will no longer load; you will need to import the license file again.</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="400"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="405"/>
         <source>状态:</source>
         <translation>Status:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="419"/>
         <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="423"/>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="434"/>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="441"/>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="447"/>
+        <source>已有授权页在打开中，请在浏览器完成操作。</source>
+        <translation>A license page is already open. Please finish in the browser.</translation>
+    </message>
+    <message>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="427"/>
+        <source>打开授权页失败，请重试。</source>
+        <translation>Failed to open the license page. Please try again.</translation>
+    </message>
+    <message>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="450"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="454"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="465"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="472"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="478"/>
         <source>激活请求</source>
         <translation>Activation Request</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="419"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="450"/>
         <source>请先填写激活码。</source>
         <translation>Please enter the activation code first.</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="434"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="465"/>
         <source>保存激活请求</source>
         <translation>Save Activation Request</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="442"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="473"/>
         <source>已生成加密激活请求文件：
 %1
 
@@ -10497,37 +10548,37 @@ Machine code: %2
 Please submit this file to the vendor to complete offline activation. After downloading the license file (.lic), click &quot;Import License File (.lic)...&quot; on this page to import it and finish licensing.</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="523"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="557"/>
         <source>已授权</source>
         <translation>Licensed</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="529"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="563"/>
         <source>已授权（license.lic）</source>
         <translation>Licensed (license.lic)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="535"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="569"/>
         <source>授权无效</source>
         <translation>License Invalid</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="540"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="574"/>
         <source>未授权</source>
         <translation>Unlicensed</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="583"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="627"/>
         <source>授权有效，重启后将加载外部插件。</source>
         <translation>License valid. External plugins will load after restart.</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="584"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="628"/>
         <source>授权无效，Advanced 插件不会加载。</source>
         <translation>License invalid. The Advanced plugin will not load.</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="586"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="630"/>
         <source>设置已保存，部分更改将在重启后生效。
 %1</source>
         <translation>Settings saved. Some changes take effect after restart.

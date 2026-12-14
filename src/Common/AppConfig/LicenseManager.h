@@ -46,6 +46,19 @@ public:
 
     /// exe 旁授权文件的约定路径（license.lic）
     static QString licenseFilePath();
+    /// 打开 SDK 内置激活向导页（ff134bf9f66a）：浏览器展示机器码/二维码，支持
+    /// 扫码获取、联网下载或离线导入 .lic；导入且校验通过返回 true（阻塞至页面关闭）
+    /// 非阻塞打开激活向导（新 SDK）：立即返回不冻结 UI。
+    /// 返回 0=已打开，1=已有页面在开，-1=异常，-2=SDK 无此导出（调用方可回退 openActivationWizard）
+    static int openActivationWizardAsync();
+    /// 轮询激活页结果：0=有效，1=取消或未通过，3=页面还开着，4=无打开页面，-1=异常
+    static int takeActivationResult(int waitMs, QString* message = nullptr);
+    static bool openActivationWizard(QString* error = nullptr);
+
+;
+
+    /// SDK 内嵌公钥 SHA-256 指纹（发布完整性核对；库不可用时返回空串）
+    static QString embeddedKeySha256();
 
 private:
     LicenseManager() = default;

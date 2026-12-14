@@ -235,6 +235,7 @@ private:
     QAction* trayExitAction = nullptr;
     // 标记当前是否处于“自重启退出”流程；用于绕过 closeEvent 中的“是否最小化到托盘”弹窗
     bool isRestarting = false;
+
     AutosaveManager* autosaveManager = nullptr;
     std::optional<ProjectLoadResolution> forcedLoadResolution_;
     bool skipRecoveryPrompt_ = false;
