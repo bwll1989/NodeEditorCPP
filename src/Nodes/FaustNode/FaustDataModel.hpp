@@ -83,8 +83,9 @@ class FaustDataModel final : public AbstractDelegateModel
 {
     Q_OBJECT
 public:
-    FaustDataModel()
+    explicit FaustDataModel(bool fixedFile = false)
         : m_worker(new FaustAudioWorker())
+        , m_fixedFile(fixedFile)
     {
         InPortCount = 0;
         OutPortCount = 0;
@@ -143,9 +144,13 @@ public:
         return portType == PortType::In ? InPortCount : OutPortCount;
     }
 
-    NodeDataType dataType(PortType portType, PortIndex) const override
+    NodeDataType dataType(PortType portType, PortIndex portIndex) const override
     {
-        Q_UNUSED(portType);
+        // 音频输入口之后的端口 = 参数控制口（VariableData）
+        if (portType == PortType::In
+            && static_cast<unsigned int>(portIndex) >= m_audioInCount) {
+            return VariableData().type();
+        }
         return AudioData().type(); // id = "Audio"
     }
 
@@ -153,6 +158,13 @@ public:
     {
         switch (portType) {
         case PortType::In:
+            if (static_cast<unsigned int>(portIndex) >= m_audioInCount) {
+                const int idx = m_controlParamIndices.value(
+                    static_cast<int>(portIndex) - static_cast<int>(m_audioInCount), -1);
+                if (idx >= 0 && m_paramUi) {
+                    return m_paramUi->params()[idx].label;
+                }
+            }
             return QStringLiteral("In %1").arg(portIndex + 1);
         case PortType::Out:
             return QStringLiteral("Out %1").arg(portIndex + 1);
@@ -176,7 +188,25 @@ public:
 
     void setInData(std::shared_ptr<NodeData> data, PortIndex port) override
     {
-        if (!m_worker || port >= InPortCount) {
+        if (port >= InPortCount) {
+            return;
+        }
+        // 参数控制口：VariableData → 钳制后写参数 zone，并同步 UI 滑条
+        if (static_cast<unsigned int>(port) >= m_audioInCount) {
+            const int paramIndex = m_controlParamIndices.value(
+                static_cast<int>(port) - static_cast<int>(m_audioInCount), -1);
+            if (paramIndex < 0 || !m_paramUi) return;
+            const auto var = std::dynamic_pointer_cast<VariableData>(data);
+            if (!var) return;
+            const FaustParamDesc& p = m_paramUi->params()[paramIndex];
+            const double value = qBound(static_cast<double>(p.min),
+                                        var->asNumber(),
+                                        static_cast<double>(p.max));
+            applyParam(paramIndex, value);
+            m_paramUi->setParameterValue(paramIndex, value);
+            return;
+        }
+        if (!m_worker) {
             return;
         }
         auto audioData = std::dynamic_pointer_cast<AudioData>(data);
@@ -196,6 +226,7 @@ public:
         QJsonObject faust;
         // 只存媒体库文件名（与 ISF/Gesture 等节点一致），不存绝对路径
         faust[QStringLiteral("file")] = m_fileName;
+        faust[QStringLiteral("caption")] = Caption;
         faust[QStringLiteral("source")] = QString::fromUtf8(m_source);
 
         QJsonArray params;
@@ -219,6 +250,9 @@ public:
     {
         if (m_destructing) return;
         const QJsonObject faust = data[QStringLiteral("faust")].toObject();
+        // 恢复节点标题（AudioDSP 节点标题即 .dsp 文件名）
+        const QString savedCaption = faust.value(QStringLiteral("caption")).toString();
+        if (!savedCaption.isEmpty()) Caption = savedCaption;
         const QString rawFile = faust.value(QStringLiteral("file")).toString().trimmed();
         // 兼容旧工程：旧版存的是绝对路径，这里只取文件名，路径统一由媒体库反查
         m_fileName = QFileInfo(rawFile).fileName();
@@ -352,6 +386,8 @@ private:
         fileLayout->addWidget(m_fileSelector, 1);
         fileLayout->addWidget(m_reloadButton);
         layout->addWidget(fileRow);
+        // 固定文件模式（AudioDSP）：文件由扫描目录决定，无需选择/刷新
+        fileRow->setVisible(!m_fixedFile);
 
         m_statusLabel = new QLabel(m_root);
         m_statusLabel->setObjectName(QStringLiteral("faustStatus"));
@@ -398,7 +434,7 @@ private:
                           .arg(err.isEmpty() ? QStringLiteral("Unknown error") : err),
                       true);
             qWarning() << "FaustNode: JIT compile failed:" << err;
-            applyPortCount(PortType::In, 0, true);
+            resetInputPorts();
             applyPortCount(PortType::Out, 0, true);
             Q_EMIT embeddedWidgetSizeUpdated();
             return false;
@@ -410,7 +446,7 @@ private:
             qWarning() << "FaustNode: createDSPInstance failed";
             deleteDSPFactory(m_factory);
             m_factory = nullptr;
-            applyPortCount(PortType::In, 0, true);
+            resetInputPorts();
             applyPortCount(PortType::Out, 0, true);
             Q_EMIT embeddedWidgetSizeUpdated();
             return false;
@@ -423,6 +459,7 @@ private:
         // 2) 遍历 UI 回调 → 收集参数描述 → 生成控件
         m_dsp->buildUserInterface(m_paramUi);
         m_paramUi->rebuild();
+        rebuildControlParamIndices();
 
         // 3) 端口数由 .dsp 的 process 签名决定（Faust 通道 ↔ 单声道端口一一对应）
         //    顺序铁律：先配 worker 缓冲区/实例，再通知图端口变化，
@@ -433,7 +470,8 @@ private:
             m_worker->configureChannels(inputCount, outputCount);
             m_worker->setDsp(m_dsp, kSampleRate);
         }
-        applyPortCount(PortType::In, static_cast<unsigned int>(inputCount), true);
+        m_audioInCount = static_cast<unsigned int>(inputCount);
+        applyPortCount(PortType::In, static_cast<unsigned int>(inputCount) + controlPortCount(), true);
         applyPortCount(PortType::Out, static_cast<unsigned int>(outputCount), true);
         for (unsigned int i = 0; i < OutPortCount; ++i) {
             Q_EMIT dataUpdated(static_cast<PortIndex>(i));
@@ -468,6 +506,33 @@ private:
     }
 
     /** 动态端口数变更（照 AudioGate 惯例：先通知删除/插入，再改计数） */
+    /** 参数控制端口数量（活动参数数） */
+    unsigned int controlPortCount() const
+    {
+        return static_cast<unsigned int>(m_controlParamIndices.size());
+    }
+
+    /** 重新收集可被端口驱动的参数下标（zone 非空且非 bargraph） */
+    void rebuildControlParamIndices()
+    {
+        m_controlParamIndices.clear();
+        if (!m_paramUi) return;
+        const auto& params = m_paramUi->params();
+        for (int i = 0; i < params.size(); ++i) {
+            if (params[i].zone && !params[i].isPassive) {
+                m_controlParamIndices.append(i);
+            }
+        }
+    }
+
+    /** 编译失败/卸载时把输入端口整体归零（含控制口） */
+    void resetInputPorts()
+    {
+        m_audioInCount = 0;
+        m_controlParamIndices.clear();
+        applyPortCount(PortType::In, 0, true);
+    }
+
     void applyPortCount(PortType portType, unsigned int newCount, bool notifyPorts)
     {
         unsigned int& count = (portType == PortType::In) ? InPortCount : OutPortCount;
@@ -535,6 +600,12 @@ private:
     QLabel* m_statusLabel = nullptr;
     FaustParamUI* m_paramUi = nullptr;
 
+    /** AudioDSP 模式：节点绑定固定 .dsp 文件，隐藏文件选择/刷新控件 */
+    bool m_fixedFile = false;
+    /** 音频输入端口数（参数控制端口排在其后） */
+    unsigned int m_audioInCount = 0;
+    /** 参数控制端口 → params() 下标映射（跳过 bargraph 等被动参数） */
+    QVector<int> m_controlParamIndices;
     llvm_dsp_factory* m_factory = nullptr;
     llvm_dsp* m_dsp = nullptr;
 
@@ -545,3 +616,5 @@ private:
 };
 
 } // namespace Nodes
+
+

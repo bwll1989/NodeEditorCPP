@@ -43,7 +43,7 @@ set(ALL_NODES
     SyncNode                                  #跨主机 Variable 同步 Sync Out/In
     ArtnetInNode                              #Arnet输入
     MpvControllerNode                         #mpv控制
-    FlowDisplayControllerNode                 #FlowDisplay 独立模式控制
+    DisplayControllerNode                 #Merge-Player（Display）独立模式控制
     PingNode                                  #ICMP ping 连通性
     VLC_ControllerNode                            #VLC远程控制
     SPlayControllerNode                       #ENTTEC S-Play 多 playlist 控制
@@ -119,6 +119,7 @@ set(ALL_NODES
     ISFNode                                 #ISF数据加载
     GDTFNode                                #GDTF灯具文件解析
     FaustNode                               #Faust DSP：加载用户 .dsp 文件
+    AudioDSPNode                             #AudioDSP：扫描 plugins/DSP 目录，每个 .dsp 注册为一个节点
 
 )
 
@@ -163,3 +164,4 @@ if(BUILD_ALL_NODES OR BUILD_NODES_INDIVIDUALLY)
     message(STATUS "Output Directory: ${PLUGIN_OUTPUT_DIRECTORY}")
     message(STATUS "================================")
 endif()
+
