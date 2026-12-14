@@ -130,8 +130,32 @@ bool CefRuntime::initialize(const Settings& settings) {
     GetModuleFileNameW(nullptr, exePathW, MAX_PATH);
     std::filesystem::path exeDir = std::filesystem::path(exePathW).parent_path();
 
-    CefString(&cefSettings.browser_subprocess_path)
-        .FromWString((exeDir / L"MergeLinkCefHelper.exe").wstring());
+    // 子进程宿主存在性防御：二进制未重编时 browser_subprocess_path 可能指向旧品牌名
+    // （如 FlowCefHelper.exe），导致所有 CEF 子进程 launch failed（error_code=63），
+    // Chromium 随后 "GPU process isn't usable. Goodbye." FATAL 崩溃。此处按目录实际
+    // 存在的 *CefHelper.exe 回退，保证子进程路径永远有效。
+    std::filesystem::path helperPath = exeDir / L"MergeLinkCefHelper.exe";
+    if (!std::filesystem::exists(helperPath)) {
+        std::filesystem::path fallback;
+        std::error_code ec;
+        for (const auto& entry : std::filesystem::directory_iterator(exeDir, ec)) {
+            const std::wstring name = entry.path().filename().wstring();
+            const std::wstring kSuffix = L"CefHelper.exe";
+            if (name.size() > kSuffix.size() &&
+                name.compare(name.size() - kSuffix.size(), kSuffix.size(), kSuffix) == 0) {
+                fallback = entry.path();
+                std::fwprintf(stderr, L"CefRuntime: subprocess helper fallback %ls\n",
+                              fallback.c_str());
+                break;
+            }
+        }
+        if (!fallback.empty())
+            helperPath = fallback;
+        else
+            std::fwprintf(stderr, L"CefRuntime: CEF helper exe missing in %ls\n",
+                          exeDir.c_str());
+    }
+    CefString(&cefSettings.browser_subprocess_path).FromWString(helperPath.wstring());
     CefString(&cefSettings.resources_dir_path).FromWString(exeDir.wstring());
     CefString(&cefSettings.locales_dir_path).FromWString((exeDir / L"locales").wstring());
     if (!settings.cacheDir.empty())
@@ -211,3 +235,4 @@ void CefRuntime::scheduleWork(int64_t delayMs) {
 }
 
 }  // namespace cefbox
+
