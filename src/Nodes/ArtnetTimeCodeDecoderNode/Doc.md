@@ -1,4 +1,4 @@
-# Artnet TimeCode Decoder（Art-Net 时间码解码）
+# Artnet TimeCode Decoder
 
 接收网络上其他设备（灯光台、QLab、Resolume 等）广播的 **ArtTimeCode**（Art-Net OpCode `0x9700`）SMPTE 时间码，解码后发布为节点图时钟源。
 

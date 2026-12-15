@@ -9,7 +9,9 @@
 #include <QFile>
 #include <QKeySequence>
 #include "AboutWidget.hpp"
-#include "SystemInfoWidget.h"
+#include <QFileInfo>
+#include <QMessageBox>
+#include <QProcess>
 #include "Common/AppConfig/ConfigManager.h"
 #include "Common/ProcessGuard/JobGuard.hpp"
 
@@ -137,8 +139,16 @@ void MenuBarWidget::setupMenu() {
     });
     systemInfoAction=Tool_menu->addAction(QIcon(":/icons/icons/property.png"),tr("系统信息"));
     connect(systemInfoAction, &QAction::triggered, this, [this]() {
-        SystemInfoWidget systemInfoWidget;
-        systemInfoWidget.exec();
+        // 【2026-12-15 工具独立化】hwinfo 采集（厂商 GPU 库加载 + WMI/SMBIOS）移入
+        // 独立工具 SysInfoViewer.exe，与主进程隔离；exe 缺失时给出部署提示。
+        const QString toolExe =
+            QCoreApplication::applicationDirPath() + QStringLiteral("/SysInfoViewer.exe");
+        if (QFileInfo::exists(toolExe)) {
+            QProcess::startDetached(toolExe, {});
+        } else {
+            QMessageBox::information(this, tr("系统信息"),
+                                     tr("未找到系统信息工具：\n%1\n请确认部署目录包含 SysInfoViewer.exe。").arg(toolExe));
+        }
     });
 
 

@@ -1,4 +1,4 @@
-# Artnet TimeCode Generator（Art-Net 时间码生成）
+# Artnet TimeCode Generator
 
 向网络发送 SMPTE 时间码（ArtTimeCode，OpCode `0x9700`），供灯光台、
 QLab / Resolume / 其他 Flow 实例等 Art-Net 时间码接收方跟随。

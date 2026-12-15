@@ -6,7 +6,7 @@ set(ProjectName "MergeLink")
 set(HeadlessProjectName ${ProjectName}Runtime)
 # 产物名（资源管理器/任务栏/命令行可见）：MergeLink.exe 与 MergeLink Runtime.exe
 set(PRODUCT_EXE_NAME "MergeLink")
-set(HEADLESS_EXE_NAME "MergeLink Runtime")
+set(HEADLESS_EXE_NAME "MergeLinkRuntime")
 project(${ProjectName} VERSION 1.1 LANGUAGES CXX)
 # set(CMAKE_BUILD_TYPE "Release" CACHE STRING "Choose the type of build." FORCE)
 # 产品版本号见 src/Common/AppConfig/ConstantDefines.h（PRODUCT_VERSION）
@@ -34,6 +34,11 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 enable_language(C)
 set(DEPENDS_DIR "${CMAKE_SOURCE_DIR}/3rdParty")
 set(CMAKE_PREFIX_PATH ${DEPENDS_DIR})
+
+# hwinfo v2（2026-12-15）：预编译静态库安装于 3rdParty/hwinfo/install，
+# 供 SysInfoViewer 独立工具的 HwinfoSystemSampler 桥接层（C++23 TU）使用
+list(APPEND CMAKE_PREFIX_PATH "${DEPENDS_DIR}/hwinfo/install")
+find_package(lfreist-hwinfo CONFIG REQUIRED)
 
 INCLUDE_DIRECTORIES(${CMAKE_SOURCE_DIR}/src)
 INCLUDE_DIRECTORIES(${CMAKE_SOURCE_DIR}/src/Common/Gui)
@@ -249,6 +254,8 @@ add_subdirectory(src/Common/MediaCore)
 add_subdirectory(src/Common/ClipPanelBase)
 # MergePlayer：显示端独立程序（原 FlowDisplay，品牌 2026-12-11）
 add_subdirectory(tools/MediaDisplay)
+# SysInfoViewer：系统信息独立工具（hwinfo 后端隔离运行，主程序 QProcess 调起；2026-12-15）
+add_subdirectory(tools/SysInfoViewer)
 
 set(CALC_SOURCE_FILES
         main.cpp
@@ -296,8 +303,6 @@ set(CALC_SOURCE_FILES
         src/Common/Log/LogRingBuffer.cpp
         src/Widget/MenuBarWidget/MenuBarWidget.cpp
         src/Widget/MenuBarWidget/MenuBarWidget.h
-        src/Widget/MenuBarWidget/SystemInfoWidget.cpp
-        src/Widget/MenuBarWidget/SystemInfoWidget.h
         src/Widget/MenuBarWidget/SettingWidget.cpp
         src/Widget/MenuBarWidget/SettingWidget.h
 
@@ -411,6 +416,7 @@ set(CALC_SOURCE_FILES
         tools/MediaDisplay/GlContextWGL.cpp
         tools/MediaDisplay/GlLoader.cpp
 )
+
 # 函数级注释：定义 Headless 版本源文件（用 headless_main.cpp 替换 main.cpp）
 set(HEADLESS_SOURCE_FILES ${CALC_SOURCE_FILES})
 list(REMOVE_ITEM HEADLESS_SOURCE_FILES main.cpp)
