@@ -1,7 +1,7 @@
 [package]
 name = "merge-link-viewer"
 version = "0.1.0"
-description = "Desktop window for MergeLink Viewer"
+description = "Desktop window for MergeLinkViewer"
 edition = "2024"
 rust-version = "1.90"
 autobins = false
