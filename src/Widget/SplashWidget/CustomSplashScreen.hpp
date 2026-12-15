@@ -3,56 +3,53 @@
 //
 
 #pragma once
-#include <QSplashScreen>
-#include <QPainter>
+#include <QElapsedTimer>
 #include <QMainWindow>
+#include <QObject>
 #include <QPixmap>
+#include <QSplashScreen>
 #include <QString>
 
+class QPainter;
+class QTimer;
+
+/**
+ * @brief 应用启动画面
+ *
+ * 底图为 res/images/loading.svg（按屏幕 DPR 矢量渲染保证高分屏清晰度），
+ * 底部暗色状态带由 C++ 动态绘制：状态文字 + 全宽横扫的不定式进度条。
+ */
 class CustomSplashScreen : public QObject {
     Q_OBJECT
 
 public:
-    /**
-     * 构造函数
-     * 初始化无边框置顶的启动界面，并加载底图。
-     */
-    CustomSplashScreen();
-
-    /**
-     * 析构函数
-     * 释放内部创建的 QSplashScreen 资源。
-     */
-    ~CustomSplashScreen();
+    explicit CustomSplashScreen();
+    ~CustomSplashScreen() override;
 
 public slots:
     /**
-     * 更新状态文本
-     * 在底图底部暗色渐变区绘制状态文字，并立即刷新显示。
+     * @brief 更新状态文本并立即刷新显示
      * @param status 状态描述文本
      */
     void updateStatus(const QString &status);
 
     /**
-     * 隐藏并关闭启动界面
-     * 通常在主窗口准备好后调用。
+     * @brief 停止动画并关闭启动界面（主窗口就绪后调用）
      * @param mainWindow 主窗口指针
      */
     void finish(QMainWindow *mainWindow);
 
 private:
-    /**
-     * 渲染当前状态到图片
-     * 复制底图，在其底部暗色渐变区居中绘制状态文字，再设置到 QSplashScreen。
-     */
+    void loadBasePixmap();
     void render();
+    void drawStatusText(QPainter &painter, const QRect &textRect,
+                        const QRect &trackRect, const QRect &bandRect) const;
+    void drawProgressBar(QPainter &painter, const QRect &trackRect) const;
 
-private:
-    // 开屏动画部件
-    QSplashScreen *splash;
-    // 底图（不含文字）
-    QPixmap basePixmap;
-    // 当前提示文本
+    QSplashScreen *splash = nullptr;
+    QTimer *animTimer = nullptr;      // 进度条动画驱动
+    QElapsedTimer animClock;          // 动画相位时钟
+    QPixmap basePixmap;               // 底图（不含文字），带 DPR
     QString statusText;
+    bool rendering = false;           // render 重入保护
 };
-

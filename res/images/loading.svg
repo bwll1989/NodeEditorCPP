@@ -45,11 +45,11 @@
    y2="1"><stop
      offset="0"
      stop-color="#0C1211"
-     stop-opacity="0.28"
+     stop-opacity="0.34"
      id="stop1" /><stop
      offset="0.55"
      stop-color="#0C1211"
-     stop-opacity="0.45"
+     stop-opacity="0.52"
      id="stop2" /><stop
      offset="1"
      stop-color="#0C1211"
@@ -504,14 +504,14 @@
    y="65.35"
    width="142.92"
    height="7.98"
-   fill="#2E3034" />
+   fill="#141B19" />
         <rect
    id="splash-band-line"
    x="45.248"
    y="65.35"
    width="142.92"
    height="0.32"
-   fill="#45484D" /></g></g>
+   fill="#A3E0D6" fill-opacity="0.18" /></g></g>
 <g
    id="g13"
    transform="matrix(0.13180975,0,0,0.13180975,3.4994672,16.352828)"><g
@@ -558,6 +558,21 @@
          d="M 107.039,140.371 V 99.629 h 8.353 v 33.81 h 17.569 v 6.932 z"
          fill="#ffffff"
          id="badge-letter" /></g></g><text
+     opacity="0.5"
+     x="314.50287"
+     y="161.6"
+     font-family="'Poppins','Segoe UI','Microsoft YaHei',sans-serif"
+     font-weight="600"
+     font-size="113"
+     letter-spacing="5.6"
+     fill="#060B0A"
+     id="label-name-shadow"
+     style="font-style:normal;font-variant:normal;font-weight:600;font-stretch:normal;font-size:113px;font-family:Poppins, 'Segoe UI', 'Microsoft YaHei', sans-serif;-inkscape-font-specification:'Poppins, Segoe UI, Microsoft YaHei, sans-serif, Semi-Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:5.6;fill:#060B0A"><tspan
+       sodipodi:role="line"
+       id="tspan1-shadow"
+       style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:113px;font-family:Gadugi;-inkscape-font-specification:'Gadugi, Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#060B0A"
+       x="314.50287"
+       y="161.6">MergeLink</tspan></text><text
      x="314.50287"
      y="154.55347"
      font-family="'Poppins','Segoe UI','Microsoft YaHei',sans-serif"
@@ -566,9 +581,9 @@
      letter-spacing="5.6"
      fill="#223532"
      id="label-name"
-     style="font-style:normal;font-variant:normal;font-weight:600;font-stretch:normal;font-size:113px;font-family:Poppins, 'Segoe UI', 'Microsoft YaHei', sans-serif;-inkscape-font-specification:'Poppins, Segoe UI, Microsoft YaHei, sans-serif, Semi-Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:5.6;fill:#b3b3b3"><tspan
+     style="font-style:normal;font-variant:normal;font-weight:600;font-stretch:normal;font-size:113px;font-family:Poppins, 'Segoe UI', 'Microsoft YaHei', sans-serif;-inkscape-font-specification:'Poppins, Segoe UI, Microsoft YaHei, sans-serif, Semi-Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:5.6;fill:#ECF2F0"><tspan
        sodipodi:role="line"
        id="tspan1"
-       style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:113px;font-family:Gadugi;-inkscape-font-specification:'Gadugi, Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#b3b3b3"
+       style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:113px;font-family:Gadugi;-inkscape-font-specification:'Gadugi, Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#ECF2F0"
        x="314.50287"
        y="154.55347">MergeLink</tspan></text></g></svg>

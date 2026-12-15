@@ -196,7 +196,7 @@ message("-- Found Qtpropertybrowser ${Qtpropertybrowser_DIR}")
 # Qml 组件保留——SendScheduler/OscListWidget/多个脚本节点用 QJSEngine（Qt6Qml.dll）
 find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Core Gui Widgets Concurrent OpenGL OpenGLWidgets WebSockets)
 find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Core Gui Widgets Network Concurrent Qml
-        OpenGL OpenGLWidgets WebSockets SerialPort)
+        OpenGL OpenGLWidgets WebSockets SerialPort Svg)
 # ============ 子项目引入总表（顺序保持原样，仅补分组注释） ============
 # ---- Clips：媒体 Clip 插件（磁盘 .plugin 形态，纯磁盘驱动无兜底；
 #      输出=bin/plugins/TimeLine/，WorkScenePluginLoader 按 exe 相对目录扫描） ----
@@ -507,6 +507,7 @@ target_link_libraries(${ProjectName}
             Qt${QT_VERSION_MAJOR}::OpenGL
             Qt${QT_VERSION_MAJOR}::OpenGLWidgets
             Qt${QT_VERSION_MAJOR}::WebSockets
+            Qt${QT_VERSION_MAJOR}::Svg
             ${portaudio_LIBRARIES}
             ${QtNodes_LIBRARIES}
             ${Spdlog_LIBRARIES}
@@ -569,6 +570,7 @@ target_link_libraries(${HeadlessProjectName}
             Qt${QT_VERSION_MAJOR}::OpenGL
             Qt${QT_VERSION_MAJOR}::OpenGLWidgets
             Qt${QT_VERSION_MAJOR}::WebSockets
+            Qt${QT_VERSION_MAJOR}::Svg
             Poco::Foundation
             Poco::Net
             GUIElements
