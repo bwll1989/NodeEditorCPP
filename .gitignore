@@ -27,7 +27,7 @@
 /3rdParty
 /cmake-build-release-mingw
 /build
-# FlowSDK 安装产物（模板与 README 保留在版本库）
+# MergeLinkSDK 安装产物（模板与 README 保留在版本库）
 /sdk/bin/
 /sdk/lib/
 /sdk/include/

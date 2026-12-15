@@ -8,7 +8,7 @@
 //  • 单一 .qm 服务全程序：翻译查找按 context（类名）+源文 在进程内所有
 //    已安装 QTranslator 中进行，与类住在哪个 DLL 无关——主程序启动时装
 //    一个 .qm 即可覆盖全部插件（context 天然按类名隔离），插件无需各自
-//    加载翻译。第三方 FlowSDK 插件如需自译，可另行 installTranslator
+//    加载翻译。第三方 MergeLinkSDK 插件如需自译，可另行 installTranslator
 //    （后装的先查，不冲突）。
 //  • 查找顺序：exe 同目录 translations/flow_<lang>.qm（部署形态 + 免重编
 //    调试：改 .qm 即生效）→ 无则告警并保持中文显示。

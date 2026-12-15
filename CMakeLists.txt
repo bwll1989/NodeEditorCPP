@@ -70,7 +70,7 @@ set(QtNodes_DIR "${DEPENDS_DIR}/nodeeditor/install/include")
 set(QtNodes_LIBRARIES "${DEPENDS_DIR}/nodeeditor/install/lib/QtNodes.lib")
 INCLUDE_DIRECTORIES(${QtNodes_DIR})
 message("-- Found QtNodes ${QtNodes_DIR}")
-# 函数级注释：提供可导出的 IMPORTED 目标，供 BaseClass/DataTypes 与 FlowSDK 使用
+# 函数级注释：提供可导出的 IMPORTED 目标，供 BaseClass/DataTypes 与 MergeLinkSDK 使用
 if(NOT TARGET QtNodes::QtNodes)
     add_library(QtNodes::QtNodes SHARED IMPORTED GLOBAL)
     set_target_properties(QtNodes::QtNodes PROPERTIES
@@ -626,10 +626,10 @@ install(TARGETS ${HeadlessProjectName}
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
 
-# 函数级注释：安装第三方节点/Clip 开发用 FlowSDK（cmake --install --component FlowSDK）
-option(FLOW_INSTALL_SDK "Generate FlowSDK install rules" ON)
-if(FLOW_INSTALL_SDK)
-    include("${CMAKE_SOURCE_DIR}/cmake/FlowSDKInstall.cmake")
+# 函数级注释：安装第三方节点/Clip 开发用 MergeLinkSDK（cmake --install --component MergeLinkSDK）
+option(MERGE_LINK_INSTALL_SDK "Generate MergeLinkSDK install rules" ON)
+if(MERGE_LINK_INSTALL_SDK)
+    include("${CMAKE_SOURCE_DIR}/cmake/MergeLinkSDKInstall.cmake")
 endif()
 
 if(QT_VERSION_MAJOR EQUAL 6)

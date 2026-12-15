@@ -6,7 +6,7 @@ project(TimeLineBase LANGUAGES CXX)
 #  TimeLineBase —— 时间轴视图/模型 DLL（2026-11-13 由 ms_qttimeline 更名）
 # ----------------------------------------------------------------------------
 #  2026-11-12 收编自原 QtTimeLine（库内 OSC 体系已剪除，无需 Qt6::Network）；
-#  2026-11-13 位置迁 src/Common/（core 资产，供 Flow 编辑器 / FlowSDK /
+#  2026-11-13 位置迁 src/Common/（core 资产，供 Flow 编辑器 / MergeLinkSDK /
 #  第三方时间轴扩展共同引用），静态库升级 SHARED（BaseClass.dll 同款模式），
 #  并按用户命名统一定案更名 TimeLineBase（"XxxBase" = 基类库序列）：
 #    * 全工程唯一类层次实例——qobject_cast / 信号槽跨模块单实例，

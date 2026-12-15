@@ -3,16 +3,16 @@
 include(CMakeFindDependencyMacro)
 
 # 与 Flow PRODUCT_VERSION 一致（ConstantDefines.h）
-set(FlowSDK_VERSION "@FLOW_SDK_VERSION@")
-set(FlowSDK_VERSION_MAJOR @FLOW_SDK_VERSION_MAJOR@)
-set(FlowSDK_VERSION_MINOR @FLOW_SDK_VERSION_MINOR@)
-set(FlowSDK_VERSION_PATCH @FLOW_SDK_VERSION_PATCH@)
+set(MergeLinkSDK_VERSION "@MERGELINK_SDK_VERSION@")
+set(MergeLinkSDK_VERSION_MAJOR @MERGELINK_SDK_VERSION_MAJOR@)
+set(MergeLinkSDK_VERSION_MINOR @MERGELINK_SDK_VERSION_MINOR@)
+set(MergeLinkSDK_VERSION_PATCH @MERGELINK_SDK_VERSION_PATCH@)
 
 # Qt（与宿主同 major；请使用与 Flow 匹配的 kit）
 find_dependency(Qt6 COMPONENTS Core Gui Widgets Network)
 
-get_filename_component(_FLOW_SDK_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
-set(FlowSDK_ROOT "${_FLOW_SDK_ROOT}")
+get_filename_component(_MERGELINK_SDK_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
+set(MergeLinkSDK_ROOT "${_MERGELINK_SDK_ROOT}")
 
 # ---------------------------------------------------------------------------
 # 预编译第三方：QtNodes
@@ -20,16 +20,16 @@ set(FlowSDK_ROOT "${_FLOW_SDK_ROOT}")
 if(NOT TARGET QtNodes::QtNodes)
     add_library(QtNodes::QtNodes SHARED IMPORTED)
     set_target_properties(QtNodes::QtNodes PROPERTIES
-        IMPORTED_IMPLIB "${_FLOW_SDK_ROOT}/lib/QtNodes.lib"
-        IMPORTED_LOCATION "${_FLOW_SDK_ROOT}/bin/QtNodes.dll"
-        INTERFACE_INCLUDE_DIRECTORIES "${_FLOW_SDK_ROOT}/include"
+        IMPORTED_IMPLIB "${_MERGELINK_SDK_ROOT}/lib/QtNodes.lib"
+        IMPORTED_LOCATION "${_MERGELINK_SDK_ROOT}/bin/QtNodes.dll"
+        INTERFACE_INCLUDE_DIRECTORIES "${_MERGELINK_SDK_ROOT}/include"
         INTERFACE_COMPILE_DEFINITIONS "NODE_EDITOR_SHARED"
     )
 endif()
 
 # 【2026-11-12】旧 QtTimeLine 预编译段已删——clip 插件基类随 BaseClass.dll 分发。
 
-include("${CMAKE_CURRENT_LIST_DIR}/FlowSDKTargets.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/MergeLinkSDKTargets.cmake")
 
 # ---------------------------------------------------------------------------
 # 便捷接口目标
@@ -44,11 +44,11 @@ if(NOT TARGET Flow::NodeSDK)
         NODE_EDITOR_SHARED
     )
     target_include_directories(Flow::NodeSDK INTERFACE
-        "${_FLOW_SDK_ROOT}/include"
-        "${_FLOW_SDK_ROOT}/include/DataTypes"
-        "${_FLOW_SDK_ROOT}/include/Common/Devices"
-        "${_FLOW_SDK_ROOT}/include/Common/Gui"
-        "${_FLOW_SDK_ROOT}/include/Common/BaseClass"
+        "${_MERGELINK_SDK_ROOT}/include"
+        "${_MERGELINK_SDK_ROOT}/include/DataTypes"
+        "${_MERGELINK_SDK_ROOT}/include/Common/Devices"
+        "${_MERGELINK_SDK_ROOT}/include/Common/Gui"
+        "${_MERGELINK_SDK_ROOT}/include/Common/BaseClass"
     )
 endif()
 
@@ -62,26 +62,26 @@ if(NOT TARGET Flow::ClipSDK)
         NODE_EDITOR_SHARED
     )
     target_include_directories(Flow::ClipSDK INTERFACE
-        "${_FLOW_SDK_ROOT}/include"
-        "${_FLOW_SDK_ROOT}/include/DataTypes"
-        "${_FLOW_SDK_ROOT}/include/Common/Devices"
-        "${_FLOW_SDK_ROOT}/include/Common/Gui"
-        "${_FLOW_SDK_ROOT}/include/Common/BaseClass"
+        "${_MERGELINK_SDK_ROOT}/include"
+        "${_MERGELINK_SDK_ROOT}/include/DataTypes"
+        "${_MERGELINK_SDK_ROOT}/include/Common/Devices"
+        "${_MERGELINK_SDK_ROOT}/include/Common/Gui"
+        "${_MERGELINK_SDK_ROOT}/include/Common/BaseClass"
     )
 endif()
 
 # 兼容 COMPONENTS 参数（Node / Clip）
-set(FlowSDK_Node_FOUND TRUE)
-set(FlowSDK_Clip_FOUND TRUE)
-set(_FlowSDK_known_components Node Clip)
-foreach(_comp ${FlowSDK_FIND_COMPONENTS})
-    if(NOT _comp IN_LIST _FlowSDK_known_components)
-        set(FlowSDK_${_comp}_FOUND FALSE)
-        if(FlowSDK_FIND_REQUIRED_${_comp})
-            set(FlowSDK_FOUND FALSE)
-            set(FlowSDK_NOT_FOUND_MESSAGE "Unknown FlowSDK component: ${_comp}")
+set(MergeLinkSDK_Node_FOUND TRUE)
+set(MergeLinkSDK_Clip_FOUND TRUE)
+set(_MergeLinkSDK_known_components Node Clip)
+foreach(_comp ${MergeLinkSDK_FIND_COMPONENTS})
+    if(NOT _comp IN_LIST _MergeLinkSDK_known_components)
+        set(MergeLinkSDK_${_comp}_FOUND FALSE)
+        if(MergeLinkSDK_FIND_REQUIRED_${_comp})
+            set(MergeLinkSDK_FOUND FALSE)
+            set(MergeLinkSDK_NOT_FOUND_MESSAGE "Unknown MergeLinkSDK component: ${_comp}")
         endif()
     endif()
 endforeach()
 
-check_required_components(FlowSDK)
+check_required_components(MergeLinkSDK)

@@ -1,19 +1,19 @@
-# FlowSDK 安装与导出
+# MergeLinkSDK 安装与导出
 # 由根 CMakeLists 在目标定义完成后 include。
 # 用法：
-#   cmake --build <build> --target install-FlowSDK
-#   或: cmake --install <build> --prefix <repo>/sdk --component FlowSDK
+#   cmake --build <build> --target install-MergeLinkSDK
+#   或: cmake --install <build> --prefix <repo>/sdk --component MergeLinkSDK
 
 include(CMakePackageConfigHelpers)
 include(GNUInstallDirs)
 
-set(FLOW_SDK_EXPORT_NAME FlowSDKTargets)
-set(FLOW_SDK_CMAKE_DIR "${CMAKE_INSTALL_LIBDIR}/cmake/FlowSDK")
+set(MERGELINK_SDK_EXPORT_NAME MergeLinkSDKTargets)
+set(MERGELINK_SDK_CMAKE_DIR "${CMAKE_INSTALL_LIBDIR}/cmake/MergeLinkSDK")
 
 # ---------------------------------------------------------------------------
 # 需要进入 EXPORT 的库（含 SHARED 的 PRIVATE 依赖，CMake install(EXPORT) 要求）
 # ---------------------------------------------------------------------------
-set(_FLOW_SDK_EXPORT_TARGETS
+set(_MERGELINK_SDK_EXPORT_TARGETS
     BaseClass
     DataTypes
     StatusContainer
@@ -26,26 +26,26 @@ set(_FLOW_SDK_EXPORT_TARGETS
     TimeLineBase
 )
 
-set(_FLOW_SDK_RUNTIME_TARGETS)
+set(_MERGELINK_SDK_RUNTIME_TARGETS)
 
-foreach(_t ${_FLOW_SDK_EXPORT_TARGETS})
+foreach(_t ${_MERGELINK_SDK_EXPORT_TARGETS})
     if(NOT TARGET ${_t})
-        message(FATAL_ERROR "FlowSDK: missing target ${_t}")
+        message(FATAL_ERROR "MergeLinkSDK: missing target ${_t}")
     endif()
 endforeach()
 
-install(TARGETS ${_FLOW_SDK_EXPORT_TARGETS}
-    EXPORT ${FLOW_SDK_EXPORT_NAME}
-    COMPONENT FlowSDK
+install(TARGETS ${_MERGELINK_SDK_EXPORT_TARGETS}
+    EXPORT ${MERGELINK_SDK_EXPORT_NAME}
+    COMPONENT MergeLinkSDK
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
     LIBRARY DESTINATION ${CMAKE_INSTALL_BINDIR}
     ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
 )
 
-foreach(_t ${_FLOW_SDK_RUNTIME_TARGETS})
+foreach(_t ${_MERGELINK_SDK_RUNTIME_TARGETS})
     if(TARGET ${_t})
         install(TARGETS ${_t}
-            COMPONENT FlowSDK
+            COMPONENT MergeLinkSDK
             RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
             LIBRARY DESTINATION ${CMAKE_INSTALL_BINDIR}
             ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
@@ -60,13 +60,13 @@ install(FILES
     "${CMAKE_SOURCE_DIR}/src/Common/BaseClass/AbstractDelegateModel.h"
     "${CMAKE_SOURCE_DIR}/src/Common/BaseClass/BaseClassExport.h"
     DESTINATION include/Common/BaseClass
-    COMPONENT FlowSDK
+    COMPONENT MergeLinkSDK
 )
 
 # 时间轴 clip 基类层（2026-11-13 回归合并 BaseClass.dll；第三方 Clip 开发继承用）
 # 【2026-11-27 清理】TimeLineStyle（→TimeLineBase）、ClipTimePanel/
 # ClipAppearancePanel（→ClipPanelBase）、BasePluginLoader（→TimeLineBase）
-# 旧路径引用删除——迁移后本段曾指向不存在文件，install-FlowSDK 直接报错。
+# 旧路径引用删除——迁移后本段曾指向不存在文件，install-MergeLinkSDK 直接报错。
 install(FILES
     "${CMAKE_SOURCE_DIR}/src/Common/BaseClass/AbstractClipModel.hpp"
     "${CMAKE_SOURCE_DIR}/src/Common/BaseClass/AbstractClipInterface.h"
@@ -76,14 +76,14 @@ install(FILES
     "${CMAKE_SOURCE_DIR}/src/Common/BaseClass/TweenPalette.h"
     "${CMAKE_SOURCE_DIR}/src/Common/BaseClass/TimeLineDefines.h"
     DESTINATION include/Common/BaseClass
-    COMPONENT FlowSDK
+    COMPONENT MergeLinkSDK
 )
 
 # 片段面板库（2026-11-17 迁 src/Common/ClipPanelBase：通用面板/Inspector/
 # Tween 区——第三方片段插件的属性 UI 基础，头树随本段分发）
 install(DIRECTORY "${CMAKE_SOURCE_DIR}/src/Common/ClipPanelBase/"
     DESTINATION include/Common/ClipPanelBase
-    COMPONENT FlowSDK
+    COMPONENT MergeLinkSDK
     FILES_MATCHING
         PATTERN "*.h"
         PATTERN "*.hpp"
@@ -99,12 +99,12 @@ install(FILES
     "${CMAKE_SOURCE_DIR}/src/Common/AppConfig/TimeCodeDefines.h"
     "${CMAKE_SOURCE_DIR}/src/Common/AppConfig/OSCMessage.h"
     DESTINATION include/Common/AppConfig
-    COMPONENT FlowSDK
+    COMPONENT MergeLinkSDK
 )
 
 install(DIRECTORY "${CMAKE_SOURCE_DIR}/src/Common/DataTypes/"
     DESTINATION include/DataTypes
-    COMPONENT FlowSDK
+    COMPONENT MergeLinkSDK
     FILES_MATCHING
         PATTERN "*.h"
         PATTERN "*.hpp"
@@ -115,12 +115,12 @@ install(DIRECTORY "${CMAKE_SOURCE_DIR}/src/Common/DataTypes/"
 install(FILES
     "${CMAKE_SOURCE_DIR}/src/Common/Devices/TimestampGenerator/TimestampGenerator.hpp"
     DESTINATION include/TimestampGenerator
-    COMPONENT FlowSDK
+    COMPONENT MergeLinkSDK
 )
 install(FILES
     "${CMAKE_SOURCE_DIR}/src/Common/Devices/TimestampGenerator/TimestampGenerator.hpp"
     DESTINATION include/Common/Devices/TimestampGenerator
-    COMPONENT FlowSDK
+    COMPONENT MergeLinkSDK
 )
 
 install(FILES
@@ -128,7 +128,7 @@ install(FILES
     "${CMAKE_SOURCE_DIR}/src/Common/Devices/StatusContainer/StatusItem.h"
     "${CMAKE_SOURCE_DIR}/src/Common/Devices/StatusContainer/GlobalEventBus.hpp"
     DESTINATION include/Common/Devices/StatusContainer
-    COMPONENT FlowSDK
+    COMPONENT MergeLinkSDK
 )
 # 兼容 #include "StatusContainer/..."
 install(FILES
@@ -136,13 +136,13 @@ install(FILES
     "${CMAKE_SOURCE_DIR}/src/Common/Devices/StatusContainer/StatusItem.h"
     "${CMAKE_SOURCE_DIR}/src/Common/Devices/StatusContainer/GlobalEventBus.hpp"
     DESTINATION include/StatusContainer
-    COMPONENT FlowSDK
+    COMPONENT MergeLinkSDK
 )
 
 # 常用 GUI 控件头（IntDrag / FloatDrag / Trigger / Color 等）
 install(DIRECTORY "${CMAKE_SOURCE_DIR}/src/Common/GUI/Elements/"
     DESTINATION include/Common/Gui/Elements
-    COMPONENT FlowSDK
+    COMPONENT MergeLinkSDK
     FILES_MATCHING
         PATTERN "*.h"
         PATTERN "*.hpp"
@@ -151,7 +151,7 @@ install(DIRECTORY "${CMAKE_SOURCE_DIR}/src/Common/GUI/Elements/"
 # 兼容 #include "Elements/..."
 install(DIRECTORY "${CMAKE_SOURCE_DIR}/src/Common/GUI/Elements/"
     DESTINATION include/Elements
-    COMPONENT FlowSDK
+    COMPONENT MergeLinkSDK
     FILES_MATCHING
         PATTERN "*.h"
         PATTERN "*.hpp"
@@ -161,7 +161,7 @@ install(DIRECTORY "${CMAKE_SOURCE_DIR}/src/Common/GUI/Elements/"
 install(FILES
     "${CMAKE_SOURCE_DIR}/src/Common/GUI/PropertyTreeWidget/PropertyTreeWidget.h"
     DESTINATION include/Common/GUI/PropertyTreeWidget
-    COMPONENT FlowSDK
+    COMPONENT MergeLinkSDK
 )
 
 # 【2026-11-12】旧 QtTimeLine 安装段已删；【2026-11-13】clip 基类随 BaseClass.dll 分发。
@@ -170,19 +170,19 @@ install(FILES
 if(EXISTS "${QtNodes_DIR}/QtNodes")
     install(DIRECTORY "${QtNodes_DIR}/QtNodes/"
         DESTINATION include/QtNodes
-        COMPONENT FlowSDK
+        COMPONENT MergeLinkSDK
     )
 endif()
 if(EXISTS "${DEPENDS_DIR}/nodeeditor/MSVC/lib/QtNodes.lib")
     install(FILES "${DEPENDS_DIR}/nodeeditor/MSVC/lib/QtNodes.lib"
         DESTINATION ${CMAKE_INSTALL_LIBDIR}
-        COMPONENT FlowSDK
+        COMPONENT MergeLinkSDK
     )
 endif()
 if(EXISTS "${DEPENDS_DIR}/nodeeditor/MSVC/bin/QtNodes.dll")
     install(FILES "${DEPENDS_DIR}/nodeeditor/MSVC/bin/QtNodes.dll"
         DESTINATION ${CMAKE_INSTALL_BINDIR}
-        COMPONENT FlowSDK
+        COMPONENT MergeLinkSDK
     )
 endif()
 
@@ -193,7 +193,7 @@ endif()
 # 时间轴 UI/交互，经 Flow::TimeLineBase 链接，头树随本段分发）
 install(DIRECTORY "${CMAKE_SOURCE_DIR}/src/Common/TimeLineBase/"
     DESTINATION include/Common/TimeLineBase
-    COMPONENT FlowSDK
+    COMPONENT MergeLinkSDK
     FILES_MATCHING
         PATTERN "*.h"
         PATTERN "*.hpp"
@@ -203,106 +203,106 @@ install(DIRECTORY "${CMAKE_SOURCE_DIR}/src/Common/TimeLineBase/"
 # ---------------------------------------------------------------------------
 # CMake 包配置
 # ---------------------------------------------------------------------------
-install(EXPORT ${FLOW_SDK_EXPORT_NAME}
-    FILE FlowSDKTargets.cmake
+install(EXPORT ${MERGELINK_SDK_EXPORT_NAME}
+    FILE MergeLinkSDKTargets.cmake
     NAMESPACE Flow::
-    DESTINATION ${FLOW_SDK_CMAKE_DIR}
-    COMPONENT FlowSDK
+    DESTINATION ${MERGELINK_SDK_CMAKE_DIR}
+    COMPONENT MergeLinkSDK
 )
 
 # ---------------------------------------------------------------------------
 # 版本：与 Flow 产品版本一致（ConstantDefines.h → PRODUCT_VERSION）
 # ---------------------------------------------------------------------------
-set(FLOW_SDK_VERSION "${PROJECT_VERSION}")
-set(FLOW_SDK_VERSION_MAJOR 0)
-set(FLOW_SDK_VERSION_MINOR 0)
-set(FLOW_SDK_VERSION_PATCH 0)
+set(MERGELINK_SDK_VERSION "${PROJECT_VERSION}")
+set(MERGELINK_SDK_VERSION_MAJOR 0)
+set(MERGELINK_SDK_VERSION_MINOR 0)
+set(MERGELINK_SDK_VERSION_PATCH 0)
 if(EXISTS "${CMAKE_SOURCE_DIR}/src/Common/AppConfig/ConstantDefines.h")
     file(STRINGS "${CMAKE_SOURCE_DIR}/src/Common/AppConfig/ConstantDefines.h" _ver_line
         REGEX "^#define PRODUCT_VERSION ")
     if(_ver_line)
-        string(REGEX REPLACE "^#define PRODUCT_VERSION \"([^\"]+)\".*" "\\1" FLOW_SDK_VERSION "${_ver_line}")
+        string(REGEX REPLACE "^#define PRODUCT_VERSION \"([^\"]+)\".*" "\\1" MERGELINK_SDK_VERSION "${_ver_line}")
     endif()
 endif()
 # 解析 major.minor.patch（多余段忽略）
-if(FLOW_SDK_VERSION MATCHES "^([0-9]+)(\\.([0-9]+))?(\\.([0-9]+))?")
-    set(FLOW_SDK_VERSION_MAJOR "${CMAKE_MATCH_1}")
+if(MERGELINK_SDK_VERSION MATCHES "^([0-9]+)(\\.([0-9]+))?(\\.([0-9]+))?")
+    set(MERGELINK_SDK_VERSION_MAJOR "${CMAKE_MATCH_1}")
     if(CMAKE_MATCH_3 STREQUAL "")
-        set(FLOW_SDK_VERSION_MINOR 0)
+        set(MERGELINK_SDK_VERSION_MINOR 0)
     else()
-        set(FLOW_SDK_VERSION_MINOR "${CMAKE_MATCH_3}")
+        set(MERGELINK_SDK_VERSION_MINOR "${CMAKE_MATCH_3}")
     endif()
     if(CMAKE_MATCH_5 STREQUAL "")
-        set(FLOW_SDK_VERSION_PATCH 0)
+        set(MERGELINK_SDK_VERSION_PATCH 0)
     else()
-        set(FLOW_SDK_VERSION_PATCH "${CMAKE_MATCH_5}")
+        set(MERGELINK_SDK_VERSION_PATCH "${CMAKE_MATCH_5}")
     endif()
 endif()
 
 configure_file(
-    "${CMAKE_SOURCE_DIR}/cmake/FlowSDKVersion.h.in"
-    "${CMAKE_CURRENT_BINARY_DIR}/FlowSDKVersion.h"
+    "${CMAKE_SOURCE_DIR}/cmake/MergeLinkSDKVersion.h.in"
+    "${CMAKE_CURRENT_BINARY_DIR}/MergeLinkSDKVersion.h"
     @ONLY
 )
-file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/FlowSDK_VERSION" "${FLOW_SDK_VERSION}\n")
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/MergeLinkSDK_VERSION" "${MERGELINK_SDK_VERSION}\n")
 
 install(FILES
-    "${CMAKE_CURRENT_BINARY_DIR}/FlowSDKVersion.h"
+    "${CMAKE_CURRENT_BINARY_DIR}/MergeLinkSDKVersion.h"
     DESTINATION include/Flow
-    COMPONENT FlowSDK
+    COMPONENT MergeLinkSDK
 )
 install(FILES
-    "${CMAKE_CURRENT_BINARY_DIR}/FlowSDK_VERSION"
+    "${CMAKE_CURRENT_BINARY_DIR}/MergeLinkSDK_VERSION"
     DESTINATION .
     RENAME VERSION
-    COMPONENT FlowSDK
+    COMPONENT MergeLinkSDK
 )
 
 configure_package_config_file(
-    "${CMAKE_SOURCE_DIR}/cmake/FlowSDKConfig.cmake.in"
-    "${CMAKE_CURRENT_BINARY_DIR}/FlowSDKConfig.cmake"
-    INSTALL_DESTINATION ${FLOW_SDK_CMAKE_DIR}
+    "${CMAKE_SOURCE_DIR}/cmake/MergeLinkSDKConfig.cmake.in"
+    "${CMAKE_CURRENT_BINARY_DIR}/MergeLinkSDKConfig.cmake"
+    INSTALL_DESTINATION ${MERGELINK_SDK_CMAKE_DIR}
 )
 
 write_basic_package_version_file(
-    "${CMAKE_CURRENT_BINARY_DIR}/FlowSDKConfigVersion.cmake"
-    VERSION "${FLOW_SDK_VERSION}"
+    "${CMAKE_CURRENT_BINARY_DIR}/MergeLinkSDKConfigVersion.cmake"
+    VERSION "${MERGELINK_SDK_VERSION}"
     COMPATIBILITY SameMajorVersion
 )
 
 install(FILES
-    "${CMAKE_CURRENT_BINARY_DIR}/FlowSDKConfig.cmake"
-    "${CMAKE_CURRENT_BINARY_DIR}/FlowSDKConfigVersion.cmake"
-    DESTINATION ${FLOW_SDK_CMAKE_DIR}
-    COMPONENT FlowSDK
+    "${CMAKE_CURRENT_BINARY_DIR}/MergeLinkSDKConfig.cmake"
+    "${CMAKE_CURRENT_BINARY_DIR}/MergeLinkSDKConfigVersion.cmake"
+    DESTINATION ${MERGELINK_SDK_CMAKE_DIR}
+    COMPONENT MergeLinkSDK
 )
 
 # 模板与文档
 install(DIRECTORY "${CMAKE_SOURCE_DIR}/sdk/templates/"
     DESTINATION templates
-    COMPONENT FlowSDK
+    COMPONENT MergeLinkSDK
 )
 install(FILES "${CMAKE_SOURCE_DIR}/sdk/README.md"
     DESTINATION .
-    COMPONENT FlowSDK
+    COMPONENT MergeLinkSDK
 )
 
 # CLion / 命令行可构建的安装目标：默认安装到仓库 sdk/ 目录
-set(_FLOW_SDK_DEFAULT_PREFIX "${CMAKE_SOURCE_DIR}/sdk")
-if(NOT DEFINED CACHE{FLOW_SDK_PREFIX}
-   OR FLOW_SDK_PREFIX STREQUAL "${CMAKE_BINARY_DIR}/FlowSDK")
-    set(FLOW_SDK_PREFIX "${_FLOW_SDK_DEFAULT_PREFIX}" CACHE PATH "FlowSDK install prefix" FORCE)
+set(_MERGELINK_SDK_DEFAULT_PREFIX "${CMAKE_SOURCE_DIR}/sdk")
+if(NOT DEFINED CACHE{MERGELINK_SDK_PREFIX}
+   OR MERGELINK_SDK_PREFIX STREQUAL "${CMAKE_BINARY_DIR}/MergeLinkSDK")
+    set(MERGELINK_SDK_PREFIX "${_MERGELINK_SDK_DEFAULT_PREFIX}" CACHE PATH "MergeLinkSDK install prefix" FORCE)
 endif()
-add_custom_target(install-FlowSDK
+add_custom_target(install-MergeLinkSDK
     COMMAND "${CMAKE_COMMAND}"
             --install "${CMAKE_BINARY_DIR}"
-            --prefix "${FLOW_SDK_PREFIX}"
-            --component FlowSDK
-    COMMENT "Installing FlowSDK to ${FLOW_SDK_PREFIX}"
+            --prefix "${MERGELINK_SDK_PREFIX}"
+            --component MergeLinkSDK
+    COMMENT "Installing MergeLinkSDK to ${MERGELINK_SDK_PREFIX}"
     VERBATIM
 )
 # 依赖核心库，避免未编译就安装
-add_dependencies(install-FlowSDK
+add_dependencies(install-MergeLinkSDK
     BaseClass
     DataTypes
     StatusContainer
@@ -315,5 +315,5 @@ add_dependencies(install-FlowSDK
     TimeLineBase
 )
 
-message(STATUS "FlowSDK install rules enabled (component FlowSDK, version ${FLOW_SDK_VERSION})")
-message(STATUS "  Build target: install-FlowSDK -> ${FLOW_SDK_PREFIX}")
+message(STATUS "MergeLinkSDK install rules enabled (component MergeLinkSDK, version ${MERGELINK_SDK_VERSION})")
+message(STATUS "  Build target: install-MergeLinkSDK -> ${MERGELINK_SDK_PREFIX}")
