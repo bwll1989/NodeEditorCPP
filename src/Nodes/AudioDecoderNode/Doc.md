@@ -46,7 +46,7 @@
 | playing | bool | false | true/false | 播放状态（可写=播放/停止） |
 | progress | double | 0 | 只读 0～1 | 播放进度反馈（`/progress`） |
 
-保存到工程：`values.filePath`（媒体库相对路径）、`values.isLoop`、`values.volume`、`values.play`（兼容旧字段 `autoPlay`），加载时恢复并按 `play` 自动起播。
+保存到工程：`values.filePath`（媒体库相对路径）、`values.isLoop`、`values.volume`、`values.play`，加载时恢复并按 `play` 自动起播。
 
 ## 4. 外部控制（OSC 地址）
 

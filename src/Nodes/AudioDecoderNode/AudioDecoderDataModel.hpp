@@ -475,7 +475,6 @@ namespace Nodes
             values["isLoop"] = loopProperty();
             values["volume"] = volumeProperty();
             values["play"] = m_playing;
-            values["autoPlay"] = m_playing;
 
             QJsonObject modelJson = NodeDelegateModel::save();
             modelJson["values"] = values;
@@ -500,10 +499,7 @@ namespace Nodes
             bool shouldPlay = false;
             if (values.contains(QStringLiteral("play"))) {
                 shouldPlay = values[QStringLiteral("play")].toBool();
-            } else if (values.contains(QStringLiteral("autoPlay"))) {
-                shouldPlay = values[QStringLiteral("autoPlay")].toBool();
             }
-            autoPlay = shouldPlay;
 
             if (values.contains(QStringLiteral("isLoop"))) {
                 setLoopProperty(values[QStringLiteral("isLoop")].toBool());
@@ -1120,7 +1116,6 @@ namespace Nodes
         double m_volume = 0.0;
         bool m_playing = false;
         double m_progress = 0.0;
-        bool autoPlay=false;
         bool isReady= false;
         bool m_suppressPlaySideEffects = false;
 
