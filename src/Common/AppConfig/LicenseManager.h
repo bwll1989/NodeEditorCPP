@@ -6,12 +6,14 @@
 /**
  * @brief 授权管理：基于 LicenseClient SDK（licensingclient.dll，C ABI）。
  *
- * 授权模型（替代旧版 CPU 指纹 + 对称授权码方案）：
+ * 授权模型：
  *  - 机器码由 SDK 提供（Windows MachineGuid 派生，16 位 Crockford Base32），交由运营核对；
  *  - 授权凭证为平台签发的 LP1. 令牌（.lic 文件内容），SDK 用内嵌公钥做 RSA-PSS 验签，
  *    并校验机器码绑定与有效期（含时钟回拨防护），客户端无私钥、无法伪造；
- *  - 授权来源两处：设置页粘贴的令牌（存于配置 License/Code），或 exe 旁的 license.lic 文件；
- *  - 激活闭环：设置页输入激活码 → 生成加密请求 .ft → 平台离线激活 → 粘贴/导入签发的令牌。
+ *  - 授权来源两处：设置页导入的令牌（存于配置 License/Code），或 exe 旁的 license.lic 文件；
+ *  - 激活闭环（2026-12-16 起唯一通道，激活码/.ft 离线请求已废弃）：
+ *    设置页"立即激活" → 注入软件名与版本（lc_set_app_info）→ SDK 打开浏览器扫码页
+ *    （二维码 = 机器码 + 软件名 + 软件版本）→ 平台扫码签发并自动回写 license.lic。
  *
  * SDK 原生库缺失时 available()=false，isAuthorized() 恒为 false（fail-closed）。
  */
@@ -40,22 +42,16 @@ public:
     /// 令牌无效、SDK 不可用或载荷解析失败时返回空串
     static QString tokenSummary(const QString& code);
 
-    /// 生成加密激活请求文件（.ft）；失败时经 error 返回原因
-    static bool generateActivationRequest(const QString& activationCode, const QString& outPath,
-                                          QString* error = nullptr);
-
     /// exe 旁授权文件的约定路径（license.lic）
     static QString licenseFilePath();
-    /// 打开 SDK 内置激活向导页（ff134bf9f66a）：浏览器展示机器码/二维码，支持
-    /// 扫码获取、联网下载或离线导入 .lic；导入且校验通过返回 true（阻塞至页面关闭）
-    /// 非阻塞打开激活向导（新 SDK）：立即返回不冻结 UI。
-    /// 返回 0=已打开，1=已有页面在开，-1=异常，-2=SDK 无此导出（调用方可回退 openActivationWizard）
-    static int openActivationWizardAsync();
+
+    /// 非阻塞打开 SDK 扫码授权页（浏览器）：先注入软件名与版本（lc_set_app_info），
+    /// 二维码携带 机器码/软件名/软件版本；SDK 负责页面、下载与导入 license.lic 全流程。
+    /// 返回 0=已打开，1=已有页面在开（同进程仅一个），-1=异常
+    static int openActivationWizardAsync(const QString& appName, const QString& appVersion);
+
     /// 轮询激活页结果：0=有效，1=取消或未通过，3=页面还开着，4=无打开页面，-1=异常
     static int takeActivationResult(int waitMs, QString* message = nullptr);
-    static bool openActivationWizard(QString* error = nullptr);
-
-;
 
     /// SDK 内嵌公钥 SHA-256 指纹（发布完整性核对；库不可用时返回空串）
     static QString embeddedKeySha256();

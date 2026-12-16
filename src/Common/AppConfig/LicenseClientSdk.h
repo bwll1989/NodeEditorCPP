@@ -7,9 +7,9 @@
  *
  * SDK 由授权平台提供（.NET NativeAOT 编译的 C ABI 动态库），负责：
  *  - 获取机器码（Windows MachineGuid 派生，16 位 Crockford Base32，不随网卡/VPN 变化）
- *  - 生成加密激活请求文件（.ft，AES-256-GCM）
  *  - 校验授权令牌 / 授权文件（.lic = LP1. 令牌；内嵌公钥 RSA-PSS 验签 + 机器码绑定 + 有效期）
  *  - 时钟回拨检测
+ *  - 内置扫码授权页（浏览器展示机器码/软件名/版本二维码，签发后自动导入）
  *
  * 加载顺序：环境变量 LICENSE_SDK_LIB → 应用程序目录 → 系统默认 DLL 搜索路径。
  * 库缺失或导出不完整时 available() 返回 false，所有接口安全返回"未授权/失败"，
@@ -51,9 +51,6 @@ public:
     /// 校验授权文件（.lic），内嵌公钥验签
     VerifyResult verifyLicenseFile(const QString& path) const;
 
-    /// 生成加密激活请求文件（.ft）；key 为空时使用 SDK 内置口令（可用环境变量 LICENSE_REQUEST_KEY 覆盖）
-    bool generateRequest(const QString& activationCode, const QString& outPath, QString* error) const;
-
     /// 时钟回拨检测：返回空串表示正常，否则为问题描述
     QString checkClock() const;
 
@@ -63,11 +60,14 @@ public:
     /// 内嵌公钥 SHA-256 指纹（发布完整性核对；库不可用时返回空串）
     QString embeddedKeySha256() const;
 
-    /// 打开 SDK 内置"获取授权"页（展示机器码/二维码，可进入导入页），阻塞至完成或取消。
-    /// 打开 SDK 内置授权状态页（剩余时间/到期/机器码/客户/产品）；关闭不改授权文件，
-    /// valid=true 表示当前授权有效
-    /// 非阻塞打开 SDK 内置"获取授权"页：立即返回，UI 不冻结。
-    /// 返回 0=已打开，1=已有页面在开（同进程仅一个），-1=异常（含 SDK 库过旧）
+    /// 记录软件名与版本（透传 SDK lc_set_app_info）：打开扫码页前调用，
+    /// 默认二维码将携带 m=机器码、n=软件名、v=软件版本，平台侧据此识别产品。
+    /// 返回 0=成功；-1=SDK 库过旧缺该导出（扫码页仍可打开，二维码不含名称/版本）
+    int setAppInfo(const QString& appName, const QString& appVersion) const;
+
+    /// 非阻塞打开 SDK 内置"获取授权"页（浏览器展示机器码/二维码，可进入导入页）：
+    /// 立即返回，UI 不冻结；同一进程仅允许一个授权页
+    /// 返回 0=已打开，1=已有页面在开，-1=异常（含 SDK 库过旧）
     int beginActivationPage(const QString& qrUrl = {}) const;
     /// 轮询/获取授权页结果：返回 0=有效，1=取消或未通过，3=页面还开着，4=没有打开的页面，-1=异常，
     /// message 为 LicenseUiResult JSON 或中文说明
@@ -88,11 +88,11 @@ private:
     int (*m_getMachineHash)(char*, int) = nullptr;
     int (*m_sdkVersion)(char*, int) = nullptr;
     int (*m_checkClock)(const char*, char*, int) = nullptr;
-    int (*m_generateRequest)(const char*, const char*, const char*) = nullptr;
     int (*m_verifyTokenEmbedded)(const char*, const char*, char*, int) = nullptr;
     int (*m_verifyLicenseEmbedded)(const char*, const char*, char*, int) = nullptr;
     int (*m_readLicensePayload)(const char*, char*, int) = nullptr;
     int (*m_getEmbeddedKeySha256)(char*, int) = nullptr;
+    int (*m_setAppInfo)(const char*, const char*) = nullptr;
     int (*m_beginActivationPage)(const char*, const char*) = nullptr;
     int (*m_takePageResult)(int, char*, int) = nullptr;
 };

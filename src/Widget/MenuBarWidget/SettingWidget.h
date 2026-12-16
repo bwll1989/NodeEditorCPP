@@ -57,14 +57,14 @@ private:
     QLineEdit* m_mqttFeedbackTopicEdit;
     QLineEdit* m_webPasswordEdit;
 
-    // 授权（LicenseClient SDK：激活码生成 .ft 请求 → 导入 .lic → 状态展示）
-    QLineEdit* m_activationCodeEdit;   ///< 激活码输入（持久化，生成 .ft 加密请求用）
+    // 授权（LicenseClient SDK：立即激活=浏览器扫码 → 授权文件离线导入 → 状态展示）
     QLabel* m_licenseStatusLabel;      ///< 激活状态（载荷摘要 / 未授权 / 无效原因）
     QLabel* m_sdkStatusLabel;          ///< SDK 原生库缺失时的诊断提示
     QPushButton* m_activateNowButton = nullptr; ///< 立即激活（未授权时显示，授权后隐藏）
+    QLineEdit* m_machineCodeEdit;      ///< 机器码（只读展示，扫码页二维码同源，供运营核对）
 
-    void refreshLicenseStatus();
-    void pollActivationPageResult();   ///< 轮询 SDK 非阻塞激活页结果（页面结束后刷新状态）       ///< 刷新激活状态显示（配置令牌 > exe 旁 license.lic）
+    void refreshLicenseStatus();       ///< 刷新激活状态显示（配置令牌 > exe 旁 license.lic）
+    void pollActivationPageResult();   ///< 轮询 SDK 非阻塞扫码页结果（页面结束后刷新状态）
 
     // Log Settings
     IntDragValueWidget* m_maxLogEntriesSpin;

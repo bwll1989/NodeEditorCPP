@@ -163,8 +163,11 @@ QString LicenseManager::tokenSummary(const QString& code)
 }
 
 
-int LicenseManager::openActivationWizardAsync()
+int LicenseManager::openActivationWizardAsync(const QString& appName, const QString& appVersion)
 {
+    // 注入产品信息：SDK 默认二维码将编码 m=机器码 & n=软件名 & v=软件版本，
+    // 平台扫码后按产品签发授权；返回值仅反映页面是否成功打开
+    LicenseClientSdk::instance().setAppInfo(appName, appVersion);
     return LicenseClientSdk::instance().beginActivationPage();
 }
 
@@ -177,18 +180,4 @@ int LicenseManager::takeActivationResult(int waitMs, QString* message)
 QString LicenseManager::embeddedKeySha256()
 {
     return LicenseClientSdk::instance().embeddedKeySha256();
-}
-
-bool LicenseManager::generateActivationRequest(const QString& activationCode, const QString& outPath,
-                                               QString* error)
-{
-    QString reason;
-    const bool ok = LicenseClientSdk::instance().generateRequest(activationCode, outPath, &reason);
-    if (error) {
-        *error = ok ? QString()
-                    : (reason.isEmpty()
-                           ? QCoreApplication::translate("LicenseManager", "生成激活请求文件失败")
-                           : reason);
-    }
-    return ok;
 }

@@ -71,8 +71,6 @@ LicenseClientSdk::LicenseClientSdk()
         m_getMachineHash = reinterpret_cast<int (*)(char*, int)>(resolve("lc_get_machine_hash"));
         m_sdkVersion = reinterpret_cast<int (*)(char*, int)>(resolve("lc_sdk_version"));
         m_checkClock = reinterpret_cast<int (*)(const char*, char*, int)>(resolve("lc_check_clock"));
-        m_generateRequest = reinterpret_cast<int (*)(const char*, const char*, const char*)>(
-            resolve("lc_generate_request"));
         m_verifyTokenEmbedded = reinterpret_cast<int (*)(const char*, const char*, char*, int)>(
             resolve("lc_verify_token_embedded"));
         m_verifyLicenseEmbedded = reinterpret_cast<int (*)(const char*, const char*, char*, int)>(
@@ -87,10 +85,13 @@ LicenseClientSdk::LicenseClientSdk()
         m_beginActivationPage = reinterpret_cast<int (*)(const char*, const char*)>(
             resolve("lc_begin_activation_page"));
         m_takePageResult = reinterpret_cast<int (*)(int, char*, int)>(resolve("lc_take_page_result"));
+        // 扫码页产品信息注入（可选导出）：旧库缺失时二维码退化为仅机器码
+        m_setAppInfo = reinterpret_cast<int (*)(const char*, const char*)>(
+            resolve("lc_set_app_info"));
 
         // 核心导出必须齐全，否则视为加载失败
-        const bool complete = m_getMachineCode && m_generateRequest
-                              && m_verifyTokenEmbedded && m_verifyLicenseEmbedded;
+        const bool complete = m_getMachineCode && m_verifyTokenEmbedded
+                              && m_verifyLicenseEmbedded;
         if (!complete) {
             m_status = QCoreApplication::translate("LicenseClientSdk",
                            "licensingclient.dll 缺少必需导出函数（%1），请核对 SDK 版本")
@@ -185,40 +186,6 @@ LicenseClientSdk::VerifyResult LicenseClientSdk::verifyLicenseFile(const QString
     return result;
 }
 
-bool LicenseClientSdk::generateRequest(const QString& activationCode, const QString& outPath,
-                                       QString* error) const
-{
-    if (!m_loaded || !m_generateRequest) {
-        if (error) {
-            *error = m_status;
-        }
-        return false;
-    }
-    const QByteArray code = activationCode.toUtf8();
-    QByteArray path = outPath.toUtf8();
-    const int rc = m_generateRequest(code.constData(), path.constData(), nullptr);
-    if (rc == 0) {
-        return true;
-    }
-    if (error) {
-        switch (rc) {
-            case 2:
-                *error = QCoreApplication::translate("LicenseClientSdk",
-                    "生成激活请求失败：参数错误（请检查激活码与保存路径）");
-                break;
-            case -1:
-                *error = QCoreApplication::translate("LicenseClientSdk",
-                    "生成激活请求失败：SDK 内部异常");
-                break;
-            default:
-                *error = QCoreApplication::translate("LicenseClientSdk",
-                    "生成激活请求失败（错误码 %1）").arg(rc);
-                break;
-        }
-    }
-    return false;
-}
-
 QString LicenseClientSdk::checkClock() const
 {
     if (!m_loaded || !m_checkClock) {
@@ -259,6 +226,18 @@ QString LicenseClientSdk::embeddedKeySha256() const
 
 
 
+
+int LicenseClientSdk::setAppInfo(const QString& appName, const QString& appVersion) const
+{
+    if (!m_setAppInfo) {
+        return -1;  // SDK 库过旧：缺少 lc_set_app_info 导出
+    }
+    const QByteArray utf8Name = appName.toUtf8();
+    const QByteArray utf8Version = appVersion.toUtf8();
+    // 空串按 SDK 约定传 NULL（名称为空不写 n，版本为空不写 v）
+    return m_setAppInfo(appName.isEmpty() ? nullptr : utf8Name.constData(),
+                        appVersion.isEmpty() ? nullptr : utf8Version.constData());
+}
 
 int LicenseClientSdk::beginActivationPage(const QString& qrUrl) const
 {

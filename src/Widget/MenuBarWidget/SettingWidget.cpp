@@ -17,7 +17,6 @@
 #include <QClipboard>
 #include <QPushButton>
 #include <QFileDialog>
-#include <QDir>
 #include <QFile>
 #include <QStandardPaths>
 #include <QCoreApplication>
@@ -322,25 +321,50 @@ SettingWidget::SettingWidget(QWidget* parent)
     auto* formLicense = new QFormLayout();
     formLicense->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
 
-    // 激活闭环：激活码（填写一次后持久化到配置）+ 生成加密请求 .ft → 平台离线激活 → 签发令牌
-    m_activationCodeEdit = new QLineEdit(this);
-    m_activationCodeEdit->setPlaceholderText(tr("向运营索取的激活码"));
-    auto* activationRow = new QHBoxLayout();
-    activationRow->addWidget(m_activationCodeEdit, 1);
-    auto* generateRequestButton = new QPushButton(tr("生成激活请求(.ft)"), this);
-    activationRow->addWidget(generateRequestButton);
-    formLicense->addRow(tr("激活码:"), activationRow);
+    // 激活状态：展示优先级 配置令牌 > exe 旁 license.lic（详见 refreshLicenseStatus）
+    m_licenseStatusLabel = new QLabel(this);
+    m_licenseStatusLabel->setWordWrap(true);
+    formLicense->addRow(tr("状态:"), m_licenseStatusLabel);
 
+    // 机器码（SDK 派生，扫码页二维码同源携带）：供运营核对，一键复制
+    m_machineCodeEdit = new QLineEdit(this);
+    m_machineCodeEdit->setReadOnly(true);
+    m_machineCodeEdit->setText(LicenseManager::machineCode());
+    m_machineCodeEdit->setPlaceholderText(tr("SDK 不可用，无法获取机器码"));
+    auto* copyMachineButton = new QPushButton(tr("复制"), this);
+    connect(copyMachineButton, &QPushButton::clicked, this, [this]() {
+        const QString code = m_machineCodeEdit->text();
+        if (!code.isEmpty()) {
+            QGuiApplication::clipboard()->setText(code);
+        }
+    });
+    auto* machineRow = new QHBoxLayout();
+    machineRow->addWidget(m_machineCodeEdit, 1);
+    machineRow->addWidget(copyMachineButton);
+    formLicense->addRow(tr("机器码:"), machineRow);
 
+    layoutLicense->addLayout(formLicense);
 
+    // 流程说明：扫码激活是唯一在线通道，.lic 导入仅作离线部署兜底
+    auto* flowHintLabel = new QLabel(this);
+    flowHintLabel->setWordWrap(true);
+    flowHintLabel->setStyleSheet(QStringLiteral("color: gray;"));
+    flowHintLabel->setText(tr(
+        "点击\"立即激活\"将在浏览器打开授权页，使用手机扫码即可完成激活；\n"
+        "无法联网的机器，可导入运营签发的授权文件(.lic)完成授权。"));
+    layoutLicense->addWidget(flowHintLabel);
 
-    // 导入平台签发的授权文件（LP1. 令牌）：导入即验签并写入配置立即生效；清除激活可撤销
+    // 操作区：立即激活（未授权时显示，见 refreshLicenseStatus）/ 导入授权文件 / 清除激活
+    m_activateNowButton = new QPushButton(tr("立即激活"), this);
     auto* importLicenseButton = new QPushButton(tr("导入授权文件(.lic)..."), this);
     auto* clearAuthButton = new QPushButton(tr("清除激活"), this);
     auto* authButtonRow = new QHBoxLayout();
-    authButtonRow->addWidget(importLicenseButton, 1);
+    authButtonRow->addWidget(m_activateNowButton, 1);
+    authButtonRow->addWidget(importLicenseButton);
     authButtonRow->addWidget(clearAuthButton);
-    formLicense->addRow(tr("授权文件:"), authButtonRow);
+    layoutLicense->addLayout(authButtonRow);
+
+    // 导入平台签发的授权文件（LP1. 令牌）：导入即验签并写入配置立即生效；清除激活可撤销
     connect(importLicenseButton, &QPushButton::clicked, this, [this]() {
         const QString path = QFileDialog::getOpenFileName(
             this, tr("选择授权文件"),
@@ -382,8 +406,6 @@ SettingWidget::SettingWidget(QWidget* parent)
         refreshLicenseStatus();
     });
 
-
-
     connect(clearAuthButton, &QPushButton::clicked, this, [this]() {
         if (QMessageBox::question(this, tr("清除激活"),
                                   tr("确定清除本机授权吗？\n清除后 Advanced 插件不再加载，需重新导入授权文件。"))
@@ -401,23 +423,16 @@ SettingWidget::SettingWidget(QWidget* parent)
         refreshLicenseStatus();
     });
 
-    m_licenseStatusLabel = new QLabel(this);
-    formLicense->addRow(tr("状态:"), m_licenseStatusLabel);
-
-    // 立即激活：位于激活状态之后，未授权时才显示（见 refreshLicenseStatus）
-    m_activateNowButton = new QPushButton(tr("立即激活"), this);
-    formLicense->addRow(QString(), m_activateNowButton);
-
-    // 立即激活：完全使用 SDK 内置页（浏览器）——二维码/机器码/导入流程均由
-    // SDK（licensingclient.dll）负责，宿主不自绘二维码；成功后刷新授权状态
-    // 非阻塞打开 SDK 授权页：0 = 已打开，
-    // 经 500ms 轻量轮询取结果，页面关闭后刷新授权状态
+    // 立即激活：向 SDK 注入软件名与版本（PRODUCT_NAME / PRODUCT_VERSION）后
+    // 打开浏览器扫码授权页——二维码携带 机器码/软件名/软件版本，扫码后由平台
+    // 签发并自动导入 license.lic；页面期间 500ms 轻量轮询，关闭后刷新状态
     connect(m_activateNowButton, &QPushButton::clicked, this, [this]() {
         if (!LicenseManager::sdkAvailable()) {
             QMessageBox::warning(this, tr("立即激活"), LicenseManager::sdkStatusText());
             return;
         }
-        const int rc = LicenseManager::openActivationWizardAsync();
+        const int rc = LicenseManager::openActivationWizardAsync(
+            AppConstants::PRODUCT_NAME, QStringLiteral(PRODUCT_VERSION));
         if (rc == 1) {
             QMessageBox::information(this, tr("立即激活"),
                                      tr("已有授权页在打开中，请在浏览器完成操作。"));
@@ -430,8 +445,6 @@ SettingWidget::SettingWidget(QWidget* parent)
         QTimer::singleShot(500, this, &SettingWidget::pollActivationPageResult);
     });
 
-    layoutLicense->addLayout(formLicense);
-
     // SDK 原生库缺失诊断（fail-closed：此时授权恒为无效）
     m_sdkStatusLabel = new QLabel(this);
     m_sdkStatusLabel->setWordWrap(true);
@@ -442,42 +455,6 @@ SettingWidget::SettingWidget(QWidget* parent)
 
     layoutLicense->addStretch();
     m_stackedWidget->addWidget(pageLicense);
-
-    // 生成 .ft 加密激活请求（内含机器码，交运营上传平台离线激活）
-    connect(generateRequestButton, &QPushButton::clicked, this, [this]() {
-        const QString code = m_activationCodeEdit->text().trimmed();
-        if (code.isEmpty()) {
-            QMessageBox::warning(this, tr("激活请求"), tr("请先填写激活码。"));
-            return;
-        }
-        if (!LicenseManager::sdkAvailable()) {
-            QMessageBox::warning(this, tr("激活请求"), LicenseManager::sdkStatusText());
-            return;
-        }
-        // 默认存到"文档"目录，文件名带机器码（多机收集请求文件时不混淆）
-        const QString machine = LicenseManager::machineCode();
-        const QString docsDir = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
-        const QString defaultPath =
-            QDir(docsDir.isEmpty() ? QDir::homePath() : docsDir)
-                .filePath(machine.isEmpty() ? QStringLiteral("Flow_激活请求.ft")
-                                            : QStringLiteral("Flow_激活请求_%1.ft").arg(machine));
-        const QString path = QFileDialog::getSaveFileName(
-            this, tr("保存激活请求"), defaultPath, tr("激活请求") + " (*.ft)");
-        if (path.isEmpty()) {
-            return;
-        }
-        QString error;
-        if (LicenseManager::generateActivationRequest(code, path, &error)) {
-            QMessageBox::information(
-                this, tr("激活请求"),
-                tr("已生成加密激活请求文件：\n%1\n\n机器码：%2\n\n"
-                   "请将该文件提交给运营平台完成离线激活，下载授权文件(.lic)后，"
-                   "在此页点击\"导入授权文件(.lic)...\"导入即可完成授权。")
-                    .arg(path, LicenseManager::machineCode()));
-        } else {
-            QMessageBox::warning(this, tr("激活请求"), error);
-        }
-    });
 
     // 连接列表与页面切换
     connect(m_listWidget, &QListWidget::currentRowChanged, m_stackedWidget, &QStackedWidget::setCurrentIndex);
@@ -542,7 +519,6 @@ void SettingWidget::loadCurrentSettings() {
     // Log Settings
     m_maxLogEntriesSpin->setValue(config.getMaxLogEntries());
     m_maxLogSaveEntriesSpin->setValue(config.getMaxLogSaveEntries());
-    m_activationCodeEdit->setText(config.getActivationCode());
     refreshLicenseStatus();
 }
 
@@ -575,8 +551,8 @@ void SettingWidget::refreshLicenseStatus() {
     m_licenseStatusLabel->setStyleSheet(QString());
     m_licenseStatusLabel->setToolTip(QString());
 }
-// 非阻塞轮询 SDK 授权页结果：页面开着（3）时每 500ms 再查；结束后刷新状态，
-// 失败原因（SDK 返回的中文说明）弹窗提示。0=有效 / 1=取消 / 4=无页面 不打断用户。
+// 非阻塞轮询 SDK 扫码授权页结果：页面开着（3）时每 500ms 再查；结束后刷新状态。
+// 0=有效（弹窗确认授权已生效）/ 1=取消 / 4=无页面 不打断用户。
 void SettingWidget::pollActivationPageResult()
 {
     const int rc = LicenseManager::takeActivationResult(0);
@@ -585,6 +561,9 @@ void SettingWidget::pollActivationPageResult()
         return;
     }
     refreshLicenseStatus();
+    if (rc == 0) {
+        QMessageBox::information(this, tr("立即激活"), tr("授权已生效。"));
+    }
 }
 void SettingWidget::saveSettings() {
     QJsonObject obj;
@@ -613,8 +592,7 @@ void SettingWidget::saveSettings() {
     // Log Settings
     obj["MaxLogEntries"] = m_maxLogEntriesSpin->value();
     obj["MaxLogSaveEntries"] = m_maxLogSaveEntriesSpin->value();
-    obj["ActivationCode"] = m_activationCodeEdit->text().trimmed();
-    // LicenseCode 不在此处覆盖：由“导入授权文件/清除激活”即时写入配置（updateConfig 为按键合并）
+    // LicenseCode 不在此处覆盖：由"导入授权文件/清除激活"即时写入配置（updateConfig 为按键合并）
 
     // 【i18n】语言随确认一并持久化（setLanguage 内部落盘），重启后生效，不主动重启
     ConfigManager::instance().setLanguage(m_languageCombo->currentData().toString());
