@@ -35,8 +35,9 @@ theme:
         icon: material/brightness-4
         name: 切换浅色模式
   features:
-    - navigation.expand
+    # 默认折叠：只展开当前所在路径，侧栏保持干净（如需全部展开加 navigation.expand）
     - navigation.sections
+    - navigation.tracking
     - navigation.top
     - search.suggest
     - search.highlight

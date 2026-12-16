@@ -452,18 +452,16 @@ def write_index(entries: list[dict], dest: Path) -> None:
     lines = [
         f"# {BRAND_NAME} 帮助",
         "",
-        "文档层级：",
-
+        "文档层级（侧栏同构）：",
         "",
         "1. **用户手册** — 软件怎么用：安装、界面、上手、外控、部署",
-        "2. **节点文档** — 全部用户节点说明（210+ 页）",
-        "3. **分类** — 与节点库标签相同（Audio / Connect / Property …）",
-        "4. **节点名** — 与 `registerModel` 注册名一致，可直接打开对应页面",
+        "2. **节点参考** — 全部用户节点说明（210+ 页）",
+        "   - **分类** — 与节点库标签相同（Audio / Connect / Property …）",
+        "   - **节点名** — 与 `registerModel` 注册名一致，可直接打开对应页面",
         "",
         f"节点参考当前已收录 **{len(entries)}** 个页面。名称映射见 `help-map.json`。",
         "",
         "## 用户手册",
-
         "",
         "| 章 | 内容 |",
         "|----|------|",
@@ -492,7 +490,7 @@ def write_index(entries: list[dict], dest: Path) -> None:
         "| [FAQ](manual/faq.md) | 常见问题排查 |",
         "| [示例工程导览](manual/examples.md) | example/ 目录 20 组示例 |",
         "",
-        "## 节点文档",
+        "## 节点参考",
 
         "",
     ]
@@ -508,12 +506,13 @@ def write_index(entries: list[dict], dest: Path) -> None:
 
 def build_nav(entries: list[dict]) -> list:
     """
-    侧栏层级：
+    侧栏层级（三层规划）：
       首页
-      用户手册 section（manual/ 用户使用手册，分组为手册章节）
-      <分类>          ← Material section（与节点库标签一致）
-        <节点名> ...
-    不再包一层「节点」，避免分类与节点名挤在同一视觉层。
+      用户手册 section        ← manual/ 用户使用手册，分组为手册章节
+      节点参考 section        ← 全部节点文档收拢于此，与「用户手册」同为顶级
+        <分类> section        ← Material section（与节点库标签一致）
+          <节点名> ...
+    分类不与手册平级：文档层（手册）与参考层（节点）一目了然。
     """
     # 用户手册 nav（新增章节时在 manual_nav 里加一项即可；("标题", 路径或[子项]) 元组统一转 mkdocs dict）
     def _nav(item):
@@ -568,9 +567,11 @@ def build_nav(entries: list[dict]) -> list:
         by_tag[e["tag"]].append(e)
 
     nav: list = [{"首页": "index.md"}, {"用户手册": [_nav(item) for item in manual_nav]}]
+    node_sections: list = []
     for tag in sorted(by_tag.keys(), key=str.lower):
         children = [{e["title"]: f"nodes/{e['slug']}.md"} for e in by_tag[tag]]
-        nav.append({tag: children})
+        node_sections.append({tag: children})
+    nav.append({"节点参考": node_sections})
     return nav
 
 
