@@ -50,6 +50,27 @@ description: "轨道、片段、曲线剪辑与播放控制"
 ![轨道与片段](../assets/images/manual/timeline-clips.png)
 <!-- TODO(截图): 多轨道片段排布 -->
 
+## 3. 轨道与片段
+
+- **添加轨道**：工具栏「添加轨道」；
+- **放置片段**：把媒体从媒体库拖入轨道，或对空轨道添加片段；轨道**不限定素材类型**——视频/图片/音频/文本/Art-Net(.dmx) 都可拖入任意轨道，片段类型由素材决定；
+- **移动/裁剪**：拖拽片段改变起始时间，拖边缘裁剪长度；
+- **删除轨道**：选中轨道按 `Delete`。
+
+![轨道与片段](../assets/images/manual/timeline-clips.png)
+<!-- TODO(截图): 多轨道片段排布 -->
+
+轨道类型与素材来源：
+
+| 素材种类 | 来源 | 落轨后 |
+|----------|------|--------|
+| 视频（mp4/mov/HAP5/FAP…） | 媒体库拖入 | 视频片段，可裁剪/曲线动画 |
+| 音频（wav/mp3/flac…） | 媒体库 | 音频片段，接入时间轴音频总线 |
+| 图片（png/jpg…） | 媒体库 | 图像片段（持续显示） |
+| 文本（txt） | 媒体库 | 字幕/标题片段 |
+| Art-Net（.dmx） | ArtnetRecorder 录制文件 | DMX 片段，逐帧回放灯光数据 |
+| 实况（Live） | 摄像机/采集卡 | 实况片段（需在片段实况区选择源） |
+
 ## 4. 曲线剪辑（Curve 1D / 2D / 3D）
 
 | 类型 | 用途 | 例子 |
@@ -60,9 +81,24 @@ description: "轨道、片段、曲线剪辑与播放控制"
 
 关键帧编辑（打点、手柄）在曲线编辑器内完成，详见 [Curve1D](../nodes/Curve1D.md) / [Curve2D](../nodes/Curve2D.md) / [Curve3D](../nodes/Curve3D.md)。
 
-## 5. 时间轴作为同步主机
+## 5. 播放总控与外部控制
+
+播放/暂停/停止/跳转由**播放总控**统一驱动，全链联动：
+
+- **循环开关打开时**：播放到末尾自动全部回零（会话、音频、预览播放头同步回零）后继续播放；
+- **seek 全链联动**：拖动播放头时音频总线重新锚定、预览与显示端同步 seek；
+- **OSC 外控**：时间轴播放控制在 OSC 地址树 `/timeline/master/` 下（`play` / `pause` / `stop` / `currentFrame`），网页控制台与外部控台可直接驱动（见 [外部控制总览](external-control.md)）；
+- **从机模式**：外部时间码（LTC/MTC/Art-Net）作为主机时，时间轴以 Chase 方式跟随——播放沿主机 play/pause，偏差超阈值自动 seek 纠正。
+
+!!! tip "外部时钟也可以当主人"
+    让外部时间码当主人：LTC / MTC / Art-Net TimeCode 的 Generator/Decoder 配对见 [Art-Net / DMX / 时间码](artnet.md)。
+
+## 6. 时间轴作为同步主机
 
 时间轴可以作为**同步主机**：Video Decoder / Audio Decoder 等播放类节点接入其 SYNC 输出后，播放/暂停/跳转跟随时间轴播放头（节点内部保持缓冲平滑）。相关机制见 [Audio Decoder 的同步章节](../nodes/AudioDecoder.md#1-节点说明)。
+
+!!! tip "播放控制的完整链路"
+    播放总控同时驱动：时间轴视图走帧 → 预览画布渲染 → 显示端（MergePlayer）会话播放头 → 音频总线混音，一条空格键全线同步。
 
 !!! tip "外部时钟也可以当主人"
     让外部时间码当主人：LTC / MTC / Art-Net TimeCode 的 Generator/Decoder 配对见 [Art-Net / DMX / 时间码](artnet.md)。
