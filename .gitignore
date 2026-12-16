@@ -37,7 +37,16 @@
 /cmake-build-debug-visual-studio
 /Release
 /build-msvc
-/docs
+/docs/*
+!/docs/.gitignore
+!/docs/build_mkdocs.py
+!/docs/mkdocs.yml
+!/docs/requirements-mkdocs.txt
+!/docs/manual-outline.md
+!/docs/manual/
+!/docs/assets/
+!/docs/stylesheets/
+!/docs/javascripts/
 /新建文件夹
 /msvc
 install.iss
@@ -76,3 +85,6 @@ src/Widget/ExternalControl/dashboard/node_modules/
 /tools/JitterBufferSelfTest/*.exe
 /tools/JitterBufferSelfTest/*.obj
 /tools/KeyRenderTest/*.exe
+
+__pycache__/
+*.pyc

@@ -1,0 +1,105 @@
+/* 空页脚在短页面底部会露出一条深色横条，直接隐藏 */
+.md-footer {
+  display: none;
+}
+
+/*
+ * Material 侧栏滚动依赖 JS 写入 .md-sidebar__scrollwrap 高度。
+ * 用 file:// 打开时高度常为 0/未设置，左侧导航无法单独滚动。
+ */
+@media screen and (min-width: 76.25em) {
+  .md-sidebar {
+    align-self: stretch;
+    height: auto;
+    max-height: calc(100vh - 2.4rem);
+    top: 2.4rem;
+  }
+
+  .md-sidebar__scrollwrap {
+    position: static !important;
+    height: auto !important;
+    max-height: calc(100vh - 2.4rem - 2.4rem);
+    overflow-y: auto !important;
+    overflow-x: hidden;
+  }
+
+  .md-sidebar--primary .md-sidebar__scrollwrap {
+    max-height: calc(100vh - 2.4rem - 1.2rem);
+  }
+}
+
+/* ========== 侧栏层级：分类（section）vs 节点名 ========== */
+
+/* 分类标题（navigation.sections）：Audio / Connect / Property … */
+.md-nav--primary .md-nav__item--section > .md-nav__link,
+.md-nav--primary .md-nav__item--section > label.md-nav__link {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--md-default-fg-color);
+  margin-top: 0.85rem;
+  opacity: 1;
+}
+
+.md-nav--primary .md-nav__item--section:first-child > .md-nav__link,
+.md-nav--primary .md-nav__item--section:first-child > label.md-nav__link {
+  margin-top: 0.25rem;
+}
+
+/* 分类下的节点名（list 在 nav.md-nav 内，非 section 直接子元素） */
+.md-nav--primary .md-nav__item--section > .md-nav > .md-nav__list > .md-nav__item > .md-nav__link {
+  font-size: 0.7rem;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--md-default-fg-color--light);
+  padding-left: 0.7rem;
+  border-left: 2px solid var(--md-default-fg-color--lightest);
+  margin-left: 0.15rem;
+}
+
+.md-nav--primary .md-nav__item--section > .md-nav > .md-nav__list > .md-nav__item > .md-nav__link--active,
+.md-nav--primary .md-nav__item--section > .md-nav > .md-nav__list > .md-nav__item > .md-nav__link:hover {
+  color: var(--md-accent-fg-color);
+  border-left-color: var(--md-accent-fg-color);
+}
+
+/* 首页等顶层单页链接（非分类） */
+.md-nav--primary > .md-nav__list > .md-nav__item:not(.md-nav__item--section) > .md-nav__link {
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+/* ========== 首页正文层级 ========== */
+.md-typeset h2 {
+  margin-top: 1.6em;
+  padding-bottom: 0.25em;
+  border-bottom: 2px solid var(--md-primary-fg-color);
+}
+
+.md-typeset h3 {
+  margin-top: 1.25em;
+  color: var(--md-primary-fg-color);
+  font-size: 1.05em;
+}
+
+.md-typeset h3 + ul {
+  margin-top: 0.35em;
+}
+
+/* ========== ReadTheDocs 主题兜底（若误用） ========== */
+.wy-menu-vertical p.caption {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #fff;
+  margin-top: 0.75em;
+}
+
+.wy-menu-vertical li.toctree-l1 > a {
+  font-size: 0.9rem;
+  font-weight: 400;
+  padding-left: 1.6rem;
+}

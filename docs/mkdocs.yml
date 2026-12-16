@@ -1,0 +1,81 @@
+# MergeLink 用户帮助文档
+# 构建: python build_mkdocs.py
+# 预览: python build_mkdocs.py --serve
+
+site_name: MergeLink 帮助
+site_description: MergeLink 节点编辑器用户文档
+site_author: WuBin
+
+docs_dir: mkdocs_src
+site_dir: html
+
+# 关闭目录 URL，生成 nodes/AudioDecoder.html，便于 file:// 本地直接打开
+# （directory_urls 在无 HTTP 服务时浏览器只会显示目录列表）
+use_directory_urls: false
+
+theme:
+  name: material
+  language: zh
+  # 本地 file:// 打开时不依赖 Google Fonts
+  font: false
+  favicon: assets/images/favicon.ico
+  # 侧栏 logo 用高分辨率品牌 PNG（480x480），favicon 用多尺寸 ico
+  logo: assets/images/logo.png
+  palette:
+    - scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: 切换深色模式
+    - scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: 切换浅色模式
+  features:
+    - navigation.expand
+    - navigation.sections
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - toc.follow
+
+# search：全文检索；offline：file:// 下仍可搜（索引改为 JS + iframe-worker）
+# iframe-worker 已本地 vendoring（javascripts/iframe-worker.js），无需 CDN / privacy
+plugins:
+  - search:
+      lang:
+        - en
+        - zh
+  - offline
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.tabbed:
+      alternate_style: true
+
+extra:
+  generator: false
+  # file:// 下 Web Worker 不可用，用本地 iframe-worker shim（见 offline 插件）
+  polyfills:
+    - javascripts/iframe-worker.js
+
+extra_css:
+  - stylesheets/extra.css
+
+extra_javascript:
+  - javascripts/sidebar-scroll.js
