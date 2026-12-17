@@ -6,14 +6,14 @@
 #include <QStandardPaths>
 // 产品版本号（关于窗口、工程元数据、QApplication::applicationVersion 等共用）
 #ifndef PRODUCT_VERSION
-#define PRODUCT_VERSION "1.8.05"
+#define PRODUCT_VERSION "1.8.06"
 #endif
 // 应用程序常量定义
 namespace AppConstants {
     // 产品信息（品牌定名 2026-12-11：Flow -> MergeLink，无头 = MergeLink Runtime）
     const QString COMPANY_NAME = "WuBin";
     const QString PRODUCT_NAME = "MergeLink";
-    const QString PRODUCT_RUNTIME_NAME = "MergeLink Runtime";
+    const QString PRODUCT_RUNTIME_NAME = "MergeLinkRuntime";
     const QString FILE_DESCRIPTION = "MergeLink based on Qt 6.10.1 (MSVC, 64 bit)";
     const QString LEGAL_COPYRIGHT = "Copyright 2008-2026 WuBin. All rights reserved.";
     // 数据根目录（原 Documents/Flow 迁移至 Documents/MergeLink；旧目录数据需手动迁移）

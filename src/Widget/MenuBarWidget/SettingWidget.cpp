@@ -209,7 +209,7 @@ SettingWidget::SettingWidget(QWidget* parent)
     m_restApiEnabledCheck->setToolTip(tr(
         "开放 REST v1 接口（/api/v1/graph、/api/v1/tasks），供 MCP 与外部工具增量编辑节点图。\n"
         "默认关闭；切换即时生效，无需重启。仅本机 MCP 工具或可信局域网内建议开启。"));
-    formWeb->addRow(tr("REST API (MCP/外部工具):"), m_restApiEnabledCheck);
+    formWeb->addRow(tr("REST API (MCP):"), m_restApiEnabledCheck);
     layoutWeb->addLayout(formWeb);
     layoutWeb->addStretch();
     m_stackedWidget->addWidget(pageWeb);
