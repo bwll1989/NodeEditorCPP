@@ -1,0 +1,39 @@
+{
+    "DataFlow": {
+        "scene": {
+            "connections": [],
+            "groups": [],
+            "nodes": [
+                {
+                    "id": 1,
+                    "input-count": 0,
+                    "internal-data": {
+                        "values": {
+                            "host": "10.65.37.116"
+                        }
+                    },
+                    "muted": false,
+                    "output-count": 0,
+                    "port-editable": false,
+                    "position": {
+                        "x": 40,
+                        "y": 40
+                    },
+                    "remarks": "FT-DAWController -> 10.65.37.116:2004 (HTTP)",
+                    "type": "FT-DAWController"
+                }
+            ]
+        }
+    },
+    "TimeLine": {
+        "clock": {
+            "clockSource": 2,
+            "timecodeType": 4
+        },
+        "displayFormat": 1,
+        "stage": {
+            "screens": []
+        },
+        "tracks": []
+    }
+}
