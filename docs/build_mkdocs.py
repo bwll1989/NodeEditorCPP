@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-从 src/Nodes/**/Doc.md 收集节点文档，按「一级标题」拆成独立页面并构建 MkDocs 站点。
+从 src/Nodes/**/Doc.md 收集节点文档、从 src/Clips/**/Doc.md 收集时间轴片段文档，
+按「一级标题」拆成独立页面并构建 MkDocs 站点。
 
 站点品牌：MergeLink（站点名/favicon/logo 均取自 BRAND_* 常量与 res/icons/merge-link.*）。
 
@@ -9,6 +10,8 @@
   html/nodes/AudioDecoder.html
   html/nodes/Inject.html
   html/nodes/Distribute.html
+  html/clips/Video.html            ← 片段参考
+  html/clips/Curve3D.html
 
 用法:
   pip install -r requirements-mkdocs.txt
@@ -37,6 +40,8 @@ from pathlib import Path
 DOCS_DIR = Path(__file__).resolve().parent
 REPO_ROOT = DOCS_DIR.parent
 NODES_ROOT = REPO_ROOT / "src" / "Nodes"
+CLIPS_ROOT = REPO_ROOT / "src" / "Clips"          # 时间轴片段插件（片段参考数据源）
+CLIP_PANEL_DOC_REL = "Common/ClipPanelBase"       # 片段属性面板体系文档（跨目录引用降级为纯文本）
 SRC_DIR = DOCS_DIR / "mkdocs_src"
 SITE_DIR = DOCS_DIR / "html"
 MKDOCS_YML = DOCS_DIR / "mkdocs.yml"
@@ -305,6 +310,115 @@ def discover_docs() -> list[dict]:
     return entries
 
 
+# ----------------------------------------------------------------------
+# 片段参考（2026-12-16）：src/Clips/**/Doc.md → clips/ 独立 section
+# 每个片段插件一篇（H1 形如 "# Video 片段"），无 H1 拆分必要但复用
+# split_by_h1 保持与节点文档同构。分组 = CLIP_GROUPS 静态语义分组。
+# ----------------------------------------------------------------------
+# 片段语义分组：类型名（目录名 = clipType()）→ 展示组；组内顺序即侧栏顺序。
+# 未登记的类型兜底进「其他片段」。
+CLIP_GROUPS: list[tuple[str, list[str]]] = [
+    ("媒体片段", ["Video", "Image", "Audio", "Text", "Live"]),
+    ("灯光与映射", ["Artnet", "Mapping"]),
+    ("曲线片段", ["Curve3D", "Curve2D", "Curve1D"]),
+    ("演出流控", ["Trigger", "Wait", "Jump"]),
+]
+
+# 片段 Doc.md 中的跨文档相对链接在站点内改写：
+#   ../../Common/ClipPanelBase/Doc.md → 纯文本提示（仓库源码文档，站点不收录）
+#   ../Wait/Doc.md（兄弟片段互链）→ clips/Wait.md（站点内页）
+CLIP_PANEL_LINK_RE = re.compile(
+    rf"\[`?([^`\]]*)`?\]\(\.{{2}}/(?:\.{{2}}/)?{CLIP_PANEL_DOC_REL}/Doc\.md\)"
+)
+CLIP_SIBLING_LINK_RE = re.compile(
+    r"\[`?([^\]`]+)`?\]\(\.\./([A-Za-z0-9_\-]+)/Doc\.md\)"
+)
+
+
+def clip_title_to_slug(title: str) -> str:
+    """片段 H1 → slug：'Video 片段' → Video；'Mapping 片段（mapping.plugin）' → Mapping。"""
+    t = re.sub(r"[（(].*?[）)]", "", title.strip())
+    if t.endswith("片段") and len(t) > len("片段"):
+        t = t[: -len("片段")]
+    return sanitize_slug(compact_name(t))
+
+
+def discover_clip_docs() -> list[dict]:
+    """收集 src/Clips/**/Doc.md，每篇一页（split_by_h1 与节点文档同构，多 H1 自动拆页）。"""
+    if not CLIPS_ROOT.is_dir():
+        print(f"warn: clips dir not found: {CLIPS_ROOT}")
+        return []
+
+    entries: list[dict] = []
+    used_slugs: set[str] = set()
+    for doc in sorted(CLIPS_ROOT.rglob("Doc.md")):
+        clip_dir = doc.parent
+        clip_type = clip_dir.name          # 目录名 = clipType()（硬约定）
+        text = doc.read_text(encoding="utf-8", errors="replace")
+        sections = split_by_h1(text)
+
+        for idx, (title, body) in enumerate(sections):
+            slug = clip_title_to_slug(title)
+            if not slug:
+                slug = sanitize_slug(clip_dir.name)
+            if slug in used_slugs:
+                alt = f"{clip_title_to_slug(clip_type) or clip_type}-{slug}" \
+                    if idx == 0 else f"{slug}-{idx + 1}"
+                n = 2
+                candidate = alt
+                while candidate in used_slugs:
+                    candidate = f"{alt}-{n}"
+                    n += 1
+                slug = candidate
+            used_slugs.add(slug)
+            entries.append(
+                {
+                    "slug": slug,
+                    "title": title,
+                    "clip_type": clip_type,
+                    "plugin_dir": clip_dir.relative_to(REPO_ROOT / "src").as_posix(),
+                    "source": doc,
+                    "body": body,
+                }
+            )
+
+    # 排序：按 CLIP_GROUPS 组序 + 组内声明序，未登记类型按字母缀后
+    group_order = {g: i for i, (g, _) in enumerate(CLIP_GROUPS)}
+    member_order = {t: i for _, names in CLIP_GROUPS for i, t in enumerate(names)}
+
+    def sort_key(e: dict):
+        grp = next((g for g, names in CLIP_GROUPS if e["clip_type"] in names), None)
+        if grp is None:
+            return (99, e["clip_type"].lower(), e["title"].lower())
+        return (group_order[grp], member_order.get(e["clip_type"], 99), e["slug"].lower())
+
+    entries.sort(key=sort_key)
+    return entries
+
+
+def rewrite_clip_links(body: str) -> str:
+    """片段文档跨仓库相对链接改写：属性面板体系文档降级为纯文本，兄弟片段互链改站内。"""
+    # 链接文本本就是相对路径，直接整链替换为仓库规范路径（站内不收录该设计文档）
+    body = CLIP_PANEL_LINK_RE.sub("`src/Common/ClipPanelBase/Doc.md`", body)
+    # 兄弟片段互链：链接文本统一收敛为片段目录名（'../Wait/Doc.md' → 'Wait'）
+    def _sibling(m: re.Match) -> str:
+        return f"[{m.group(2)}]({m.group(2)}.md)"
+    body = CLIP_SIBLING_LINK_RE.sub(_sibling, body)
+    return body
+
+
+def write_clip_page(entry: dict, dest: Path) -> None:
+    title = yaml_escape(entry["title"])
+    header = [
+        "---",
+        f'title: "{title}"',
+        'description: "MergeLink 时间轴片段类型参考"',
+        "---",
+        "",
+    ]
+    dest.write_text("\n".join(header) + entry["body"].lstrip("\ufeff"), encoding="utf-8")
+
+
 def yaml_escape(s: str) -> str:
     return s.replace("\\", "\\\\").replace('"', '\\"')
 
@@ -444,10 +558,32 @@ def build_help_index(entries: list[dict]) -> dict[str, dict[str, str]]:
     return dict(sorted(index.items(), key=lambda kv: kv[0].lower()))
 
 
-def write_index(entries: list[dict], dest: Path) -> None:
+def write_index(entries: list[dict], clip_entries: list[dict], dest: Path) -> None:
     by_tag: dict[str, list[dict]] = defaultdict(list)
     for e in entries:
         by_tag[e["tag"]].append(e)
+
+    clip_lines: list[str] = []
+    if clip_entries:
+        grouped: dict[str, list[dict]] = defaultdict(list)
+        other: list[dict] = []
+        for e in clip_entries:
+            grp = next((g for g, names in CLIP_GROUPS if e["clip_type"] in names), None)
+            (grouped[grp] if grp else other).append(e)
+        for g, _ in CLIP_GROUPS:
+            if not grouped.get(g):
+                continue
+            clip_lines.append(f"### {g}")
+            clip_lines.append("")
+            for e in grouped[g]:
+                clip_lines.append(f"- [{e['title']}](clips/{e['slug']}.md)")
+            clip_lines.append("")
+        if other:
+            clip_lines.append("### 其他片段")
+            clip_lines.append("")
+            for e in other:
+                clip_lines.append(f"- [{e['title']}](clips/{e['slug']}.md)")
+            clip_lines.append("")
 
     lines = [
         f"# {BRAND_NAME} 帮助",
@@ -458,8 +594,9 @@ def write_index(entries: list[dict], dest: Path) -> None:
         "2. **节点参考** — 全部用户节点说明（210+ 页）",
         "   - **分类** — 与节点库标签相同（Audio / Connect / Property …）",
         "   - **节点名** — 与 `registerModel` 注册名一致，可直接打开对应页面",
+        "3. **片段参考** — 时间轴片段类型说明（src/Clips 插件，按语义分组）",
         "",
-        f"节点参考当前已收录 **{len(entries)}** 个页面。名称映射见 `help-map.json`。",
+        f"节点参考当前已收录 **{len(entries)}** 个页面，片段参考 **{len(clip_entries)}** 个页面。名称映射见 `help-map.json`。",
         "",
         "## 用户手册",
         "",
@@ -501,10 +638,15 @@ def write_index(entries: list[dict], dest: Path) -> None:
             lines.append(f"- [{e['title']}](nodes/{e['slug']}.md)")
         lines.append("")
 
+    if clip_entries:
+        lines.append("## 片段参考")
+        lines.append("")
+        lines.extend(clip_lines)
+
     dest.write_text("\n".join(lines), encoding="utf-8")
 
 
-def build_nav(entries: list[dict]) -> list:
+def build_nav(entries: list[dict], clip_entries: list[dict] | None = None) -> list:
     """
     侧栏层级（三层规划）：
       首页
@@ -512,7 +654,8 @@ def build_nav(entries: list[dict]) -> list:
       节点参考 section        ← 全部节点文档收拢于此，与「用户手册」同为顶级
         <分类> section        ← Material section（与节点库标签一致）
           <节点名> ...
-    分类不与手册平级：文档层（手册）与参考层（节点）一目了然。
+      片段参考 section        ← src/Clips 时间轴片段文档，按语义分组
+    分类不与手册平级：文档层（手册）与参考层（节点/片段）一目了然。
     """
     # 用户手册 nav（新增章节时在 manual_nav 里加一项即可；("标题", 路径或[子项]) 元组统一转 mkdocs dict）
     def _nav(item):
@@ -572,10 +715,26 @@ def build_nav(entries: list[dict]) -> list:
         children = [{e["title"]: f"nodes/{e['slug']}.md"} for e in by_tag[tag]]
         node_sections.append({tag: children})
     nav.append({"节点参考": node_sections})
+
+    # 片段参考：src/Clips 时间轴片段文档，按 CLIP_GROUPS 语义分组（未登记类型进「其他片段」）
+    clip_entries = clip_entries or []
+    if clip_entries:
+        grouped: dict[str, list[dict]] = defaultdict(list)
+        other: list[dict] = []
+        for e in clip_entries:
+            grp = next((g for g, names in CLIP_GROUPS if e["clip_type"] in names), None)
+            (grouped[grp] if grp else other).append(e)
+        clip_sections: list = [
+            {g: [{e["title"]: f"clips/{e['slug']}.md"} for e in grouped[g]]}
+            for g, _ in CLIP_GROUPS if grouped.get(g)
+        ]
+        if other:
+            clip_sections.append({"其他片段": [{e["title"]: f"clips/{e['slug']}.md"} for e in other]})
+        nav.append({"片段参考": clip_sections})
     return nav
 
 
-def write_build_config(entries: list[dict]) -> Path:
+def write_build_config(entries: list[dict], clip_entries: list[dict] | None = None) -> Path:
     try:
         import yaml
     except ImportError as exc:
@@ -588,7 +747,7 @@ def write_build_config(entries: list[dict]) -> Path:
         raise SystemExit(f"invalid {MKDOCS_YML}")
     # 站点品牌兜底：缺失时补品牌默认值（mkdocs.yml 为权威来源，此处仅防缺省）
     base.setdefault("site_name", f"{BRAND_NAME} 帮助")
-    base["nav"] = build_nav(entries)
+    base["nav"] = build_nav(entries, clip_entries)
     BUILD_YML.write_text(
         yaml.dump(base, allow_unicode=True, default_flow_style=False, sort_keys=False),
         encoding="utf-8",
@@ -699,10 +858,13 @@ def copy_manual() -> None:
 
 def collect() -> list[dict]:
     entries = discover_docs()
+    clip_entries = discover_clip_docs()
     if SRC_DIR.exists():
         rmtree(SRC_DIR)
     nodes_dir = SRC_DIR / "nodes"
     nodes_dir.mkdir(parents=True)
+    clips_dir = SRC_DIR / "clips"
+    clips_dir.mkdir(parents=True)
 
     asset_count = 0
     for e in entries:
@@ -712,10 +874,14 @@ def collect() -> list[dict]:
         asset_count += n
         write_node_page(e, nodes_dir / f"{e['slug']}.md")
 
-    write_index(entries, SRC_DIR / "index.md")
+    for e in clip_entries:
+        e["body"] = rewrite_clip_links(e["body"])
+        write_clip_page(e, clips_dir / f"{e['slug']}.md")
+
+    write_index(entries, clip_entries, SRC_DIR / "index.md")
     copy_manual()
     copy_static_assets()
-    write_build_config(entries)
+    write_build_config(entries, clip_entries)
 
     help_map = build_help_map(entries)
     HELP_MAP_PATH.write_text(
@@ -737,7 +903,8 @@ def collect() -> list[dict]:
         by_file[e["plugin_dir"]] += 1
     multi = {k: v for k, v in by_file.items() if v > 1}
 
-    print(f"collected {len(entries)} pages (from Doc.md H1 titles) -> {SRC_DIR}")
+    print(f"collected {len(entries)} node pages (from Doc.md H1 titles) -> {SRC_DIR}")
+    print(f"collected {len(clip_entries)} clip pages (from src/Clips/**/Doc.md) -> {clips_dir}")
     print(f"copied {asset_count} doc images -> {nodes_dir}")
     if multi:
         print(f"{len(multi)} Doc.md split into multiple pages, e.g.:")
