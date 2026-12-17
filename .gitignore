@@ -88,3 +88,4 @@ src/Widget/ExternalControl/dashboard/node_modules/
 
 __pycache__/
 *.pyc
+/SequenceToFap

@@ -235,6 +235,7 @@ add_subdirectory(src/Common/AppConfig)
 add_subdirectory(tools/GestureRecorder)
 # Artnet 录制工具（独立 exe，Qt Widgets + FFmpeg）
 add_subdirectory(tools/ArtnetRecorder)
+add_subdirectory(tools/SequenceToFap)
 add_subdirectory(src/Common/GUI/PropertyTreeWidget)
 add_subdirectory(src/Common/BaseClass)
 # TimeLineBase：时间轴视图 DLL（原 ms_qttimeline，2026-11-13 更名与 BaseClass

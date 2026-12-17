@@ -1,0 +1,6 @@
+<RCC>
+    <qresource prefix="/icons">
+
+        <file>icon.svg</file>
+    </qresource>
+</RCC>
