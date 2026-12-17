@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""节点知识库检索：加载 docs/ai-knowledge.json，供 MCP 工具按需查询。
+"""节点知识库检索：优先加载 docs/html/ai-knowledge.json（build_mkdocs.py 从 Doc.md 自动生成），供 MCP 工具按需查询。
 
 知识库结构：
   keys:   {别名/变体名: 规范注册名, ...}   —— 361 条，解决 "AudioOut"→"Audio Out"
@@ -16,22 +16,25 @@ from typing import Any, Optional
 
 def _default_knowledge_path() -> Path:
     """知识库查找顺序（第一个存在的生效）：
-    1. 环境变量 FLOW_KNOWLEDGE_PATH
-    2. 开发布局：<项目根>/docs/ai-knowledge.json（源码树内，文档流水线更新——优先，永远最新）
-    3. 分发布局：flow_mcp/data/ai-knowledge.json（独立分发 mcp/ 文件夹时随包自带）
+    1. 环境变量 MERGELINK_KNOWLEDGE_PATH（兼容旧名 FLOW_KNOWLEDGE_PATH）
+    2. 构建产物：<项目根>/docs/html/ai-knowledge.json（build_mkdocs.py 从 Doc.md 自动生成，
+       与帮助站同目录，随文档流水线更新——优先，永远最新）
+    3. 旧人工版：<项目根>/docs/ai-knowledge.json（已由构建版取代，保留作回退）
+    4. 分发布局：mergelink_mcp/data/ai-knowledge.json（独立分发 mcp/ 文件夹时随包自带）
     """
-    env = os.environ.get("FLOW_KNOWLEDGE_PATH")
+    env = os.environ.get("MERGELINK_KNOWLEDGE_PATH") or os.environ.get("FLOW_KNOWLEDGE_PATH")
     if env:
         return Path(env)
     here = Path(__file__).resolve()
     candidates = [
-        here.parents[2] / "docs" / "ai-knowledge.json",       # 开发布局（优先：永远最新）
-        here.parent / "data" / "ai-knowledge.json",           # 独立分发（自包含副本）
+        here.parents[2] / "docs" / "html" / "ai-knowledge.json",  # 构建自动生成（最权威）
+        here.parents[2] / "docs" / "ai-knowledge.json",           # 旧人工版（兼容回退）
+        here.parent / "data" / "ai-knowledge.json",               # 独立分发（自包含副本）
     ]
     for p in candidates:
         if p.is_file():
             return p
-    return candidates[1]  # 都不存在时返回发布副本位置，让上层抛出带路径的明确错误
+    return candidates[2]  # 都不存在时返回发布副本位置，让上层抛出带路径的明确错误
 
 
 class Knowledge:
@@ -46,6 +49,11 @@ class Knowledge:
         self._compact = {
             k.replace(" ", "").lower(): v for k, v in self.keys.items()
         }
+        # 别名索引：别名小写 → 规范名集合（只收「别名≠规范名」的人工/变体映射）
+        self._alias_lower: dict[str, set[str]] = {}
+        for alias, target in self.keys.items():
+            if alias != target:
+                self._alias_lower.setdefault(alias.lower(), set()).add(target)
 
     # ------------------------------------------------------------------
     def normalize(self, name: str) -> Optional[str]:
@@ -66,15 +74,23 @@ class Knowledge:
 
     # ------------------------------------------------------------------
     def search(self, keyword: str, limit: int = 8) -> list[dict]:
-        """按关键词检索节点：匹配名称/别名/分类/摘要/端口名/属性名。"""
+        """按关键词检索节点：匹配名称/别名/分类/摘要/端口名/属性名。
+
+        别名精确命中（keys 表，如 "MergePlayer"→"Display Controller"）得分最高置顶；
+        其余按名称 > 分类 > 摘要 > 端口/属性 全文匹配打分。
+        """
         kw = keyword.strip().lower()
         if not kw:
             return []
+        alias_hits = self._alias_lower.get(kw, set())
         scored: list[tuple[int, str]] = []
         for name, doc in self.nodes.items():
             score = 0
             if kw == name.lower():
                 score = 100
+            elif name in alias_hits:
+                # 用户叫法命中人工别名（如 MergePlayer → Display Controller）：强信号置顶
+                score = 90
             elif kw in name.lower():
                 score = 80
             elif kw in str(doc.get("tag", "")).lower():

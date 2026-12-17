@@ -1,4 +1,4 @@
-# MergeLink AI 助手使用指南（flow-mcp）
+# MergeLink AI 助手使用指南（mergelink-mcp）
 
 > 让 AI 通过对话直接搭建 / 修改 MergeLink 节点图，还能在演出运行中实时调参数。
 > 你说需求，AI 生成节点图并应用到 MergeLink——不需要你自己拖节点、拉连线。
@@ -11,7 +11,7 @@
 你（对话） ──► WorkBuddy（大模型，可换任意模型）
                 │ 通过 MCP 协议调用工具
                 ▼
-         flow-mcp（本目录的 Python 服务）
+         mergelink-mcp（本目录的 Python 服务）
                 │ 通过 HTTP 访问 127.0.0.1:8992
                 ▼
          MergeLink.exe / MergeLink Runtime.exe（正在运行的软件）
@@ -43,7 +43,7 @@ pip install "mcp<2"
 ```json
 {
   "mcpServers": {
-    "flow": {
+    "mergelink": {
       "command": "python",
       "args": ["D:/19_NodeEditorCPP/NodeEditorCPP/mcp/run_server.py"],
       "env": {
@@ -55,18 +55,18 @@ pip install "mcp<2"
 }
 ```
 
-> ⚠️ 不要写成 `"args": ["-m", "flow_mcp.server"]` + `"cwd": ...` 的形式——
+> ⚠️ 不要写成 `"args": ["-m", "mergelink_mcp.server"]` + `"cwd": ...` 的形式——
 > 部分 MCP 客户端不支持 `cwd` 字段，会导致启动失败。请始终使用上面的绝对路径启动器写法。
 
 连接 MergeLink 在另一台电脑时，在 `env` 里加一行：
 
 ```json
-"FLOW_HOST": "192.168.x.x"
+"MERGELINK_HOST": "192.168.x.x"
 ```
 
 ### 第 4 步：信任并重启
 
-1. WorkBuddy「连接器管理」页对 flow 点一次「信任」
+1. WorkBuddy「连接器管理」页对 mergelink 点一次「信任」
 2. **完全退出并重启 WorkBuddy**（修改配置后必须重启才生效）
 
 ### 接入其他 MCP 客户端（Claude Desktop 等）
@@ -77,16 +77,17 @@ pip install "mcp<2"
 
 ## 2.5 分发给别人用
 
-`mcp/` 文件夹是**自包含**的：`flow_mcp/data/` 里内置了节点知识库副本，
+`mcp/` 文件夹是**自包含**的：`mergelink_mcp/data/` 里内置了节点知识库副本，
 把整个 `mcp/` 文件夹拷给任何人、放到任何位置都能直接跑（无需连 MergeLink 源码一起拷）。
 
 给使用者的三步说明：
 
-1. **拿到 `mcp/` 文件夹**（如 `D:\Tools\flow-mcp\`），**MergeLink.exe 要能访问**（同一台电脑或配 `FLOW_HOST` 指向 MergeLink 所在机器）
+1. **拿到 `mcp/` 文件夹**（如 `D:\Tools\mergelink-mcp\`），**MergeLink.exe 要能访问**（同一台电脑或配 `MERGELINK_HOST` 指向 MergeLink 所在机器）
 2. 本机装 Python ≥3.10 并执行 `pip install "mcp<2"`
 3. 按**第 3 步**写 AI 客户端的配置，把路径换成实际的 `mcp/` 位置即可
 
-> 知识库随分发的 `mcp/` 文件夹走；开发机上的源码树会优先读取 `docs/ai-knowledge.json`（文档流水线的最新版），
+> 知识库随分发的 `mcp/` 文件夹走；开发机上构建帮助站时由 `build_mkdocs.py` 从各插件 Doc.md
+> 自动生成最新版（`docs/html/ai-knowledge.json`，与帮助文档同目录）并优先加载，
 > 单独分发的文件夹则使用内置副本。MergeLink 升级节点后重新分发一次 `mcp/` 即可同步知识库。
 
 ---
@@ -122,9 +123,9 @@ pip install "mcp<2"
 | 工具 | 作用 | 你需要关心吗 |
 |---|---|---|
 | `get_app_info` | 探活：确认 MergeLink 在线 | 排障时看 |
-| `get_flow_format_spec` | 读 .flow 格式规范 | 否（AI 自动用） |
+| `get_graph_format_spec` | 读 .flow 格式规范 | 否（AI 自动用） |
 | `get_current_graph` | 读当前节点图 | AI 每次改图前会调 |
-| `backup_current_flow` | 手动备份当前工程 | 重要操作前可主动要求 |
+| `backup_current_project` | 手动备份当前工程 | 重要操作前可主动要求 |
 | `apply_graph` | **校验+备份+应用新图**（就地加载生效） | 核心 |
 | `send_command` | 运行时调参数（OSC 地址） | 微调用 |
 | `search_nodes` | 按关键词搜节点能力 | 自动 |
@@ -136,19 +137,21 @@ pip install "mcp<2"
 - **自动备份**：每次 `apply_graph` 前自动把当前工程存到 `mcp/backups/auto-<时间戳>.flow`。恢复方法：把备份文件复制到任意位置，在 MergeLink 里正常打开即可
 - **不会动你的原文件**：应用后加载的是上传副本，你磁盘上的原 `.flow` 不被修改；想固化改动在 MergeLink 里 **Ctrl+S**
 - **三层校验**：节点类型必须真实存在（别名自动纠正，如 `AudioOut`→`Audio Out`）、连接端口索引越界拦截、节点内部数据（internal-data）被 AI 改动时给出警告
-- **Headless 同样可用**：MergeLink Runtime.exe 开着时整套能力照常工作
+- **Headless 同样可用**：MergeLink Runtime.exe 开着时 `apply_graph`/`send_command` 照常工作
+- **REST API 开关（2026-12-16 起）**：增量编辑接口默认关闭——在 **设置 → WEB 设置 → REST API (MCP/外部工具)** 打开后 AI 才能做节点级增删改（即时生效，无需重启）；MergeLink Runtime 不提供此功能
 
 ## 6. 故障排查
 
 | 症状 | 原因 | 处理 |
 |---|---|---|
 | 报"目标计算机积极拒绝 (10061)" | MergeLink 没开 | 启动 MergeLink.exe / MergeLink Runtime.exe |
+| 报 404 `rest_api_disabled` | REST API 开关没开（或用的 Runtime） | GUI：设置 → WEB 设置 → 勾选 REST API；Runtime 不支持增量编辑，改用 apply_graph |
 | 报 502 Bad Gateway | 系统代理劫持了 127.0.0.1 | 已内置直连修复；若仍出现说明会话里的还是旧进程，重启 WorkBuddy |
-| 对话里 AI 说"知识库不可用" | `docs/ai-knowledge.json` 被移动 | 设置环境变量 `FLOW_KNOWLEDGE_PATH` 指向新位置 |
+| 对话里 AI 说"知识库不可用" | `docs/html/ai-knowledge.json` 被移动（未构建过帮助站） | 运行 `python docs/build_mkdocs.py --collect-only` 重新生成，或设置环境变量 `MERGELINK_KNOWLEDGE_PATH` 指向知识库位置 |
 | 新会话里 AI 没有这些工具 | 改过 mcp.json 后没重启 | 完全退出 WorkBuddy 再启动 |
 | 生效的是旧行为（如打开图空白） | 会话里的 MCP 进程是旧代码 | 重启 WorkBuddy 重新拉起 |
 | 打开旧生成的 .flow 是空白的 | 早期版本生成的文件缺 `scene` 包装层 | 用同名 `.bak` 文件恢复，或让 AI 重新生成（新版已修复） |
-| 8992 端口被其他软件占用 | MergeLink 配置了别的端口 | `mcp.json` 的 `env` 里加 `"FLOW_PORT": "<实际端口>"` |
+| 8992 端口被其他软件占用 | MergeLink 配置了别的端口 | `mcp.json` 的 `env` 里加 `"MERGELINK_PORT": "<实际端口>"` |
 
 ## 7. 文件说明
 
@@ -159,9 +162,9 @@ mcp/
 ├── USER-GUIDE.md            # 本文档
 ├── pyproject.toml           # 依赖声明（mcp>=1.2,<2）
 ├── backups/                 # 自动备份（时间戳命名）
-└── flow_mcp/
-    ├── server.py            # MCP 服务器：9 个工具 + 校验器
-    ├── flow_client.py       # Flow HTTP API 封装（已禁用系统代理）
+└── mergelink_mcp/
+    ├── server.py            # MCP 服务器：19 个工具 + 校验器
+    ├── mergelink_client.py  # MergeLink HTTP API 封装（已禁用系统代理）
     ├── knowledge.py         # 节点知识库检索（173 节点，含别名归一化）
     ├── flow_spec.md         # 喂给 AI 的 .flow 格式规范
     └── minimal_flow.json    # 空工程模板

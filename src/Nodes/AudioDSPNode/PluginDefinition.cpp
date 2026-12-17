@@ -54,7 +54,6 @@ QStringList Plugin::scanDspFiles() const
     for (const QFileInfo& info : entries) {
         result.append(info.absoluteFilePath());
     }
-    qDebug() << "AudioDSPNode: found" << result.size() << "dsp file(s) in" << pluginDir;
     return result;
 }
 
@@ -86,7 +85,7 @@ void Plugin::registerDspFile(std::shared_ptr<QtNodes::NodeDelegateModelRegistry>
     };
 
     reg->registerFactory(nodeName, factory, QStringLiteral("Audio"));
-    qDebug() << "AudioDSPNode: registered dsp node" << nodeName << "<-" << absolutePath;
+
 }
 
 

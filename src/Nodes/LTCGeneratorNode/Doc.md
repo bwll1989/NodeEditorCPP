@@ -81,7 +81,5 @@
 ## 7. 示例
 
 ![img.png](img.png)
-LTC Generator → Audio Device Out → 调音台 LTC 输入，驱动全场时间同步。
-
-**图内转外部**：TimeLineNode Out(SYNC) → LTC Generator In 3（SYNC）→ AUDIO → 声卡输出——时间线播放头实时转成 LTC 时间码，录像机/灯光台跟随图内时间线。
+节点同步数据Sync data转三种时间码
 

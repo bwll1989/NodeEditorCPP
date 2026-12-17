@@ -12,7 +12,6 @@ description: "舞台取景、屏幕绑定、2D/3D 预览与下发"
 | 模式 | 说明 |
 |------|------|
 | **2D 平铺** | 画布像素坐标（左上角为原点）摆放画面，适合 LED 拼接、多画面排列 |
-| **3D 模式** | 带透视的舞台视角，用于投影融合/三维场景检查 |
 
 ![预览画布](../assets/images/manual/preview-canvas.png)
 <!-- TODO(截图): 预览画布内容 -->
@@ -28,7 +27,7 @@ description: "舞台取景、屏幕绑定、2D/3D 预览与下发"
 
 状态栏会提示当前手势（如「滚轮缩放 · 左键空白/中键平移 · 双击空白复位」）。
 
-![预览画布](../assets/images/manual/preview-canvas.png)
+![预览画布](../assets/images/manual/preview-canvas2.png)
 <!-- TODO(截图): 预览画布内容 -->
 
 ## 3. 屏幕（取景窗）操作
@@ -36,12 +35,15 @@ description: "舞台取景、屏幕绑定、2D/3D 预览与下发"
 画布上的每一块「屏幕」对应一个输出画面，可：
 
 - **拖动移动**：红 X / 绿 Y 轴向拖动画布位置（Shift 吸附 10px）；
+  ![Display 属性2](../assets/images/manual/preview-properties2.png)
 - **调整大小**：拖边线调整大小（对边固定，与属性面板尺寸/位置联动）、拖角点位移（与属性面板「形变」联动）；
 - **3D 姿态**：拖动旋转（Shift 吸附 15°）、沿蓝 Z 轴拖 Eye 高度（焦距 F）、拖动全局消隐点 VP（Shift 吸附 10px）；
 - 双击屏幕或右键打开 **Display 属性**对话框：位置 X/Y、宽/高（像素）、旋转 X（俯仰）/Y（偏航）/Z（滚转）；
 - **输出校色**：整屏亮度乘数（1.0=不变，0=全黑，>1 提亮）、R/G/B 通道线性增益——投影多机色彩不一致时逐屏校色。
 
 ![Display 属性](../assets/images/manual/preview-properties.png)
+![Display 属性](../assets/images/manual/preview-properties3.png)
+![Display 属性](../assets/images/manual/preview-properties4.png)
 <!-- TODO(截图): 屏幕属性对话框（位置/旋转/校色） -->
 
 ## 4. 与显示端联动（下发场景）

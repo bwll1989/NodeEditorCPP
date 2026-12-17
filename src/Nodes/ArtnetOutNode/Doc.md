@@ -62,7 +62,7 @@
 3. 目标地址默认 `192.168.0.255`（局域网广播）；需要定点发送时改 `targetHost`（界面属性树或 OSC `/targetHost`）。
 
 ## 7. 示例
-
+![img.png](img.png)
 播放器驱动灯光：
 
 DMX Universe（Universe 0）→ Artnet Out（targetHost = 192.168.0.255）→ STATUS → Data Info，在控制台观察每帧发送状态。

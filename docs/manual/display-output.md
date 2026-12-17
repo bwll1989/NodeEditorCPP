@@ -9,11 +9,11 @@ description: "本机输出、采集推流与投影融合"
 
 ## 1. 本机输出
 
-| 节点 | 用途 |
-|------|------|
+| 节点                                          | 用途 |
+|---------------------------------------------|------|
 | [Window Display](../nodes/WindowDisplay.md) | 在指定窗口/显示器输出画面（可全屏） |
-| [Image Out](../nodes/ImageOut.md) | 通用图像输出 |
-| [To Video File](../nodes/ToVideoFile.md) | 录制为视频文件 |
+| [Image Display](../nodes/ImageDisplay.md)   | 通用图像输出 |
+| [To Video File](../nodes/ToVideoFile.md)    | 录制为视频文件 |
 
 用法：画面链路末端接输出节点 → 属性中选择目标窗口/屏幕 → 全屏播放。多屏排布在[预览画布](preview-canvas.md)取景，输出按画布布局出图。
 

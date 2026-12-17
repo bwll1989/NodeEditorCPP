@@ -1,0 +1,7550 @@
+{
+ "keys": {
+  "AJT Dimming Node": "AJT Dimming Node",
+  "AJT Gateway": "AJT Gateway",
+  "AJT Node": "AJT Node",
+  "AJT Relay Node": "AJT Relay Node",
+  "AJTDimmingNode": "AJT Dimming Node",
+  "AJTGateway": "AJT Gateway",
+  "AJTNode": "AJT Node",
+  "AJTRelayNode": "AJT Relay Node",
+  "Artnet Out": "Artnet Out",
+  "Artnet Source": "Artnet Source",
+  "Artnet TimeCode Decoder": "Artnet TimeCode Decoder",
+  "Artnet TimeCode Generator": "Artnet TimeCode Generator",
+  "ArtnetOut": "Artnet Out",
+  "ArtnetSource": "Artnet Source",
+  "ArtnetTimeCodeDecoder": "Artnet TimeCode Decoder",
+  "ArtnetTimeCodeGenerator": "Artnet TimeCode Generator",
+  "Audio Analysis": "Audio Analysis",
+  "Audio Cross Fader": "Audio Cross Fader",
+  "Audio Decoder": "Audio Decoder",
+  "Audio Delay": "Audio Delay",
+  "Audio Device In": "Audio Device In",
+  "Audio Device Out": "Audio Device Out",
+  "Audio Ducking": "Audio Ducking",
+  "Audio Gate": "Audio Gate",
+  "Audio In": "Audio In",
+  "Audio List Decoder": "Audio List Decoder",
+  "Audio Matrix": "Audio Matrix",
+  "Audio Out": "Audio Out",
+  "Audio Priority": "Audio Priority",
+  "Audio Router": "Audio Router",
+  "AudioAnalysis": "Audio Analysis",
+  "AudioCrossFader": "Audio Cross Fader",
+  "AudioDecoder": "Audio Decoder",
+  "AudioDelay": "Audio Delay",
+  "AudioDeviceIn": "Audio Device In",
+  "AudioDeviceOut": "Audio Device Out",
+  "AudioDucking": "Audio Ducking",
+  "AudioGate": "Audio Gate",
+  "AudioIn": "Audio In",
+  "AudioListDecoder": "Audio List Decoder",
+  "AudioMatrix": "Audio Matrix",
+  "AudioOut": "Audio Out",
+  "AudioPriority": "Audio Priority",
+  "AudioRouter": "Audio Router",
+  "Aurora S": "Aurora S",
+  "AuroraS": "Aurora S",
+  "Bool Source": "Bool Source",
+  "Bool Variable": "Bool Variable",
+  "BoolSource": "Bool Source",
+  "BoolVariable": "Bool Variable",
+  "Camera": "Camera",
+  "CAN Bus": "CAN Bus",
+  "CANBus": "CAN Bus",
+  "Capture": "Capture",
+  "Condition": "Condition",
+  "Container": "Container",
+  "Count": "Count",
+  "Curve1D": "Curve1D",
+  "Curve2D": "Curve2D",
+  "Curve3D": "Curve3D",
+  "Custom Script": "Custom Script",
+  "CustomScript": "Custom Script",
+  "Data Info": "Data Info",
+  "DataInfo": "Data Info",
+  "Delay": "Delay",
+  "Display Controller": "Display Controller",
+  "DisplayController": "Display Controller",
+  "Distribute": "Distribute",
+  "DMX Device": "DMX Device",
+  "DMX Universe": "DMX Universe",
+  "DMXDevice": "DMX Device",
+  "DMXUniverse": "DMX Universe",
+  "Edge Trigger": "Edge Trigger",
+  "EdgeTrigger": "Edge Trigger",
+  "Extract": "Extract",
+  "Face Detection": "Face Detection",
+  "FaceDetection": "Face Detection",
+  "FaustNode": "FaustNode",
+  "Feedback": "Feedback",
+  "Float Source": "Float Source",
+  "Float Variable": "Float Variable",
+  "FloatSource": "Float Source",
+  "FloatVariable": "Float Variable",
+  "FlowDisplay": "Display Controller",
+  "Fmod Node": "Fmod Node",
+  "FmodNode": "Fmod Node",
+  "From JSON": "From JSON",
+  "FromJSON": "From JSON",
+  "FT-C040A": "FT-C040A",
+  "FT-ControlBox": "FT-ControlBox",
+  "FT-CurtainController": "FT-CurtainController",
+  "FT-DAWController": "FT-DAWController",
+  "FT-LocationProto": "FT-LocationProto",
+  "GDTF Fixture（灯具文件解析节点）": "GDTF Fixture（灯具文件解析节点）",
+  "GDTFFixture（灯具文件解析节点）": "GDTF Fixture（灯具文件解析节点）",
+  "Gesture（手势识别）": "Gesture（手势识别）",
+  "Hold": "Hold",
+  "HSV": "HSV",
+  "HTTP Client": "HTTP Client",
+  "HTTPClient": "HTTP Client",
+  "Human Segmentation Node": "Human Segmentation Node",
+  "HumanSegmentationNode": "Human Segmentation Node",
+  "Image Add": "Image Add",
+  "Image Blur": "Image Blur",
+  "Image Channel": "Image Channel",
+  "Image Chroma Key": "Image Chroma Key",
+  "Image Compare": "Image Compare",
+  "Image Constant": "Image Constant",
+  "Image Crop": "Image Crop",
+  "Image Cross": "Image Cross",
+  "Image Difference": "Image Difference",
+  "Image Display": "Image Display",
+  "Image File": "Image File",
+  "Image Flip": "Image Flip",
+  "Image In": "Image In",
+  "Image Layout": "Image Layout",
+  "Image Level": "Image Level",
+  "Image Monochrome": "Image Monochrome",
+  "Image Out": "Image Out",
+  "Image Over": "Image Over",
+  "Image Scale": "Image Scale",
+  "Image Subtract": "Image Subtract",
+  "Image Switch": "Image Switch",
+  "Image Threshold": "Image Threshold",
+  "Image Under": "Image Under",
+  "ImageAdd": "Image Add",
+  "ImageBlur": "Image Blur",
+  "ImageChannel": "Image Channel",
+  "ImageChromaKey": "Image Chroma Key",
+  "ImageCompare": "Image Compare",
+  "ImageConstant": "Image Constant",
+  "ImageCrop": "Image Crop",
+  "ImageCross": "Image Cross",
+  "ImageDifference": "Image Difference",
+  "ImageDisplay": "Image Display",
+  "ImageFile": "Image File",
+  "ImageFlip": "Image Flip",
+  "ImageIn": "Image In",
+  "ImageLayout": "Image Layout",
+  "ImageLevel": "Image Level",
+  "ImageMonochrome": "Image Monochrome",
+  "ImageOut": "Image Out",
+  "ImageOver": "Image Over",
+  "ImageScale": "Image Scale",
+  "ImageSubtract": "Image Subtract",
+  "ImageSwitch": "Image Switch",
+  "ImageThreshold": "Image Threshold",
+  "ImageUnder": "Image Under",
+  "INI File": "INI File",
+  "INIFile": "INI File",
+  "Inject": "Inject",
+  "Int Source": "Int Source",
+  "Int Variable": "Int Variable",
+  "Internal Commands": "Internal Commands",
+  "InternalCommands": "Internal Commands",
+  "IntSource": "Int Source",
+  "IntVariable": "Int Variable",
+  "ISF": "ISF",
+  "JS Script": "JS Script",
+  "JSON File": "JSON File",
+  "JSONFile": "JSON File",
+  "JSScript": "JS Script",
+  "Keyboard In": "Keyboard In",
+  "KeyboardIn": "Keyboard In",
+  "LFO": "LFO",
+  "LibretroNode（GBA 专用精简版）": "LibretroNode（GBA 专用精简版）",
+  "LibretroNode（GBA专用精简版）": "LibretroNode（GBA 专用精简版）",
+  "Log Out": "Log Out",
+  "Logic And": "Logic And",
+  "Logic Equal": "Logic Equal",
+  "Logic EqualNum": "Logic EqualNum",
+  "Logic Greater": "Logic Greater",
+  "Logic GreaterEqual": "Logic GreaterEqual",
+  "Logic IsEmpty": "Logic IsEmpty",
+  "Logic Less": "Logic Less",
+  "Logic LessEqual": "Logic LessEqual",
+  "Logic Nand": "Logic Nand",
+  "Logic Nor": "Logic Nor",
+  "Logic Not": "Logic Not",
+  "Logic NotEqual": "Logic NotEqual",
+  "Logic Or": "Logic Or",
+  "Logic Xor": "Logic Xor",
+  "LogicAnd": "Logic And",
+  "LogicEqual": "Logic Equal",
+  "LogicEqualNum": "Logic EqualNum",
+  "LogicGreater": "Logic Greater",
+  "LogicGreaterEqual": "Logic GreaterEqual",
+  "LogicIsEmpty": "Logic IsEmpty",
+  "LogicLess": "Logic Less",
+  "LogicLessEqual": "Logic LessEqual",
+  "LogicNand": "Logic Nand",
+  "LogicNor": "Logic Nor",
+  "LogicNot": "Logic Not",
+  "LogicNotEqual": "Logic NotEqual",
+  "LogicOr": "Logic Or",
+  "LogicXor": "Logic Xor",
+  "LogOut": "Log Out",
+  "Lookup": "Lookup",
+  "LTC Decoder": "LTC Decoder",
+  "LTC Generator": "LTC Generator",
+  "LTCDecoder": "LTC Decoder",
+  "LTCGenerator": "LTC Generator",
+  "Math Abs": "Math Abs",
+  "Math Add": "Math Add",
+  "Math Avg": "Math Avg",
+  "Math Ceil": "Math Ceil",
+  "Math Div": "Math Div",
+  "Math Floor": "Math Floor",
+  "Math Hypot": "Math Hypot",
+  "Math Log": "Math Log",
+  "Math Max": "Math Max",
+  "Math Min": "Math Min",
+  "Math Mod": "Math Mod",
+  "Math Mul": "Math Mul",
+  "Math Pow": "Math Pow",
+  "Math Round": "Math Round",
+  "Math Sqrt": "Math Sqrt",
+  "Math Sub": "Math Sub",
+  "MathAbs": "Math Abs",
+  "MathAdd": "Math Add",
+  "MathAvg": "Math Avg",
+  "MathCeil": "Math Ceil",
+  "MathDiv": "Math Div",
+  "MathFloor": "Math Floor",
+  "MathHypot": "Math Hypot",
+  "MathLog": "Math Log",
+  "MathMax": "Math Max",
+  "MathMin": "Math Min",
+  "MathMod": "Math Mod",
+  "MathMul": "Math Mul",
+  "MathPow": "Math Pow",
+  "MathRound": "Math Round",
+  "MathSqrt": "Math Sqrt",
+  "MathSub": "Math Sub",
+  "MediaPipe Body Pose": "MediaPipe Body Pose",
+  "MediaPipe Hand Pose": "MediaPipe Hand Pose",
+  "MediaPipeBodyPose": "MediaPipe Body Pose",
+  "MediaPipeHandPose": "MediaPipe Hand Pose",
+  "Merge": "Merge",
+  "MergePlayer": "Display Controller",
+  "MergePlayer 控制": "Display Controller",
+  "Metronome": "Metronome",
+  "ModBus Coil Controller": "ModBus Coil Controller",
+  "ModBus Discrete Input": "ModBus Discrete Input",
+  "ModBus Slave Coil": "ModBus Slave Coil",
+  "ModBusCoilController": "ModBus Coil Controller",
+  "ModBusDiscreteInput": "ModBus Discrete Input",
+  "ModBusSlaveCoil": "ModBus Slave Coil",
+  "Mouse In": "Mouse In",
+  "MouseIn": "Mouse In",
+  "MPCDI": "MPCDI",
+  "Mpv Controller": "Mpv Controller",
+  "MpvController": "Mpv Controller",
+  "Mqtt Client": "Mqtt Client",
+  "MqttClient": "Mqtt Client",
+  "MTC Decoder": "MTC Decoder",
+  "MTC Generator": "MTC Generator",
+  "MTCDecoder": "MTC Decoder",
+  "MTCGenerator": "MTC Generator",
+  "Nav Controller": "Nav Controller",
+  "Nav Missions": "Nav Missions",
+  "NavController": "Nav Controller",
+  "NavMissions": "Nav Missions",
+  "NDI In": "NDI In",
+  "NDI Out": "NDI Out",
+  "NDIIn": "NDI In",
+  "NDIOut": "NDI Out",
+  "NDV Player": "NDV Player",
+  "NDVPlayer": "NDV Player",
+  "Noise Generator": "Noise Generator",
+  "NoiseGenerator": "Noise Generator",
+  "Object Detection": "Object Detection",
+  "Object Detection (Hytch)": "Object Detection (Hytch)",
+  "Object Track": "Object Track",
+  "ObjectDetection": "Object Detection",
+  "ObjectDetection(Hytch)": "Object Detection (Hytch)",
+  "ObjectDetection-2": "Object Detection (Hytch)",
+  "ObjectTrack": "Object Track",
+  "Osc Out Group": "Osc Out Group",
+  "OSC Output": "OSC Output",
+  "OSC Source": "OSC Source",
+  "OscOutGroup": "Osc Out Group",
+  "OSCOutput": "OSC Output",
+  "OSCSource": "OSC Source",
+  "Ping": "Ping",
+  "PJLink": "PJLink",
+  "PLC_ModBus": "PLC_ModBus",
+  "Pose Detection": "Pose Detection",
+  "PoseDetection": "Pose Detection",
+  "PosiStageNet Client": "PosiStageNet Client",
+  "PosiStageNetClient": "PosiStageNet Client",
+  "Q-SYS ECP": "Q-SYS ECP",
+  "Q-SYSECP": "Q-SYS ECP",
+  "Range Map": "Range Map",
+  "RangeMap": "Range Map",
+  "Ranger Mini": "Ranger Mini",
+  "RangerMini": "Ranger Mini",
+  "RGBA": "RGBA",
+  "ROI": "ROI",
+  "RTSP In": "RTSP In",
+  "RTSPIn": "RTSP In",
+  "Screen Capture": "Screen Capture",
+  "ScreenCapture": "Screen Capture",
+  "Serial Port": "Serial Port",
+  "SerialPort": "Serial Port",
+  "ShowStoreGBx": "ShowStoreGBx",
+  "SlideShow": "SlideShow",
+  "Snapshot": "Snapshot",
+  "SPlay Controller": "SPlay Controller",
+  "SPlayController": "SPlay Controller",
+  "Spout In": "Spout In",
+  "Spout Out": "Spout Out",
+  "SpoutIn": "Spout In",
+  "SpoutOut": "Spout Out",
+  "Stepper": "Stepper",
+  "String Source": "String Source",
+  "String Variable": "String Variable",
+  "StringSource": "String Source",
+  "StringVariable": "String Variable",
+  "StyleTransfer": "StyleTransfer",
+  "Switch": "Switch",
+  "Sync In": "Sync In",
+  "Sync Out": "Sync Out",
+  "SyncIn": "Sync In",
+  "SyncOut": "Sync Out",
+  "TCP Client": "TCP Client",
+  "TCP Server": "TCP Server",
+  "TCPClient": "TCP Client",
+  "TCPServer": "TCP Server",
+  "Text To Image": "Text To Image",
+  "TextToImage": "Text To Image",
+  "TimeLineAudioBus": "TimeLineAudioBus",
+  "TimeLineNode": "TimeLineNode",
+  "To Audio File": "To Audio File",
+  "To Image File": "To Image File",
+  "To JSON": "To JSON",
+  "To Text File": "To Text File",
+  "To Video File": "To Video File",
+  "ToAudioFile": "To Audio File",
+  "Toggle Source": "Toggle Source",
+  "Toggle Variable": "Toggle Variable",
+  "ToggleSource": "Toggle Source",
+  "ToggleVariable": "Toggle Variable",
+  "ToImageFile": "To Image File",
+  "ToJSON": "To JSON",
+  "ToTextFile": "To Text File",
+  "ToVideoFile": "To Video File",
+  "Trigger Source": "Trigger Source",
+  "TriggerSource": "Trigger Source",
+  "TSETL": "TSETL",
+  "UDP Socket": "UDP Socket",
+  "UDPSocket": "UDP Socket",
+  "Universe Playback": "Universe Playback",
+  "UniversePlayback": "Universe Playback",
+  "USR-IO424": "USR-IO424",
+  "USR-IO808": "USR-IO808",
+  "Variable In": "Variable In",
+  "Variable Out": "Variable Out",
+  "VariableIn": "Variable In",
+  "VariableOut": "Variable Out",
+  "Vector Source": "Vector Source",
+  "VectorSource": "Vector Source",
+  "Video Decoder": "Video Decoder",
+  "VideoDecoder": "Video Decoder",
+  "Vioso": "Vioso",
+  "VLC Controller": "VLC Controller",
+  "VLCController": "VLC Controller",
+  "VST3 Plugin": "VST3 Plugin",
+  "VST3Plugin": "VST3 Plugin",
+  "Web Mic": "Web Mic",
+  "Web Render": "Web Render",
+  "WebMic": "Web Mic",
+  "WebRender": "Web Render",
+  "WebSocket Client": "WebSocket Client",
+  "WebSocket Server": "WebSocket Server",
+  "WebSocketClient": "WebSocket Client",
+  "WebSocketServer": "WebSocket Server",
+  "Window Display": "Window Display",
+  "WindowDisplay": "Window Display",
+  "播放控制": "Display Controller"
+ },
+ "nodes": {
+  "AJT Dimming Node": {
+   "tag": "Devices",
+   "summary": "AJT Dimming Node 与 AJT Node 为同一调光模型（注册别名），功能、端口与界面完全一致。详见上一节 AJT Node。 表示一台六路调光设备：设备 ID + 六路亮度 + 全开/全关 → DATA（kind=dim）→ AJT Gateway。",
+   "ports": {
+    "in": [
+     {
+      "name": "CH1～CH6",
+      "type": "VariableData",
+      "desc": "单路亮度 0～255"
+     },
+     {
+      "name": "ALL ON/OFF",
+      "type": "VariableData",
+      "desc": "true/非 0 → 全开；false/0/断开 → 全关"
+     }
+    ],
+    "out": [
+     {
+      "name": "DATA",
+      "type": "VariableData",
+      "desc": "default 为 { kind:\"dim\", id, enable, channels[6] }"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "设备 ID",
+     "desc": "默认 0x15。"
+    },
+    {
+     "name": "六路调光 / 全开全关",
+     "desc": "同 AJT Node。"
+    }
+   ]
+  },
+  "AJT Gateway": {
+   "tag": "Devices",
+   "summary": "AJT Gateway 作为 TCP Client 连接灯光/继电器控制器（设备为 TCP Server，默认端口 1001），接收多个 AJT Node / AJT Dimming Node / AJT Relay Node 的 DATA，按类型合并后下发。 - 调光与继电器分帧组包，互不混在同一条指令里。 - 厂家约束：500ms 内多条指令可能丢包 → 同类型 500ms 去重合并；异类型 分开发送且间隔 ≥500ms。",
+   "ports": {
+    "in": [
+     {
+      "name": "NODE 1～N",
+      "type": "VariableData",
+      "desc": "接收各设备 DATA（默认可编辑 4 路，可增删）"
+     }
+    ],
+    "out": [
+     {
+      "name": "STATUS",
+      "type": "VariableData",
+      "desc": "TCP 连接状态（布尔）"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "设备 IP / 端口",
+     "desc": "默认 127.0.0.1:1001。"
+    },
+    {
+     "name": "源地址",
+     "desc": "帧头 SRC（默认 0x46）；帧头 DST 固定为 0x00（界面不提供目的地址）。"
+    },
+    {
+     "name": "连接状态 / 设备数",
+     "desc": "当前 TCP 是否就绪、已缓存的设备条数。"
+    }
+   ]
+  },
+  "AJT Node": {
+   "tag": "Devices",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 AJT Node（注册别名 AJT Dimming Node）表示一台六路调光设备：维护设备 ID、六路亮度与全开/全关状态，经 DATA 口输出结构化数据，供 AJT Gateway 合并下发到灯光控制器。 本节点不直接建立 TCP；网络连接与组帧由 Gateway 负责。",
+   "ports": {
+    "in": [
+     {
+      "name": "CH1～CH6",
+      "type": "VariableData",
+      "desc": "单路亮度 0～255"
+     },
+     {
+      "name": "ALL ON/OFF",
+      "type": "VariableData",
+      "desc": "true/非 0 → 全开；false/0/断开 → 全关"
+     }
+    ],
+    "out": [
+     {
+      "name": "DATA",
+      "type": "VariableData",
+      "desc": "default 为 { kind:\"dim\", id, enable, channels[6] }"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "设备 ID",
+     "desc": "控制器上的设备地址（默认 0x15 / 21）。"
+    },
+    {
+     "name": "六路调光",
+     "desc": "CH1～CH6，范围 0～255。"
+    },
+    {
+     "name": "全开/全关",
+     "desc": "关闭时仍保留界面亮度；Gateway 下发该设备时强制六路为 0。"
+    }
+   ]
+  },
+  "AJT Relay Node": {
+   "tag": "Devices",
+   "summary": "AJT Relay Node 表示一台继电器（开关）模块：维护设备 ID、12 路开关状态与全开/全关，经 DATA 口输出（kind=relay），由 AJT Gateway 单独合并为继电器指令帧下发。 本节点不直接建立 TCP。",
+   "ports": {
+    "in": [
+     {
+      "name": "CH1～CH12",
+      "type": "VariableData",
+      "desc": "0 = 关，非 0 = 开"
+     },
+     {
+      "name": "ALL ON/OFF",
+      "type": "VariableData",
+      "desc": "true/非 0 → 全开；false/0/断开 → 全关"
+     }
+    ],
+    "out": [
+     {
+      "name": "DATA",
+      "type": "VariableData",
+      "desc": "default 为 { kind:\"relay\", id, enable, channels[12] }"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "设备 ID",
+     "desc": "默认 0x01。"
+    },
+    {
+     "name": "继电器 (0=关 1=开)",
+     "desc": "CH1～CH12。"
+    },
+    {
+     "name": "全开/全关",
+     "desc": "关闭时 Gateway 对该设备 12 路均按「关」编码下发（不改界面勾选值的本地显示逻辑与调光节点一致：保留本地通道值，下发时按 enable 处理）。"
+    }
+   ]
+  },
+  "Artnet Out": {
+   "tag": "DMX",
+   "summary": "将上游 DMX Universe 节点输出的 Art-Net 数据包，通过 UDP 发送到指定目标主机。支持多个 Universe 输入（端口可增删），每次收到数据会自动发送；并输出最近一次发送的成功或失败状态。 只负责接收 Art-Net 数据时用 Artnet Source。",
+   "ports": {
+    "in": [
+     {
+      "name": "UNIVERSE DATA ×N",
+      "type": "VariableData",
+      "desc": "每口对应一个 Universe：接收 DMX Universe 节点输出的 Art-Net 数据包（protocol == \"Art-Net\" 的 map，含 fullUniverse、dmxData），收到即发送；断开时：仅移除该口缓存，不再发送该口数据"
+     }
+    ],
+    "out": [
+     {
+      "name": "STATUS",
+      "type": "VariableData",
+      "desc": "最近一次发送结果 map：成功 {status:\"success\", universe, host, bytesWritten, timestamp}；失败 {status:\"failed\", error, universe, host, timestamp}；事件驱动（每帧发送后更新）"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "targetHost",
+     "desc": "string；192.168.0.255；IPv4 地址；目标主机地址（默认为广播地址），OSC /targetHost"
+    },
+    {
+     "name": "isReady",
+     "desc": "bool；false；只读；发送器就绪状态：发送成功置 true，失败/未初始化置 false，OSC /isReady"
+    }
+   ]
+  },
+  "Artnet Source": {
+   "tag": "DMX",
+   "summary": "从局域网接收 Art-Net / DMX 数据，并输出为可在流程中继续使用的变量数据。可指定 Universe、按通道过滤，也支持通过外部命令或输入端口动态修改这些参数。 需要把 DMX 数据发送到灯具/设备时用 Artnet Out；本节点只负责接收。",
+   "ports": {
+    "in": [
+     {
+      "name": "UNIVERSE",
+      "type": "VariableData",
+      "desc": "Universe 编号（整数），写入即更新 universe 属性；断开时：保持当前值，仅停止动态修改"
+     },
+     {
+      "name": "CHANNELS",
+      "type": "VariableData",
+      "desc": "通道过滤文本，如 1,2,5-10（通道号 0～512，支持逗号分隔与范围）；断开时：保持当前值"
+     },
+     {
+      "name": "FILTER",
+      "type": "VariableData",
+      "desc": "是否启用通道过滤（布尔）；断开时：保持当前值"
+     }
+    ],
+    "out": [
+     {
+      "name": "OUTPUT",
+      "type": "VariableData",
+      "desc": "未启用过滤时：Artnet 原始 map（含 universe、host、default 等），每收到一帧更新一次（事件驱动）；启用过滤且命中时：map 含 universe、host 及所配通道键值（如 \"1\": 255）"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "universe",
+     "desc": "int；0；无限制；目标 Universe 编号，OSC /universe"
+    },
+    {
+     "name": "channels",
+     "desc": "string；空；通道 0～512；通道过滤文本（1,2,5-10 格式），OSC /channels"
+    },
+    {
+     "name": "filterEnabled",
+     "desc": "bool；false；true/false；是否启用通道过滤，OSC /filter"
+    }
+   ]
+  },
+  "Artnet TimeCode Decoder": {
+   "tag": "Audio",
+   "summary": "",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": []
+  },
+  "Artnet TimeCode Generator": {
+   "tag": "Audio",
+   "summary": "",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": []
+  },
+  "Audio Analysis": {
+   "tag": "Audio",
+   "summary": "分析输入音频，输出 5 路可直接用于现场控制的标量信号：三段频段能量（LOW/MID/HIGH）、实时 RMS 电平（LEVEL）、节拍脉冲（BEAT）。 节点内嵌参数面板，可配置频段划分与分析检测参数；分析在独立工作线程中执行（FFT），不阻塞节点图。",
+   "ports": {
+    "in": [
+     {
+      "name": "AUDIO",
+      "type": "AudioData",
+      "desc": "待分析音频流；断开时：各输出保持最后值，不再更新"
+     },
+     {
+      "name": "ENABLE",
+      "type": "VariableData",
+      "desc": "启停控制（布尔），与 enabled 属性同步；断开时：保持当前值"
+     }
+    ],
+    "out": [
+     {
+      "name": "LOW",
+      "type": "VariableData",
+      "desc": "低频段（默认 20～250 Hz）归一化能量，0～1，随 Attack/Release 平滑"
+     },
+     {
+      "name": "MID",
+      "type": "VariableData",
+      "desc": "中频段（默认 250～4000 Hz）归一化能量，0～1"
+     },
+     {
+      "name": "HIGH",
+      "type": "VariableData",
+      "desc": "高频段（默认 4000～20000 Hz）归一化能量，0～1"
+     },
+     {
+      "name": "LEVEL",
+      "type": "VariableData",
+      "desc": "实时 RMS 电平，0～1"
+     },
+     {
+      "name": "BEAT",
+      "type": "VariableData",
+      "desc": "节拍脉冲：检测到重拍时为 true，两次脉冲间隔不小于 beatIntervalMs"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "enabled",
+     "desc": "bool；false；true/false；启停分析，对应 Enable 按钮"
+    },
+    {
+     "name": "lowMinHz / lowMaxHz",
+     "desc": "double；20 / 250；Hz；低频段范围"
+    },
+    {
+     "name": "midMinHz / midMaxHz",
+     "desc": "double；250 / 4000；Hz；中频段范围"
+    },
+    {
+     "name": "highMinHz / highMaxHz",
+     "desc": "double；4000 / 20000；Hz；高频段范围"
+    },
+    {
+     "name": "frameSize",
+     "desc": "int；2048；samples；FFT 窗长，越大频率分辨率越高、响应越慢"
+    },
+    {
+     "name": "beatIntervalMs",
+     "desc": "int；120；ms；两次 BEAT 脉冲最小间隔"
+    },
+    {
+     "name": "bandAttackMs",
+     "desc": "double；20；ms；频段输出上升平滑时间"
+    },
+    {
+     "name": "bandReleaseMs",
+     "desc": "double；120；ms；频段输出下降平滑时间"
+    }
+   ]
+  },
+  "Audio Cross Fader": {
+   "tag": "Audio",
+   "summary": "在多路音频 A、B 之间做交叉淡入淡出（Crossfade）。用 Channels 配置成对路数，各路 Ai↔Bi 共用同一个 Mix。默认 Mix=0（直通 A，不混音）。混音与淡入淡出在独立工作线程执行，不影响节点图响应。",
+   "ports": {
+    "in": [
+     {
+      "name": "A1 … AN",
+      "type": "AudioData",
+      "desc": "音源 A 各通道；断开时：该路按静音参与混音"
+     },
+     {
+      "name": "B1 … BN",
+      "type": "AudioData",
+      "desc": "音源 B 各通道；断开时：该路按静音参与混音"
+     },
+     {
+      "name": "SWTCH B",
+      "type": "VariableData",
+      "desc": "true/非 0/\"true\"/\"1\" → 淡入到 B；false/0 → 淡入到 A；仅在状态变化时触发淡入淡出，重复同值不重启；断开时：保持当前 A/B 选择"
+     },
+     {
+      "name": "MIX",
+      "type": "VariableData",
+      "desc": "直接设置混音比 0～1（0=全 A，1=全 B），可用 TimeLine/旋钮驱动；非法文本忽略；断开时：保持当前 mix 值"
+     }
+    ],
+    "out": [
+     {
+      "name": "Out / Out 1 … Out N",
+      "type": "AudioData",
+      "desc": "各对 Ai/Bi 的混合结果（共享时间戳环形缓冲，连续输出）"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "channels",
+     "desc": "int；1；1～64；成对通道数，改变即重建端口与缓冲"
+    },
+    {
+     "name": "mix",
+     "desc": "double；0.0；0～1；0=全 A，1=全 B，中间为等功率过渡"
+    },
+    {
+     "name": "fadeMs",
+     "desc": "double；2000；10～600000 ms；按钮 / SWTCH B / /action 触发淡入淡出的时长"
+    },
+    {
+     "name": "controlAction",
+     "desc": "int；0；0=B→A（输出 A）、1=A→B（输出 B）；目标侧动作，触发时按 fadeMs 淡入淡出并把 mix 对齐到 0/1"
+    }
+   ]
+  },
+  "Audio Decoder": {
+   "tag": "Audio",
+   "summary": "播放媒体库中的单个音频文件，按声道分离输出 AudioData。波形显示与播放进度内嵌于节点界面；通道数随文件自动调整。 支持节点间同步（SyncData 体系）：既可作为从机被外部同步源（时间线、LTC Decoder、其他解码器）驱动播放/暂停/seek，也可作为主机发布自身播放头供下游节点跟随。 多曲目列表播放请用 Audio List Decoder；需要混音/路由时配合 Audio Matrix 使用。",
+   "ports": {
+    "in": [
+     {
+      "name": "PLAY",
+      "type": "VariableData",
+      "desc": "播放/停止（布尔），写入 playing 属性；断开时：保持当前状态"
+     },
+     {
+      "name": "LOOP",
+      "type": "VariableData",
+      "desc": "是否循环（布尔），写入 loop 属性；断开时：保持当前值"
+     },
+     {
+      "name": "GAIN",
+      "type": "VariableData",
+      "desc": "音量（数值），写入 volume 属性；断开时：保持当前值"
+     },
+     {
+      "name": "SYNC",
+      "type": "SyncData",
+      "desc": "同步源绑定（从机）：接入后由源的播放头驱动本节点播放/暂停/seek；断开恢复本地控制"
+     }
+    ],
+    "out": [
+     {
+      "name": "CH 0 / CH 1 …",
+      "type": "AudioData",
+      "desc": "各声道音频（共享时间戳环形缓冲），播放时连续输出；声道数随文件自动调整"
+     },
+     {
+      "name": "SYNC（末端口）",
+      "type": "SyncData",
+      "desc": "同步发布（主机）：共享同步状态句柄，每 40ms 切片发布播放头锚点，供下游节点跟随"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "file",
+     "desc": "string；空；媒体库相对路径；音频文件路径（存取均相对媒体库目录）"
+    },
+    {
+     "name": "loop",
+     "desc": "bool；false；true/false；循环播放"
+    },
+    {
+     "name": "volume",
+     "desc": "double；1.0；0～1；音量"
+    },
+    {
+     "name": "playing",
+     "desc": "bool；false；true/false；播放状态（可写=播放/停止）"
+    },
+    {
+     "name": "progress",
+     "desc": "double；0；只读 0～1；播放进度反馈（/progress）"
+    }
+   ]
+  },
+  "Audio Delay": {
+   "tag": "Audio",
+   "summary": "多路音频时间戳延时：PCM 原样透传，仅把每帧输出时间戳加上 Delay 帧数。用于补偿不同路径上的固定延时差（例如一侧经过矩阵/混音多了「音频输出延时」，另一侧直连时可用本节点对齐）。",
+   "ports": {
+    "in": [
+     {
+      "name": "In 1 … In N",
+      "type": "AudioData",
+      "desc": "节目通道（共享时间戳环形缓冲）；断开时：对应输出无数据"
+     }
+    ],
+    "out": [
+     {
+      "name": "Out 1 … Out N",
+      "type": "AudioData",
+      "desc": "与各 In 一一对应；内容相同，时间戳 = 输入时间戳 + Delay 帧数"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "channels",
+     "desc": "int；1；1～64；通道数，改变即重建端口与缓冲"
+    },
+    {
+     "name": "delayFrames",
+     "desc": "int；0；0～64 帧；输出时间戳后移量；系统时钟约 50 Hz，1 帧 ≈ 20 ms"
+    }
+   ]
+  },
+  "Audio Device In": {
+   "tag": "Audio",
+   "summary": "从系统音频输入设备（麦克风、线路输入等）采集音频，按声道输出 AudioData。输出端口数量可编辑（默认立体声 2 路）。",
+   "ports": {
+    "in": [],
+    "out": [
+     {
+      "name": "CH 0 / CH 1 …",
+      "type": "AudioData",
+      "desc": "各输入声道（共享时间戳环形缓冲），录制时连续输出；断开下游不影响采集"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "deviceId",
+     "desc": "int；0；已枚举设备索引；输入设备，对应设备下拉框，OSC /deviceId"
+    },
+    {
+     "name": "gainDb",
+     "desc": "double；0；dB；采集增益，OSC /gain"
+    }
+   ]
+  },
+  "Audio Device Out": {
+   "tag": "Audio",
+   "summary": "将多路 AudioData 混音并输出到本机音频设备（声卡）。按全局时间戳从环形缓冲取帧，连接后自动开始播放。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": [
+    {
+     "name": "驱动类型",
+     "desc": "PortAudio 主机 API 筛选。"
+    },
+    {
+     "name": "设备选择",
+     "desc": "输出设备列表。"
+    }
+   ]
+  },
+  "Audio Ducking": {
+   "tag": "Audio",
+   "summary": "用 VariableData 触发的多通道音频闪避（Ducking）：Duck 为真时，各音频通道按 Depth（dB）衰减；为假后经 Hold 保持、再按 Release 时间常数恢复到 0 dB。不做侧链音频检测。衰减/恢复为 dB 域一阶平滑，包络由全部通道共享推进，逐样本应用线性增益。",
+   "ports": {
+    "in": [
+     {
+      "name": "0…N-1",
+      "type": "In 1 … In N",
+      "desc": "AudioData；被压低的节目通道，须为共享环形缓冲（支持多声道交错 PCM）"
+     },
+     {
+      "name": "N",
+      "type": "Duck",
+      "desc": "VariableData；触发：true / 非 0 数值 / \"true\"/\"1\" 开始闪避，其余进入 Hold→Release"
+     }
+    ],
+    "out": [
+     {
+      "name": "0…N-1",
+      "type": "Out 1 … Out N",
+      "desc": "AudioData；与各 In 一一对应，施加闪避增益后的共享环形缓冲"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "Channels",
+     "desc": "1–64；2；音频路数，变更即重建端口与处理缓冲"
+    },
+    {
+     "name": "Depth",
+     "desc": "0–100；20；闪避衰减量（dB）"
+    },
+    {
+     "name": "Attack Time",
+     "desc": "5–10000；10；落到 Depth 的时间常数（ms）"
+    },
+    {
+     "name": "Hold Time",
+     "desc": "1–30000；200；Duck 变假后继续保持衰减的时间（ms）"
+    },
+    {
+     "name": "Release Time",
+     "desc": "10–10000；1000；保持结束后回到 0 dB 的时间常数（ms）"
+    }
+   ]
+  },
+  "Audio Gate": {
+   "tag": "Audio",
+   "summary": "QSC 风格 Noise Gate：各通道根据自身 RMS 独立开/关。帧 RMS 超过 Threshold Level 时信号升向 0 dB 无损通过；低于阈值时经 Hold / Release 按 Depth 衰减。各通道包络互相独立，带 Attack / Hold / Release，避免语句停顿时门反复开关。",
+   "ports": {
+    "in": [
+     {
+      "name": "0…N-1",
+      "type": "In 1 … In N",
+      "desc": "AudioData；节目通道，须为共享环形缓冲（可为单声道或多声道交错 PCM），各路独立检测"
+     }
+    ],
+    "out": [
+     {
+      "name": "0…N-1",
+      "type": "Out 1 … Out N",
+      "desc": "AudioData；门控后的对应输出共享环形缓冲"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "Channels",
+     "desc": "1–64；1；通道数，变更即重建端口与处理缓冲"
+    },
+    {
+     "name": "Threshold Level",
+     "desc": "-60 20；-40；开闸门限（全帧 RMS，dB）"
+    },
+    {
+     "name": "Depth",
+     "desc": "0–60；60；低于门限时的衰减量（dB），60 dB 接近静音"
+    },
+    {
+     "name": "Attack Time",
+     "desc": "0.1–10000；1；超过门限后增益升到 0 dB 的时间常数（ms）"
+    },
+    {
+     "name": "Hold Time",
+     "desc": "10–10000；100；低于门限后继续保持打开的时间（ms）"
+    },
+    {
+     "name": "Release Time",
+     "desc": "10–10000；200；Hold 结束后衰减到 Depth 的时间常数（ms）"
+    }
+   ]
+  },
+  "Audio In": {
+   "tag": "Audio",
+   "summary": "Container 子图音频入口：用法同 Variable In，数据类型为 AudioData。仅接受已连接共享缓冲区的 AudioData（isConnectedToSharedBuffer()）；否则该口输出为空。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": []
+  },
+  "Audio List Decoder": {
+   "tag": "Audio",
+   "summary": "独立插件：按播放列表顺序解码。每行可改文件与增益；右上角「添加」新增一条。Index 仅表示 PLAY 目标序号。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": [
+    {
+     "name": "Index / Play·Stop / 循环",
+     "desc": "单一勾选按钮：勾选=播放，取消=停止"
+    },
+    {
+     "name": "列表标题行",
+     "desc": "左侧「播放列表」，右侧「添加」"
+    },
+    {
+     "name": "曲目行",
+     "desc": "↑ ↓ + 文件选择（…）+ 增益 dB + ×；双击播放（不改 Index）"
+    }
+   ]
+  },
+  "Audio Matrix": {
+   "tag": "Audio",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 可配置通道数的音频混音矩阵：将多路输入按增益矩阵加权混合到多路输出。行数 = In 端口数，列数 = Out 端口数，矩阵尺寸随端口数自动伸缩；每个交叉点是一个可拖拽的 dB 增益，同一列（输出）可叠加多路输入混音，一路输入也可扇出到多列。 典型用途：多声道分配与混音（如把立体声素材分发到 8 声道扩声、按比例混合多路音源）、舞台监听混音、通道级应急切换（把增益拉到 -60 即等效断开该路）。",
+   "ports": {
+    "in": [
+     {
+      "name": "IN1～INn",
+      "type": "AudioData",
+      "desc": "参与混音的音频源（端口可编辑，AudioData 共享环形缓冲）；断开时该路退出混音集合，其余输入继续混音"
+     }
+    ],
+    "out": [
+     {
+      "name": "OUT1～OUTm",
+      "type": "AudioData",
+      "desc": "混音输出 OUTj = Σ 10^(dB/20)×INi；列内无有效贡献者时输出静音"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "增益矩阵（patchbay）",
+     "desc": "交叉点为可拖拽 dB 值（-60～+20 dB，1 位小数）；左上角「⋯」菜单：1:1 直通（对角线 0 dB 其余 -60）/ 全部静音。"
+    }
+   ]
+  },
+  "Audio Out": {
+   "tag": "Audio",
+   "summary": "Container 子图音频出口：子图内 AudioData 从 In 口写入，由 Container 外壳 Out 中继到外层。仅缓存已连接共享缓冲区的 AudioData。无输出口；输入口可编辑。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": []
+  },
+  "Audio Priority": {
+   "tag": "Audio",
+   "summary": "QSC 风格 Priority Ducker（优先级闪避）：最后一路输入为 Priority。当它的 RMS 超过 Threshold Level 时，所有节目输出按 Depth 衰减，并把带 Priority Gain 的 Priority 混进这些输出；低于阈值（或无信号）后经 Hold / Release 恢复节目电平，并停止混入。最后一个输出恒为仅 Priority 的直达输出。适合紧急广播、解说压过背景音乐。",
+   "ports": {
+    "in": [
+     {
+      "name": "0…N-1",
+      "type": "In 1 … In N",
+      "desc": "AudioData；节目通道，须为共享环形缓冲（可为单声道或多声道交错 PCM）"
+     },
+     {
+      "name": "N",
+      "type": "Priority",
+      "desc": "AudioData；优先级 / 基准音频，其 RMS 驱动共享闪避包络"
+     }
+    ],
+    "out": [
+     {
+      "name": "0…N-1",
+      "type": "Out 1 … Out N",
+      "desc": "AudioData；对应节目输入衰减后，再在 Priority 激活时混入 Priority"
+     },
+     {
+      "name": "N",
+      "type": "Priority",
+      "desc": "AudioData；仅 Priority × Priority Gain，不经闪避"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "Channels",
+     "desc": "1–64；2；节目音频路数（不含 Priority），变更即重建端口与处理缓冲"
+    },
+    {
+     "name": "Threshold Level",
+     "desc": "-60 20；-40；Priority 的 RMS 达到该值后开始闪避（dB），步进 1"
+    },
+    {
+     "name": "Depth",
+     "desc": "0–100；20；闪避时节目通道的衰减量（dB），约 60 dB 相当于基本静音"
+    },
+    {
+     "name": "Priority Gain",
+     "desc": "-100 20；0；混入输出时 Priority 的增益（dB），步进 0.5"
+    },
+    {
+     "name": "Attack Time",
+     "desc": "5–10000；10；节目落到 Depth 的一阶时间常数（ms），步进 1"
+    },
+    {
+     "name": "Hold Time",
+     "desc": "1–30000；200；Priority 低于阈值后继续保持闪避的时间（ms），步进 10"
+    },
+    {
+     "name": "Release Time",
+     "desc": "10–10000；1000；Hold 走完后节目恢复的一阶时间常数（ms），步进 10"
+    }
+   ]
+  },
+  "Audio Router": {
+   "tag": "Audio",
+   "summary": "纯路由 patchbay 节点：只决定哪路 In 接到哪路 Out，不做增益混音。每个输出最多选一路输入（同列切换自动断开旧连接），一路输入可扇出到多路输出。与 Audio Matrix 同插件、同端口结构；需要按电平混合时用 Audio Matrix，本节点适合信号源切换、通路分配、备份源倒换等场景。",
+   "ports": {
+    "in": [
+     {
+      "name": "IN1～INn",
+      "type": "AudioData",
+      "desc": "路由源（端口可编辑）；断开时以它为源的输出转为无路由（静音）"
+     }
+    ],
+    "out": [
+     {
+      "name": "OUT1～OUTm",
+      "type": "AudioData",
+      "desc": "输出所选输入的原始帧（无增益）；路由 -1（未接）时静音"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "路由矩阵（patchbay）",
+     "desc": "点击交叉点接通（高亮）/断开，同列切换自动取消旧连接；「⋯」菜单：1:1 直通 / 全部断开；新建默认对角线 1:1。"
+    }
+   ]
+  },
+  "Aurora S": {
+   "tag": "Devices",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 连接 Aurora S 设备，连接成功后先上传地图（若配置了地图文件路径），再自动重定位（失败后每 5 秒重试），重定位成功后再以 50 Hz 输出 6DoF 位姿，拆分为： - ORIENTATION：map，含 rad / deg 两个 [roll, pitch, yaw] 向量 - POSITION：[x, y, z]（m） - LOCALIZATION：bool（是否已定位） 节点间单位约定：位置 m，姿态控制用 rad（ORIENTATION.rad /…",
+   "ports": {
+    "in": [
+     {
+      "name": "HOST",
+      "type": "VariableData",
+      "desc": "设备 IP 地址，如 192.168.11.1 或 192.168.11.1:8080"
+     }
+    ],
+    "out": [
+     {
+      "name": "ORIENTATION",
+      "type": "map",
+      "desc": "rad / deg / default 均为 [roll,pitch,yaw]；控制取 rad（或 default）"
+     },
+     {
+      "name": "POSITION",
+      "type": "[x, y, z]",
+      "desc": "位置，米"
+     },
+     {
+      "name": "CONNECTION",
+      "type": "bool",
+      "desc": "是否已连接"
+     },
+     {
+      "name": "LOCALIZATION",
+      "type": "bool",
+      "desc": "是否已成功定位（localized）"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "host",
+     "desc": "string；空；IPv4 或 IP:端口；设备地址，对应面板「设备地址」，OSC /host"
+    },
+    {
+     "name": "mapFilePath",
+     "desc": "string；auroramap.stcm；媒体库内 .stcm 路径；地图文件（Documents/MergeLink/Medias 下），对应面板「地图数据」，OSC /mapFilePath"
+    },
+    {
+     "name": "connected",
+     "desc": "bool；false；只读；连接状态，OSC /connected（状态反馈）"
+    },
+    {
+     "name": "reinitialize",
+     "desc": "bool；false；true 触发；置 true 强制重新上传地图并重定位，对应面板「重新初始化」，OSC /reinitialize"
+    }
+   ]
+  },
+  "Bool Source": {
+   "tag": "Property",
+   "summary": "布尔常量源。内嵌勾选按钮，值随工程持久化。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": []
+  },
+  "Bool Variable": {
+   "tag": "Variable",
+   "summary": "布尔运行时变量；界面与端口同 Bool Source，不持久化（重新打开为 false）。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": []
+  },
+  "Camera": {
+   "tag": "Image",
+   "summary": "从本地摄像头采集实时画面，经 项目自带 FFmpeg（avdevice / DirectShow dshow） 打开设备并解码，转为 cv::Mat（BGR）后在 GUI 线程上传 GPU 纹理，写入 ImageTimestampRingQueue，输出稳定的 ImageData 共享句柄。 采集在独立线程中运行，避免阻塞界面；与 VideoDecoder / RTSP / ImageLoader 一致，不每帧 dataUpdated，下游按 TimestampGenerator tick 调用 getLatestFrame()。 不再使用 Qt…",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": [
+    {
+     "name": "设备下拉框",
+     "desc": "通过 avdevicelistinputsources(dshow) 列出视频输入设备，选择后自动开始采集。当前设备（device / displayName）"
+    },
+    {
+     "name": "采集状态",
+     "desc": "勾选框反映当前是否正在捕获。"
+    }
+   ]
+  },
+  "CAN Bus": {
+   "tag": "Connect",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 Windows 下通过 WinUSB + candle API 访问 candleLight / CANable 等 gsusb 设备，收发原始 CAN 帧（2.0A/B）。典型用途：控制/读取 CAN 总线设备（底盘、灯控、PLC 网关等）。只控制单个 CAN 设备用专用节点（如 Ranger Mini）更方便；需要收发任意原始帧时用本节点。",
+   "ports": {
+    "in": [
+     {
+      "name": "ID",
+      "type": "VariableData",
+      "desc": "CAN ID（HEX 字符串，如 1A）或含 id/data/extended 的 map；收到即按口内容发送；断开时：不影响已填参数，仅停止自动发送"
+     },
+     {
+      "name": "DATA",
+      "type": "VariableData",
+      "desc": "数据 HEX 字符串（如 01 FF 00）；收到即发送；断开时：同上"
+     },
+     {
+      "name": "TRIGGER",
+      "type": "VariableData",
+      "desc": "触发一次发送（真值时发当前 ID+DATA）；断开时：仅界面 Send 按钮可发"
+     }
+    ],
+    "out": [
+     {
+      "name": "FRAME",
+      "type": "VariableData",
+      "desc": "收到的帧 map：id/idhex/extended/rtr/dlc/data/timestampus，事件驱动（每收到一帧更新一次）"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "deviceIndex",
+     "desc": "int；-1；已枚举设备索引；gsusb 设备索引，对应界面设备下拉框，OSC /deviceIndex"
+    },
+    {
+     "name": "bitrate",
+     "desc": "int；取决于下拉框；20k–1M（常用 500000）；波特率，连接前设置，OSC /bitrate"
+    },
+    {
+     "name": "canId",
+     "desc": "string；空；HEX 字符串；待发送 CAN ID，OSC /canId"
+    },
+    {
+     "name": "data",
+     "desc": "string；空；HEX 字符串；待发送数据，OSC /data"
+    },
+    {
+     "name": "connected",
+     "desc": "bool；false；true/false；打开/关闭设备，OSC /connected"
+    }
+   ]
+  },
+  "Capture": {
+   "tag": "Image",
+   "summary": "在触发时「抓拍」当前输入图像的一帧并输出，适合手动截图或由外部信号触发存图。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": []
+  },
+  "Condition": {
+   "tag": "Controls",
+   "summary": "Condition 使用 JavaScript 对输入 VariableData 求值（表达式内通过 $input 访问整份输入），并通过两个输出端口同时提供： 适合实时状态监测、门控触发、与 Count / Switch / Inject / Delay 配合的逻辑流程。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "INPUT",
+      "desc": "VariableData；供 $input 使用的键值数据"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "CONDITION",
+      "desc": "VariableData；每次输入更新都推送；default 为表达式布尔结果（true/false）"
+     },
+     {
+      "name": "1",
+      "type": "DATA",
+      "desc": "VariableData；仅条件为 true 时推送；输出为输入数据的完整副本，default 设为 true"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "表达式编辑框（单行）",
+     "desc": "占位提示 JS Expression (e.g., \"$input['key']\")。"
+    },
+    {
+     "name": "表达式内请使用 $input 访问整份输入对象；也可使用 $input[\"key"
+    },
+    {
+     "name": "编辑完成（失焦）后，若已有输入数据会重新求值并刷新输出。"
+    }
+   ]
+  },
+  "Container": {
+   "tag": "Controls",
+   "summary": "子图封装节点：内部维护一张独立的数据流图（inner-scene），外壳端口由子图内全部 Variable / Image / Audio 的 In/Out 接口节点汇总暴露。 - 多个 In 节点：各自 Out 口依次映射到 Container 外壳 In 口。 - 多个 Out 节点：各自 In 口依次映射到 Container 外壳 Out 口。 - 双击 Container 进入子图编辑；面包屑返回时自动 syncInterfaceFromInner 刷新外壳端口。 - 新建空 Container 时默认放入一对 Variable In +…",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": []
+  },
+  "Count": {
+   "tag": "Controls",
+   "summary": "Count 在每次输入更新时，用 JavaScript 条件表达式判断是否「命中」；若表达式为真，内部计数器加 1，并输出当前计数值。适合统计满足条件的次数（如某状态出现次数、达标帧数等）。 支持外部清零与读取/设置计数值。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "（默认）",
+      "desc": "VariableData；每次更新时用表达式求值；为真则计数 +1"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "（默认）",
+      "desc": "VariableData；当前计数值（整数）"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "计数",
+     "desc": "只读显示当前累计值（不可拖动/编辑；仍可通过外部 /count 读写）。"
+    },
+    {
+     "name": "条件",
+     "desc": "JS 表达式编辑框；输入数据在表达式中为全局变量 $input（与输入的键值映射一致）。默认示例：$input[\"default\"]。"
+    },
+    {
+     "name": "clear",
+     "desc": "将计数清零。"
+    },
+    {
+     "name": "外部控制地址",
+     "desc": ""
+    },
+    {
+     "name": "/clear — 发送 true 时清零（与 clear 按钮相同）"
+    },
+    {
+     "name": "/count — 读取或设置当前计数值"
+    }
+   ]
+  },
+  "Curve1D": {
+   "tag": "Controls",
+   "summary": "Curve1D 提供一维值曲线（包络/自动化曲线）采样与周期播放能力：曲线就是函数 y = f(progress)——X 轴即进度（01），Y 轴即输出值。支持 116 条曲线，每条曲线独占一个输出端口，输出该曲线在当前进度处的 Y 单值（double）。适合标量包络、亮度/音量渐变、单参数动画等场景。 插值采用单调三次样条（Fritsch–Carlson）——曲线在关键点之间严格单调、不过冲、不回弯（DAW 自动化曲线的标准算法），编辑器绘制与节点输出严格一致；进度在首末点范围之外时保持端点值（hold 平段）。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "START",
+      "desc": "VariableData；收到真值（非 0/true）时启动周期播放"
+     },
+     {
+      "name": "1",
+      "type": "STOP",
+      "desc": "VariableData；收到真值时停止播放（进度定格）"
+     },
+     {
+      "name": "2",
+      "type": "SYNC",
+      "desc": "SyncData；同步源共享句柄；连接后播放头由同步源接管（播放态联动 + 位置按周期映射）"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "SYNC",
+      "desc": "SyncData；时钟源输出：持续发布当前播放头（秒位置 + 锚点帧 + 播放态），下游节点的 SYNC 输入接入后跟随本节点播放头（可级联同步多条曲线节点）"
+     },
+     {
+      "name": "1",
+      "type": "PROGRESS",
+      "desc": "VariableData；回放进度（double，01）：播放推进 / 面板拖拽 / SYNC 跟随 / OSC 定位均实时更新"
+     },
+     {
+      "name": "i（2..N+1）",
+      "type": "曲线 i−1",
+      "desc": "VariableData；第 i−1 条曲线在当前进度处的 Y 值（double）"
+     }
+    ]
+   },
+   "props": []
+  },
+  "Curve2D": {
+   "tag": "Controls",
+   "summary": "曲线为向心 Catmull-Rom 样条（弧长均匀取样）；编辑视口为专用的 XY 平面正交编辑器（QPainter 2D 绘制，无 3D 视口/旋转）：左键拖动控制点、双击曲线上插入点 / 空白处末尾加点、中键或右键拖动平移、滚轮以鼠标为锚点缩放、Delete 删除选中点，带 1-2-5 自适应世界网格（X 轴红 / Y 轴绿）。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "START",
+      "desc": "VariableData；收到真值（非 0/true）时启动周期播放"
+     },
+     {
+      "name": "1",
+      "type": "STOP",
+      "desc": "VariableData；收到真值时停止播放（进度定格）"
+     },
+     {
+      "name": "2",
+      "type": "SYNC",
+      "desc": "SyncData；同步源共享句柄；连接后播放头由同步源接管（播放态联动 + 位置按周期映射）"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "SYNC",
+      "desc": "SyncData；时钟源输出：持续发布当前播放头（秒位置 + 锚点帧 + 播放态），下游节点的 SYNC 输入接入后跟随本节点播放头（可级联同步多条曲线节点）"
+     },
+     {
+      "name": "1",
+      "type": "PROGRESS",
+      "desc": "VariableData；回放进度（double，01）：播放推进 / 面板拖拽 / SYNC 跟随 / OSC 定位均实时更新"
+     },
+     {
+      "name": "i（2..N+1）",
+      "type": "曲线 i−1",
+      "desc": "VariableData；第 i−1 条曲线当前位置的 [x, y] 列表"
+     }
+    ]
+   },
+   "props": []
+  },
+  "Curve3D": {
+   "tag": "Controls",
+   "summary": "Curve3D 提供多曲线三维采样与周期运动能力：支持任意条（116）三维曲线，每条曲线在独立端口上输出自己的采样点（[x, y, z] 列表）。所有曲线共享同一播放引擎（进度 / 周期 / 采样率 / 循环），同步推进。曲线为向心 Catmull-Rom 样条，按弧长均匀取样。 典型用途：多灯具/多机械臂/多摄像机的空间运动路径编排、三维映射位置驱动、随时间周期变化的空间参数组。 编辑视口支持右键旋转、中键平移、滚轮缩放、拖动控制点、按住 Shift 轴向约束、双击/右键加点和视角球。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "START",
+      "desc": "VariableData；收到真值（非 0/true）时启动周期播放"
+     },
+     {
+      "name": "1",
+      "type": "STOP",
+      "desc": "VariableData；收到真值时停止播放（进度定格）"
+     },
+     {
+      "name": "2",
+      "type": "SYNC",
+      "desc": "SyncData；同步源共享句柄；连接后播放头由同步源接管（播放态联动 + 位置按周期映射）"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "SYNC",
+      "desc": "SyncData；时钟源输出：持续发布当前播放头（秒位置 + 锚点帧 + 播放态），下游节点的 SYNC 输入接入后跟随本节点播放头（可级联同步多条曲线节点）"
+     },
+     {
+      "name": "1",
+      "type": "PROGRESS",
+      "desc": "VariableData；回放进度（double，01）：播放推进 / 面板拖拽 / SYNC 跟随 / OSC 定位均实时更新"
+     },
+     {
+      "name": "i（2..N+1）",
+      "type": "曲线 i−1",
+      "desc": "VariableData；第 i−1 条曲线当前位置的三维点 [x, y, z] 列表"
+     }
+    ]
+   },
+   "props": []
+  },
+  "Custom Script": {
+   "tag": "Other",
+   "summary": "注意：本节点的注册当前已在代码中注释（PluginDefinition.cpp 中 registerModel<CustomScriptDataModel> 被注释），节点库中不可用；以下说明供参考与历史工程兼容。 运行 插件式 JavaScript 的脚本节点：逻辑与 JavaScriptNode 类似，但无内置代码编辑器，界面与端口由加载的 JS 插件 元数据决定（名称、输入/输出数量、是否可缩放等）。适合发布封装好的自定义控件插件。 脚本在 GUI 线程中执行；控件加入布局后由 C++ 持有，避免删节点时崩溃。",
+   "ports": {
+    "in": [
+     {
+      "name": "IN 0 … IN n",
+      "type": "VariableData",
+      "desc": "上游数据（数量由插件 inputs 定义，默认 4）"
+     }
+    ],
+    "out": [
+     {
+      "name": "OUT 0 … OUT n",
+      "type": "VariableData",
+      "desc": "脚本输出（数量由插件 outputs 定义，默认 1）"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "控件区",
+     "desc": "插件脚本在 initInterface 中用 Node.addToLayout 创建的按钮、滑块等。"
+    },
+    {
+     "name": "节点标题为插件名称；是否可调整大小、端口是否可编辑由插件元数据 resizabl"
+    }
+   ]
+  },
+  "Data Info": {
+   "tag": "Controls",
+   "summary": "Data Info 用于查看流经节点的数据结构：在独立窗口中以树形方式展示 VariableData 的字段，支持增量更新，便于调试数据流、确认 OSC/脚本输出格式。 - 输出 0 透传原数据，View 窗口展示全部字段。 - 输入为 ImageData 等非 VariableData 类型时无法解析（输出为空）；请使用 Image Display 等专用节点查看图像。 （原 Image Info 节点功能已合并至本节点。）",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "DATA",
+      "desc": "VariableData；待查看的数据（仅接受 VariableData）"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "DATA",
+      "desc": "VariableData；原样透传输入数据"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "View 按钮",
+     "desc": "点击后打开置顶浮动窗口「Data Info」（约 800×400），显示当前数据的属性树。"
+    }
+   ]
+  },
+  "Delay": {
+   "tag": "Controls",
+   "summary": "Delay 用于按时间表延迟触发下游逻辑。当 TRIGGER 收到一次触发后，节点按各输出行配置的延迟毫秒，在对应时刻触发该行对应的输出端口；输出数据为最近一次触发时从 TRIGGER 传入的载荷（透传）。 适合场景：分步执行、错峰触发、同一信号在不同时间点驱动不同分支。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "TRIGGER",
+      "desc": "VariableData；收到触发后开始执行延迟队列；载荷会被保存并在各输出端口触发时透传"
+     }
+    ],
+    "out": [
+     {
+      "name": "0 … N-1（默认 2）",
+      "type": "OUTPUT i",
+      "desc": "VariableData；与 UI 第 i 行一一对应；在该行配置的延迟时刻触发"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "左侧",
+     "desc": "+、忽略重复、进度条（空闲 / 百分比）"
+    },
+    {
+     "name": "右侧",
+     "desc": "每行对齐一个输出端口 — 删除、延迟毫秒（ms）"
+    }
+   ]
+  },
+  "Display Controller": {
+   "tag": "Devices",
+   "summary": "通过 MergePlayer（display 独立程序；v1.8.01 起前身名 FlowDisplay，2026-12-11 起现名）的 standalone HTTP 控制面控制时间轴播放。固定轮询保活、按排序号切换、双击播放；播放、停止与循环均可走端口。 - 默认 Base URL： http://127.0.0.1:8995（display config.ini [standalone] httpport 默认值） - API 前缀： /api/v1 - 响应壳： { \"ok\": true/false, \"data\": ..., \"erro…",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": [
+    {
+     "name": "Base URL",
+     "desc": "display 控制面根地址，如 http://127.0.0.1:8995"
+    },
+    {
+     "name": "Index",
+     "desc": "排序号，默认 0；与 INDEX 端口 / 属性 index 同步；切换后「循环」勾选回显该时间轴的 loop"
+    },
+    {
+     "name": "播放",
+     "desc": "按当前 Index 播放"
+    },
+    {
+     "name": "停止",
+     "desc": "停止播放回待机"
+    },
+    {
+     "name": "循环",
+     "desc": "当前 Index 时间轴循环开关；与 LOOP 端口 / 属性 loop 同步"
+    },
+    {
+     "name": "连接",
+     "desc": "已连接（绿）/ 未连接（红）"
+    },
+    {
+     "name": "状态",
+     "desc": "最近一次操作摘要"
+    },
+    {
+     "name": "时间轴列表",
+     "desc": "[排序号] 名称；note 非空（装配降级/素材未就位）附加括号提示；活跃项追加 ▶ 并高亮（停止后清除）；悬浮显示 index / id / 时长 / loop / note"
+    }
+   ]
+  },
+  "Distribute": {
+   "tag": "Controls",
+   "summary": "Distribute 根据单路输入匹配规则表，在命中的输出端口发出布尔 true 触发，不转发输入的原始数值。适用于一路输入按条件驱动多路分支（如 MIDI 音符、场景号、状态码、定位数据分发）。 同一输入可匹配多行规则，从而同时触发多个输出端口。输出端口与规则行一一对应：Add Rule 增行加口，删行减口（至少保留 1 行）。 条件列支持 JavaScript 表达式，整份输入 VariableData 的 map 注册为全局变量 $input（与 Extract、Lookup、Condition 等节点一致）。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "INPUT",
+      "desc": "VariableData；参与条件匹配的完整输入对象"
+     }
+    ],
+    "out": [
+     {
+      "name": "0 … N-1",
+      "type": "OUTPUT 0、OUTPUT 1 …",
+      "desc": "VariableData；本轮命中的端口为 true（附 pulse、distributedPort、matchedRow）；未命中的端口读取为 false"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "Condition",
+     "desc": "JS 条件表达式（见下表）"
+    },
+    {
+     "name": "Port",
+     "desc": "行号即输出端口索引（表格行与端口一一对应）"
+    },
+    {
+     "name": "Action",
+     "desc": "删除该行（同时删除对应输出端口）"
+    }
+   ]
+  },
+  "DMX Device": {
+   "tag": "DMX",
+   "summary": "表示一台 DMX 灯具或设备：设置起始地址、通道数，并为每个通道维护 0～255 的数值。可将多路输入合并为带地址映射的设备数据，供 DMX Universe 节点合并进完整 Universe。",
+   "ports": {
+    "in": [
+     {
+      "name": "CH0 …",
+      "type": "VariableData",
+      "desc": "单通道数值（0～255）；前 n-1 口对应下标，可编辑增删"
+     },
+     {
+      "name": "Vec（最后一口）",
+      "type": "VariableData",
+      "desc": "通道值列表；按当前通道数截取或补 0，一次性写入全部通道"
+     }
+    ],
+    "out": [
+     {
+      "name": "DEVICE",
+      "type": "VariableData",
+      "desc": "设备数据（default 为键值表），含 startAddress、channelCount、endAddress、enabled、channels、addressMap"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "通道数",
+     "desc": "设备占用 DMX 通道数量（默认 5）。"
+    },
+    {
+     "name": "起始地址",
+     "desc": "DMX 起始地址（默认 1）。"
+    },
+    {
+     "name": "启用",
+     "desc": "关闭时输出通道值均为 0。"
+    },
+    {
+     "name": "通道滑块",
+     "desc": "手动调节各通道 0～255。"
+    },
+    {
+     "name": "地址范围",
+     "desc": "显示当前占用的 DMX 地址区间。"
+    }
+   ]
+  },
+  "DMX Universe": {
+   "tag": "DMX",
+   "summary": "将多台 DMX Device 的输出按 DMX 地址合并为一路完整的 512 通道 Universe，并打包为 Art-Net 协议数据，供 Artnet Out 等节点发送。",
+   "ports": {
+    "in": [
+     {
+      "name": "DEVICE1 … DEVICE8",
+      "type": "VariableData",
+      "desc": "各 DMX Device 的 DEVICE 输出（默认 8 个，可编辑增删）"
+     }
+    ],
+    "out": [
+     {
+      "name": "UNIVERSE",
+      "type": "VariableData",
+      "desc": "完整 Art-Net 包：protocol、universe、subnet、net、fullUniverse、dmxData（512 路）等"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "Universe / Subnet / Net",
+     "desc": "Art-Net 寻址（默认均为 0）。"
+    },
+    {
+     "name": "启用",
+     "desc": "关闭时对外输出的 DMX 数据全部为 0。"
+    },
+    {
+     "name": "清空",
+     "desc": "将所有 512 通道清零。"
+    }
+   ]
+  },
+  "Edge Trigger": {
+   "tag": "Controls",
+   "summary": "Edge Trigger 检测输入信号的边沿变化，仅在指定边沿发生时输出一次脉冲。与 Condition 的持续判断不同，本节点只在 0→1（上升沿） 或 1→0（下降沿） 的瞬间触发，适合按钮按下/释放、状态跳变等一次性动作。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "INPUT",
+      "desc": "VariableData；待检测的信号源"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "PULSE",
+      "desc": "VariableData；边沿发生时输出 true；无新边沿时不推送"
+     },
+     {
+      "name": "1",
+      "type": "DATA",
+      "desc": "VariableData；边沿发生时透传输入数据副本，default 设为 true"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "输入值",
+     "desc": "JS 表达式，留空则读取 default 键的布尔/真值；示例 $input[\"button\"]"
+    },
+    {
+     "name": "触发沿",
+     "desc": ""
+    },
+    {
+     "name": "0 → 1 (上升沿)",
+     "desc": "信号从 false 变为 true 时触发"
+    },
+    {
+     "name": "1 → 0 (下降沿)",
+     "desc": "信号从 true 变为 false 时触发"
+    },
+    {
+     "name": "外部控制地址",
+     "desc": ""
+    },
+    {
+     "name": "/edgeMode — 设置触发沿（0 = 上升沿，1 = 下降沿）"
+    }
+   ]
+  },
+  "Extract": {
+   "tag": "Controls",
+   "summary": "Extract 从上游 VariableData（键值对象）中提取字段或计算结果。支持 JavaScript 表达式：将整份输入映射为 input 及顶层键名，执行表达式后输出单个值（数字、字符串、布尔或嵌套对象等）。 表达式为空时，原样透传整份输入数据。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "（默认）",
+      "desc": "VariableData；待提取的键值数据"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "（默认）",
+      "desc": "VariableData；表达式结果；表达式错误或空输入且无数据时可能为空"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "单行文本框",
+     "desc": "填写 JS 表达式，编辑完成后（失焦）刷新输出。"
+    },
+    {
+     "name": "input — 完整输入对象"
+    },
+    {
+     "name": "输入的每个顶层键也会注入为全局变量，便于写 myKey.subField"
+    }
+   ]
+  },
+  "Face Detection": {
+   "tag": "ONNX",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 使用 YOLO11n 人脸检测模型定位画面中的人脸，输出标注图与检测数据。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": [
+    {
+     "name": "置信度阈值、NMS 阈值"
+    },
+    {
+     "name": "最大帧率（1–30 FPS，推理进行中合并为最新帧）"
+    },
+    {
+     "name": "绘制检测框（关闭后仅输出 RESULT）"
+    },
+    {
+     "name": "启停按钮"
+    }
+   ]
+  },
+  "FaustNode": {
+   "tag": "Audio",
+   "summary": "",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": []
+  },
+  "Feedback": {
+   "tag": "Controls",
+   "summary": "Feedback 在每次输入更新时保存上一帧数据，并用两个输出端口分别给出： - CURRENT：这一次刚收到的输入 - PREVIOUS：上一次收到的输入 适合做差值、平滑、状态对比，或把上一帧结果接到后续计算。首次收到数据时 PREVIOUS 为空。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "INPUT",
+      "desc": "VariableData；当前帧数据；写入后会把原 CURRENT 挪到 PREVIOUS"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "CURRENT",
+      "desc": "VariableData；这一次的输入快照"
+     },
+     {
+      "name": "1",
+      "type": "PREVIOUS",
+      "desc": "VariableData；上一次的输入快照"
+     }
+    ]
+   },
+   "props": []
+  },
+  "Float Source": {
+   "tag": "Property",
+   "summary": "浮点常量源。内嵌浮点拖拽控件，值随工程持久化。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": []
+  },
+  "Float Variable": {
+   "tag": "Variable",
+   "summary": "浮点运行时变量；界面与端口同 Float Source，不持久化（重新打开恢复 0.0）。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": []
+  },
+  "Fmod Node": {
+   "tag": "Audio",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 加载 FMOD Studio 导出的 Bank 目录，枚举其中事件并播放，最多 12 路音频输出。支持多事件叠播、同事件多层叠发（实例上限与偷换由 FMOD Studio 的 Max Instances / Stealing 决定）。适合游戏音效、互动装置等场景。 Core 使用 NOSOUND，经 DSP 捕获后走节点图输出；可用 FMOD Studio Live Update 连到本进程实时调参。",
+   "ports": {
+    "in": [
+     {
+      "name": "触发（如 effect/creepy）",
+      "type": "VariableData",
+      "desc": "true 时播放该事件；连线瞬间的 false 不触发"
+     },
+     {
+      "name": "参数（如 effect/creepy/Parameter 2）",
+      "type": "VariableData",
+      "desc": "写入浮点/整型，同步到面板并作用于存活实例"
+     }
+    ],
+    "out": []
+   },
+   "props": [
+    {
+     "name": "Bank 路径 + Select",
+     "desc": "选择含 .bank 的文件夹（需含 strings.bank）"
+    },
+    {
+     "name": "事件行",
+     "desc": "事件短名 + Play（与触发口对应）"
+    },
+    {
+     "name": "参数行",
+     "desc": "事件/参数名 + FloatDrag / IntDrag / 下拉（与参数口对应）"
+    }
+   ]
+  },
+  "From JSON": {
+   "tag": "Controls",
+   "summary": "将 VariableData 转为 JSON 文本字符串输出。输入调用 toJsonString() 填入编辑框；输出为编辑框纯文本。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": []
+  },
+  "FT-C040A": {
+   "tag": "Devices",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 用于控制软方C040A触摸屏，模拟modbus从机，与触摸屏进行通讯。 FT-C040A 作为 Modbus TCP 从机（Slave），在本机监听端口，响应主机（如 Open ModScan）的读/写线圈请求。内部模拟 16 路线圈，PDU 地址为 0001～0016，并与界面勾选框、触摸屏外部控制、输出端口同步。",
+   "ports": {
+    "in": [
+     {
+      "name": "HOST",
+      "type": "VariableData",
+      "desc": "监听地址（如 0.0.0.0）"
+     },
+     {
+      "name": "PORT",
+      "type": "VariableData",
+      "desc": "监听端口（默认 50001）"
+     },
+     {
+      "name": "ID",
+      "type": "VariableData",
+      "desc": "Modbus 从站 ID（默认 1）"
+     }
+    ],
+    "out": [
+     {
+      "name": "0001～0016",
+      "type": "VariableData",
+      "desc": "布尔值，对应当前线圈状态（含主机写入后的结果）"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "监听地址 / 端口 / 从站 ID",
+     "desc": "TCP 从机参数（默认 0.0.0.0:50001，从站 ID 1；也可改为 502）。"
+    },
+    {
+     "name": "监听状态",
+     "desc": "服务是否已成功 listen。"
+    },
+    {
+     "name": "0001～0016",
+     "desc": "本地勾选可改线圈；主机写入时同步刷新。"
+    }
+   ]
+  },
+  "FT-ControlBox": {
+   "tag": "Devices",
+   "summary": "通过 TCP 接收 点播盒子 上报的按键/IO 事件，按 index 映射到 8 路短脉冲输出。点播盒子需配置为 TCP Server，节点作为 TCP Client 连接（复用全局 TcpClient 设备层，断线自动重连）。 设备三组 IO 共用同一套索引（1～8），节点不校验类型前缀（BB/YY/KK 等任意两个字符均可），只匹配地址与索引： - 面板薄膜：{485地址}$BB^{index} - 遥控器：{485地址}$YY^{index} - IO 线：{485地址}$KK^{index} 地址匹配为两位补零字符串：485 地址设为 1…",
+   "ports": {
+    "in": [],
+    "out": [
+     {
+      "name": "IO 1～IO 8",
+      "type": "VariableData",
+      "desc": "对应 index 1～8；触发时输出 true 脉冲，200ms 后自动输出 false；输出可接多路（Many）"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "主机输入框",
+     "desc": "点播盒子 TCP 地址，默认 127.0.0.1；编辑完成即重连"
+    },
+    {
+     "name": "端口数字框",
+     "desc": "默认 2001，范围 1–65535；变更即重连"
+    },
+    {
+     "name": "485 地址数字框",
+     "desc": "默认 1，范围 0–255；用于匹配上报消息的地址前缀"
+    },
+    {
+     "name": "IO1～IO8 按钮",
+     "desc": "手动测试触发，对应输出端口同步输出脉冲"
+    },
+    {
+     "name": "连接状态按钮",
+     "desc": "只读显示「状态: 已连接 / 未连接」"
+    }
+   ]
+  },
+  "FT-CurtainController": {
+   "tag": "Devices",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 通过 TCP 控制 电动幕帘：发送开、关、复位指令（C5 + 地址 + 命令 + 5C，地址取自主机 IP 末段的两位十六进制）。连接成功后每 3 秒发送一次 HeartBeat 心跳文本；收到 C6 开头的反馈帧且执行状态为 0x11 时，RUNNING 输出为 true。",
+   "ports": {
+    "in": [
+     {
+      "name": "OPEN",
+      "type": "VariableData",
+      "desc": "仅 true 触发：发送打开指令 01"
+     },
+     {
+      "name": "CLOSE",
+      "type": "VariableData",
+      "desc": "仅 true 触发：发送关闭指令 02"
+     },
+     {
+      "name": "RESET",
+      "type": "VariableData",
+      "desc": "仅 true 触发：发送复位指令 FF"
+     }
+    ],
+    "out": [
+     {
+      "name": "RUNNING",
+      "type": "VariableData",
+      "desc": "幕帘运行状态（布尔）；收到反馈帧执行状态 0x11 时置 true，源码无复位路径，置 true 后不再变回 false"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "主机地址输入框",
+     "desc": "幕帘控制器 IP，默认 192.168.0.10；编辑完成即重连"
+    },
+    {
+     "name": "端口数字框",
+     "desc": "默认 10001，范围 100–65535；变更即重连"
+    },
+    {
+     "name": "Open / Close / Reset 按钮",
+     "desc": "点击即发送对应指令（与输入端口等效，触发后属性瞬时 true→false）"
+    },
+    {
+     "name": "连接状态按钮",
+     "desc": "只读显示「状态: 已连接 / 未连接」"
+    }
+   ]
+  },
+  "FT-DAWController": {
+   "tag": "Devices",
+   "summary": "面向自研 DAW 控制器的播放列表驱动节点，纯 HTTP 控制（无 TCP 指令通道）： - 通过 HTTP GET http://{主机}:2004/api/daily/playlist（默认主机 127.0.0.1，端口固定 2004）每 2 秒轮询一次当天播放列表（含每个播放器的曲目与当前播放进度、点播按钮状态）。 - 解析返回 JSON 包络中的 data.players[]，按 sort 升序（相同时按 id 升序）排序后作为端口顺序。 - 两类播放器： - 普通播放器（type=bgm/message）：整体一个 play/stop 通…",
+   "ports": {
+    "in": [
+     {
+      "name": "[i] <播放器名称>",
+      "type": "VariableData",
+      "desc": "普通播放器：写入 true/1/\"true\"=PLAY，其余=STOP"
+     },
+     {
+      "name": "[i] <名称>·按钮N",
+      "type": "VariableData",
+      "desc": "点播播放器第 N 个按钮：同上，指令带 buttonnum=N"
+     }
+    ],
+    "out": [
+     {
+      "name": "[i] <播放器名称>",
+      "type": "VariableData",
+      "desc": "普通播放器整体是否在播放（playback.playing）"
+     },
+     {
+      "name": "[i] <名称>·按钮N",
+      "type": "VariableData",
+      "desc": "点播按钮 N 当前是否在播放（playback.buttons[N-1].playing）"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "host",
+     "desc": "string；DAW 主机，变更后下一轮轮询生效"
+    },
+    {
+     "name": "connected",
+     "desc": "bool；HTTP 接口可达状态（只读）"
+    }
+   ]
+  },
+  "FT-LocationProto": {
+   "tag": "Devices",
+   "summary": "作为 TCP Protobuf 服务端，接收外部船只定位系统上报的位置与 RFID 点位信息，并转换为 VariableData 输出到下游节点。协议定义见 perip2s.proto（perip2s 帧格式）。 定位设备以 TCP 客户端身份连接本节点；节点自动处理心跳与注册握手，无需额外配置。 支持的入站消息： TCP 帧格式（大端序）： [4 字节 datalen][4 字节 msgid][msgbody]，其中 datalen = 4 + msgbody 长度，msgbody 为 Protobuf 序列化数据。",
+   "ports": {
+    "in": [],
+    "out": [
+     {
+      "name": "POS",
+      "type": "VariableData",
+      "desc": "UWB 位置更新（命令 1603）"
+     },
+     {
+      "name": "POINT",
+      "type": "VariableData",
+      "desc": "RFID 点位更新（命令 1604）"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "host（QPROPERTY）",
+     "desc": "string；监听地址，默认 0.0.0.0（所有网卡）"
+    },
+    {
+     "name": "port（QPROPERTY）",
+     "desc": "int；监听端口，默认 9001"
+    }
+   ]
+  },
+  "GDTF Fixture（灯具文件解析节点）": {
+   "tag": "DMX",
+   "summary": "",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": [
+    {
+     "name": "file",
+     "desc": "/file；.gdtf 文件（媒体库相对路径）"
+    },
+    {
+     "name": "dmxMode",
+     "desc": "/mode；DMX 模式名"
+    },
+    {
+     "name": "startAddress",
+     "desc": "/startAddress；DMX 起始地址（1–512，默认 1）"
+    },
+    {
+     "name": "（行值）",
+     "desc": "/ch/{行号}；按\"通道控制\"行序号（0 起）设置该通道输出值"
+    }
+   ]
+  },
+  "Gesture（手势识别）": {
+   "tag": "ONNX",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 加载一个 .gesture 动作库文件（由独立工具 GestureRecorder.exe 录制），对画面中的手部做实时模板匹配，输出匹配到的手势标签。 原理：MediaPipe 手部 21 关键点（米制 worldlandmarks）拼成 64 维特征向量（左手自动镜像成右手等效，库只需录一只手，左右手通用），与库内每个手势的全部样本计算余弦相似度，取最高分且过阈值者为当前手势。零训练、零模型文件，换手势 = 换库文件或在录制工具里补样本。 模型文件（与 Han…",
+   "ports": {
+    "in": [
+     {
+      "name": "IMAGE",
+      "type": "ImageData",
+      "desc": "实时画面。长边超过 1280 会先缩小"
+     },
+     {
+      "name": "ENABLE",
+      "type": "VariableData",
+      "desc": "布尔启停。true 开始识别，false 停止。与「开始识别」按钮、OSC /enable 同步"
+     }
+    ],
+    "out": [
+     {
+      "name": "IMAGE 0",
+      "type": "ImageData",
+      "desc": "叠画手部骨架与当前手势标签的画面。关闭「绘制手势标签」后不刷新这一路"
+     },
+     {
+      "name": "RESULT",
+      "type": "VariableData",
+      "desc": "当前匹配结果。见下文"
+     }
+    ]
+   },
+   "props": []
+  },
+  "Hold": {
+   "tag": "Controls",
+   "summary": "Hold 在收到输入信号后，将数据保持一段时间再清空输出。用于延长脉冲、防止信号过短下游读不到，或在一段时间内锁定某状态。 支持两种重复触发策略：忽略（保持期间忽略新输入）或重置（新输入重新计时）。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "INPUT",
+      "desc": "VariableData；触发保持的信号；内容会复制到输出"
+     },
+     {
+      "name": "1",
+      "type": "HOLDTIME",
+      "desc": "VariableData；保持时长（毫秒）；可覆盖属性/外部设置的默认值"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "OUTPUT",
+      "desc": "VariableData；保持期间为最近一次输入；到期后变为空"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "holdTime",
+     "desc": "1000 ms；保持时间"
+    },
+    {
+     "name": "ignoreRepeat",
+     "desc": "false；true：保持期间忽略新 INPUT；false：新 INPUT 打断并重新计时"
+    }
+   ]
+  },
+  "HSV": {
+   "tag": "Image",
+   "summary": "把输入解析为 HSV 浮点向量 [h, s, v]（0～1，不足补 0）。带色板。输出 RGBA 向量（alpha 固定 1）、HSV 向量以及 H/S/V。 默认 [0, 0, 0]。工程保存 hsv 数组。",
+   "ports": {
+    "in": [
+     {
+      "name": "HSV",
+      "type": "向量，按 HSV 解析",
+      "desc": ""
+     },
+     {
+      "name": "H / S / V",
+      "type": "单通道浮点 0～1",
+      "desc": ""
+     }
+    ],
+    "out": [
+     {
+      "name": "RGBA",
+      "type": "[r, g, b, 1]",
+      "desc": ""
+     },
+     {
+      "name": "HSV",
+      "type": "[h, s, v]",
+      "desc": ""
+     },
+     {
+      "name": "H / S / V",
+      "type": "分量",
+      "desc": ""
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "hsv",
+     "desc": "QVariant；[0, 0, 0]；h/s/v 各 0～1；当前 HSV 颜色（数组保存），对应色板选区"
+    },
+    {
+     "name": "hue",
+     "desc": "double；0；0～1；色相分量，OSC /hue"
+    },
+    {
+     "name": "saturation",
+     "desc": "double；0；0～1；饱和度，OSC /saturation"
+    },
+    {
+     "name": "value",
+     "desc": "double；0；0～1；明度，OSC /value"
+    }
+   ]
+  },
+  "HTTP Client": {
+   "tag": "Connect",
+   "summary": "HTTP Client 向指定 URL 发送 HTTP 请求（GET / POST / PUT / DELETE / PATCH），并将响应解析为 VariableData 输出。适合调用 Web API、Webhook、设备 HTTP 接口，或与 Mpv/VLC 等 HTTP 服务配合做通用请求。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "TRIGGER",
+      "desc": "VariableData；收到数据时发起请求（布尔 true 仅作触发，不会当作 path）"
+     },
+     {
+      "name": "1",
+      "type": "PATH",
+      "desc": "VariableData；覆盖 Path；path 键或形如 /api/... 的 default 字符串"
+     },
+     {
+      "name": "2",
+      "type": "BODY",
+      "desc": "VariableData；覆盖 Body（POST/PUT/PATCH）"
+     },
+     {
+      "name": "3",
+      "type": "BASEURL",
+      "desc": "VariableData；覆盖 Base URL；baseUrl 键或 http(s)://... 的 default 字符串"
+     },
+     {
+      "name": "4",
+      "type": "HEADERS",
+      "desc": "VariableData；覆盖 Headers；headers 键（JSON 字符串或 map）、default 为 JSON 对象字符串，或整个 map 作为请求头"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "RESPONSE",
+      "desc": "VariableData；响应内容，含 statusCode、success、url；JSON 字段会展开到顶层"
+     },
+     {
+      "name": "1",
+      "type": "DONE",
+      "desc": "VariableData；请求完成时输出 success 布尔值，可接 Inject / Delay TRIGGER"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "Base URL",
+     "desc": "基础地址，如 http://127.0.0.1:8080"
+    },
+    {
+     "name": "Method",
+     "desc": "GET / POST / PUT / DELETE / PATCH"
+    },
+    {
+     "name": "Path",
+     "desc": "请求路径，如 /api/users；也可写完整 URL"
+    },
+    {
+     "name": "Headers",
+     "desc": "可选 JSON 请求头，如 {\"Authorization\":\"Bearer token\"}"
+    },
+    {
+     "name": "Body",
+     "desc": "POST/PUT/PATCH 请求体（JSON 文本）"
+    },
+    {
+     "name": "Send",
+     "desc": "手动发送请求（界面编辑后也会自动发送）"
+    }
+   ]
+  },
+  "Human Segmentation Node": {
+   "tag": "ONNX",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 基于 OpenCV Zoo PPHumanSeg 实现的人物分割节点。使用 humansegmentationpphumanseg2023mar.onnx 对输入画面进行语义分割，将人物与背景分离。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": [
+    {
+     "name": "最大帧率（1–30 FPS）"
+    },
+    {
+     "name": "使用 GPU (OpenCV CUDA DNN)",
+     "desc": "默认开启；需 OpenCV 编译时启用 CUDA/cuDNN，否则自动回退 CPU"
+    },
+    {
+     "name": "启停按钮"
+    }
+   ]
+  },
+  "Image Add": {
+   "tag": "Image",
+   "summary": "双路像素相加（类似 TD Add TOP）：clamp(A + B, 0, 1)。典型用途：亮度叠加、光效合成。",
+   "ports": {
+    "in": [
+     {
+      "name": "A",
+      "type": "ImageData",
+      "desc": "底图；断开时：输出被清空"
+     },
+     {
+      "name": "B",
+      "type": "ImageData",
+      "desc": "叠加图；尺寸与 A 不一致时自动缩放对齐到 A；断开时：输出被清空"
+     }
+    ],
+    "out": [
+     {
+      "name": "IMAGE",
+      "type": "ImageData",
+      "desc": "逐像素相加并 clamp 到 [0,1] 的结果（尺寸同 A）"
+     }
+    ]
+   },
+   "props": []
+  },
+  "Image Blur": {
+   "tag": "Image",
+   "summary": "可分离高斯模糊（X/Y 各一次 pass），半径 0 时透传。典型用途：柔化、背景虚化、辉光预处理。",
+   "ports": {
+    "in": [
+     {
+      "name": "IMAGE",
+      "type": "ImageData",
+      "desc": "源图像；断开时：输出被清空"
+     },
+     {
+      "name": "RADIUS X",
+      "type": "VariableData",
+      "desc": "水平模糊半径 int 0–32；断开时：重置为 8"
+     },
+     {
+      "name": "RADIUS Y",
+      "type": "VariableData",
+      "desc": "垂直模糊半径 int 0–32；断开时：重置为 8"
+     }
+    ],
+    "out": [
+     {
+      "name": "IMAGE",
+      "type": "ImageData",
+      "desc": "模糊结果（尺寸不变）"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "radiusX",
+     "desc": "int；8；0–32；水平半径，对应 OSC /radiusX"
+    },
+    {
+     "name": "radiusY",
+     "desc": "int；8；0–32；垂直半径，对应 OSC /radiusY"
+    }
+   ]
+  },
+  "Image Channel": {
+   "tag": "Image",
+   "summary": "逐通道增益/偏移（Channel Mix 精简版）：out.ch = clamp(in.ch × gain + offset, 0, 1)，无通道交叉混合。典型用途：去红、提 Alpha、单通道调色。",
+   "ports": {
+    "in": [
+     {
+      "name": "IMAGE",
+      "type": "ImageData",
+      "desc": "源图像；断开时：输出被清空"
+     },
+     {
+      "name": "R GAIN",
+      "type": "VariableData",
+      "desc": "红通道增益 int -400–400（×100 为倍率，100 = 1.0）；断开时：重置为 100"
+     },
+     {
+      "name": "G GAIN",
+      "type": "VariableData",
+      "desc": "绿通道增益；同上；断开时：重置为 100"
+     },
+     {
+      "name": "B GAIN",
+      "type": "VariableData",
+      "desc": "蓝通道增益；同上；断开时：重置为 100"
+     },
+     {
+      "name": "A GAIN",
+      "type": "VariableData",
+      "desc": "Alpha 通道增益；同上；断开时：重置为 100"
+     }
+    ],
+    "out": [
+     {
+      "name": "IMAGE",
+      "type": "ImageData",
+      "desc": "逐通道调整结果（尺寸不变）"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "redGain / greenGain / blueGain / alphaGain",
+     "desc": "int；100；-400–400；四通道增益，对应 OSC /redGain /greenGain /blueGain /alphaGain"
+    },
+    {
+     "name": "redOffset / greenOffset / blueOffset / alphaOffset",
+     "desc": "int；0；-255–255；四通道常数偏移，对应 OSC /redOffset /greenOffset /blueOffset /alphaOffset"
+    }
+   ]
+  },
+  "Image Chroma Key": {
+   "tag": "Image",
+   "summary": "色相范围抠像（绿幕/蓝幕）：对输入做 HSV 色相区间判断，输出 alpha 为抠像结果（BGRA）。输入原有 alpha 与抠像 alpha 相乘。",
+   "ports": {
+    "in": [
+     {
+      "name": "IMAGE",
+      "type": "ImageData",
+      "desc": "源图像；断开时：输出被清空"
+     },
+     {
+      "name": "HUE MIN",
+      "type": "VariableData",
+      "desc": "抠像色相下限 0–360；断开时：重置为 80"
+     },
+     {
+      "name": "HUE MAX",
+      "type": "VariableData",
+      "desc": "抠像色相上限 0–360；断开时：重置为 160"
+     },
+     {
+      "name": "SOFT LOW",
+      "type": "VariableData",
+      "desc": "色相下缘柔化宽度；断开时：重置为 10"
+     },
+     {
+      "name": "SOFT HIGH",
+      "type": "VariableData",
+      "desc": "色相上缘柔化宽度；断开时：重置为 10"
+     }
+    ],
+    "out": [
+     {
+      "name": "IMAGE",
+      "type": "ImageData",
+      "desc": "BGRA 结果，alpha 为抠像遮罩（色相区间内→透明）"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "hueMin",
+     "desc": "double；80；0–360；色相下限，对应 OSC /huemin"
+    },
+    {
+     "name": "hueMax",
+     "desc": "double；160；0–360；色相上限，对应 OSC /huemax"
+    },
+    {
+     "name": "hueSoftLow",
+     "desc": "double；10；0–360；下缘柔化，对应 OSC /hsoftlow"
+    },
+    {
+     "name": "hueSoftHigh",
+     "desc": "double；10；0–360；上缘柔化，对应 OSC /hsofthigh"
+    }
+   ]
+  },
+  "Image Compare": {
+   "tag": "Image",
+   "summary": "比较两张图像的相似程度，输出一个数值（VariableData）。尺寸不一致时会缩放到较小的一边再比较。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": [
+    {
+     "name": "0",
+     "desc": "(均方差) MSE；0～1，越小越相似"
+    },
+    {
+     "name": "1",
+     "desc": "(结构相似性指数) SSIM；0～100，越大越相似"
+    },
+    {
+     "name": "2",
+     "desc": "(峰值信噪比) PSNR；dB 值，越大越相似"
+    },
+    {
+     "name": "3",
+     "desc": "(图片相似度) 直方图；未实现：源码计算分支只有 0/1/2，选此项输出恒为 0"
+    }
+   ]
+  },
+  "Image Constant": {
+   "tag": "Image",
+   "summary": "生成指定尺寸、指定颜色的纯色图像（GPU 直绘纹理），适合占位、蒙版或测试画面。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "WIDTH",
+      "desc": "VariableData；宽度（像素，asInt）"
+     },
+     {
+      "name": "1",
+      "type": "HEIGHT",
+      "desc": "VariableData；高度（asInt）"
+     },
+     {
+      "name": "2",
+      "type": "RGBA",
+      "desc": "VariableData；颜色，[r, g, b, a] 浮点 0～1（3 元则 a=1，超出截断；旧工程 #hex 字符串仍可加载）"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "Image",
+      "desc": "ImageData；生成的纯色图像（GPU 纹理，环形缓冲）"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "宽度、高度数值框。"
+    },
+    {
+     "name": "颜色预览区与「颜色编辑器」按钮（可弹出独立颜色窗口）。"
+    }
+   ]
+  },
+  "Image Crop": {
+   "tag": "Image",
+   "summary": "按四边百分比裁剪（GPU 重采样取子区）。典型用途：安全区裁剪、局部取景、多屏切边。",
+   "ports": {
+    "in": [
+     {
+      "name": "IMAGE",
+      "type": "ImageData",
+      "desc": "源图像；断开时：输出被清空"
+     },
+     {
+      "name": "LEFT %",
+      "type": "VariableData",
+      "desc": "左边裁剪百分比 0–100；断开时：重置为 0"
+     },
+     {
+      "name": "RIGHT %",
+      "type": "VariableData",
+      "desc": "右边裁剪百分比 0–100；断开时：重置为 0"
+     },
+     {
+      "name": "TOP %",
+      "type": "VariableData",
+      "desc": "顶边裁剪百分比 0–100；断开时：重置为 0"
+     },
+     {
+      "name": "BOTTOM %",
+      "type": "VariableData",
+      "desc": "底边裁剪百分比 0–100；断开时：重置为 0"
+     },
+     {
+      "name": "CROP",
+      "type": "VariableData",
+      "desc": "一次写入四边 [x, y, w, h]（与 ROI 节点一致）；解析 VariableData，不足补 0、超出截断；写入后换算为四边百分比"
+     }
+    ],
+    "out": [
+     {
+      "name": "IMAGE",
+      "type": "ImageData",
+      "desc": "裁剪后图像；四边合计导致宽或高 ≤0 时输出无效纹理"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "leftPercent / rightPercent / topPercent / bottomPercent",
+     "desc": "double；0；0–100；四边裁剪百分比，对应 OSC /left /right /top /bottom"
+    }
+   ]
+  },
+  "Image Cross": {
+   "tag": "Image",
+   "summary": "双路线性混合（类似 TD Cross TOP）：按混合系数在 A、B 之间淡入淡出。典型用途：场景过渡、双层素材叠化。",
+   "ports": {
+    "in": [
+     {
+      "name": "A",
+      "type": "ImageData",
+      "desc": "混合系数 0 时的图像；断开时：输出被清空"
+     },
+     {
+      "name": "B",
+      "type": "ImageData",
+      "desc": "混合系数 1 时的图像；尺寸与 A 不一致时自动缩放对齐到 A"
+     },
+     {
+      "name": "BLEND",
+      "type": "VariableData",
+      "desc": "混合系数 float 0–1（0→A，1→B，中间线性混合）；断开时：重置为 0（输出 A）"
+     }
+    ],
+    "out": [
+     {
+      "name": "IMAGE",
+      "type": "ImageData",
+      "desc": "混合结果（尺寸同 A），随输入或参数变化更新"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "blend",
+     "desc": "double；0；0–1（越界截断）；混合系数，对应 OSC /blend"
+    }
+   ]
+  },
+  "Image Difference": {
+   "tag": "Image",
+   "summary": "双路绝对差（类似 TD Difference TOP）：|A - B| × gain 后 clamp 到 [0,1]。典型用途：帧差检测、参考图对比、变化区域提取。",
+   "ports": {
+    "in": [
+     {
+      "name": "A",
+      "type": "ImageData",
+      "desc": "参考图；断开时：输出被清空"
+     },
+     {
+      "name": "B",
+      "type": "ImageData",
+      "desc": "当前图；尺寸与 A 不一致时自动缩放对齐到 A"
+     },
+     {
+      "name": "GAIN",
+      "type": "VariableData",
+      "desc": "差值放大倍数 int ≥1，默认 1；断开时：重置为 1"
+     }
+    ],
+    "out": [
+     {
+      "name": "IMAGE",
+      "type": "ImageData",
+      "desc": "绝对差放大结果（尺寸同 A）"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "gain",
+     "desc": "int；1；≥1；差值增益，对应 OSC /gain"
+    }
+   ]
+  },
+  "Image Display": {
+   "tag": "Image",
+   "summary": "节点内嵌 GPU 纹理预览。订阅系统 tick 与 ring buffer 新帧，零拷贝绑定纹理显示；输出与输入为同一 ImageData 句柄（透传，不复制像素）。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": []
+  },
+  "Image File": {
+   "tag": "Image",
+   "summary": "从媒体库加载一张图片，解码后上传 GPU 纹理，以 ImageData 持续输出。静态源节点：只在加载时写入一帧，不随系统时钟重复推送。",
+   "ports": {
+    "in": [],
+    "out": [
+     {
+      "name": "0",
+      "type": "（默认）",
+      "desc": "ImageData；加载的图像（GPU 纹理 + CPU 副本，供显示或 OpenCV 节点使用）"
+     }
+    ]
+   },
+   "props": []
+  },
+  "Image Flip": {
+   "tag": "Image",
+   "summary": "ImageOperates 是图像处理节点集合插件，提供类似 TouchDesigner TOP 系列的基础算子。除 Image Switch 为透传路由外，其余 GPU 算子均在 OpenGL 纹理 上执行，通过 ImageTimestampRingQueue 与上下游交换帧。 ---",
+   "ports": {
+    "in": [
+     {
+      "name": "IMAGE",
+      "type": "ImageData",
+      "desc": "源图像；断开时：输出被清空"
+     },
+     {
+      "name": "H",
+      "type": "VariableData",
+      "desc": "水平翻转 bool；断开时：置 false"
+     },
+     {
+      "name": "V",
+      "type": "VariableData",
+      "desc": "垂直翻转 bool；断开时：置 false"
+     }
+    ],
+    "out": [
+     {
+      "name": "IMAGE",
+      "type": "ImageData",
+      "desc": "翻转结果，尺寸不变，随输入帧连续更新"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "horizontal",
+     "desc": "bool；true；true/false；水平镜像，对应 OSC /horizontal"
+    },
+    {
+     "name": "vertical",
+     "desc": "bool；false；true/false；垂直镜像，对应 OSC /vertical"
+    }
+   ]
+  },
+  "Image In": {
+   "tag": "Image",
+   "summary": "Container 子图图像入口：用法同 Variable In，数据类型为 ImageData。外壳 Container In 注入图像后，从 Out 口送入子图。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": []
+  },
+  "Image Layout": {
+   "tag": "Image",
+   "summary": "将多路输入图像按指定布局拼成一张图（默认 4 路输入，端口可增删）。",
+   "ports": {
+    "in": [
+     {
+      "name": "0～N-1",
+      "type": "Image1～ImageN",
+      "desc": "ImageData；待拼接的图像；断开即从布局中移除该路"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "Image",
+      "desc": "ImageData；拼接后的图像"
+     }
+    ]
+   },
+   "props": []
+  },
+  "Image Level": {
+   "tag": "Image",
+   "summary": "亮度/伽马/黑电平/量化/不透明度调整（Luma Level TOP 风格）：out.rgb = in.rgb lookup(src)/src，保持色相。",
+   "ports": {
+    "in": [
+     {
+      "name": "IMAGE",
+      "type": "ImageData",
+      "desc": "源图像；断开时：输出被清空"
+     },
+     {
+      "name": "BRIGHTNESS",
+      "type": "VariableData",
+      "desc": "亮度偏移 int -255–255；断开时：重置为 0"
+     },
+     {
+      "name": "GAMMA",
+      "type": "VariableData",
+      "desc": "伽马 ×100（10–400 表示 0.1–4.0，100 = 1.0）；断开时：重置为 100"
+     },
+     {
+      "name": "BLACK",
+      "type": "VariableData",
+      "desc": "黑电平 int 0–255，低于此值的源通道像素压到 0；断开时：重置为 0"
+     },
+     {
+      "name": "STEP",
+      "type": "VariableData",
+      "desc": "量化/色阶 int，0=关闭，1–255 对应 TD stepSize（色带数 ≈ 255/STEP）；断开时：重置为 0"
+     },
+     {
+      "name": "OPACITY",
+      "type": "VariableData",
+      "desc": "不透明度 int 0–255；断开时：重置为 255"
+     }
+    ],
+    "out": [
+     {
+      "name": "IMAGE",
+      "type": "ImageData",
+      "desc": "调整结果（尺寸不变）"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "brightness",
+     "desc": "int；0；-255–255；亮度偏移，对应 OSC /brightness"
+    },
+    {
+     "name": "gamma",
+     "desc": "int；100；10–400；伽马 ×100，对应 OSC /gamma"
+    },
+    {
+     "name": "blackLevel",
+     "desc": "int；0；0–255；黑电平，对应 OSC /blackLevel"
+    },
+    {
+     "name": "stepSize",
+     "desc": "int；0；0–255；量化步长（0=关闭），对应 OSC /stepSize"
+    },
+    {
+     "name": "opacity",
+     "desc": "int；255；0–255；不透明度，对应 OSC /opacity"
+    },
+    {
+     "name": "source",
+     "desc": "枚举；Luminance；0 Luminance、1 R、2 G、3 B、4 A、5 RGB Avg、6 RGBA Avg；亮度取样源，对应 OSC /source"
+    }
+   ]
+  },
+  "Image Monochrome": {
+   "tag": "Image",
+   "summary": "彩色转灰度（Monochrome TOP）：按选定通道取样灰度值，与原色按 mono 量混合。",
+   "ports": {
+    "in": [
+     {
+      "name": "IMAGE",
+      "type": "ImageData",
+      "desc": "源图像；断开时：输出被清空"
+     },
+     {
+      "name": "MONO",
+      "type": "VariableData",
+      "desc": "灰度混合量 int 0–255（0=保留原色，255=完全黑白，对齐 TD mono 0–1）；断开时：重置为 255"
+     },
+     {
+      "name": "RGB",
+      "type": "VariableData",
+      "desc": "RGB 灰度取样源索引（0=Luminance BT.601、1=R、2=G、3=B、4=A、5=RGB Average、6=RGBA Average）；断开时：重置为 0"
+     },
+     {
+      "name": "ALPHA",
+      "type": "VariableData",
+      "desc": "Alpha 灰度取样源索引（同上）；断开时：重置为 0"
+     }
+    ],
+    "out": [
+     {
+      "name": "IMAGE",
+      "type": "ImageData",
+      "desc": "mix(原色, 灰度, mono/255) 结果（尺寸不变）"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "mono",
+     "desc": "int；255；0–255；灰度混合量，对应 OSC /mono"
+    },
+    {
+     "name": "rgbSource",
+     "desc": "枚举；Luminance；Luminance/R/G/B/A/RGB Avg/RGBA Avg；RGB 取样源，对应 OSC /rgbSource"
+    },
+    {
+     "name": "alphaSource",
+     "desc": "枚举；Luminance；同上；Alpha 取样源，对应 OSC /alphaSource"
+    }
+   ]
+  },
+  "Image Out": {
+   "tag": "Image",
+   "summary": "Container 子图图像出口：子图内 ImageData 从 In 口写入，由 Container 外壳 Out 中继到外层。无输出口；输入口可编辑。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": []
+  },
+  "Image Over": {
+   "tag": "Image",
+   "summary": "Alpha 前景叠底（Porter-Duff Over，Over TOP 语义）：A 叠在 B 上，A.alpha 决定 B 的可见区域。典型用途：带 alpha 的前景图层合成、字幕/台标叠加。",
+   "ports": {
+    "in": [
+     {
+      "name": "A",
+      "type": "ImageData",
+      "desc": "前景（Input1）；断开时：输出被清空"
+     },
+     {
+      "name": "B",
+      "type": "ImageData",
+      "desc": "背景（Input2）；尺寸与 A 不一致时自动缩放对齐到 A"
+     }
+    ],
+    "out": [
+     {
+      "name": "IMAGE",
+      "type": "ImageData",
+      "desc": "Over 合成结果（尺寸同 A）"
+     }
+    ]
+   },
+   "props": []
+  },
+  "Image Scale": {
+   "tag": "Image",
+   "summary": "缩放到指定分辨率（GPU ImageGpuPass::resize）。典型用途：统一分辨率后再进双输入算子、输出规格化。",
+   "ports": {
+    "in": [
+     {
+      "name": "IMAGE",
+      "type": "ImageData",
+      "desc": "源图像；断开时：输出被清空"
+     },
+     {
+      "name": "SIZE",
+      "type": "VariableData",
+      "desc": "一次写入目标尺寸 [w, h]；解析 VariableData 为 2 维向量，不足补 0、超出截断"
+     },
+     {
+      "name": "Width",
+      "type": "VariableData",
+      "desc": "目标宽（像素）；断开时：重置为 0"
+     },
+     {
+      "name": "Height",
+      "type": "VariableData",
+      "desc": "目标高（像素）；断开时：重置为 0"
+     }
+    ],
+    "out": [
+     {
+      "name": "IMAGE",
+      "type": "ImageData",
+      "desc": "缩放结果；宽或高为 0 时输出无效纹理"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "width",
+     "desc": "int；0；≥0；目标宽，对应 OSC /width"
+    },
+    {
+     "name": "height",
+     "desc": "int；0；≥0；目标高，对应 OSC /height"
+    }
+   ]
+  },
+  "Image Subtract": {
+   "tag": "Image",
+   "summary": "双路像素相减（类似 TD Subtract TOP）：clamp(A - B, 0, 1)。典型用途：背景扣除、参考减除。",
+   "ports": {
+    "in": [
+     {
+      "name": "A",
+      "type": "ImageData",
+      "desc": "被减图；断开时：输出被清空"
+     },
+     {
+      "name": "B",
+      "type": "ImageData",
+      "desc": "减图；尺寸与 A 不一致时自动缩放对齐到 A；断开时：输出被清空"
+     }
+    ],
+    "out": [
+     {
+      "name": "IMAGE",
+      "type": "ImageData",
+      "desc": "逐像素相减并 clamp 到 [0,1] 的结果（尺寸同 A）"
+     }
+    ]
+   },
+   "props": []
+  },
+  "Image Switch": {
+   "tag": "Image",
+   "summary": "多路输入按索引选一路透传输出（无 GPU、无 tick，选中即透传 ImageData）。典型用途：多机位/多素材切换。",
+   "ports": {
+    "in": [
+     {
+      "name": "IMAGE 0…N-1",
+      "type": "ImageData",
+      "desc": "候选图像；至少接一路；端口可编辑（可增删）"
+     },
+     {
+      "name": "INDEX",
+      "type": "VariableData",
+      "desc": "选中索引 int（末端口）；越界时：输出被清空；断开时：重置为 0"
+     }
+    ],
+    "out": [
+     {
+      "name": "IMAGE",
+      "type": "ImageData",
+      "desc": "选中输入的原 ImageData（透传，不重采样）；索引变化或选中口换源时触发 dataUpdated"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "index",
+     "desc": "int；0；0–输入数-1；选中索引，对应 OSC /index"
+    }
+   ]
+  },
+  "Image Threshold": {
+   "tag": "Image",
+   "summary": "阈值抠像（LUM/RGB）：仅按选定通道做阈值判断，输出 alpha 遮罩（满足条件 alpha=1，否则 0），颜色保留输入原值。典型用途：亮度抠像、生成遮罩。",
+   "ports": {
+    "in": [
+     {
+      "name": "IMAGE",
+      "type": "ImageData",
+      "desc": "源图像；断开时：输出被清空"
+     },
+     {
+      "name": "THRESHOLD",
+      "type": "VariableData",
+      "desc": "阈值 int 0–255（内部归一化到 [0,1] 比较，TD 阈值 0.259 ≈ 66）；断开时：重置为 128"
+     },
+     {
+      "name": "COMPARATOR",
+      "type": "VariableData",
+      "desc": "比较方式索引：0 Less、1 Greater、2 LessOrEqual、3 GreaterOrEqual、4 Equal、5 NotEqual；断开时：重置为 3（GreaterOrEqual）"
+     },
+     {
+      "name": "SOURCE",
+      "type": "VariableData",
+      "desc": "取样通道索引：0 亮度 LUM（BT.601）、1 R、2 G、3 B；断开时：重置为 0"
+     }
+    ],
+    "out": [
+     {
+      "name": "IMAGE",
+      "type": "ImageData",
+      "desc": "alpha 遮罩结果（RGB 保留输入，alpha 0/1）"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "thresh",
+     "desc": "int；128；0–255；阈值，对应 OSC /thresh"
+    },
+    {
+     "name": "comparator",
+     "desc": "枚举；GreaterOrEqual；Less/Greater/LessOrEqual/GreaterOrEqual/Equal/NotEqual；比较方式，对应 OSC /comparator"
+    },
+    {
+     "name": "source",
+     "desc": "枚举；Luminance；Luminance/R/G/B；取样通道，对应 OSC /source"
+    }
+   ]
+  },
+  "Image Under": {
+   "tag": "Image",
+   "summary": "遮罩叠加（Under TOP 语义：B over A）：遮罩通道值越高，B 越不可见。典型用途：遮罩贴图、alpha 合成。",
+   "ports": {
+    "in": [
+     {
+      "name": "A",
+      "type": "ImageData",
+      "desc": "遮罩图（按所选通道取样）；断开时：输出被清空"
+     },
+     {
+      "name": "B",
+      "type": "ImageData",
+      "desc": "被叠加图像；尺寸与 A 不一致时自动缩放对齐；断开时：输出被清空"
+     }
+    ],
+    "out": [
+     {
+      "name": "IMAGE",
+      "type": "ImageData",
+      "desc": "合成结果（尺寸同 A）"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "maskChannel",
+     "desc": "枚举；Alpha；B/G/R/A；取样 A 的哪个通道作遮罩，对应 OSC /maskChannel"
+    }
+   ]
+  },
+  "INI File": {
+   "tag": "Controls",
+   "summary": "从媒体库读取 INI 配置文件（QSettings/IniFormat 解析），输出嵌套 + 扁平化两种结构的 VariableData。",
+   "ports": {
+    "in": [],
+    "out": [
+     {
+      "name": "0",
+      "type": "（默认）",
+      "desc": "VariableData；INI 解析结果（结构见行为细节）"
+     }
+    ]
+   },
+   "props": []
+  },
+  "Inject": {
+   "tag": "Controls",
+   "summary": "Inject 按索引注入预设值：当某个 TRIGGER 输入收到布尔 true 时，将表格中对应行的 Value 从输出端口送出。适用于快捷键映射、场景号注入、预设参数触发等。 每次有效触发会在输出中附带递增字段 pulse，便于下游区分「相同数值的重复触发」。",
+   "ports": {
+    "in": [
+     {
+      "name": "0 … N-1",
+      "type": "TRIGGER 0、TRIGGER 1 …",
+      "desc": "VariableData；值为 true 时触发对应索引的注入；false/空数据忽略"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "OUTPUT 0",
+      "desc": "VariableData；被触发行的解析结果，附带 pulse（递增计数）"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "Index",
+     "desc": "行号，与 TRIGGER 端口索引一致（0 对应 TRIGGER 0）"
+    },
+    {
+     "name": "Value",
+     "desc": "触发时输出的值（支持整数、浮点、布尔、字符串）"
+    },
+    {
+     "name": "Action",
+     "desc": "删除该行（同时删除对应输入端口，至少保留 1 行）"
+    }
+   ]
+  },
+  "Int Source": {
+   "tag": "Property",
+   "summary": "整数常量源。内嵌拖拽数值框，输出当前整数值；输入口可覆盖，值随工程持久化。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": []
+  },
+  "Int Variable": {
+   "tag": "Variable",
+   "summary": "与 Int Source 相同的端口与界面，工程不持久化数值（保存时不保存当前值，下次打开恢复默认 0）。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": []
+  },
+  "Internal Commands": {
+   "tag": "Controls",
+   "summary": "Internal Commands 插件用于批量发送 OSC 类命令与节点参数快照切场，包含三种节点： 二者界面相同：OSC 消息列表 + 发送测试按钮；触发后按列表顺序执行全部消息。 Snapshot 用于切场：先在画布选中要管理的节点 → 点「捕获选中」→ 点击预设按钮一键恢复参数。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "TRIGGER",
+      "desc": "VariableData；值为 true 时触发发送"
+     }
+    ],
+    "out": []
+   },
+   "props": [
+    {
+     "name": "消息列表（OSCMessageListWidget）",
+     "desc": "编辑多条 OSC 消息。Internal Commands 变体通常仅允许内部地址；Osc Out Group 可配置对外发送。"
+    },
+    {
+     "name": "发送按钮（图标）",
+     "desc": "手动触发一次，等效于 TRIGGER 为 true。"
+    },
+    {
+     "name": "外部控制地址",
+     "desc": ""
+    },
+    {
+     "name": "/trigger — 布尔 true 时执行列表（与点击发送按钮相同）；触发后会"
+    }
+   ]
+  },
+  "ISF": {
+   "tag": "Image",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 使用 VVISF-GL 加载 .fs（ISF）着色器，按 Resolume Wire 风格把 INPUTS 动态映射为输入端口。 依赖：3rdParty/VVISF-GL（构建 VVGL / VVISF，运行时需 glew32.dll）。",
+   "ports": {
+    "in": [
+     {
+      "name": "image",
+      "type": "ImageData",
+      "desc": "图像纹理"
+     },
+     {
+      "name": "float / bool / long / event",
+      "type": "VariableData",
+      "desc": "标量；event 为单帧脉冲"
+     },
+     {
+      "name": "color",
+      "type": "VariableData",
+      "desc": "[r,g,b,a]，优先 0–1"
+     },
+     {
+      "name": "point2D",
+      "type": "VariableData",
+      "desc": "[x,y]；MIN/MAX 为二维"
+     },
+     {
+      "name": "audio",
+      "type": "AudioData",
+      "desc": "节点内 → 波形纹理（0.5 中心）"
+     },
+     {
+      "name": "audioFFT",
+      "type": "AudioData",
+      "desc": "节点内 Gist FFT → 频谱纹理"
+     },
+     {
+      "name": "cube",
+      "type": "（暂不建口）",
+      "desc": "暂缓"
+     }
+    ],
+    "out": []
+   },
+   "props": [
+    {
+     "name": "文件选择",
+     "desc": "媒体库 ISF 分类中的 .fs"
+    },
+    {
+     "name": "Reload",
+     "desc": "强制重新编译同路径 .fs，并重建端口 / 面板"
+    },
+    {
+     "name": "动态参数区",
+     "desc": "float / bool / long / event / color / point2D"
+    },
+    {
+     "name": "audio 行",
+     "desc": "(audio → wave)，需接 AudioData"
+    },
+    {
+     "name": "audioFFT 行",
+     "desc": "(audio → FFT)，需接 AudioData"
+    }
+   ]
+  },
+  "JS Script": {
+   "tag": "Controls",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 在节点内编写 JavaScript 脚本，处理多路输入并写出多路输出。脚本可通过全局对象 Node 读写端口、用 Qt 控件 API 动态生成界面；支持 initInterface 初始化 UI、inputEventHandler 响应输入变化。 脚本始终在 GUI 线程中执行。点击「保存」会重建引擎并重新调用 initInterface。",
+   "ports": {
+    "in": [
+     {
+      "name": "IN 0 … IN n",
+      "type": "VariableData",
+      "desc": "上游数据（默认 4 个，可编辑增删）"
+     }
+    ],
+    "out": [
+     {
+      "name": "OUT 0 … OUT n",
+      "type": "VariableData",
+      "desc": "脚本通过 Node.setOutputValue 写出的数据（默认 1 个，可编辑增删）"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "代码编辑器",
+     "desc": "编写脚本；保存 重新加载代码并重建界面。"
+    },
+    {
+     "name": "上方布局区",
+     "desc": "脚本用 Node.addToLayout 添加的控件（按钮、滑块等）。"
+    }
+   ]
+  },
+  "JSON File": {
+   "tag": "Controls",
+   "summary": "从媒体库读取 JSON 文件并解析，以 VariableData 输出（对象/数组结构）。",
+   "ports": {
+    "in": [],
+    "out": [
+     {
+      "name": "0",
+      "type": "（默认）",
+      "desc": "VariableData；JSON 解析结果（结构见行为细节）"
+     }
+    ]
+   },
+   "props": []
+  },
+  "Keyboard In": {
+   "tag": "Controls",
+   "summary": "Keyboard In 以列表监视应用程序内按键状态（按下 = 1，松开 = 0），行为对齐 TouchDesigner Keyboard In CHOP。 每一行对应一个输出端口；用左侧 + / 行内删除增减，无需再填 Index。 本节点不会注册系统全局热键，不会抢走按键；监视范围为 Flow 应用程序内（窗口未聚焦时收不到键盘事件）。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "ENABLE",
+      "desc": "VariableData；使能监视；与左侧 On 为同一状态（端口写入会同步复选框；断开后保持当前 On）"
+     }
+    ],
+    "out": [
+     {
+      "name": "0 … N-1（默认 4）",
+      "type": "K0 …",
+      "desc": "VariableData；该行按键状态 0/1；与 UI 行一一对应，未激活时恒为 0"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "+ 按钮",
+     "desc": "—；追加一行按键，同时新增一个输出端口"
+    },
+    {
+     "name": "On",
+     "desc": "勾选；使能监视（与 ENABLE 输入同一状态）；关闭时所有按下行立即释放并推送 0"
+    },
+    {
+     "name": "Mod",
+     "desc": "Ignore；修饰键过滤：Ignore / None / Ctrl / Alt / Ctrl+Alt / Shift / Shift+Alt / Shift+Ctrl / Shift+Ctrl+Alt"
+    },
+    {
+     "name": "按键行（每行）",
+     "desc": "—；删除按钮 + 按键录制框（QKeySequenceEdit，最多录 1 个组合）；行索引即输出端口索引"
+    }
+   ]
+  },
+  "LFO": {
+   "tag": "Controls",
+   "summary": "LFO（低频振荡器）按设定波形、周期和振幅持续输出变化的数值，常用于自动化缓变、呼吸灯、周期性调制等。通过内部定时器按采样率生成波形。 支持六种波形（对齐 TouchDesigner LFO CHOP）：Sine、Gaussian、Triangle、Ramp、Square、Pulse。输出为 offset + amplitude × unit；偏置 (bias) 用于 Triangle（峰值位置）、Square（占空比）、Gaussian（宽度）。 实现文件：LFODataModel.hpp、LFOInterface.hpp（内嵌完整操作面板）。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "PLAY",
+      "desc": "VariableData；布尔 true 时开始运行"
+     },
+     {
+      "name": "1",
+      "type": "STOP",
+      "desc": "VariableData；布尔 true 时停止运行"
+     },
+     {
+      "name": "2",
+      "type": "RESET",
+      "desc": "VariableData；布尔 true 时将时间归零并刷新输出"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "VALUE",
+      "desc": "VariableData；当前波形采样值"
+     },
+     {
+      "name": "1",
+      "type": "TIME",
+      "desc": "VariableData；当前时间（秒）"
+     },
+     {
+      "name": "2",
+      "type": "VECTOR",
+      "desc": "VariableData；[时间, 值] 二维向量，便于二维视图"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "波形",
+     "desc": "Sine / Gaussian / Triangle / Ramp / Square / Pulse；Sine"
+    },
+    {
+     "name": "周期 (s)",
+     "desc": "单个周期时长；1"
+    },
+    {
+     "name": "振幅",
+     "desc": "摆幅缩放；10"
+    },
+    {
+     "name": "偏移",
+     "desc": "振幅中心偏置（DC）；0"
+    },
+    {
+     "name": "偏置",
+     "desc": "Triangle / Square / Gaussian 形状控制，[-1,1]；0"
+    },
+    {
+     "name": "相位",
+     "desc": "周期分数 [0,1)；0"
+    },
+    {
+     "name": "采样率",
+     "desc": "每秒采样次数；10"
+    },
+    {
+     "name": "限制周期",
+     "desc": "关闭时无限运行；开启后跑完指定周期数（支持小数，如 0.5=半周期）自动停止；关 / 1 周期"
+    },
+    {
+     "name": "Play",
+     "desc": "可切换按钮，对应属性/地址 play；关"
+    },
+    {
+     "name": "Reset",
+     "desc": "时间归零；—"
+    }
+   ]
+  },
+  "LibretroNode（GBA 专用精简版）": {
+   "tag": "Image",
+   "summary": "",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": []
+  },
+  "Log Out": {
+   "tag": "Controls",
+   "summary": "Log Out 用完整 JavaScript 表达式生成消息，打印到终端，并从 OUTPUT 输出。实例化后即启用。输入以全局变量 $input 注入（与 Extract 一致），也支持用顶层键名直接访问。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "VALUE",
+      "desc": "VariableData；注入为 $input 的数据源"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "OUTPUT",
+      "desc": "VariableData；default 为 JSON 字符串，形如 {\"timestamp\":\"12:42:55.855\",\"log\":\"...\"}"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "与 Extract 相同",
+     "desc": "整块可拉伸的文本框，内容为 JS 表达式。"
+    },
+    {
+     "name": "默认",
+     "desc": "$input.default"
+    },
+    {
+     "name": "拼接示例",
+     "desc": "\"设备允许错误\" + $input.default + \"，请检查设置\""
+    },
+    {
+     "name": "取向量元素",
+     "desc": "$input.default[0]"
+    },
+    {
+     "name": "运算示例",
+     "desc": "\"x=\" + ($input.default[0] + $input.default[1]).toFixed(2)"
+    },
+    {
+     "name": "留空则打印/输出整份 JSON。"
+    }
+   ]
+  },
+  "Logic And": {
+   "tag": "Controls",
+   "summary": "Logic Operation 插件提供一组逻辑/比较节点，对 VariableData 输入做运算后，从单一输出端口给出布尔结果。无内嵌界面。 已移除 Logic Max / Logic Min（请使用 Math Operation 插件中的 Math Max / Math Min）。 任一输入更新后，输出会立即刷新。",
+   "ports": {
+    "in": [
+     {
+      "name": "0…n",
+      "type": "INPUT / INPUT n",
+      "desc": "VariableData；操作数；一元运算仅 1 个端口"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "OUTPUT 0",
+      "desc": "VariableData；布尔运算结果"
+     }
+    ]
+   },
+   "props": []
+  },
+  "Logic Equal": {
+   "tag": "Controls",
+   "summary": "Logic Operation 插件的一员：对 VariableData 输入做逻辑/比较运算后，从单一输出端口 OUTPUT 0 输出布尔结果（VariableData，true/false）。任一输入更新后输出立即刷新；无内嵌界面、无外部控制地址。 运算：字符串相等比较：OUT = (toString(A) == toString(B))，区分大小写。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "INPUT 0",
+      "desc": "VariableData；操作数；输入按 toString() 转字符串比较；两个输入都断开时输出 true（空 == 空）；一侧断开时按空字符串参与"
+     },
+     {
+      "name": "1",
+      "type": "INPUT 1",
+      "desc": "VariableData；操作数；同上"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "OUTPUT 0",
+      "desc": "VariableData；布尔运算结果（true/false）"
+     }
+    ]
+   },
+   "props": []
+  },
+  "Logic EqualNum": {
+   "tag": "Controls",
+   "summary": "Logic Operation 插件的一员：对 VariableData 输入做逻辑/比较运算后，从单一输出端口 OUTPUT 0 输出布尔结果（VariableData，true/false）。任一输入更新后输出立即刷新；无内嵌界面、无外部控制地址。 运算：数值近似相等：OUT = qFuzzyCompare(A, B)（浮点近似比较）；0 与 0 的比较有专门处理（qFuzzyCompare 对双 0 返回 false，节点已特判为 true）。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "INPUT 0",
+      "desc": "VariableData；操作数；输入按 toDouble() 转浮点；一侧断开按 0 参与"
+     },
+     {
+      "name": "1",
+      "type": "INPUT 1",
+      "desc": "VariableData；操作数；同上"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "OUTPUT 0",
+      "desc": "VariableData；布尔运算结果（true/false）"
+     }
+    ]
+   },
+   "props": []
+  },
+  "Logic Greater": {
+   "tag": "Controls",
+   "summary": "Logic Operation 插件的一员：对 VariableData 输入做逻辑/比较运算后，从单一输出端口 OUTPUT 0 输出布尔结果（VariableData，true/false）。任一输入更新后输出立即刷新；无内嵌界面、无外部控制地址。 运算：OUT = A > B（浮点比较：toFloat(A) > toFloat(B)）。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "INPUT 0",
+      "desc": "VariableData；操作数；输入按 toFloat() 转浮点；输入断开时按 0 参与"
+     },
+     {
+      "name": "1",
+      "type": "INPUT 1",
+      "desc": "VariableData；操作数；同上"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "OUTPUT 0",
+      "desc": "VariableData；布尔运算结果（true/false）"
+     }
+    ]
+   },
+   "props": []
+  },
+  "Logic GreaterEqual": {
+   "tag": "Controls",
+   "summary": "Logic Operation 插件的一员：对 VariableData 输入做逻辑/比较运算后，从单一输出端口 OUTPUT 0 输出布尔结果（VariableData，true/false）。任一输入更新后输出立即刷新；无内嵌界面、无外部控制地址。 运算：OUT = A ≥ B（浮点比较）。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "INPUT 0",
+      "desc": "VariableData；操作数；输入按 toFloat() 转浮点；输入断开时按 0 参与"
+     },
+     {
+      "name": "1",
+      "type": "INPUT 1",
+      "desc": "VariableData；操作数；同上"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "OUTPUT 0",
+      "desc": "VariableData；布尔运算结果（true/false）"
+     }
+    ]
+   },
+   "props": []
+  },
+  "Logic IsEmpty": {
+   "tag": "Controls",
+   "summary": "Logic Operation 插件的一员：对 VariableData 输入做逻辑/比较运算后，从单一输出端口 OUTPUT 0 输出布尔结果（VariableData，true/false）。任一输入更新后输出立即刷新；无内嵌界面、无外部控制地址。 运算：空值检测：OUT = 输入是否为空/无效。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "INPUT",
+      "desc": "VariableData；可转换为数字的值（含 0）→ 输出 false；输入断开 → 输出 true"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "OUTPUT 0",
+      "desc": "VariableData；布尔运算结果（true/false）"
+     }
+    ]
+   },
+   "props": []
+  },
+  "Logic Less": {
+   "tag": "Controls",
+   "summary": "Logic Operation 插件的一员：对 VariableData 输入做逻辑/比较运算后，从单一输出端口 OUTPUT 0 输出布尔结果（VariableData，true/false）。任一输入更新后输出立即刷新；无内嵌界面、无外部控制地址。 运算：OUT = A < B（浮点比较：toFloat(A) < toFloat(B)）。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "INPUT 0",
+      "desc": "VariableData；操作数；输入按 toFloat() 转浮点；输入断开时按 0 参与"
+     },
+     {
+      "name": "1",
+      "type": "INPUT 1",
+      "desc": "VariableData；操作数；同上"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "OUTPUT 0",
+      "desc": "VariableData；布尔运算结果（true/false）"
+     }
+    ]
+   },
+   "props": []
+  },
+  "Logic LessEqual": {
+   "tag": "Controls",
+   "summary": "Logic Operation 插件的一员：对 VariableData 输入做逻辑/比较运算后，从单一输出端口 OUTPUT 0 输出布尔结果（VariableData，true/false）。任一输入更新后输出立即刷新；无内嵌界面、无外部控制地址。 运算：OUT = A ≤ B（浮点比较）。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "INPUT 0",
+      "desc": "VariableData；操作数；输入按 toFloat() 转浮点；输入断开时按 0 参与"
+     },
+     {
+      "name": "1",
+      "type": "INPUT 1",
+      "desc": "VariableData；操作数；同上"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "OUTPUT 0",
+      "desc": "VariableData；布尔运算结果（true/false）"
+     }
+    ]
+   },
+   "props": []
+  },
+  "Logic Nand": {
+   "tag": "Controls",
+   "summary": "Logic Operation 插件的一员：对 VariableData 输入做逻辑/比较运算后，从单一输出端口 OUTPUT 0 输出布尔结果（VariableData，true/false）。任一输入更新后输出立即刷新；无内嵌界面、无外部控制地址。 运算：OUT = ¬(A ∧ B)（布尔与非：全部为 true 时才 false）。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "INPUT 0",
+      "desc": "VariableData；操作数；输入按 toBool 转布尔；输入断开时视为 false（断开 → 输出 true）"
+     },
+     {
+      "name": "1",
+      "type": "INPUT 1",
+      "desc": "VariableData；操作数；同上"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "OUTPUT 0",
+      "desc": "VariableData；布尔运算结果（true/false）"
+     }
+    ]
+   },
+   "props": []
+  },
+  "Logic Nor": {
+   "tag": "Controls",
+   "summary": "Logic Operation 插件的一员：对 VariableData 输入做逻辑/比较运算后，从单一输出端口 OUTPUT 0 输出布尔结果（VariableData，true/false）。任一输入更新后输出立即刷新；无内嵌界面、无外部控制地址。 运算：OUT = ¬(A ∨ B)（布尔或非：全部为 false 时才 true）。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "INPUT 0",
+      "desc": "VariableData；操作数；输入按 toBool 转布尔；输入断开时视为 false（全部断开/全 false → 输出 true）"
+     },
+     {
+      "name": "1",
+      "type": "INPUT 1",
+      "desc": "VariableData；操作数；同上"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "OUTPUT 0",
+      "desc": "VariableData；布尔运算结果（true/false）"
+     }
+    ]
+   },
+   "props": []
+  },
+  "Logic Not": {
+   "tag": "Controls",
+   "summary": "Logic Operation 插件的一员：对 VariableData 输入做逻辑/比较运算后，从单一输出端口 OUTPUT 0 输出布尔结果（VariableData，true/false）。任一输入更新后输出立即刷新；无内嵌界面、无外部控制地址。 运算：OUT = ¬A（布尔取反）。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "INPUT",
+      "desc": "VariableData；输入断开时视为 false，输出恒为 true——需要\"未连接也输出 false\"的场景请不要使用本节点"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "OUTPUT 0",
+      "desc": "VariableData；布尔运算结果（true/false）"
+     }
+    ]
+   },
+   "props": []
+  },
+  "Logic NotEqual": {
+   "tag": "Controls",
+   "summary": "Logic Operation 插件的一员：对 VariableData 输入做逻辑/比较运算后，从单一输出端口 OUTPUT 0 输出布尔结果（VariableData，true/false）。任一输入更新后输出立即刷新；无内嵌界面、无外部控制地址。 运算：字符串不等比较：OUT = (toString(A) != toString(B))，区分大小写。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "INPUT 0",
+      "desc": "VariableData；操作数；输入按 toString() 转字符串比较；两个输入都断开时输出 false（空 != 空 不成立）"
+     },
+     {
+      "name": "1",
+      "type": "INPUT 1",
+      "desc": "VariableData；操作数；同上"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "OUTPUT 0",
+      "desc": "VariableData；布尔运算结果（true/false）"
+     }
+    ]
+   },
+   "props": []
+  },
+  "Logic Or": {
+   "tag": "Controls",
+   "summary": "Logic Operation 插件的一员：对 VariableData 输入做逻辑/比较运算后，从单一输出端口 OUTPUT 0 输出布尔结果（VariableData，true/false）。任一输入更新后输出立即刷新；无内嵌界面、无外部控制地址。 运算：OUT = A ∨ B（布尔或：任一为 true 即 true）。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "INPUT 0",
+      "desc": "VariableData；操作数；输入按 toBool 转布尔；输入断开时按无效空值处理，布尔运算视为 false（两个都断开 → false）"
+     },
+     {
+      "name": "1",
+      "type": "INPUT 1",
+      "desc": "VariableData；操作数；同上"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "OUTPUT 0",
+      "desc": "VariableData；布尔运算结果（true/false）"
+     }
+    ]
+   },
+   "props": []
+  },
+  "Logic Xor": {
+   "tag": "Controls",
+   "summary": "Logic Operation 插件的一员：对 VariableData 输入做逻辑/比较运算后，从单一输出端口 OUTPUT 0 输出布尔结果（VariableData，true/false）。任一输入更新后输出立即刷新；无内嵌界面、无外部控制地址。 运算：OUT = A ⊕ B（布尔异或：两者不同时为 true）。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "INPUT 0",
+      "desc": "VariableData；操作数；输入按 toBool 转布尔；输入断开时视为 false（两个都断开 → false）"
+     },
+     {
+      "name": "1",
+      "type": "INPUT 1",
+      "desc": "VariableData；操作数；同上"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "OUTPUT 0",
+      "desc": "VariableData；布尔运算结果（true/false）"
+     }
+    ]
+   },
+   "props": []
+  },
+  "Lookup": {
+   "tag": "Controls",
+   "summary": "Value Lookup 根据输入 VariableData 在规则表中查找第一条匹配条件，命中后对 Value 列求值，并将求值结果本身作为输出 VariableData 推送——结果为对象（Map）时输出整份对象，为标量时输出标量。输出不包含输入数据字段。适合「条件判断 → 输出参数/表达式结果」映射，如状态码转文案、通道号转 DMX 值、按字段计算输出等。 无匹配、或命中行的 Value 为空时，不推送输出（输出缓存被清除，节点输出回落为空 VariableData）。条件、Value 均可用 JS 表达式通过 $input 访问输入数据。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "INPUT 0",
+      "desc": "VariableData；供 $input 使用的键值数据"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "OUTPUT 0",
+      "desc": "VariableData；命中行 Value 的求值结果（对象或标量），不含输入字段"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "Condition",
+     "desc": "JS 布尔表达式，通过 $input 访问输入； 表示匹配任意输入"
+    },
+    {
+     "name": "Value",
+     "desc": "JS 表达式或字面量；求值结果即整份输出"
+    },
+    {
+     "name": "Action",
+     "desc": "每行一个 Delete 按钮，点击删除该行"
+    }
+   ]
+  },
+  "LTC Decoder": {
+   "tag": "Audio",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 从音频流中解码 LTC（线性时间码），输出时、分、秒、帧等时间信息，用于同步时间轴或显示。 同时是 SYNC 体系的输入边界节点：把外部 SMPTE 时间码转换为图内同步时钟（SyncData，TC→内部秒），供 Audio/Video Decoder、时间线等节点跟随——图内同步不绑定 SMPTE 语义，TC 只在边界转换。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": []
+  },
+  "LTC Generator": {
+   "tag": "Audio",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 生成 LTC 时间码音频信号并输出，用于同步外部录像机、灯光台等设备。可在界面或端口控制启停、音量与归零，并对外反馈启停与音量状态。 同时是 SYNC 体系的输出边界节点：可接入图内同步时钟（SyncData），把图内播放位置反向转换为 LTC 时间码音频输出（SYNC→LTC），供外部设备同步。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": [
+    {
+     "name": "时间码显示",
+     "desc": "当前生成的时间码（HH:MM:SS:FF）"
+    },
+    {
+     "name": "制式下拉框",
+     "desc": "时间码制式选择，默认 PAL（25 fps），另含其他常用帧率制式"
+    },
+    {
+     "name": "音量滑块",
+     "desc": "输出音量（dB）"
+    },
+    {
+     "name": "时间码偏移输入框",
+     "desc": "时间码偏移量（帧）"
+    },
+    {
+     "name": "Start/Stop 按钮",
+     "desc": "勾选式启停按钮，点击切换生成状态"
+    },
+    {
+     "name": "Reset 按钮",
+     "desc": "点击将时间码归零"
+    }
+   ]
+  },
+  "Math Abs": {
+   "tag": "Controls",
+   "summary": "Math Operation 插件的一员：对数值型 VariableData 做算术运算，结果从单一输出端口 OUTPUT 0（VariableData，数值）输出。输入按 toDouble() 转为浮点数参与计算；任一输入更新或断开连接后输出立即刷新。 需要绝对值（差值取幅值、位移量）时用本节点。一元运算：仅 1 个输入端口。 运算：OUT = |A|。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "INPUT 0（A）",
+      "desc": "VariableData；输入值；断开时输出 0"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "OUTPUT 0",
+      "desc": "VariableData；A 的绝对值（恒非负）"
+     }
+    ]
+   },
+   "props": []
+  },
+  "Math Add": {
+   "tag": "Controls",
+   "summary": "Math Operation 插件提供一组算术节点，对数值型 VariableData 做运算，结果从单一输出端口输出。无内嵌界面。不同变体按运算语义配置输入端口数量与端口是否可编辑。 输入会按 toDouble() 转为浮点数参与计算；任一输入更新或断开连接后输出立即刷新。可编辑端口的节点可在属性面板的「端口编辑」页增删输入端口。",
+   "ports": {
+    "in": [
+     {
+      "name": "0…n",
+      "type": "INPUT / INPUT n",
+      "desc": "VariableData；操作数；一元运算仅 1 个端口，二元固定 2 个，可编辑变体默认 2 个并可扩展"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "OUTPUT 0",
+      "desc": "VariableData；运算结果（数值）"
+     }
+    ]
+   },
+   "props": []
+  },
+  "Math Avg": {
+   "tag": "Controls",
+   "summary": "Math Operation 插件的一员：对数值型 VariableData 做算术运算，结果从单一输出端口 OUTPUT 0（VariableData，数值）输出。输入按 toDouble() 转为浮点数参与计算；任一输入更新或断开连接后输出立即刷新。 需要多路平均（平滑、去噪、均值）时用本节点。 运算：OUT = 所有已连接输入之和 ÷ 已连接端口数。 端口可编辑：可在属性面板「端口编辑」页增删输入端口。",
+   "ports": {
+    "in": [
+     {
+      "name": "0…n",
+      "type": "INPUT 0、INPUT 1 …",
+      "desc": "VariableData；参与平均的数值；默认 2 个，可增删；断开的端口不参与平均（分母只数已连接端口）；全部断开时输出 0"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "OUTPUT 0",
+      "desc": "VariableData；已连接输入的平均值"
+     }
+    ]
+   },
+   "props": []
+  },
+  "Math Ceil": {
+   "tag": "Controls",
+   "summary": "Math Operation 插件的一员：对数值型 VariableData 做算术运算，结果从单一输出端口 OUTPUT 0（VariableData，数值）输出。输入按 toDouble() 转为浮点数参与计算；任一输入更新或断开连接后输出立即刷新。 需要向上取整（资源分配、页数计算）时用本节点。一元运算：仅 1 个输入端口。 运算：OUT = ⌈A⌉（向正无穷取整：2.3→3，−2.7→−2）。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "INPUT 0（A）",
+      "desc": "VariableData；输入值；断开时输出 0"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "OUTPUT 0",
+      "desc": "VariableData；向上取整结果"
+     }
+    ]
+   },
+   "props": []
+  },
+  "Math Div": {
+   "tag": "Controls",
+   "summary": "Math Operation 插件的一员：对数值型 VariableData 做算术运算，结果从单一输出端口 OUTPUT 0（VariableData，数值）输出。输入按 toDouble() 转为浮点数参与计算；任一输入更新或断开连接后输出立即刷新。 需要比例换算（百分比、归一化）时用本节点；除数为 0 的场景已内置保护。 运算：OUT = A ÷ B；B 为 0 时输出 0（不会产生 inf/NaN 中断流程）。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "INPUT 0（A）",
+      "desc": "VariableData；被除数；断开时按 0 参与"
+     },
+     {
+      "name": "1",
+      "type": "INPUT 1（B）",
+      "desc": "VariableData；除数；为 0 时结果为 0"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "OUTPUT 0",
+      "desc": "VariableData；A ÷ B；B=0 时为 0"
+     }
+    ]
+   },
+   "props": []
+  },
+  "Math Floor": {
+   "tag": "Controls",
+   "summary": "Math Operation 插件的一员：对数值型 VariableData 做算术运算，结果从单一输出端口 OUTPUT 0（VariableData，数值）输出。输入按 toDouble() 转为浮点数参与计算；任一输入更新或断开连接后输出立即刷新。 需要向下取整（整数化、离散档位）时用本节点。一元运算：仅 1 个输入端口。 运算：OUT = ⌊A⌋（向负无穷取整：2.7→2，−2.3→−3）。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "INPUT 0（A）",
+      "desc": "VariableData；输入值；断开时输出 0"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "OUTPUT 0",
+      "desc": "VariableData；向下取整结果（整数，但类型仍为浮点）"
+     }
+    ]
+   },
+   "props": []
+  },
+  "Math Hypot": {
+   "tag": "Controls",
+   "summary": "Math Operation 插件的一员：对数值型 VariableData 做算术运算，结果从单一输出端口 OUTPUT 0（VariableData，数值）输出。输入按 toDouble() 转为浮点数参与计算；任一输入更新或断开连接后输出立即刷新。 需要直角三角形斜边（√(x²+y²)，二维距离）时用本节点。 运算：OUT = hypot(A, B) = √(A² + B²)。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "INPUT 0（A）",
+      "desc": "VariableData；直角边 1；断开时按 0 参与"
+     },
+     {
+      "name": "1",
+      "type": "INPUT 1（B）",
+      "desc": "VariableData；直角边 2；同上"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "OUTPUT 0",
+      "desc": "VariableData；斜边长度（恒非负）"
+     }
+    ]
+   },
+   "props": []
+  },
+  "Math Log": {
+   "tag": "Controls",
+   "summary": "Math Operation 插件的一员：对数值型 VariableData 做算术运算，结果从单一输出端口 OUTPUT 0（VariableData，数值）输出。输入按 toDouble() 转为浮点数参与计算；任一输入更新或断开连接后输出立即刷新。 需要对数映射（dB 换算、数量级压缩）时用本节点。一元运算：仅 1 个输入端口。 运算：OUT = ln(A)（自然对数）；A ≤ 0 时输出 0。 需要以 10 为底时：ln(A) ÷ ln(10)（再接一个 Math Div）。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "INPUT 0（A）",
+      "desc": "VariableData；正输入值；断开时输出 0；非正数输入按 0 处理"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "OUTPUT 0",
+      "desc": "VariableData；自然对数；非正输入时为 0"
+     }
+    ]
+   },
+   "props": []
+  },
+  "Math Max": {
+   "tag": "Controls",
+   "summary": "Math Operation 插件的一员：对数值型 VariableData 做算术运算，结果从单一输出端口 OUTPUT 0（VariableData，数值）输出。输入按 toDouble() 转为浮点数参与计算；任一输入更新或断开连接后输出立即刷新。 需要取峰值/最大值（多路安全监控、最高电平）时用本节点。 运算：OUT = 所有已连接输入中的最大值。 端口可编辑：可在属性面板「端口编辑」页增删输入端口。",
+   "ports": {
+    "in": [
+     {
+      "name": "0…n",
+      "type": "INPUT 0、INPUT 1 …",
+      "desc": "VariableData；参与比较的数值；默认 2 个，可增删；断开的端口不参与比较；全部断开时输出 0"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "OUTPUT 0",
+      "desc": "VariableData；已连接输入中的最大值"
+     }
+    ]
+   },
+   "props": []
+  },
+  "Math Min": {
+   "tag": "Controls",
+   "summary": "Math Operation 插件的一员：对数值型 VariableData 做算术运算，结果从单一输出端口 OUTPUT 0（VariableData，数值）输出。输入按 toDouble() 转为浮点数参与计算；任一输入更新或断开连接后输出立即刷新。 需要取谷值/最小值时用本节点。 运算：OUT = 所有已连接输入中的最小值。 端口可编辑：可在属性面板「端口编辑」页增删输入端口。",
+   "ports": {
+    "in": [
+     {
+      "name": "0…n",
+      "type": "INPUT 0、INPUT 1 …",
+      "desc": "VariableData；参与比较的数值；默认 2 个，可增删；断开的端口不参与比较；全部断开时输出 0"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "OUTPUT 0",
+      "desc": "VariableData；已连接输入中的最小值"
+     }
+    ]
+   },
+   "props": []
+  },
+  "Math Mod": {
+   "tag": "Controls",
+   "summary": "Math Operation 插件的一员：对数值型 VariableData 做算术运算，结果从单一输出端口 OUTPUT 0（VariableData，数值）输出。输入按 toDouble() 转为浮点数参与计算；任一输入更新或断开连接后输出立即刷新。 需要循环索引（跑马灯、帧序号循环）时用本节点。 运算：OUT = fmod(A, B)（C 风格浮点取模，结果符号跟随 A）；B 为 0 时输出 NaN（显示为 null/0）。 与整数取模不同，fmod 对小数同样适用；需要整数语义时在前面接 Math Floor。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "INPUT 0（A）",
+      "desc": "VariableData；被取模值；断开时按 0 参与"
+     },
+     {
+      "name": "1",
+      "type": "INPUT 1（B）",
+      "desc": "VariableData；模值；为 0 时结果为 NaN，建议保证 B 恒为正"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "OUTPUT 0",
+      "desc": "VariableData；fmod(A, B)；结果符号与 A 相同"
+     }
+    ]
+   },
+   "props": []
+  },
+  "Math Mul": {
+   "tag": "Controls",
+   "summary": "Math Operation 插件的一员：对数值型 VariableData 做算术运算，结果从单一输出端口 OUTPUT 0（VariableData，数值）输出。输入按 toDouble() 转为浮点数参与计算；任一输入更新或断开连接后输出立即刷新。 需要按比例缩放数值（增益、系数映射）时用本节点。 运算：OUT = 所有已连接输入的连乘积。 端口可编辑：可在属性面板「端口编辑」页或节点右键增删输入端口。",
+   "ports": {
+    "in": [
+     {
+      "name": "0…n",
+      "type": "INPUT 0、INPUT 1 …",
+      "desc": "VariableData；乘数；默认 2 个，可在属性面板「端口编辑」页增删；断开的端口不参与连乘；全部输入断开时输出 0"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "OUTPUT 0",
+      "desc": "VariableData；所有已连接输入的连乘积"
+     }
+    ]
+   },
+   "props": []
+  },
+  "Math Pow": {
+   "tag": "Controls",
+   "summary": "Math Operation 插件的一员：对数值型 VariableData 做算术运算，结果从单一输出端口 OUTPUT 0（VariableData，数值）输出。输入按 toDouble() 转为浮点数参与计算；任一输入更新或断开连接后输出立即刷新。 需要幂曲线（平方、立方、gamma 类映射）时用本节点。 运算：OUT = A ^ B（pow，IEEE 语义：0^0=1；负数的非整数次幂 → NaN）。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "INPUT 0（底数 A）",
+      "desc": "VariableData；断开时按 0 参与"
+     },
+     {
+      "name": "1",
+      "type": "INPUT 1（指数 B）",
+      "desc": "VariableData；断开时按 0 参与（0 次幂输出 1）"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "OUTPUT 0",
+      "desc": "VariableData；A 的 B 次幂；非法组合（如负底数非整数指数）为 NaN"
+     }
+    ]
+   },
+   "props": []
+  },
+  "Math Round": {
+   "tag": "Controls",
+   "summary": "Math Operation 插件的一员：对数值型 VariableData 做算术运算，结果从单一输出端口 OUTPUT 0（VariableData，数值）输出。输入按 toDouble() 转为浮点数参与计算；任一输入更新或断开连接后输出立即刷新。 需要四舍五入（显示用整数、去抖动）时用本节点。一元运算：仅 1 个输入端口。 运算：OUT = round(A)（半数远离零：2.5→3，−2.5→−3）。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "INPUT 0（A）",
+      "desc": "VariableData；输入值；断开时输出 0"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "OUTPUT 0",
+      "desc": "VariableData；四舍五入结果"
+     }
+    ]
+   },
+   "props": []
+  },
+  "Math Sqrt": {
+   "tag": "Controls",
+   "summary": "Math Operation 插件的一员：对数值型 VariableData 做算术运算，结果从单一输出端口 OUTPUT 0（VariableData，数值）输出。输入按 toDouble() 转为浮点数参与计算；任一输入更新或断开连接后输出立即刷新。 需要开平方（距离、RMS 类计算）时用本节点。一元运算：仅 1 个输入端口。 运算：OUT = √A；A < 0 时输出 0（不产生 NaN）。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "INPUT 0（A）",
+      "desc": "VariableData；非负输入值；断开时输出 0；负数输入按 0 处理"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "OUTPUT 0",
+      "desc": "VariableData；平方根；负输入时为 0"
+     }
+    ]
+   },
+   "props": []
+  },
+  "Math Sub": {
+   "tag": "Controls",
+   "summary": "Math Operation 插件的一员：对数值型 VariableData 做算术运算，结果从单一输出端口 OUTPUT 0（VariableData，数值）输出。输入按 toDouble() 转为浮点数参与计算；任一输入更新或断开连接后输出立即刷新。 需要差值（行程差、差分比较）时用本节点；需要多路累加时用 Math Add。 运算：OUT = A − B（INPUT 0 减 INPUT 1）。 除数为 0 的保护只存在于 Math Div；本节点无特殊边界。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "INPUT 0（A）",
+      "desc": "VariableData；被减数；按 toDouble() 转浮点；断开时：按 0 参与；收到非数值数据时按 0 处理"
+     },
+     {
+      "name": "1",
+      "type": "INPUT 1（B）",
+      "desc": "VariableData；减数；同上"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "OUTPUT 0",
+      "desc": "VariableData；A − B 的差值；B 大于 A 时为负数"
+     }
+    ]
+   },
+   "props": []
+  },
+  "MediaPipe Body Pose": {
+   "tag": "ONNX",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 基于 OpenCV Zoo MediaPipe Pose 实现的人体关节点预测节点。采用两阶段推理： 1. 人体检测（persondetectionmediapipe2023mar.onnx） 2. 姿态估计（poseestimationmediapipe2023mar.onnx） 每个检测到的人体输出 33 个 BlazePose 关键点（屏幕坐标 + 3D 世界坐标）。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": [
+    {
+     "name": "人体检测阈值、NMS 阈值、姿态置信度"
+    },
+    {
+     "name": "最大帧率（1–30 FPS）"
+    },
+    {
+     "name": "使用 GPU (OpenCV CUDA DNN)",
+     "desc": "默认开启；需 OpenCV 编译时启用 CUDA/cuDNN，否则自动回退 CPU"
+    },
+    {
+     "name": "绘制骨架（关闭后仅输出 RESULT，可降低 CPU 占用）"
+    },
+    {
+     "name": "启停按钮"
+    }
+   ]
+  },
+  "MediaPipe Hand Pose": {
+   "tag": "ONNX",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 基于 OpenCV Zoo MediaPipe Hand Pose 实现的手部关节点预测节点。采用两阶段推理： 1. 手掌检测（palmdetectionmediapipe2023feb.onnx） 2. 手部姿态估计（handposeestimationmediapipe2023feb.onnx） 每个检测到的手输出 21 个 MediaPipe Hand 关键点（屏幕坐标 + 3D 世界坐标），以及左右手分类。 模型文件请放置于 ./plugins/Model…",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": [
+    {
+     "name": "手掌检测阈值",
+     "desc": "0.6；PalmDetector 置信度阈值"
+    },
+    {
+     "name": "NMS 阈值",
+     "desc": "0.3；手掌框非极大值抑制"
+    },
+    {
+     "name": "手部置信度",
+     "desc": "0.9；HandPoseEstimator 输出置信度过滤"
+    },
+    {
+     "name": "最大帧率",
+     "desc": "15；推理频率上限"
+    },
+    {
+     "name": "使用 GPU",
+     "desc": "开；OpenCV CUDA DNN；不可用时自动回退 CPU"
+    },
+    {
+     "name": "绘制手部骨架",
+     "desc": "开；是否在输出图像上绘制骨架"
+    }
+   ]
+  },
+  "Merge": {
+   "tag": "Controls",
+   "summary": "Merge 将多个输入端口上的 VariableData，按行规则合并为一个键值对象输出。每一行对应一个输入端口：指定从该端口数据读取哪个字段名，以及写入输出对象时使用的键名（可重命名）。 适合把多路来源拼成一条消息供下游脚本或网络发送。",
+   "ports": {
+    "in": [
+     {
+      "name": "0…N-1（默认 4 个）",
+      "type": "INPUT 0 …",
+      "desc": "VariableData；与 UI 行一一对应；通过 + / 删除 增减，不可再走 PortEdit"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "OUTPUT 0",
+      "desc": "VariableData；合并后的键值对象"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "Name",
+     "desc": "从该行对应端口的 VariableData 中读取的字段名"
+    },
+    {
+     "name": "Rename",
+     "desc": "写入输出对象时使用的键名；留空则与 Name 相同"
+    },
+    {
+     "name": "删除",
+     "desc": "删除该行及其对应输入端口，其后端口与连线向上补位（最少保留 1 行）"
+    },
+    {
+     "name": "+",
+     "desc": "在末尾增加一行与一个输入端口"
+    }
+   ]
+  },
+  "Metronome": {
+   "tag": "Controls",
+   "summary": "Metronome（节拍器） 按固定时间间隔周期性输出字符串信号，适用于定时触发、节拍脉冲、周期性命令发送等场景。 与 LFO 不同，节拍器每次 tick 输出同一个可配置的字符串，而不是连续变化的波形数值。 - 数据模型：MetronomeDataModel.hpp — 定时逻辑、端口、属性、save/load、外部控制 - 界面组件：MetronomeInterface.hpp — 内嵌于节点上的操作面板 启动后立即发出第一拍，之后按 interval 毫秒重复输出。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "INTERVAL",
+      "desc": "VariableData；节拍间隔（整型，单位 ms，最小 1）"
+     },
+     {
+      "name": "1",
+      "type": "VALUE",
+      "desc": "VariableData；每次节拍输出的字符串"
+     },
+     {
+      "name": "2",
+      "type": "Enable",
+      "desc": "VariableData；是否启用（布尔，true 开始，false 停止）"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "OUTPUT",
+      "desc": "VariableData；当前节拍输出的字符串（signalValue）"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "间隔 (ms)",
+     "desc": "IntDragValueWidget；两次节拍之间的毫秒数；1000"
+    },
+    {
+     "name": "信号值",
+     "desc": "QLineEdit；每次 tick 输出的字符串；tick"
+    },
+    {
+     "name": "Start",
+     "desc": "可切换按钮；启停节拍器（对应 running）；未启动"
+    }
+   ]
+  },
+  "ModBus Coil Controller": {
+   "tag": "Devices",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 通过 Modbus TCP 主机 读写从站设备上的线圈（Coil）。 节点内部维护两套状态： 数量、起始地址、地址基址（0/1 基）可配置；协议层始终按 PDU（0 基） 发命令。",
+   "ports": {
+    "in": [
+     {
+      "name": "C0～CN-1 [addr]",
+      "type": "VariableData",
+      "desc": "布尔值，写入对应线圈期望状态；变化后立即对该路发 0x05"
+     }
+    ],
+    "out": []
+   },
+   "props": [
+    {
+     "name": "IP / 端口 / Server ID",
+     "desc": "连接参数（默认 127.0.0.1:502）。"
+    },
+    {
+     "name": "数量 / 起始地址",
+     "desc": "1～64；地址基址可选 0 基 (PDU) 或 1 基（命令始终按 PDU 发送）。"
+    },
+    {
+     "name": "线圈勾选框",
+     "desc": "本地期望状态；勾选变化后立即写对应线圈。"
+    }
+   ]
+  },
+  "ModBus Discrete Input": {
+   "tag": "Devices",
+   "summary": "通过 Modbus TCP 主机 读取从站 离散输入（Discrete Inputs）。数量与起始地址可配置；只读，不写。",
+   "ports": {
+    "in": [],
+    "out": [
+     {
+      "name": "DI0～DIN-1 [addr]",
+      "type": "VariableData",
+      "desc": "布尔值，设备回读的离散输入状态"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "IP / 端口 / Server ID",
+     "desc": "连接参数（默认 127.0.0.1:502）。"
+    },
+    {
+     "name": "数量 / 起始地址",
+     "desc": "1～64；地址基址可选 0 基 (PDU) 或 1 基。"
+    },
+    {
+     "name": "离散输入勾选框",
+     "desc": "只读显示；开=绿色，关=灰色。"
+    }
+   ]
+  },
+  "ModBus Slave Coil": {
+   "tag": "Devices",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 通用 Modbus TCP 从机（Slave）—— 纯被控：在本机监听 TCP 端口，只响应主站对线圈的读/写；本地面板与 OSC 不得改写线圈表，避免反向拉动主站读到的状态。 本节点不主动轮询；读写节奏完全由主站发起。 线圈 数量、地址基址（0/1 基）、起始地址 可配置（默认 16 路、PDU 起始 1）。",
+   "ports": {
+    "in": [
+     {
+      "name": "HOST",
+      "type": "VariableData",
+      "desc": "监听地址（如 0.0.0.0）"
+     },
+     {
+      "name": "PORT",
+      "type": "VariableData",
+      "desc": "监听端口（默认 50001）"
+     },
+     {
+      "name": "ID",
+      "type": "VariableData",
+      "desc": "Modbus 从站单元 ID（默认 1）"
+     }
+    ],
+    "out": [
+     {
+      "name": "C0 [addr]…",
+      "type": "VariableData",
+      "desc": "当前线圈状态（主站写入后的镜像）"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "监听地址 / 端口 / 从站 ID",
+     "desc": "TCP 从机参数（默认 0.0.0.0:50001，ID 1）。"
+    },
+    {
+     "name": "数量 / 地址基址 / 起始地址",
+     "desc": "配置线圈映射；协议匹配始终按 PDU。"
+    },
+    {
+     "name": "监听状态",
+     "desc": "绿=监听中，红=未监听。"
+    },
+    {
+     "name": "线圈状态(只读)",
+     "desc": "禁用勾选框，仅显示主站写入结果。"
+    }
+   ]
+  },
+  "Mouse In": {
+   "tag": "Controls",
+   "summary": "Mouse In 监视鼠标位置与左/右键。 与 Keyboard In 同属 Controls 插件；不拦截鼠标事件，其它界面可正常操作。",
+   "ports": {
+    "in": [],
+    "out": [
+     {
+      "name": "0",
+      "type": "tx",
+      "desc": "VariableData；X 坐标（像素或 0–1 归一化）"
+     },
+     {
+      "name": "1",
+      "type": "ty",
+      "desc": "VariableData；Y 坐标（像素或 0–1 归一化）"
+     },
+     {
+      "name": "2",
+      "type": "left",
+      "desc": "VariableData；左键 0/1"
+     },
+     {
+      "name": "3",
+      "type": "right",
+      "desc": "VariableData；右键 0/1"
+     },
+     {
+      "name": "4",
+      "type": "pos",
+      "desc": "VariableData；聚合输出，default 为 [tx, ty]"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "Active",
+     "desc": "勾选；总开关；关闭即停止轮询（数值保持最后状态，不归零）"
+    },
+    {
+     "name": "Coord",
+     "desc": "Absolute；Absolute（屏幕像素）/ Normalized（光标所在屏幕 0–1）"
+    },
+    {
+     "name": "tx / ty 预览",
+     "desc": "只读；FloatDrag 只读显示（透明鼠标事件），像素 0 位小数、归一化 4 位"
+    },
+    {
+     "name": "left / right 预览",
+     "desc": "只读；0/1 只读显示"
+    }
+   ]
+  },
+  "MPCDI": {
+   "tag": "Image",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 用 Scalable Display 的 MPCDI 参考实现读取 .mpcdi，对输入图像做几何变形（geometry warp）和边缘融合（alpha map）。按所选 buffer 里的 region 数自动展开多路输出，一路对应一台投影机。 依赖：3rdParty/Scalable Display Reference Implementation（静态编进插件，不另带 DLL）。该库实现的是 MPCDI 1.0；更高版本会关掉版本检查后尽量读。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": [
+    {
+     "name": "坐标",
+     "desc": "自动；解释 warp 图 R/G 的单位。见下表。"
+    },
+    {
+     "name": "翻转 Y（内容）",
+     "desc": "开；采样源图前把内容 V 反过来。画面上下颠倒时切换。"
+    },
+    {
+     "name": "翻转 Y（变形图）",
+     "desc": "关；读 warp 图时把查找行上下对调。变形形状本身镜像时打开。alpha / beta 仍按屏幕坐标采样。"
+    },
+    {
+     "name": "Region 局部",
+     "desc": "关；把整幅 buffer 的 UV 收进当前 region 的矩形，让这一路铺满输出。多 region 共用一幅内容、且 warp 存的是整幅坐标时使用。"
+    },
+    {
+     "name": "Blend",
+     "desc": "开；用 alpha 图做边缘融合，权重乘到 RGB 和 A。关闭后只做几何变形。"
+    },
+    {
+     "name": "Alpha 线性化",
+     "desc": "开；按该 region 的 gammaEmbedded 把 alpha 还原成线性权重后再相乘。关掉则按 1.0，不再做 gamma。"
+    },
+    {
+     "name": "黑电平",
+     "desc": "开；文件里有 beta 图时，在线性空间按 颜色 = alpha×颜色×(1−beta)+beta 抬黑。没有 beta 图时无效果。"
+    },
+    {
+     "name": "区域边界",
+     "desc": "关；调试用。输出边缘画绿线，warp 未映射的像素涂成琥珀色。"
+    }
+   ]
+  },
+  "Mpv Controller": {
+   "tag": "Devices",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 通过本机 mpv media-api（portableconfig/scripts/media-api.lua）控制播放。固定轮询保活、按排序号切换、双击播放；播放、停止与循环均可走端口。 - 默认 Base URL： http://127.0.0.1:8080 - API 前缀： /api/v1 - 响应壳： { \"ok\": true/false, \"data\": ..., \"error\": ... }（节点按 ok 判断成败） 完整协议见同目录 media-a…",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": [
+    {
+     "name": "Base URL",
+     "desc": "media-api 根地址，如 http://127.0.0.1:8080"
+    },
+    {
+     "name": "Index",
+     "desc": "排序号，默认 0；与 INDEX 端口 / 属性 index 同步"
+    },
+    {
+     "name": "播放",
+     "desc": "按当前 Index 播放"
+    },
+    {
+     "name": "停止",
+     "desc": "停止当前播放"
+    },
+    {
+     "name": "循环",
+     "desc": "单文件循环；与 LOOP 端口 / 属性 loop 同步"
+    },
+    {
+     "name": "连接",
+     "desc": "已连接（绿）/ 未连接（红）"
+    },
+    {
+     "name": "状态",
+     "desc": "最近一次操作摘要"
+    },
+    {
+     "name": "媒体列表",
+     "desc": "[排序号] 名称；双击播放；当前播放项高亮（停止后清除）"
+    }
+   ]
+  },
+  "Mqtt Client": {
+   "tag": "Connect",
+   "summary": "MQTT 客户端节点，连接 Broker 后订阅主题、接收消息，并可向主题发布内容。适合物联网设备、智能家居、分布式状态同步等场景。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "HOST",
+      "desc": "设置 Broker 地址"
+     },
+     {
+      "name": "1",
+      "type": "PORT",
+      "desc": "设置 Broker 端口"
+     },
+     {
+      "name": "2",
+      "type": "TOPIC",
+      "desc": "设置主题（并重新订阅）"
+     },
+     {
+      "name": "3",
+      "type": "VALUE",
+      "desc": "设置发布内容并立即发布"
+     },
+     {
+      "name": "4",
+      "type": "TRIGGER",
+      "desc": "收到数据即按当前 payload 发布"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "RESULT",
+      "desc": "完整消息（含 topic、default、hex 等）"
+     },
+     {
+      "name": "1",
+      "type": "TOPIC",
+      "desc": "收到消息的主题"
+     },
+     {
+      "name": "2",
+      "type": "VALUE",
+      "desc": "收到消息的文本内容"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "Host",
+     "desc": "Broker 地址，默认 127.0.0.1（支持 mqtt:///mqtts:///ssl:///tcp:// 前缀与路径，连接时自动剥离）"
+    },
+    {
+     "name": "Port",
+     "desc": "Broker 端口，默认 1883"
+    },
+    {
+     "name": "Username / Password",
+     "desc": "可选认证信息"
+    },
+    {
+     "name": "Topic",
+     "desc": "订阅与发布使用的主题"
+    },
+    {
+     "name": "Payload",
+     "desc": "要发布的消息体"
+    },
+    {
+     "name": "QoS",
+     "desc": "服务质量下拉框 0/1/2（订阅与发布共用）"
+    },
+    {
+     "name": "状态按钮",
+     "desc": "连接状态显示（绿色 Connected / 红色 Disconnect）"
+    },
+    {
+     "name": "Publish",
+     "desc": "手动按当前 Topic/Payload 发布"
+    }
+   ]
+  },
+  "MTC Decoder": {
+   "tag": "Audio",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 从指定 MIDI 输入设备接收 MTC（MIDI Time Code），解码为时间码输出，用于同步时间轴或显示。 同时是 SYNC 体系的输入边界节点（与 LTC Decoder 镜像）：把外部 MTC 时间码转换为图内同步时钟（SyncData，TC→内部秒），供 Audio/Video Decoder、时间线等节点跟随——图内同步不绑定 SMPTE 语义，TC 只在边界转换。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": []
+  },
+  "MTC Generator": {
+   "tag": "Audio",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 向指定 MIDI 输出端口发送 MTC（MIDI Time Code），供 DAW、音视频设备、灯光台等外部硬件/软件跟随时间码走带。 同时是 SYNC 体系的输出边界节点：可绑定图内同步时钟（SyncData 输入），把图内播放位置实时转换为 MTC QF 流发出——图内同步不绑定 MIDI 语义，换算只在边界完成。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": []
+  },
+  "Nav Controller": {
+   "tag": "Devices",
+   "summary": "与 Ranger Mini 打在同一个插件 RangerMiniNode.node 内（源码在 RangerMiniNode/NavControllerNode/）。 面板分类：Devices → Nav Controller 将 Aurora S（或同约定）的平面位姿转为 Ranger Mini 阿克曼指令：VX（m/s）、STEER（rad）、ENABLE（bool）。 控制默认：Reeds–Shepp 最短路径（含倒车圆弧）+ Pure Pursuit 跟踪。GOAL 为三维位姿 [x,y,yaw]，到达需位置与航向同时满足。 多点任务可配合…",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "POSITION",
+      "desc": "float 列表；asFloats(2)；当前平面位置。取前两维为 x,y（m）。多接 z 会被截断忽略。未收到过有效数据则不跟踪。"
+     },
+     {
+      "name": "1",
+      "type": "ORIENTATION",
+      "desc": "map 或列表；优先 asFloats(0,\"rad\")，否则 asFloats(0)；期望 Aurora 的 map：rad/deg/default 均为 [roll,pitch,yaw]。控制只用 rad；长度 ≥3 时取 下标 2 = yaw；若只有 1 个数则当作 yaw 标量。"
+     },
+     {
+      "name": "2",
+      "type": "LOCALIZATION",
+      "desc": "bool；asBool()；定位标志，只写入 STATUS.localized，不参与是否跟踪的门控。可不接。"
+     },
+     {
+      "name": "3",
+      "type": "GOAL",
+      "desc": "[gx,gy,yaw]；asFloats；目标位姿：x/y 为 m，yaw 为 rad。参与 RS 规划与到达判定。不足 3 维时保留面板原 yaw。属性/OSC /goal。"
+     },
+     {
+      "name": "4",
+      "type": "ENABLE",
+      "desc": "bool；asBool()；导航总使能。false 时不跟踪。也可 OSC /enable 或属性 enable 写入。"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "VX",
+      "desc": "标量 m/s；前进为正、倒车为负。由路径段档位 × Max Vx × 近距/曲率缩放得到；到达或未激活时为 0。"
+     },
+     {
+      "name": "1",
+      "type": "STEER",
+      "desc": "标量 rad；Pure Pursuit 阿克曼转角（左正），限幅到 ±Max Steer。"
+     },
+     {
+      "name": "2",
+      "type": "ENABLE",
+      "desc": "bool；跟踪中为 true（已激活且未到达）。到达或总使能为 false 时为 false。应接到 Ranger 的 ENABLE，不要接到 SPIN。"
+     },
+     {
+      "name": "3",
+      "type": "STATUS",
+      "desc": "map；调试状态（见下表）。default 键为当前距离（m），便于监视器显示。"
+     },
+     {
+      "name": "4",
+      "type": "ARRIVED",
+      "desc": "bool；Trigger：进入到点区时只发一次 true，随后为 false。接到 Mission.ARRIVED 推进航点。"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "Goal X / Y / 航向",
+     "desc": "0；—；m / m / rad；目标位姿；属性与 OSC 为 goal=[x,y,yaw]。yaw 参与 RS 与到达。"
+    },
+    {
+     "name": "航向容差",
+     "desc": "0.15；0.02～1；rad；到点还需"
+    },
+    {
+     "name": "预瞄距离",
+     "desc": "0.45；0.15～3；m；Pure Pursuit 沿路径向前取点的弧长。偏小更跟线、偏大更稳。"
+    },
+    {
+     "name": "Max Vx",
+     "desc": "0.3；0～2.0；m/s；最大线速度上限。初次实车建议 ≤0.3。不要填 2000（旧 mm/s）。OSC /maxVx。"
+    },
+    {
+     "name": "Max Steer",
+     "desc": "0.5；0.05～1.571；rad；转角限幅，并决定 Rmin = Leff/tan(δmax)。Ranger 阿克曼约 ±0.698（40°）。OSC /maxSteer。"
+    },
+    {
+     "name": "Arrive Dist",
+     "desc": "0.15；0.02～5；m；进入到点半径。OSC /arriveDist。"
+    },
+    {
+     "name": "到点滞回",
+     "desc": "0.05；0～1；m；离开需 距离 > Arrive+滞回（航向也会用 1.5×容差）才退出到点。"
+    },
+    {
+     "name": "Slow Dist",
+     "desc": "0.8；0.05～10；m；近目标线性降速距离。"
+    },
+    {
+     "name": "Wheelbase L",
+     "desc": "0.494；0.05～2；m；物理轴距（Ranger Mini 3.0 = 494 mm）。控制/规划内自动用 Leff = L/2。"
+    },
+    {
+     "name": "Kp YawRate",
+     "desc": "1.2；0.1～5；1/s；旧 LOS 增益，保留存盘兼容；当前 RS+PP 控制律未使用。"
+    },
+    {
+     "name": "镜像坐标系",
+     "desc": "默认开；—；—；(y,yaw)→(-y,-yaw)：Aurora +Y右 ↔ Ranger +Y左 / STEER 左正。整车左右反了则关掉。"
+    }
+   ]
+  },
+  "Nav Missions": {
+   "tag": "Controls",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 面板分类：Controls → Nav Missions 航点任务层：根据 Nav 的 ARRIVED 推进步骤，向 Nav Controller 下发目标点；定位只进 Nav，本节点不吃 POSITION。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "ENABLE",
+      "desc": "bool；true：从步骤 0 开始；false：停止并复位"
+     },
+     {
+      "name": "1",
+      "type": "ARRIVED",
+      "desc": "bool；接 Nav.ARRIVED（到达时单次 true）。导航步收到 true 即推进"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "GOAL",
+      "desc": "[x,y,yaw]；当前航点位姿 → Nav.GOAL（yaw 预留）"
+     },
+     {
+      "name": "1",
+      "type": "ACTIVE",
+      "desc": "bool；导航步为 true → Nav.ENABLE；等待/动作时 false"
+     },
+     {
+      "name": "2",
+      "type": "ACTION",
+      "desc": "map/JSON；仅动作步输出；导航/等待/完成时为空。见下"
+     },
+     {
+      "name": "3",
+      "type": "STEP",
+      "desc": "int；当前步骤索引"
+     },
+     {
+      "name": "4",
+      "type": "FINISHED",
+      "desc": "bool；全部完成"
+     },
+     {
+      "name": "5",
+      "type": "STATUS",
+      "desc": "map；enable / running / step / type 等"
+     }
+    ]
+   },
+   "props": []
+  },
+  "NDI In": {
+   "tag": "Image",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 从局域网接收 NDI 视频流并输出为图像。可扫描并选择 NDI 源，支持远程控制启停与切源。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": [
+    {
+     "name": "源下拉列表",
+     "desc": "发现到的 NDI 源（按 pndiname），选择即切源"
+    },
+    {
+     "name": "刷新按钮",
+     "desc": "重新扫描局域网 NDI 源"
+    },
+    {
+     "name": "启停按钮",
+     "desc": "开始/停止接收（勾选态）"
+    },
+    {
+     "name": "状态显示",
+     "desc": "连接状态指示"
+    }
+   ]
+  },
+  "NDI Out": {
+   "tag": "Image",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 将图像以 NDI 流形式发送到网络，供 vMix、OBS、其他 NDI 接收端使用。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": [
+    {
+     "name": "senderName",
+     "desc": "string；NodeEditor NDI Output；接收端可见的 NDI 源名"
+    },
+    {
+     "name": "enable",
+     "desc": "bool；false；是否发送"
+    }
+   ]
+  },
+  "NDV Player": {
+   "tag": "Devices",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 按 Player ID 通过全局 NDVController（TCP 0.0.0.0:9008）控制对应 NDV 客户端。界面显示连接状态与设备 IP；仅输出是否已停止（不解析播放进度）。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": [
+    {
+     "name": "Player ID",
+     "desc": "1（1–99）；对应 NDV 握手 ID，指令只发给该 ID 的连接"
+    },
+    {
+     "name": "File Index",
+     "desc": "0（0–100）；play / loop 指令携带的文件索引"
+    },
+    {
+     "name": "连接状态",
+     "desc": "离线（红字）；只读显示按钮，在线变绿；可拖拽绑定到其他节点控件"
+    },
+    {
+     "name": "Host / IP",
+     "desc": "—；只读显示该 ID 的设备 IP（去 ::ffff: 前缀）；可拖拽绑定"
+    },
+    {
+     "name": "Play / Loop Play / Stop",
+     "desc": "—；分别发送 play / loop（带当前索引）/ stop 指令"
+    }
+   ]
+  },
+  "Noise Generator": {
+   "tag": "Audio",
+   "summary": "生成测试用噪声音频（单声道），可切换噪声类型并调节音量，用于线路检测或占位。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": [
+    {
+     "name": "启动/停止按钮",
+     "desc": "勾选态按钮，启动时文字显示「停止」"
+    },
+    {
+     "name": "噪声类型下拉框",
+     "desc": "0 = 白噪声（默认）、1 = 粉噪声"
+    },
+    {
+     "name": "音量滑块",
+     "desc": "输出音量（dB），默认 0 dB"
+    }
+   ]
+  },
+  "Object Detection": {
+   "tag": "ONNX",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 基于 YOLO11n ONNX 模型做通用目标检测，覆盖 COCO 80 类（person、car 等）。可按类别与置信度过滤，输出标注图与检测列表。 模型路径：./plugins/Models/yolo11n-Detection.onnx",
+   "ports": {
+    "in": [
+     {
+      "name": "IMAGE",
+      "type": "ImageData",
+      "desc": "输入图像"
+     },
+     {
+      "name": "ENABLE",
+      "type": "VariableData",
+      "desc": "布尔启停；true 开始检测，false 停止（与界面「启动检测」按钮、OSC /enable 同步）"
+     }
+    ],
+    "out": [
+     {
+      "name": "IMAGE 0",
+      "type": "ImageData",
+      "desc": "带检测框与类别标签的图像（关闭「绘制检测框」后不刷新以降低 CPU）"
+     },
+     {
+      "name": "RESULT",
+      "type": "VariableData",
+      "desc": "检测结果，结构见下"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "置信度阈值",
+     "desc": "低于该值的检测被丢弃，默认 0.4"
+    },
+    {
+     "name": "检测对象下拉",
+     "desc": "按 COCO 类别过滤（80 类之一）"
+    },
+    {
+     "name": "最大帧率 (FPS)",
+     "desc": "限制推理频率，默认 15，自动收敛到 1–30；越低 CPU 占用越低"
+    },
+    {
+     "name": "绘制检测框",
+     "desc": "关闭后仍更新 RESULT，但不绘制标注、不刷新 IMAGE 输出"
+    },
+    {
+     "name": "启动检测按钮",
+     "desc": "与 ENABLE 端口联动"
+    }
+   ]
+  },
+  "Object Detection (Hytch)": {
+   "tag": "ONNX",
+   "summary": "与 Object Detection 共用同一套实现（为其子类），仅换用 Hytch 定制 YOLO 模型，只检测两类目标：xgplboat、gdtljtruck。适用于特定场景的船只 / 车辆识别，而非通用 COCO 80 类。 模型路径：./plugins/Models/yolo26n-dection-hytch.onnx",
+   "ports": {
+    "in": [
+     {
+      "name": "IMAGE",
+      "type": "ImageData",
+      "desc": "输入图像"
+     },
+     {
+      "name": "ENABLE",
+      "type": "VariableData",
+      "desc": "布尔启停；与界面「启动检测」、OSC /enable 同步"
+     }
+    ],
+    "out": [
+     {
+      "name": "IMAGE 0",
+      "type": "ImageData",
+      "desc": "带检测框与类别标签的图像（可关闭绘制以降 CPU）"
+     },
+     {
+      "name": "RESULT",
+      "type": "VariableData",
+      "desc": "检测结果：default 为目标数量，result 数组每项含 classid（0 或 1）、classname、confidence"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "置信度阈值",
+     "desc": "默认 0.4"
+    },
+    {
+     "name": "检测对象",
+     "desc": "仅 xgplboat、gdtljtruck 两项"
+    },
+    {
+     "name": "最大帧率 (FPS)",
+     "desc": "默认 15，范围 1–30"
+    },
+    {
+     "name": "绘制检测框",
+     "desc": "关闭后只更新 RESULT"
+    },
+    {
+     "name": "启动检测",
+     "desc": "与 ENABLE 端口联动"
+    }
+   ]
+  },
+  "Object Track": {
+   "tag": "ONNX",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 在画面里点选物体，用分割结果作为视觉提示，再在后续画面中跟踪这些物体。支持多个 ID，每个 ID 可以点选多次取样。 选择和检测分成两段：点选时只分割并保存样本，不跟踪；点「开始检测」之后才跟踪，检测过程中不能再点选。 模型文件： - ./plugins/Models/mobile-sam-click.onnx：点击分割 - ./plugins/Models/yoloe-prompt.onnx：把样本编成提示向量 - ./plugins/Models/yoloe-…",
+   "ports": {
+    "in": [
+     {
+      "name": "IMAGE",
+      "type": "ImageData",
+      "desc": "实时画面。预览和跟踪都用这一路"
+     },
+     {
+      "name": "ENABLE",
+      "type": "VariableData",
+      "desc": "布尔启停。true 开始检测，false 停止。与「开始检测」按钮、OSC /enable 同步"
+     }
+    ],
+    "out": [
+     {
+      "name": "IMAGE 0",
+      "type": "ImageData",
+      "desc": "画有跟踪框的画面。关闭「绘制跟踪框」后不刷新这一路"
+     },
+     {
+      "name": "RESULT",
+      "type": "VariableData",
+      "desc": "各目标是否在画面中，以及位置。见下文"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "预览",
+     "desc": "显示输入画面。未开始检测时，点击画面分割并保存当前 ID 的一次取样"
+    },
+    {
+     "name": "目标 ID",
+     "desc": "留空时按 1、2、3… 自动编号。同一 ID 可多次点击，列表显示「取样次数」"
+    },
+    {
+     "name": "删除选中",
+     "desc": "删掉列表中选中的 ID"
+    },
+    {
+     "name": "相似度阈值",
+     "desc": "低于该值的匹配被丢弃，默认 0.25，范围 0–1"
+    },
+    {
+     "name": "最大帧率 (FPS)",
+     "desc": "检测频率，默认 15，范围 1–30"
+    },
+    {
+     "name": "丢失保持 (帧)",
+     "desc": "暂时丢失后继续保留位置的帧数，默认 8，范围 0–60。这段时间不画框"
+    },
+    {
+     "name": "绘制跟踪框",
+     "desc": "关闭后只更新 RESULT"
+    },
+    {
+     "name": "开始检测 / 停止检测",
+     "desc": "选择完成后手动开始。工程会保存该状态，下次打开时恢复"
+    }
+   ]
+  },
+  "Osc Out Group": {
+   "tag": "Connect",
+   "summary": "与 Internal Commands 界面相同：编辑 OSC 消息列表并批量发送。区别在于通过 OSCSender 向外部发送（节点库标签为 Connect），而非仅交给应用内 StatusContainer。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "TRIGGER",
+      "desc": "VariableData；值为 true 时按列表顺序向外部发送；断开时：仅界面发送按钮或 OSC /trigger 可触发"
+     }
+    ],
+    "out": []
+   },
+   "props": []
+  },
+  "OSC Output": {
+   "tag": "Connect",
+   "summary": "OSC 发送节点（界面标题为「OSC Output」），向指定主机和端口发送 Open Sound Control 消息。适合控制外部媒体服务器、灯光台或任何支持 OSC 的软件。 底层 OSCSender 支持一条消息多个参数：default 为列表时会展开成多个 OSC 参数（例如 /vec 0.1 0.2 0.3，format fff）。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "HOST",
+      "desc": "设置目标 IP"
+     },
+     {
+      "name": "1",
+      "type": "PORT",
+      "desc": "设置目标端口"
+     },
+     {
+      "name": "2",
+      "type": "ADDRESS",
+      "desc": "设置 OSC 地址并发送"
+     },
+     {
+      "name": "3",
+      "type": "VALUE",
+      "desc": "设置参数值并发送（改值即发送）；列表会发成多参"
+     },
+     {
+      "name": "4",
+      "type": "TRIGGER",
+      "desc": "输入为 true 时触发发送"
+     }
+    ],
+    "out": []
+   },
+   "props": [
+    {
+     "name": "host",
+     "desc": "目标 IP，默认 127.0.0.1"
+    },
+    {
+     "name": "port",
+     "desc": "目标端口，默认 8000"
+    },
+    {
+     "name": "address",
+     "desc": "OSC 路径，默认 /test"
+    },
+    {
+     "name": "type",
+     "desc": "单参数类型 Int / Float / String（仅标量时生效；列表发送时忽略）"
+    },
+    {
+     "name": "value",
+     "desc": "参数值；也可直接填 JSON 数组，如 [0.1,0.2,0.3]（输入即发送）"
+    },
+    {
+     "name": "Send",
+     "desc": "手动发送一次"
+    }
+   ]
+  },
+  "OSC Source": {
+   "tag": "Connect",
+   "summary": "OSC 接收节点（界面标题为「OSC Source」），在指定 UDP 端口监听 Open Sound Control 消息，并将地址、参数值输出到节点图。适合接收 Resolume、QLab、TouchOSC、Max 等软件的 OSC 控制。 支持多参数消息：多个 OSC 参数会收成 default 列表（例如 /vec ,fff → [x,y,z]）；单参数仍为标量。",
+   "ports": {
+    "in": [],
+    "out": [
+     {
+      "name": "0",
+      "type": "RESULT",
+      "desc": "完整 OSC 消息（VariableData：address / type / default）"
+     },
+     {
+      "name": "1",
+      "type": "ADDRESS",
+      "desc": "OSC 地址路径（如 /cue/1/go）"
+     },
+     {
+      "name": "2",
+      "type": "VALUE",
+      "desc": "参数值：单参为标量，多参为 float/int/string 列表"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "port",
+     "desc": "本地监听端口（IntDragValueWidget），默认 6000"
+    },
+    {
+     "name": "address",
+     "desc": "最近一次收到的 OSC 地址（只读显示）"
+    },
+    {
+     "name": "value",
+     "desc": "最近一次收到的参数值（多参显示为 JSON 数组，如 [0.1,0.2,0.3]）"
+    }
+   ]
+  },
+  "Ping": {
+   "tag": "Devices",
+   "summary": "用 ICMP 检测主机是否可达。适用于没有状态回传的设备，作为可访问性指示。Windows 下使用 IcmpSendEcho，不依赖 ping.exe 子进程。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": [
+    {
+     "name": "Host",
+     "desc": "目标 IP / 主机名（默认 127.0.0.1）"
+    },
+    {
+     "name": "启用",
+     "desc": "与 ENABLE 端口相同：开则每 10s ping，关则停止"
+    },
+    {
+     "name": "状态",
+     "desc": "可达（绿）/ 不可达（红）"
+    }
+   ]
+  },
+  "PJLink": {
+   "tag": "Connect",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 通过 PJLink 协议（TCP）控制网络投影仪：开关机、静音/取消静音、自定义命令；支持密码认证与连接状态查询。连接后约每 5 秒查询电源状态作为心跳。",
+   "ports": {
+    "in": [
+     {
+      "name": "POWER",
+      "type": "VariableData",
+      "desc": "true 开机，false 关机"
+     },
+     {
+      "name": "MUTE",
+      "type": "VariableData",
+      "desc": "true 静音，false 取消静音"
+     },
+     {
+      "name": "CUSTOM",
+      "type": "VariableData",
+      "desc": "true 时发送界面中的自定义命令"
+     }
+    ],
+    "out": [
+     {
+      "name": "STATUS",
+      "type": "VariableData",
+      "desc": "连接状态或设备返回的文本响应"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "主机 / 端口 / 密码",
+     "desc": "投影仪 PJLink 地址（默认主机 192.168.0.10；默认端口常见为 4352，以设备为准）"
+    },
+    {
+     "name": "开机 / 关机 / 静音开 / 静音关",
+     "desc": "快捷命令按钮"
+    },
+    {
+     "name": "自定义命令",
+     "desc": "如 POWR 1 或 AVMT 30（指令与参数用空格分隔）；编辑完成即发送"
+    },
+    {
+     "name": "连接状态",
+     "desc": "是否已连接并完成认证"
+    }
+   ]
+  },
+  "PLC_ModBus": {
+   "tag": "Devices",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 通过 Modbus TCP 读写 PLC 保持寄存器，实现最多 32 路 Z（控制输出）与 S（状态反馈）。支持 Beckhoff、Siemens 两种地址映射；Z 为脉冲式写入（约 500 ms 后自动复位），S 由定时轮询更新。",
+   "ports": {
+    "in": [
+     {
+      "name": "Z 0 … Z n",
+      "type": "VariableData",
+      "desc": "布尔，触发对应控制位（默认 8 个端口，可编辑至 32 路逻辑）"
+     }
+    ],
+    "out": [
+     {
+      "name": "S 0 … S n",
+      "type": "VariableData",
+      "desc": "布尔，对应当前状态位反馈"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "主机 / 端口 / 从站 ID",
+     "desc": "Modbus TCP 连接（默认 127.0.0.1:502，从站 1）"
+    },
+    {
+     "name": "PLC 类型下拉",
+     "desc": "0 = Beckhoff、1 = Siemens，切换后更新 Z/S 标签与寄存器基址"
+    },
+    {
+     "name": "Z 0～31 控制按钮",
+     "desc": "切换触发（连接断开时禁用）"
+    },
+    {
+     "name": "S 0～31 状态指示",
+     "desc": "只读复选框，随轮询更新"
+    },
+    {
+     "name": "连接状态标签",
+     "desc": "是否在线"
+    }
+   ]
+  },
+  "Pose Detection": {
+   "tag": "ONNX",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 基于 YOLO11n Pose ONNX 模型检测人体，输出 COCO 17 关键点骨架，支持在图像上绘制姿态，并同时输出像素坐标与归一化坐标。 模型路径：./plugins/Models/yolo11n-pose.onnx",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": [
+    {
+     "name": "置信度阈值",
+     "desc": "默认 0.25"
+    },
+    {
+     "name": "NMS 阈值",
+     "desc": "默认 0.45"
+    },
+    {
+     "name": "最大帧率",
+     "desc": "1–30 FPS（默认 15，推理进行中合并为最新帧）"
+    },
+    {
+     "name": "绘制姿态",
+     "desc": "关闭后仅输出 RESULT，可降低 CPU"
+    },
+    {
+     "name": "启动检测按钮",
+     "desc": "与 ENABLE 端口联动"
+    }
+   ]
+  },
+  "PosiStageNet Client": {
+   "tag": "Devices",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 PosiStageNet Client 是 PSN（PosiStageNet）舞台定位协议接收节点：加入 UDP 组播组持续接收 PSN 数据包，解码后输出在线追踪器数量与全部追踪器的位置/速度/朝向等信息。 典型使用场景：接收舞台跟踪系统（如 viGema、kaposzta PSN Server、Navgi 等支持 PSN 输出的设备）的演员/道具坐标，用于投影映射实时校正、灯光跟随、音响对象追踪等。 需要发送 PSN 数据时用 PosiStageNet 服务器…",
+   "ports": {
+    "in": [
+     {
+      "name": "ENABLE",
+      "type": "VariableData",
+      "desc": "接收开关（真值兼容 bool/非 0 int/字符串 \"true\"/\"1\"）；断开时：停止接收并断开连接；非法值时：视为 false 停止接收"
+     }
+    ],
+    "out": [
+     {
+      "name": "CONNECTED",
+      "type": "VariableData",
+      "desc": "bool。是否正在收到有效 PSN 数据（事件驱动：收到首包置 true；看门狗检测到 2 秒无数据置 false）"
+     },
+     {
+      "name": "TRACKERCOUNT",
+      "type": "VariableData",
+      "desc": "int。当前帧追踪器数量（事件驱动：PSN frameid 变化时更新）"
+     },
+     {
+      "name": "TRACKERS",
+      "type": "VariableData",
+      "desc": "QVariantMap。完整追踪器数据（事件驱动，结构见下）"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "enabled",
+     "desc": "bool；false；true/false；启用接收；true 时绑定端口并加入组播组"
+    },
+    {
+     "name": "connected",
+     "desc": "bool；false；只读；当前连接状态（界面状态灯同步显示）"
+    },
+    {
+     "name": "multicastAddress",
+     "desc": "string；236.10.10.10；合法 IPv4 组播地址；PSN 组播地址；修改后正在接收时自动重启接收器"
+    },
+    {
+     "name": "port",
+     "desc": "int；56565；1–65535；组播端口；修改后正在接收时自动重启接收器"
+    }
+   ]
+  },
+  "Q-SYS ECP": {
+   "tag": "Connect",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 通过 ECP（TCP :1702，写死）控制 Q-SYS Named Controls。 工作流： 1. Designer：拖控件到 Named Controls → Tools → Extract Named Controls… 导出 XML 2. 把 XML 放进媒体库（Document） 3. 本节点用 SelectorComboBox 选择该文件 → 自动列出全部 Named Control，并同步 In/Out 端口数 4. 勾选「连接」连上 Core，…",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": [
+    {
+     "name": "主机",
+     "desc": "Core IP，编辑完成即重连"
+    },
+    {
+     "name": "用户 / PIN",
+     "desc": "可选登录（Core 要求登录时自动尝试）"
+    },
+    {
+     "name": "Named Controls XML",
+     "desc": "媒体库 Document 选择器，选择后立即解析并重建端口"
+    },
+    {
+     "name": "连接指示",
+     "desc": "只读状态显示；节点就绪后自动连接，按钮仅作状态/OSC 反馈"
+    },
+    {
+     "name": "列表",
+     "desc": "全部 Named Control + 实时值（悬停显示 Id/Type/Min/Max 等）"
+    }
+   ]
+  },
+  "Range Map": {
+   "tag": "Controls",
+   "summary": "Range Map 将输入数值从输入范围线性映射到输出范围。例如将 01 的浮点值映射为 0255 的 DMX 亮度值。 - 标量：映射单个 default。 - 向量列表：表达式留空且 default 为列表时，用 Eigen 对分量做向量化线性映射，输出仍为列表。 - 支持通过 JS 表达式从 VariableData 中提取待映射的数值；默认读取 default 键。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "INPUT",
+      "desc": "VariableData；待映射的数据源"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "OUTPUT",
+      "desc": "VariableData；映射后的数值（标量或同长度列表）"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "输入最小 / 输入最大",
+     "desc": "源数值范围，默认 0 1"
+    },
+    {
+     "name": "输出最小 / 输出最大",
+     "desc": "目标数值范围，默认 0 255"
+    },
+    {
+     "name": "输入值",
+     "desc": "JS 表达式，留空则使用 default 键；示例：$input[\"level\"]"
+    },
+    {
+     "name": "限制在输出范围内",
+     "desc": "开启后超出输入范围的值会被钳制到输出范围边界"
+    },
+    {
+     "name": "外部控制地址",
+     "desc": ""
+    },
+    {
+     "name": "/inMin、/inMax、/outMin、/outMax — 设置映射范围"
+    },
+    {
+     "name": "/clamp — 设置是否钳制（true/false）"
+    }
+   ]
+  },
+  "Ranger Mini": {
+   "tag": "Devices",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 AgileX RANGER MINI 3.0 底盘控制节点。通过 candleLight / gsusb（WinUSB）USB-CAN 适配器，按官方 CAN 协议控制四轮四转底盘运动，并回读状态与运动反馈。 - 通信：CAN 2.0B，500 kbps，大端（Motorola） - 运动指令以 20 ms 周期发送（协议超时约 500 ms，超时底盘会停） - 分类：Devices → Ranger Mini - 同插件另含 Nav Controller（Aur…",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "VX",
+      "desc": "m/s；车体线速度。前进为正，倒退为负。有效约 ±2.0；当 \\"
+     },
+     {
+      "name": "1",
+      "type": "STEER",
+      "desc": "rad；转向内转角（车轮转向，不是车身偏航角）。左转为正。阿克曼约 ±0.698，斜移约 ±1.571"
+     },
+     {
+      "name": "2",
+      "type": "SPIN",
+      "desc": "rad/s；原地自旋角速度。逆时针为正。仅 Spin 模式生效"
+     },
+     {
+      "name": "3",
+      "type": "ENABLE",
+      "desc": "bool；true：进入 CAN 指令模式并开始 20 ms 心跳；false：发零速并停止心跳"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "STATUS",
+      "desc": "系统状态 VariableData（来自 0x211 / 0x291）"
+     },
+     {
+      "name": "1",
+      "type": "FEEDBACK",
+      "desc": "运动反馈 VariableData（来自 0x221）"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "设备 / 刷新设备",
+     "desc": "枚举本机 candleLight 设备（显示友好名，悬停可看完整路径）。"
+    },
+    {
+     "name": "已连接 @500k / 未连接",
+     "desc": "打开 / 关闭 CAN（固定 500 kbps、Normal 模式）。"
+    },
+    {
+     "name": "运动模式",
+     "desc": "阿克曼 / 斜移 / 自旋 / 驻车，对应协议 0x141。"
+    },
+    {
+     "name": "线速度 Vx / 转角 / 自旋",
+     "desc": "与输入端口同义，可在界面直接调。"
+    },
+    {
+     "name": "清除故障",
+     "desc": "发送清故障（含急停释放后清除），协议 0x441。"
+    },
+    {
+     "name": "控制开启 / 控制关闭",
+     "desc": "使能运动控制。开启时依次：切 CAN 模式 → 清故障 → 设运动模型 → 每 20 ms 发 0x111。"
+    },
+    {
+     "name": "状态行",
+     "desc": "简要显示模式、电压、急停。"
+    }
+   ]
+  },
+  "RGBA": {
+   "tag": "Image",
+   "summary": "把输入解析为 RGBA 浮点向量 [r, g, b, a]（维数不足补 0）。带色板。输出 HSV 向量、RGBA 向量以及 R/G/B。 默认 [0, 0, 0, 1]。工程保存 rgba 数组。",
+   "ports": {
+    "in": [
+     {
+      "name": "RGBA",
+      "type": "向量，按 RGBA 解析",
+      "desc": ""
+     },
+     {
+      "name": "R / G / B / A",
+      "type": "单通道浮点",
+      "desc": ""
+     }
+    ],
+    "out": [
+     {
+      "name": "HSV",
+      "type": "[h, s, v]（0～1）",
+      "desc": ""
+     },
+     {
+      "name": "RGBA",
+      "type": "[r, g, b, a]",
+      "desc": ""
+     },
+     {
+      "name": "R / G / B",
+      "type": "分量",
+      "desc": ""
+     }
+    ]
+   },
+   "props": []
+  },
+  "ROI": {
+   "tag": "Image",
+   "summary": "ROI 节点用于在输入图像上选择感兴趣区域，并输出对应的裁剪图像与 ROI 矩形。 节点内部以归一化矩形作为单一真相保存 ROI，因此当输入图像分辨率变化时，ROI 会尽量保持相同的相对区域，而不是固定死像素坐标。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": [
+    {
+     "name": "内嵌预览区会显示输入图像。"
+    },
+    {
+     "name": "在预览区按住鼠标左键拖拽，可绘制或修改 ROI 方框。"
+    },
+    {
+     "name": "面板会同步显示当前 ROI 的像素坐标与图像尺寸信息。"
+    },
+    {
+     "name": "当通过外部 RECT 端口输入 ROI 时，界面中的方框也会同步更新。"
+    }
+   ]
+  },
+  "RTSP In": {
+   "tag": "Image",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 基于 FFmpeg 的 RTSP 拉流输入节点，从网络 RTSP 地址接收视频流，解码后输出为 ImageData 图像帧。 默认使用 TCP 传输，支持断线后自动重连。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "URL",
+      "desc": "VariableData；RTSP 地址字符串"
+     },
+     {
+      "name": "1",
+      "type": "Enable",
+      "desc": "VariableData；是否开始/停止拉流（布尔）"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "IMAGE",
+      "desc": "ImageData；当前解码视频帧（BGR）"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "RTSP 地址",
+     "desc": "输入流地址，例如 rtsp://127.0.0.1:8554/live"
+    },
+    {
+     "name": "开始/停止",
+     "desc": "控制拉流启停"
+    },
+    {
+     "name": "状态",
+     "desc": "显示连接状态或错误信息"
+    }
+   ]
+  },
+  "Screen Capture": {
+   "tag": "Image",
+   "summary": "捕获本机显示器或窗口，输出为图像。面板在侧栏，不嵌在节点上。没有输入端口。 优先用 Windows Graphics Capture（和 OBS 的窗口捕获、显示器捕获同一套接口）。系统不支持或创建会话失败时，退回 GDI：窗口用 PrintWindow，显示器用 BitBlt。帧是 BGRA，在界面线程上传 GPU 后写入 ImageTimestampRingQueue。下游按 TimestampGenerator 的 tick 取最新帧，节点不逐帧 dataUpdated。 节点放上画布、或打开已保存的工程后，会自动开始采集。没有保存过捕获源时…",
+   "ports": {
+    "in": [],
+    "out": [
+     {
+      "name": "IMAGE",
+      "type": "ImageData",
+      "desc": "共享 ring buffer。新帧上传成功后更新"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "类型",
+     "desc": "显示器；显示器 或 窗口。切换后立刻按新列表的第一项开始采集"
+    },
+    {
+     "name": "刷新",
+     "desc": "—；重新枚举当前类型的源，尽量保持正在采集的那一项"
+    },
+    {
+     "name": "源列表",
+     "desc": "第一块显示器；见下方列表规则"
+    },
+    {
+     "name": "鼠标光标",
+     "desc": "开；只在 Graphics Capture 下生效。改这个选项会重启采集"
+    },
+    {
+     "name": "帧率",
+     "desc": "30 fps；1–60。采集过程中直接生效，不重启线程"
+    }
+   ]
+  },
+  "Serial Port": {
+   "tag": "Connect",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 串口收发节点，用于与外部设备通过串口通信。可自动打开串口、发送数据，并将收到的数据从输出端口送出。适合控制舞台设备、传感器、单片机等串口设备。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "VALUE",
+      "desc": "收到数据后写入发送内容，并立即发送"
+     },
+     {
+      "name": "1",
+      "type": "TRIGGER",
+      "desc": "收到数据后立即按当前界面内容发送（不修改发送文本）"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "REC",
+      "desc": "收到串口数据时输出 VariableData（含多种编码格式的字段）"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "Port",
+     "desc": "选择串口；Refresh Ports 刷新本机可用串口列表"
+    },
+    {
+     "name": "Baud Rate",
+     "desc": "波特率（1200～921600，默认 9600）"
+    },
+    {
+     "name": "Data Bits / Parity / Stop Bits",
+     "desc": "数据位、校验、停止位；修改后重新打开串口"
+    },
+    {
+     "name": "Value",
+     "desc": "待发送的文本内容"
+    },
+    {
+     "name": "Format",
+     "desc": "发送编码：HEX、UTF-8、ASCII"
+    },
+    {
+     "name": "Connected / Disconnect",
+     "desc": "连接状态指示（只读，绿色为已连接）"
+    },
+    {
+     "name": "Send",
+     "desc": "手动发送；仅连接成功时可点"
+    }
+   ]
+  },
+  "ShowStoreGBx": {
+   "tag": "Devices",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 通过 TCP 连接 showStore GBx 播放设备，发送节目切换与停止命令（如 ST01～ST04、SP），并将设备返回的文本记录到日志输出。",
+   "ports": {
+    "in": [
+     {
+      "name": "SHOW 0～3",
+      "type": "VariableData",
+      "desc": "收到 true 时播放对应通道节目（1～4）"
+     },
+     {
+      "name": "STOP",
+      "type": "VariableData",
+      "desc": "收到 true 时停止播放"
+     }
+    ],
+    "out": [
+     {
+      "name": "LOG 0",
+      "type": "VariableData",
+      "desc": "设备返回的文本（default 字段）"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "主机 / 端口",
+     "desc": "TCP 地址（默认 127.0.0.1:23）。"
+    },
+    {
+     "name": "连接状态",
+     "desc": "是否已连接。"
+    },
+    {
+     "name": "节目 1～4、停止",
+     "desc": "与输入端口等效的按钮。"
+    }
+   ]
+  },
+  "SlideShow": {
+   "tag": "Devices",
+   "summary": "连接 SlideShow 数字标牌设备，通过局域网 REST API 查询播放列表并切换播放。 鉴权：HTTP Basic Auth（界面中的 Username / Password）。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": [
+    {
+     "name": "Base URL",
+     "desc": "设备地址，如 http://192.168.x.x:8081"
+    },
+    {
+     "name": "Username / Password",
+     "desc": "鉴权账号；仅界面编辑 + 工程本地存盘"
+    },
+    {
+     "name": "Zone",
+     "desc": "分区名，留空 = 主分区"
+    },
+    {
+     "name": "Index",
+     "desc": "排序号，默认 0；与 INDEX 端口 / 属性 index 同步"
+    },
+    {
+     "name": "播放",
+     "desc": "按当前 Index 切换播放列表"
+    },
+    {
+     "name": "连接",
+     "desc": "已连接（绿）/ 未连接（红）"
+    },
+    {
+     "name": "状态",
+     "desc": "最近一次操作摘要"
+    },
+    {
+     "name": "播放列表",
+     "desc": "显示 [排序号] 名称 路径；双击切换；当前播放项高亮"
+    }
+   ]
+  },
+  "Snapshot": {
+   "tag": "Controls",
+   "summary": "Snapshot 将当前 dataflow 中选中节点的配置序列化为快照，存入预设槽位。点击互斥预设按钮（同一时刻仅一个高亮）时，对原节点调用 load() 恢复参数，不会创建新节点。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "INDEX",
+      "desc": "收到索引值时召回对应预设"
+     },
+     {
+      "name": "1",
+      "type": "CAPTURE",
+      "desc": "收到 true 时捕获当前选中节点到活动预设"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "ACTIVE",
+      "desc": "当前活动预设索引"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "预设按钮",
+     "desc": "互斥按钮，点击即召回该预设"
+    },
+    {
+     "name": "添加",
+     "desc": "新增空预设槽"
+    },
+    {
+     "name": "删除",
+     "desc": "删除当前活动预设"
+    },
+    {
+     "name": "捕获选中",
+     "desc": "将画布当前选中的节点（不含 Snapshot 自身）写入当前活动预设"
+    }
+   ]
+  },
+  "SPlay Controller": {
+   "tag": "Devices",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 通过 ENTTEC S-Play HTTP API（POST /api）控制多条 playlist 并发播放与停止。 每一路输入/输出对应列表排序号；端口数量与 playlist 数量无关，避免脚本或列表刷新改端口、拆连线。 固件建议 ≥ v2.2；设备 IP 建议静态。文档：ENTTEC/SplayApi。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": [
+    {
+     "name": "主机",
+     "desc": "默认 192.168.1.13（HTTP :80，无独立端口配置）"
+    },
+    {
+     "name": "全部播放",
+     "desc": "PLAYALL，并将本地期望全部置 true"
+    },
+    {
+     "name": "全停",
+     "desc": "STOPALL，并将本地期望全部置 false"
+    },
+    {
+     "name": "连接",
+     "desc": "已连接（绿）/ 未连接（红）"
+    },
+    {
+     "name": "状态",
+     "desc": "操作摘要"
+    },
+    {
+     "name": "播放列表",
+     "desc": "勾选跟设备 Playing 状态；也可点选播/停"
+    }
+   ]
+  },
+  "Spout In": {
+   "tag": "Image",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 从本机 Spout 发送端接收实时画面，并输出为图像流。适用于与 Resolume、TouchDesigner 等软件互通。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": [
+    {
+     "name": "发送端下拉列表",
+     "desc": "列出本机所有 Spout 发送端，选择即切换源"
+    },
+    {
+     "name": "开始/停止按钮",
+     "desc": "开启或停止接收，checked 状态与 enable 属性双向同步"
+    },
+    {
+     "name": "连接状态指示",
+     "desc": "显示当前是否正在接收"
+    }
+   ]
+  },
+  "Spout Out": {
+   "tag": "Image",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 将节点图中的图像通过 Spout 发送到其他应用程序。需先启用发送，再持续送入图像帧。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": [
+    {
+     "name": "发送名称输入框",
+     "desc": "Spout 发送端名称，接收端软件按此名选择源；留空时回落为默认名 NodeEditor Spout"
+    },
+    {
+     "name": "开始/停止发送按钮",
+     "desc": "控制发送线程启停"
+    },
+    {
+     "name": "连接状态指示",
+     "desc": "显示当前是否正在发送"
+    }
+   ]
+  },
+  "Stepper": {
+   "tag": "Controls",
+   "summary": "Stepper 是手动步进序列：每次 TRIGGER 按输出端口索引触发对应 OUTPUT（第 0 步→OUTPUT 0，第 1 步→OUTPUT 1…），然后等待下一次 TRIGGER。最后一个输出口固定为 STEP，输出最近一次触发的输出端口 index；复位后为 -1。超过最后一步后自动循环回 OUTPUT 0。 无步骤配置表；步数由可编辑的输出端口数量决定：步数 = 输出端口数 - 1。节点尺寸固定。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "TRIGGER",
+      "desc": "VariableData；值为 true 时触发下一步 OUTPUT，步号更新；载荷透传"
+     },
+     {
+      "name": "1",
+      "type": "RESET",
+      "desc": "VariableData；值为 true 时 STEP/界面回到 -1（也可点界面 Reset）"
+     }
+    ],
+    "out": [
+     {
+      "name": "0 … N-2",
+      "type": "OUTPUT i",
+      "desc": "VariableData；第 i 步被 TRIGGER 时触发"
+     },
+     {
+      "name": "N-1（最后）",
+      "type": "STEP",
+      "desc": "VariableData；最近触发的输出端口 index；复位后为 -1"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "步数标签",
+     "desc": "只显示当前输出端口 index（如 0、1）；Reset 后为 -1。"
+    },
+    {
+     "name": "Reset",
+     "desc": "回到 -1。"
+    },
+    {
+     "name": "外部控制地址",
+     "desc": ""
+    },
+    {
+     "name": "/step — 读取或设置当前端口 index（-1 表示复位；≥0 时对步数取"
+    },
+    {
+     "name": "/reset — 发送 true 时复位到 -1（与 Reset 按钮相同）"
+    }
+   ]
+  },
+  "String Source": {
+   "tag": "Property",
+   "summary": "字符串常量源。内嵌单行编辑框，值随工程持久化。支持与 float、int、bool 间动态类型转换。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": []
+  },
+  "String Variable": {
+   "tag": "Variable",
+   "summary": "字符串运行时变量；界面与端口同 String Source，不持久化（重新打开为空串）。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": []
+  },
+  "StyleTransfer": {
+   "tag": "ONNX",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 使用 ONNX 模型对图像做风格迁移（默认 AnimeGAN 模型）。输入一帧即推理一帧，输出风格化图像及结果变量。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": [
+    {
+     "name": "enable",
+     "desc": "bool；是否执行推理（默认 false，需外部或 OSC 打开）"
+    }
+   ]
+  },
+  "Switch": {
+   "tag": "Controls",
+   "summary": "Switch 根据索引从多路输入中选择一路，转发到单一输出。类似多路开关：INDEX 决定当前选中的是 INPUT 0、INPUT 1 还是其它数据端口（最后一个输入端口固定为 INDEX）。",
+   "ports": {
+    "in": [
+     {
+      "name": "0 … N-2",
+      "type": "INPUT 0、INPUT 1 …",
+      "desc": "VariableData；候选数据源"
+     },
+     {
+      "name": "最后一个",
+      "type": "INDEX",
+      "desc": "VariableData；整型索引，选择输出 INPUT[index] 的数据"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "OUTPUT 0",
+      "desc": "VariableData；当前 INDEX 选中的那路输入数据"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "index",
+     "desc": "int；当前选中的输入索引（默认 0）"
+    }
+   ]
+  },
+  "Sync In": {
+   "tag": "Connect",
+   "summary": "接收端 / 订阅端。作为客户端连接 Out；断线约每秒重连。",
+   "ports": {
+    "in": [],
+    "out": [
+     {
+      "name": "0…N-1",
+      "type": "VariableData",
+      "desc": "输出口数运行时按对端 Sync Out 广播的口数 n 自动增减（用户不可手动编辑）；第 i 口输出对端第 i 路输入的当前值；断线时保持最后值"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "Host（行编辑框）",
+     "desc": "Out 所在主机；127.0.0.1"
+    },
+    {
+     "name": "Port（数字拖动框）",
+     "desc": "Out 的 Listen Port；9100"
+    },
+    {
+     "name": "启用（复选框）",
+     "desc": "关闭后断开；开"
+    },
+    {
+     "name": "状态（标签）",
+     "desc": "已连接 / 未连接；—"
+    },
+    {
+     "name": "对端（标签）",
+     "desc": "当前目标 Host:Port；—"
+    }
+   ]
+  },
+  "Sync Out": {
+   "tag": "Connect",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 发送端 / 发布端。监听端口，接受多个 Sync In 连接并广播口数与数值。新客户端连上时会自动 Push 当前缓存。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "—（未命名）",
+      "desc": "VariableData；待广播的第 1 路数值。UI 端口编辑区可加输端口（减号最少保留 1 个），每加一路，广播口数 n 随之 +1 并通知所有 Sync In。断开时：缓存最后值，新客户端连上后由 Push 同步"
+     }
+    ],
+    "out": []
+   },
+   "props": [
+    {
+     "name": "Listen Port（数字拖动框）",
+     "desc": "本机监听端口；9100"
+    },
+    {
+     "name": "启用（复选框）",
+     "desc": "关闭后停止监听；开"
+    },
+    {
+     "name": "状态（标签）",
+     "desc": "未监听 / 等待连接 / 已连接 (N)；—"
+    },
+    {
+     "name": "Push（按钮）",
+     "desc": "向全部客户端重发口数与缓存；—"
+    }
+   ]
+  },
+  "TCP Client": {
+   "tag": "Connect",
+   "summary": "TCP 客户端节点，主动连接指定服务器并收发数据。适合连接第三方 TCP 服务、PLC 网关或本机其他程序的 TCP 端口。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "HOST",
+      "desc": "设置服务器 IP 或主机名"
+     },
+     {
+      "name": "1",
+      "type": "PORT",
+      "desc": "设置服务器端口"
+     },
+     {
+      "name": "2",
+      "type": "VALUE",
+      "desc": "设置发送内容并立即发送"
+     },
+     {
+      "name": "3",
+      "type": "TRIGGER",
+      "desc": "输入为 true 时，按当前 value 发送"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "RESULT",
+      "desc": "完整接收消息"
+     },
+     {
+      "name": "1",
+      "type": "HOST",
+      "desc": "当前连接的服务器地址"
+     },
+     {
+      "name": "2",
+      "type": "VALUE",
+      "desc": "当前发送/接收的文本（VALUE 输出为界面保存值）"
+     },
+     {
+      "name": "3",
+      "type": "HEX",
+      "desc": "接收数据的十六进制形式"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "Host（行编辑框）",
+     "desc": "服务器地址，默认 127.0.0.1；编辑完成即重连"
+    },
+    {
+     "name": "Port（数字拖动框）",
+     "desc": "服务器端口，默认 2001；变更即重连"
+    },
+    {
+     "name": "value（行编辑框）",
+     "desc": "发送内容；编辑完成立即按当前格式发送"
+    },
+    {
+     "name": "Format（下拉框）",
+     "desc": "发送编码：HEX / UTF-8 / ASCII"
+    },
+    {
+     "name": "状态按钮",
+     "desc": "只读显示 Connected / Disconnect（绿/红），不可点击切换连接"
+    },
+    {
+     "name": "Send（按钮）",
+     "desc": "按当前 value 与格式发送，仅已连接时可用"
+    }
+   ]
+  },
+  "TCP Server": {
+   "tag": "Connect",
+   "summary": "TCP 服务端节点，在本机指定地址和端口监听，接受客户端连接并收发数据。适合作为中控被多台客户端连接，或接收局域网内设备的 TCP 上报。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "HOST",
+      "desc": "设置监听地址（如 0.0.0.0 表示所有网卡）"
+     },
+     {
+      "name": "1",
+      "type": "PORT",
+      "desc": "设置监听端口"
+     },
+     {
+      "name": "2",
+      "type": "VALUE",
+      "desc": "设置发送内容并立即发送给已连接客户端"
+     },
+     {
+      "name": "3",
+      "type": "TRIGGER",
+      "desc": "输入为 true 时，按当前界面内容发送"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "RESULT",
+      "desc": "完整接收消息（VariableData）"
+     },
+     {
+      "name": "1",
+      "type": "HOST",
+      "desc": "发送方 IP 地址"
+     },
+     {
+      "name": "2",
+      "type": "VALUE",
+      "desc": "接收到的文本内容"
+     },
+     {
+      "name": "3",
+      "type": "HEX",
+      "desc": "接收数据的十六进制字符串"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "host（行编辑框）",
+     "desc": "监听地址，界面默认 0.0.0.0；编辑完成即重启监听"
+    },
+    {
+     "name": "Port（数字拖动框）",
+     "desc": "监听端口，界面默认 2001；变更即重启监听"
+    },
+    {
+     "name": "value（行编辑框）",
+     "desc": "要广播的文本；编辑完成立即按当前格式发送"
+    },
+    {
+     "name": "Format（下拉框）",
+     "desc": "发送编码：HEX / UTF-8 / ASCII"
+    },
+    {
+     "name": "Send（按钮）",
+     "desc": "向所有已连接客户端广播发送"
+    }
+   ]
+  },
+  "Text To Image": {
+   "tag": "Image",
+   "summary": "将文字渲染为图像（QPainter + QTextDocument 排版），支持字体、字号、样式、颜色、对齐、边距与换行。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "WIDTH",
+      "desc": "画布宽（asInt，默认 512）"
+     },
+     {
+      "name": "1",
+      "type": "HEIGHT",
+      "desc": "画布高（asInt，默认 256）"
+     },
+     {
+      "name": "2",
+      "type": "TEXT",
+      "desc": "文字内容（asString，\\n 转 <br/>）"
+     },
+     {
+      "name": "3",
+      "type": "FONT",
+      "desc": "字体族名（asString）"
+     },
+     {
+      "name": "4",
+      "type": "FONTSIZE",
+      "desc": "字号（asInt）"
+     },
+     {
+      "name": "5",
+      "type": "TEXTRGBA",
+      "desc": "文字色 [r,g,b,a] 浮点 0～1（3 元则 a=1）"
+     },
+     {
+      "name": "6",
+      "type": "BGRGBA",
+      "desc": "背景色（同上）"
+     },
+     {
+      "name": "7",
+      "type": "HALIGN",
+      "desc": "水平对齐 0 左 / 1 中 / 2 右（越界钳制）"
+     },
+     {
+      "name": "8",
+      "type": "VALIGN",
+      "desc": "垂直对齐 0 上 / 1 中 / 2 下（越界钳制）"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "Image",
+      "desc": "ImageData；渲染结果（ARGB32 → BGRA 帧）"
+     }
+    ]
+   },
+   "props": []
+  },
+  "TimeLineAudioBus": {
+   "tag": "Audio",
+   "summary": "",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": [
+    {
+     "name": "audioPorts",
+     "desc": "音频输出端口数（1..16，不含 SYNC 口），增删即注册/注销对应 bus"
+    },
+    {
+     "name": "driveMode",
+     "desc": "external（默认，runtime 写）/ test（440Hz 正弦冒烟）/ silence（静音占位）"
+    },
+    {
+     "name": "followClock",
+     "desc": "true：SYNC 播放头 = 全局时钟换算秒；false：使用 positionSec 属性值"
+    },
+    {
+     "name": "positionSec",
+     "desc": "timeline 播放头（秒）——runtime 写入真实时间轴位置的入口"
+    },
+    {
+     "name": "playing",
+     "desc": "播放态（进 SyncState.playing）"
+    }
+   ]
+  },
+  "TimeLineNode": {
+   "tag": "Controls",
+   "summary": "TimeLineNode 是工程内的多轨时间轴节点：可编排轨道与剪辑，控制播放、暂停、停止与循环，并支持通过数据流端口或外部命令驱动。时间轴状态（轨道、剪辑、当前帧等）随工程保存。 时间线可作为图内时钟源：通过 Out SYNC 端口持续发布播放头位置（播放、拖动、seek 均触发心跳），驱动 Audio/Video Decoder、Universe Playback 等所有 SYNC 从机节点；也可通过 In SYNC 端口作为从机跟随外部时钟源。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "PLAY",
+      "desc": "VariableData；布尔 true → 开始播放"
+     },
+     {
+      "name": "1",
+      "type": "STOP",
+      "desc": "VariableData；布尔 true → 停止播放"
+     },
+     {
+      "name": "2",
+      "type": "PAUSE",
+      "desc": "VariableData；布尔 true → 暂停"
+     },
+     {
+      "name": "3",
+      "type": "LOOP",
+      "desc": "VariableData；布尔 → 设置是否循环"
+     },
+     {
+      "name": "4",
+      "type": "SYNC",
+      "desc": "SyncData；跟随源：接入后时间线播放头跟随源（源播放态联动启停，位置偏差 >1 帧自动纠偏）；断开恢复本地时钟"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "SYNC",
+      "desc": "SyncData；图内时钟源发布：播放头位置（当前帧/帧率）+ 全局帧计数锚点，播放/拖动/seek 均触发心跳，可驱动多个下游从机"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "playing",
+     "desc": "bool；是否正在播放（写 true 开始、false 停止）"
+    },
+    {
+     "name": "looping",
+     "desc": "bool；是否循环播放"
+    },
+    {
+     "name": "currentFrame",
+     "desc": "qint64；当前帧（写入即跳转，等效拖动播放头）"
+    }
+   ]
+  },
+  "To Audio File": {
+   "tag": "Audio",
+   "summary": "将一个或多个音频输入录制为音频文件。每个 AUDIO 端口对应输出文件的一个声道；多声道输入仅取第一声道。 默认文件名：output.wav",
+   "ports": {
+    "in": [
+     {
+      "name": "AUDIO 0 … AUDIO N",
+      "type": "AudioData",
+      "desc": "可编辑的音频输入；端口索引 = 输出声道索引"
+     },
+     {
+      "name": "START",
+      "type": "VariableData",
+      "desc": "为 true 时开始录制（始终为倒数第二个输入口）"
+     },
+     {
+      "name": "STOP",
+      "type": "VariableData",
+      "desc": "为 true 时停止并写入文件（始终为最后一个输入口）"
+     }
+    ],
+    "out": [
+     {
+      "name": "RECORDING",
+      "type": "VariableData",
+      "desc": "当前是否正在录制（布尔）"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "状态文字",
+     "desc": "录制中 / 未录制"
+    },
+    {
+     "name": "文件名",
+     "desc": "如 take.wav"
+    },
+    {
+     "name": "...",
+     "desc": "选择输出文件夹"
+    },
+    {
+     "name": "开始 / 停止",
+     "desc": "手动切换录制"
+    }
+   ]
+  },
+  "To Image File": {
+   "tag": "Image",
+   "summary": "将输入图像持续保存为图片文件。录制开启后，会按当前帧覆盖写入同一文件（扩展名决定格式，如 .png / .jpg）。 默认文件名：capture.png",
+   "ports": {
+    "in": [
+     {
+      "name": "IMAGE",
+      "type": "ImageData",
+      "desc": "待保存的图像"
+     },
+     {
+      "name": "START",
+      "type": "VariableData",
+      "desc": "为 true 时开始录制"
+     },
+     {
+      "name": "STOP",
+      "type": "VariableData",
+      "desc": "为 true 时停止录制"
+     }
+    ],
+    "out": [
+     {
+      "name": "RECORDING",
+      "type": "VariableData",
+      "desc": "当前是否正在录制（布尔）"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "状态文字",
+     "desc": "录制中（红）或 未录制（灰）"
+    },
+    {
+     "name": "文件名",
+     "desc": "输出文件名，如 shot.png"
+    },
+    {
+     "name": "...",
+     "desc": "选择输出文件夹；悬停可查看当前目录"
+    },
+    {
+     "name": "开始 / 停止",
+     "desc": "手动切换录制（与 START / STOP、/recording 联动）"
+    }
+   ]
+  },
+  "To JSON": {
+   "tag": "Controls",
+   "summary": "将字符串解析为 VariableData（JSON 对象）。内嵌可缩放文本框：若文本为合法 JSON 对象，输出其键值表；否则将原文放入 default 字段。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": []
+  },
+  "To Text File": {
+   "tag": "Controls",
+   "summary": "将 VariableData 以 JSON（UTF-8） 持续覆盖写入文本文件。录制期间，每次 DATA 更新都会保存当前值：单值写成 {\"default\": ...}，多键写成完整 JSON 对象（toJsonString()）。 默认文件名：output.json",
+   "ports": {
+    "in": [
+     {
+      "name": "DATA",
+      "type": "VariableData",
+      "desc": "待保存的变量数据"
+     },
+     {
+      "name": "START",
+      "type": "VariableData",
+      "desc": "为 true 时开始录制"
+     },
+     {
+      "name": "STOP",
+      "type": "VariableData",
+      "desc": "为 true 时停止录制"
+     }
+    ],
+    "out": [
+     {
+      "name": "RECORDING",
+      "type": "VariableData",
+      "desc": "当前是否正在录制（布尔）"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "状态文字",
+     "desc": "录制中 / 未录制"
+    },
+    {
+     "name": "文件名",
+     "desc": "如 state.json"
+    },
+    {
+     "name": "...",
+     "desc": "选择输出文件夹"
+    },
+    {
+     "name": "开始 / 停止",
+     "desc": "手动切换录制"
+    }
+   ]
+  },
+  "To Video File": {
+   "tag": "Image",
+   "summary": "将连续图像帧编码为视频文件。START 开始录制，STOP 结束并写入文件。按 wall-clock 与设定帧率采样；上游帧率低于录制 fps 时会重复写入同一帧。 默认文件名：output.mp4 默认帧率：25",
+   "ports": {
+    "in": [
+     {
+      "name": "IMAGE",
+      "type": "ImageData",
+      "desc": "连续视频帧"
+     },
+     {
+      "name": "START",
+      "type": "VariableData",
+      "desc": "为 true 时开始录制"
+     },
+     {
+      "name": "STOP",
+      "type": "VariableData",
+      "desc": "为 true 时停止录制并收尾写入"
+     }
+    ],
+    "out": [
+     {
+      "name": "RECORDING",
+      "type": "VariableData",
+      "desc": "当前是否正在录制（布尔）"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "状态文字",
+     "desc": "录制中 / 未录制"
+    },
+    {
+     "name": "文件名",
+     "desc": "如 clip.mp4"
+    },
+    {
+     "name": "...",
+     "desc": "选择输出文件夹"
+    },
+    {
+     "name": "fps",
+     "desc": "输出帧率，默认 25"
+    },
+    {
+     "name": "开始 / 停止",
+     "desc": "手动切换录制"
+    }
+   ]
+  },
+  "Toggle Source": {
+   "tag": "Property",
+   "summary": "可锁定的布尔开关（Checkable 按钮）。点击切换真假，值随工程持久化。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": []
+  },
+  "Toggle Variable": {
+   "tag": "Variable",
+   "summary": "与 Toggle Source 相同的交互（Checkable 开关），不持久化（重新打开为 false）。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": []
+  },
+  "Trigger Source": {
+   "tag": "Variable",
+   "summary": "脉冲触发器：点击按钮或输入口收到 true 时，输出一次触发脉冲（读出后内部复位）。适合驱动 Inject、Internal Commands、Delay 等「一次性动作」节点。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": []
+  },
+  "TSETL": {
+   "tag": "Devices",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 作为 TSETL 触发事件系统的 TCP 客户端：连接服务器、解析二进制帧中的 JSON，在收到 SignalID 消息时输出信号 ID 与完整 JSON；并每 5 秒发送心跳维持连接。",
+   "ports": {
+    "in": [
+     {
+      "name": "HOST",
+      "type": "VariableData",
+      "desc": "服务器 IP 或主机名"
+     },
+     {
+      "name": "PORT",
+      "type": "VariableData",
+      "desc": "端口号（默认 11001）"
+     }
+    ],
+    "out": [
+     {
+      "name": "SIGNALID",
+      "type": "VariableData",
+      "desc": "解析出的 SignalID 字符串"
+     },
+     {
+      "name": "JSONDATA",
+      "type": "VariableData",
+      "desc": "完整 JSON 消息（键值表）"
+     },
+     {
+      "name": "CONNECTION",
+      "type": "VariableData",
+      "desc": "TCP 是否已连接（布尔）"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "主机（行编辑框）",
+     "desc": "服务器地址，默认 127.0.0.1；编辑完成即重连"
+    },
+    {
+     "name": "端口（数字拖动框）",
+     "desc": "服务器端口，默认 11001；变更即重连"
+    },
+    {
+     "name": "连接状态",
+     "desc": "是否在线"
+    },
+    {
+     "name": "最近信号",
+     "desc": "显示最后一次 SignalID 与时间"
+    }
+   ]
+  },
+  "UDP Socket": {
+   "tag": "Connect",
+   "summary": "UDP 套接字节点，同时支持在本机监听（收包）和向目标地址发送（发包）。无连接、低延迟，适合发现广播、实时控制、音视频同步信号等场景。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "TARGET HOST",
+      "desc": "设置发送目标 IP"
+     },
+     {
+      "name": "1",
+      "type": "TARGET PORT",
+      "desc": "设置发送目标端口"
+     },
+     {
+      "name": "2",
+      "type": "VALUE",
+      "desc": "设置发送内容并立即发送"
+     },
+     {
+      "name": "3",
+      "type": "TRIGGER",
+      "desc": "收到数据即按当前内容发送"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "RESULT",
+      "desc": "完整接收消息"
+     },
+     {
+      "name": "1",
+      "type": "HOST",
+      "desc": "发送方地址"
+     },
+     {
+      "name": "2",
+      "type": "VALUE",
+      "desc": "接收文本"
+     },
+     {
+      "name": "3",
+      "type": "HEX",
+      "desc": "接收数据十六进制"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "Listening host / port",
+     "desc": "本机监听地址与端口（默认 127.0.0.1:6000），变更即重新绑定监听"
+    },
+    {
+     "name": "Target host / port",
+     "desc": "发送目标地址与端口（默认 127.0.0.1:6011），发送时使用"
+    },
+    {
+     "name": "value（行编辑框）",
+     "desc": "发送内容；编辑完成立即按当前格式发送"
+    },
+    {
+     "name": "Format（下拉框）",
+     "desc": "发送编码：HEX / UTF-8 / ASCII"
+    },
+    {
+     "name": "Send（按钮）",
+     "desc": "按当前 value 与目标发送"
+    }
+   ]
+  },
+  "Universe Playback": {
+   "tag": "DMX",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 从媒体库中的 FFV1 视频文件回放 DMX 数据：视频须为宽 512 像素、高为 Universe 路数；每行 512 字节对应一路 Universe 的 512 通道。支持播放、循环、停止、清空、seek 定位，并可输出多路 Universe 数据包（与 DMX Universe 格式兼容）。 支持节点间同步（SyncData 体系）：可作为从机被时间线等时钟源驱动（播放/暂停/seek 全跟随），也可作为主机发布自身回放位置供下游节点跟随。",
+   "ports": {
+    "in": [
+     {
+      "name": "PLAY",
+      "type": "VariableData",
+      "desc": "true 开始播放，false 暂停"
+     },
+     {
+      "name": "LOOP",
+      "type": "VariableData",
+      "desc": "是否循环播放"
+     },
+     {
+      "name": "STOP",
+      "type": "VariableData",
+      "desc": "true 时停止"
+     },
+     {
+      "name": "CLEAR",
+      "type": "VariableData",
+      "desc": "true 时清空所有 DMX 数据"
+     },
+     {
+      "name": "SYNC",
+      "type": "SyncData",
+      "desc": "从机跟随源：接入后播放/暂停/位置由源驱动（偏差超死区自动纠偏）；断开恢复本地控制"
+     }
+    ],
+    "out": [
+     {
+      "name": "UNIVERSE1 … UNIVERSEn",
+      "type": "VariableData",
+      "desc": "各 Universe 的 Art-Net 数据包；数量由视频高度决定"
+     },
+     {
+      "name": "SYNC（末端口）",
+      "type": "SyncData",
+      "desc": "同步发布（主机）：每帧发布回放位置 + 全局帧锚点，供下游节点跟随"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "Universe / Subnet / Net（数字拖动框）",
+     "desc": "起始 Universe 编号；多路输出时按索引递增 Universe（模 16）"
+    },
+    {
+     "name": "文件（下拉/选择）",
+     "desc": "从媒体库选择 FFV1 视频（512×N）；打开失败节点报错"
+    },
+    {
+     "name": "播放按钮",
+     "desc": "开始/暂停回放"
+    },
+    {
+     "name": "循环复选框",
+     "desc": "结束后自动回到开头继续"
+    },
+    {
+     "name": "清空按钮",
+     "desc": "全部 DMX 通道清零"
+    },
+    {
+     "name": "当前时间",
+     "desc": "显示回放进度"
+    }
+   ]
+  },
+  "USR-IO424": {
+   "tag": "Devices",
+   "summary": "通过 Modbus TCP 控制有人 USR-IO424 4 路开关量模块：写入数字输出（DO），读取数字输入（DI）。通信逻辑与 USR-IO808 相同，仅通道数为 4 路。",
+   "ports": {
+    "in": [
+     {
+      "name": "DO 0～3",
+      "type": "VariableData",
+      "desc": "布尔值，设置对应数字输出通断"
+     }
+    ],
+    "out": [
+     {
+      "name": "DI 0～3",
+      "type": "VariableData",
+      "desc": "布尔值，对应当前数字输入状态"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "主机（行编辑框）",
+     "desc": "模块 IP，默认 127.0.0.1；变更即断开重连"
+    },
+    {
+     "name": "端口（数字拖动框）",
+     "desc": "Modbus TCP 端口，默认 8080（常见设备为 502）；变更即断开重连"
+    },
+    {
+     "name": "从站 ID（数字拖动框）",
+     "desc": "默认 1"
+    },
+    {
+     "name": "连接状态",
+     "desc": "TCP 是否就绪"
+    },
+    {
+     "name": "DO 0～3（复选框）",
+     "desc": "控制输出"
+    },
+    {
+     "name": "DI 0～3（只读标签）",
+     "desc": "显示输入状态"
+    },
+    {
+     "name": "全部读取（按钮）",
+     "desc": "手动刷新 DI/DO"
+    }
+   ]
+  },
+  "USR-IO808": {
+   "tag": "Devices",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 通过 Modbus TCP 控制有人 USR-IO808 等 8 路开关量模块：写入数字输出（DO），读取数字输入（DI）。DO 变化时一次写入全部线圈；连接建立后会将当前 DO 设置同步到设备，并定时轮询 DI/DO。",
+   "ports": {
+    "in": [
+     {
+      "name": "DO 0～7",
+      "type": "VariableData",
+      "desc": "布尔值，设置对应数字输出通断"
+     }
+    ],
+    "out": [
+     {
+      "name": "DI 0～7",
+      "type": "VariableData",
+      "desc": "布尔值，对应当前数字输入状态"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "主机（行编辑框）",
+     "desc": "模块 IP，默认 127.0.0.1；变更即断开重连"
+    },
+    {
+     "name": "端口（数字拖动框）",
+     "desc": "Modbus TCP 端口，默认 502；变更即断开重连"
+    },
+    {
+     "name": "从站 ID（数字拖动框）",
+     "desc": "默认 1"
+    },
+    {
+     "name": "连接状态",
+     "desc": "TCP 是否就绪"
+    },
+    {
+     "name": "DO 0～7（复选框）",
+     "desc": "控制输出"
+    },
+    {
+     "name": "DI 0～7（只读标签）",
+     "desc": "显示输入状态"
+    },
+    {
+     "name": "全部读取（按钮）",
+     "desc": "手动刷新 DI/DO"
+    }
+   ]
+  },
+  "Variable In": {
+   "tag": "Variable",
+   "summary": "Container 子图变量入口：无输入口；外壳 Container 的 In 口注入的数据经 setInData 写入后，从本节点 Out 口送入子图内部。输出口数量可编辑（PortEditable=true）。通常只在 Container 子图内使用。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": []
+  },
+  "Variable Out": {
+   "tag": "Variable",
+   "summary": "Container 子图变量出口：子图内部 VariableData 从本节点 In 口写入后，由 Container 外壳 Out 口中继到外层。无输出口；输入口可编辑（PortEditable=true）。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": []
+  },
+  "Vector Source": {
+   "tag": "Property",
+   "summary": "可变长度向量源。分量是 float 列表，输出 VariableData（default 为列表）。维数由 Size 决定；输入端口可编辑（默认 4 路，末口为整段向量口）。",
+   "ports": {
+    "in": [
+     {
+      "name": "0 … n-2",
+      "type": "0…",
+      "desc": "分量口：标量或列表首元覆盖对应下标分量（超出当前 Size 则忽略）"
+     },
+     {
+      "name": "n-1",
+      "type": "Vec",
+      "desc": "整段向量；按当前 Size 截断或保持当前值（默认0）"
+     }
+    ],
+    "out": [
+     {
+      "name": "Vec",
+      "type": "VariableData",
+      "desc": "default 为当前 float 列表"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "N",
+     "desc": "分量个数（1–16）"
+    },
+    {
+     "name": "下方按 0、1、2… 编辑各分量"
+    }
+   ]
+  },
+  "Video Decoder": {
+   "tag": "Image",
+   "summary": "播放媒体库中的视频文件（FFmpeg 解码），输出视频帧和多路音频。内部为双 AVFormatContext + 三线程模型（audioLoop / videoLoop 两条 std::thread + GUI 线程 GPU 上传），音视频各一条独立读包链路互不阻塞。输出音频端口数随文件的声道数自动增减；纯视频文件时只保留 Image 端口。 视频帧写入共享 GPU 纹理环形队列（ImageTimestampRingQueue，默认 8 槽），下游按帧时钟拉取最新帧，无逐帧 dataUpdated 推送；音频经重采样到 48000 Hz float…",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "PLAY/STOP",
+      "desc": "VariableData；布尔：true 播放（从上次位置开始），false 停止"
+     },
+     {
+      "name": "1",
+      "type": "STOP",
+      "desc": "VariableData；布尔：仅 true 时停止播放，false 无动作"
+     },
+     {
+      "name": "2",
+      "type": "LOOP",
+      "desc": "VariableData；布尔：是否循环播放"
+     },
+     {
+      "name": "3",
+      "type": "GAIN",
+      "desc": "VariableData；数值：音量增益，单位 dB"
+     },
+     {
+      "name": "4",
+      "type": "SYNC",
+      "desc": "SyncData；从机跟随源：接入后由源播放头驱动播放/暂停/seek（偏差超死区自动纠偏）；断开恢复本地控制"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "Image",
+      "desc": "ImageData；当前视频帧（共享纹理环形队列句柄，下游按帧时钟拉取）"
+     },
+     {
+      "name": "1…N",
+      "type": "CH 1、CH 2…",
+      "desc": "AudioData；各声道共享音频环形队列，数量随文件变化；无音频轨时无此组端口"
+     },
+     {
+      "name": "末端口",
+      "type": "SYNC",
+      "desc": "SyncData；同步发布（主机）：视频每帧（纯音频时按音频切片）发布播放头锚点，供下游节点跟随"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "文件选择框",
+     "desc": "SelectorComboBox，列出媒体库 Video 分类，选择即加载"
+    },
+    {
+     "name": "Play 按钮",
+     "desc": "可勾选按钮，切换播放/停止"
+    },
+    {
+     "name": "进度条",
+     "desc": "显示播放进度；拖动松手即定位（sliderReleased 触发 seek，拖动中仅显示不定位，防风暴）"
+    },
+    {
+     "name": "时间标签",
+     "desc": "当前 / 总时长（m:ss 格式）"
+    },
+    {
+     "name": "Loop 复选框",
+     "desc": "循环开关"
+    },
+    {
+     "name": "音量滑块",
+     "desc": "-40 +20 dB，步进 0.5，默认 -10 dB"
+    }
+   ]
+  },
+  "Vioso": {
+   "tag": "Image",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 使用 VIOSO WarpBlend API 加载 .vwf，对输入图像做 Warp + Blend。按文件内通道数自动展开多路输出（单机即为 1 路）。 依赖：3rdParty/VIOSOAPI（构建时拷贝 VIOSOWarpBlend64.dll 到 bin/）。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": [
+    {
+     "name": "文件选择",
+     "desc": "媒体库 Vioso 分类中的 .vwf"
+    },
+    {
+     "name": "Passkey",
+     "desc": "加密 .vwf 的 AES-128 密钥：32 位十六进制，或 16 字节明文；空=不加密"
+    },
+    {
+     "name": "Reload",
+     "desc": "重新加载校准并按文件重算输出口数"
+    }
+   ]
+  },
+  "VLC Controller": {
+   "tag": "Devices",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 通过 VLC HTTP Web 接口远程控制播放器。交互与 Mpv Controller 对齐：固定轮询保活、按排序号切换、双击播放；播放与停止均可走端口。 VLC 启用示例： vlc --extraintf http --http-password xxx --http-port 8080 鉴权：HTTP Basic（密码与 VLC Lua HTTP 密码一致）。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": [
+    {
+     "name": "主机 / 端口",
+     "desc": "VLC HTTP 地址（默认 127.0.0.1:8080）"
+    },
+    {
+     "name": "密码",
+     "desc": "仅界面 + 本地存盘，不进属性系统"
+    },
+    {
+     "name": "Index",
+     "desc": "排序号，默认 0；与 INDEX 端口 / 属性 index 同步"
+    },
+    {
+     "name": "播放",
+     "desc": "按当前 Index 切换"
+    },
+    {
+     "name": "停止",
+     "desc": "停止当前播放"
+    },
+    {
+     "name": "连接",
+     "desc": "已连接（绿）/ 未连接（红）"
+    },
+    {
+     "name": "状态",
+     "desc": "操作摘要"
+    },
+    {
+     "name": "播放列表",
+     "desc": "[排序号] 名称；双击切换；当前项高亮（停止后清除）"
+    }
+   ]
+  },
+  "VST3 Plugin": {
+   "tag": "Audio",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 加载 VST3 音频插件进行实时处理。每个放在 plugins/VST3 目录下的 .vst3 文件在启动时注册为一个独立节点类型（节点名 = 插件文件名，分类「Audio」），创建节点即加载插件。输入/输出端口数与通道数由插件的音频总线布局决定（激活全部 main/aux 总线，每个通道一个端口）。 插件在独立实时音频线程中处理（48000 Hz，块大小随系统帧率），优先双精度（64 位）处理，不支持时回退 32 位 float。支持打开插件原生编辑器界面调参。",
+   "ports": {
+    "in": [
+     {
+      "name": "0…N",
+      "type": "各输入通道",
+      "desc": "AudioData；必须接入共享音频环形缓冲（如 Audio Device Out 链路的 AudioData）；非共享缓冲连接被忽略"
+     }
+    ],
+    "out": [
+     {
+      "name": "0…N",
+      "type": "各输出通道",
+      "desc": "AudioData；各通道共享音频环形队列句柄，下游按时间戳拉取"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "Controller 按钮",
+     "desc": "打开/再点关闭插件原生编辑器窗口（窗口标题为厂商标名）；插件加载成功前置灰"
+    }
+   ]
+  },
+  "Web Mic": {
+   "tag": "Audio",
+   "summary": "独立 WebSocket 服务，接收网页 / 第三方客户端推送的实时 PCM，输出单声道 AudioData。固定格式：mono / 48 kHz / float32 LE。适合呼叫站、网页对讲，可接到 Audio Priority 的 Priority 口。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": []
+  },
+  "Web Render": {
+   "tag": "Image",
+   "summary": "⚠️ 版本要求：本节点为 Advance（进阶版） 功能，需有效授权后才能加载使用。 把网页离屏渲染成图像，模式对齐 TouchDesigner Web Render TOP。 - 内嵌 CEF（Chromium Embedded Framework 156 / Chromium 156） 离屏浏览器，多节点共享一个进程内运行时，浏览器子进程统一由 MergeLinkCefHelper.exe 承担（MergeLink.exe 永不充当 CEF 子进程） - 帧输出两条路径，自动选择： - GPU 共享纹理（默认）：OnAcceleratedPai…",
+   "ports": {
+    "in": [
+     {
+      "name": "Active",
+      "type": "Variable",
+      "desc": "布尔启停。true 创建离屏浏览器，false 优雅关闭。与面板 Active 同步，状态经 OSC /active 反馈"
+     },
+     {
+      "name": "URL",
+      "type": "Variable",
+      "desc": "写入 URL。运行中变化立刻导航。变化经 OSC /url 反馈"
+     },
+     {
+      "name": "Reload",
+      "type": "Variable",
+      "desc": "值为 true 时执行一次 Reload。Active 未勾选时无效"
+     }
+    ],
+    "out": [
+     {
+      "name": "IMAGE",
+      "type": "ImageData",
+      "desc": "共享 ring buffer。只在新帧上传成功后更新"
+     },
+     {
+      "name": "Info",
+      "type": "Variable",
+      "desc": "见下表。状态变化时更新；渲染中大约每秒刷新一次帧率"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "Active",
+     "desc": "关；启停。打开工程时若保存为开，延迟约 600ms 再启动，避免一加载就建浏览器"
+    },
+    {
+     "name": "Source",
+     "desc": "URL or File；URL or File 或 HTML (DAT)。切换后若在运行，立即按新源加载"
+    },
+    {
+     "name": "URL",
+     "desc": "https://example.com；http(s):// 或 file:///（裸路径/无 scheme 域名自动补全）。运行中改完并结束编辑会马上导航"
+    },
+    {
+     "name": "HTML",
+     "desc": "一段示例页；只在 HTML 源下显示。改文字不会自动刷新，要点 Reload"
+    },
+    {
+     "name": "Resolution",
+     "desc": "1280 × 720；宽 16–7680，高 16–4320。即时生效（CEF WasResized，不重启任何进程）"
+    },
+    {
+     "name": "Max FPS",
+     "desc": "15；0.5–60。节点侧节流（CEF 内部以约 30fps 推帧，按需丢弃），不用重启"
+    },
+    {
+     "name": "DPI Scale",
+     "desc": "1.00；0.25–4。视口尺寸 = Resolution × DPI，即时生效"
+    },
+    {
+     "name": "Only Update when Loaded",
+     "desc": "开；load 完成前不推帧"
+    },
+    {
+     "name": "Restart if Process Died",
+     "desc": "开；仅存档兼容。CEF 渲染进程异常由 Chromium 自愈，此开关不再有实际作用"
+    },
+    {
+     "name": "Reload",
+     "desc": "—；按当前状态选最轻的恢复方式。按住 Shift 再点 = 重建浏览器实例"
+    }
+   ]
+  },
+  "WebSocket Client": {
+   "tag": "Connect",
+   "summary": "WebSocket 客户端节点，连接到远程 WebSocket 服务并收发消息。设备层为独立线程 + QWebSocket（断开后每 5 秒自动重连）。适合对接云端 WS API、其他软件的 WebSocket 接口或本机 WebSocket 服务。 发送支持 TEXT/BINARY 两种消息类型 × HEX/UTF-8/ASCII 三种编码；接收打包为多键 VariableData（hex / utf-8 / ascii / 对端地址）。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "URL",
+      "desc": "VariableData；字符串：设置连接地址并立即连接（如 ws://127.0.0.1:2003）"
+     },
+     {
+      "name": "1",
+      "type": "VALUE",
+      "desc": "VariableData；字符串：设置发送内容并立即发送"
+     },
+     {
+      "name": "2",
+      "type": "TRIGGER",
+      "desc": "VariableData；收到任意数据即按当前内容发送（不检查真假）"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "RESULT",
+      "desc": "VariableData；接收消息完整键值表（见「行为细节」）"
+     },
+     {
+      "name": "1",
+      "type": "URL",
+      "desc": "VariableData；当前连接的 URL 字符串"
+     },
+     {
+      "name": "2",
+      "type": "STRING",
+      "desc": "VariableData；最近接收消息的内容"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "URL 输入框",
+     "desc": "WebSocket 地址，默认 ws://127.0.0.1:2003；编辑完成即连接"
+    },
+    {
+     "name": "Value 输入框",
+     "desc": "发送内容；编辑完成即发送"
+    },
+    {
+     "name": "Message Type 下拉框",
+     "desc": "TEXT / BINARY"
+    },
+    {
+     "name": "Format 下拉框",
+     "desc": "HEX / UTF-8 / ASCII"
+    },
+    {
+     "name": "状态按钮",
+     "desc": "只读显示 Connected（绿）/ Disconnected（红）"
+    },
+    {
+     "name": "Send 按钮",
+     "desc": "发送一次；仅已连接时可用"
+    }
+   ]
+  },
+  "WebSocket Server": {
+   "tag": "Connect",
+   "summary": "WebSocket 服务端节点，在指定端口启动 WS 服务，接受浏览器或客户端连接，支持文本与二进制消息的双向收发。设备层为独立线程 + QWebSocketServer，端口变更即断开所有客户端并重建监听。适合 Web 面板、移动端与节点图实时通信。 接收消息打包为多键 VariableData（utf-8 / ascii / hex / host）；发送按界面编码广播给所有已连接客户端。",
+   "ports": {
+    "in": [
+     {
+      "name": "0",
+      "type": "PORT",
+      "desc": "VariableData；整数：设置监听端口并重启服务"
+     },
+     {
+      "name": "1",
+      "type": "VALUE",
+      "desc": "VariableData；字符串：设置发送内容并立即广播"
+     },
+     {
+      "name": "2",
+      "type": "TRIGGER",
+      "desc": "VariableData；收到任意数据即按当前内容广播（不检查真假）"
+     }
+    ],
+    "out": [
+     {
+      "name": "0",
+      "type": "RESULT",
+      "desc": "VariableData；接收消息完整键值表（见「行为细节」）"
+     },
+     {
+      "name": "1",
+      "type": "HOST",
+      "desc": "VariableData；消息来源客户端 IP"
+     },
+     {
+      "name": "2",
+      "type": "VALUE",
+      "desc": "VariableData；接收内容（default 键值，原始字节）"
+     },
+     {
+      "name": "3",
+      "type": "HEX",
+      "desc": "VariableData；接收数据十六进制字符串"
+     }
+    ]
+   },
+   "props": [
+    {
+     "name": "Port 数字框",
+     "desc": "监听端口（0–65536），界面初始显示 2003，节点实际默认监听 8888；修改即重启服务"
+    },
+    {
+     "name": "Value 输入框",
+     "desc": "广播内容；编辑完成即广播"
+    },
+    {
+     "name": "Message Type 下拉框",
+     "desc": "TEXT / BINARY（注意源码映射写反，见「行为细节」）"
+    },
+    {
+     "name": "Format 下拉框",
+     "desc": "HEX / UTF-8 / ASCII"
+    },
+    {
+     "name": "Send 按钮",
+     "desc": "向所有已连接客户端广播"
+    }
+   ]
+  },
+  "Window Display": {
+   "tag": "Image",
+   "summary": "在指定显示器上打开独立 OpenGL 窗口显示图像（定位对齐 TouchDesigner Window COMP 常用子集）。刷新策略与 Image Display 同源（tick + newFrameWritten + ring buffer）。",
+   "ports": {
+    "in": [],
+    "out": []
+   },
+   "props": [
+    {
+     "name": "标题 / 显示器 / 尺寸（填满显示器 | 自定义宽高）"
+    },
+    {
+     "name": "位置",
+     "desc": "居中 | 左上 | 自定义。自定义时 X/Y 相对所选显示器区域左上角（忽略任务栏时按整屏）"
+    },
+    {
+     "name": "适配",
+     "desc": "Contain / Cover / Stretch"
+    },
+    {
+     "name": "边框 / 置顶 / Esc 关闭 / 忽略任务栏"
+    },
+    {
+     "name": "打开窗口按钮；Esc（可关）或 Shift+Esc（始终）关闭窗口"
+    },
+    {
+     "name": "工程持久化上述参数及窗口开闭状态；热插拔显示器时会刷新列表"
+    }
+   ]
+  }
+ }
+}

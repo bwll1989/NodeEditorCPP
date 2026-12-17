@@ -53,6 +53,7 @@ description: "素材导入、分类管理与视频转码"
 导入 mp4/mov 等视频时弹出选择对话框：
 
 ![导入视频对话框](../assets/images/manual/import-video-dialog.png)
+![导入视频对话框](../assets/images/manual/import-video-dialog2.png)
 <!-- TODO(截图): 导入视频三选对话框 -->
 
 | 选项 | 说明 | 适合 |

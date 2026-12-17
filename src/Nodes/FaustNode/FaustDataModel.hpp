@@ -106,7 +106,7 @@ public:
                     if (name.isEmpty() || name == m_fileName) return;
                     const QString abs = resolveMediaFilePath(name);
                     if (abs.isEmpty()) {
-                        setStatus(QCoreApplication::translate("Nodes::FaustDataModel", "媒体库中找不到: %1").arg(name), true);
+                        setStatus(QCoreApplication::translate("Nodes::FaustDataModel", "media file not found: %1").arg(name), true);
                         qWarning() << "FaustNode: media file not found:" << name;
                         return;
                     }

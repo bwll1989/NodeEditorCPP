@@ -27,3 +27,6 @@ QLab / Resolume / 其他 Flow 实例等 Art-Net 时间码接收方跟随。
   源暂停时停发定格，恢复后自动重新锁定
 - 未经 SYNC 绑定时为自由走带（QElapsedTimer 折算，长期不漂移）
 - 实际发包由 ArtnetService 单例完成（全进程唯一 :6454 套接字，工作线程发送）
+
+## 示例
+![img.png](img.png)

@@ -60,6 +60,6 @@
 
 ## 7. 示例
 
-**自由生成**：MTC Generator（loopMIDI Port 1）→ DAW 开启 MTC 同步 → DAW 走带跟随。
+![img.png](img.png)
 
 **SYNC→MTC 边界**：TimeLineNode Out(SYNC) → MTC Generator In(SYNC) → loopMIDI → 灯光台/音视频播放器跟随时间线。
