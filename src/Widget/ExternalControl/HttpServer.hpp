@@ -21,6 +21,11 @@
 #include <QByteArray>
 #include <QJsonArray>
 #include <QJsonObject>
+#include <QPointer>
+#include <functional>
+
+class CustomDataFlowGraphModel;
+class ScheduledTaskModel;
 #include "Common/AppConfig/OSCMessage.h"
 #include "Poco/Net/HTTPResponse.h"
 #include "StatusContainer/StatusItem.h"
@@ -29,6 +34,7 @@
 namespace Flow {
 
     class NodeHttpServer; // Forward declaration
+    class RestApiService; // REST v1 独立服务（graph/tasks，Settings 开关控制）
 
     /**
      * @brief 单个 WebSocket 会话（shared_ptr 管理），收发在 Poco 工作线程；
@@ -149,6 +155,29 @@ namespace Flow {
         bool running() const { return _running.load(std::memory_order_acquire); }
         // 函数级注释：获取当前监听端口
         int port() const { return _port; }
+        // 函数级注释：注册当前活动数据流图模型（必须主线程调用；model 析构后 QPointer 自动失效）。
+        // 【2026-12-16】模型归属已迁至 RestApiService；未装配 REST 服务时为无害空操作
+        void setGraphApiModel(CustomDataFlowGraphModel* model);
+
+        // 函数级注释：注册计划任务模型（必须主线程调用；析构后 QPointer 自动失效）
+        void setTaskModel(ScheduledTaskModel* model);
+
+        /**
+         * @brief 装配 REST v1 独立服务（graph/tasks）。所有权移入本服务器。
+         * @note GUI 按需装配（Settings 开关 Network/RestApiEnabled 控制路由放行，
+         *       默认关）；MergeLink Runtime 不装配 → /api/v1/* 恒 404。
+         *       实现于 HttpServer.cpp（RestApiService 完整类型所在 TU）
+         */
+        void setRestApiService(std::unique_ptr<RestApiService> restApi);
+
+        /**
+         * @brief REST v1 路由委托（供 StaticRequestHandler 分发 /api/v1/*）。
+         * 未装配服务或开关关闭时返回 404 rest_api_disabled；@return false 表示非 /api/v1/* 路径。
+         */
+        bool handleRestApi(Poco::Net::HTTPServerRequest& request,
+                           Poco::Net::HTTPServerResponse& response,
+                           const std::string& path);
+
         // 函数级注释：获取当前布局配置（含 actions）
         QJsonObject save() const;
         // 函数级注释：设置布局配置
@@ -208,6 +237,9 @@ namespace Flow {
         std::atomic<int> _wsBroadcastPending{0};
 
         QUdpSocket* _discoverySocket = nullptr;
+
+        /// REST v1 独立服务（graph/tasks）：仅 GUI 装配；Runtime 不装配 = /api/v1/* 恒 404
+        std::unique_ptr<Flow::RestApiService> _restApi;
 
         void notifyActionsChanged(const QString& action, const QJsonObject& item);
         void enqueueWsBroadcast(const QByteArray& jsonUtf8);

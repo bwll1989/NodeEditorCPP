@@ -362,6 +362,10 @@ set(CALC_SOURCE_FILES
         src/Widget/MediaLibraryWidget/HapImportChoiceDialog.h
         src/Widget/ExternalControl/HttpServer.cpp
         src/Widget/ExternalControl/HttpServer.hpp
+        # REST v1 独立服务（graph/tasks 自 HttpServer 迁出）：GUI 按需装配，
+        # Runtime 不装配（/api/v1/* 恒 404）；Settings 开关 Network/RestApiEnabled
+        src/Widget/ExternalControl/RestApiService.cpp
+        src/Widget/ExternalControl/RestApiService.hpp
         src/Widget/ExternalControl/ActionRegistry.cpp
         src/Widget/ExternalControl/ActionRegistry.h
         src/Widget/ExternalControl/ExportActionDialog.cpp

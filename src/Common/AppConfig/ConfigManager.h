@@ -35,6 +35,13 @@ public:
     QString getCurrentFlowPath() const;
     bool isOscEnabled() const;
     bool isMqttEnabled() const;
+    /**
+     * @brief REST v1 API（/api/v1/graph、/api/v1/tasks，供 MCP / 外部工具）使能开关
+     * @note Network/RestApiEnabled，默认关（安全默认：管理面按需开放）。
+     *       仅 GUI 消费（Runtime 不装配 RestApiService，恒禁用）；
+     *       路由层逐请求实时读取，Settings 切换即时生效
+     */
+    bool isRestApiEnabled() const;
     QString getMqttHost() const;
     int getMqttPort() const;
     QString getMqttUsername() const;
@@ -44,6 +51,12 @@ public:
     QString getWebAccessPassword() const;
     bool isAutosaveEnabled() const;
     int getAutosaveIntervalSeconds() const;
+    /**
+     * @brief 启动时是否提示恢复自动保存（Autosave/RecoveryPrompt，默认开）
+     * @note 仅控制「异常退出后弹窗询问恢复」这一步；自动保存本身不受影响
+     *       （测试中频繁强杀进程可关闭，避免每次启动弹「恢复自动保存」框）
+     */
+    bool isRecoveryPromptEnabled() const;
     double getTimestampFrameRate() const;
     int getAudioOutputDelayFrames() const;
     QString getLicenseCode() const;
@@ -132,6 +145,7 @@ private:
     QString m_oscInternalControlHost;
     bool m_oscEnabled;
     bool m_mqttEnabled;
+    bool m_restApiEnabled; ///< REST v1 管理面开关（Network/RestApiEnabled，默认关；仅 GUI 装配）
     QString m_mqttHost;
     int m_mqttPort;
     QString m_mqttUsername;
@@ -144,6 +158,7 @@ private:
     int m_MaxLogSaveEntries;
     bool m_autosaveEnabled;
     int m_autosaveIntervalSeconds;
+    bool m_recoveryPromptEnabled; ///< 启动恢复提示开关（Autosave/RecoveryPrompt，默认开；关=跳过弹窗直接走正常加载）
     double m_timestampFrameRate;
     int m_audioOutputDelayFrames;
     QString m_licenseCode;

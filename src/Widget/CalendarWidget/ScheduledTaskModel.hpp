@@ -147,6 +147,18 @@ public:
     void fromJson(const QJsonObject& json);
 
     /**
+     * @brief 从单个任务 JSON 添加任务（REST v1 用；JSON 结构与 toJson 内元素一致）
+     * @return 新任务行号；JSON 无效返回 -1
+     */
+    int addTaskFromJson(const QJsonObject& obj);
+
+    /**
+     * @brief 用 JSON 更新指定行（部分更新：仅覆盖携带的字段）
+     * @return 行号无效返回 false
+     */
+    bool updateTaskFromJson(int row, const QJsonObject& obj);
+
+    /**
      * @brief 将 Qt 的 dayOfWeek(1..7) 转为英文星期名（Monday..Sunday）
      */
     static QString dayOfWeekToName(int qtDayOfWeek);

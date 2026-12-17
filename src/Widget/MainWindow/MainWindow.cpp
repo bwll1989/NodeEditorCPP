@@ -25,6 +25,7 @@
 #include "../../Common/AppConfig/ConfigManager.h"
 #include "../../Common/AppConfig/ProjectPersistence.h"
 #include "ProjectSnapshotBuilder.hpp"
+#include "../ExternalControl/RestApiService.hpp" // REST v1 独立服务装配（graph/tasks，Settings 开关默认关）
 #include <QMetaObject>
 #include <QTimer>
 // ---- MediaServer 编辑器组件 -------------------------------------------------
@@ -207,19 +208,6 @@ MainWindow::MainWindow(QWidget *parent): QMainWindow(parent) {
     ads::CDockManager::setConfigFlag(ads::CDockManager::DockAreaHasTabsMenuButton, true);
 }
 
-void MainWindow::refreshAppIcon()
-{
-    // 授权状态变化（设置页导入/清除激活）后调用：任务栏、窗口、标题栏图标同步换色
-    const QIcon appIcon = licensedAppIcon();
-    QApplication::setWindowIcon(appIcon);
-    setWindowIcon(appIcon);
-    if (windowBar) {
-        if (auto *iconBtn = qobject_cast<QWK::WindowButton *>(windowBar->iconButton())) {
-            iconBtn->setIconNormal(appIcon);
-        }
-    }
-}
-
 MainWindow::~MainWindow()
 {
     if (httpServer) {
@@ -265,9 +253,6 @@ void MainWindow::init()
     menuBar=new MenuBarWidget(this);
     connect(menuBar, &MenuBarWidget::recentFileTriggered,
              this, &MainWindow::openRecentFile);
-    // 设置对话框关闭后检查授权状态变化，刷新应用图标（未授权红色/授权绿色）
-    connect(menuBar, &MenuBarWidget::licenseStateChanged,
-            this, &MainWindow::refreshAppIcon);
      // 初始化时刷新最近文件菜单
     menuBar->updateRecentFileActions(ConfigManager::instance().getRecentFiles());
     setupFramelessWindow();
@@ -410,6 +395,10 @@ void MainWindow::init()
     controller=new ExternalControler();
 	 // http 服务器
     httpServer=new Flow::NodeHttpServer();
+    // 【2026-12-16 REST v1 拆分】装配 REST 独立服务（graph/tasks）：
+    // 是否放行由 Settings 开关 Network/RestApiEnabled 决定（默认关、即时生效）。
+    // 页面服务（上传/WS/发现）不受开关影响，始终可用。
+    httpServer->setRestApiService(std::make_unique<Flow::RestApiService>());
     //http服务器文件上传后，直接打开（若已加载过项目，则自动走重启打开）
     connect(httpServer, &Flow::NodeHttpServer::flowFileUploaded, this, &MainWindow::loadFileFromPath);
     const int port = ConfigManager::instance().getHttpServerPort();
@@ -420,6 +409,10 @@ void MainWindow::init()
     }
     if (dataflowViewsManger) {
         dataflowViewsManger->setHttpServer(httpServer);
+    }
+    // REST v1 计划任务：注册任务模型（模型由 ScheduledTaskWidget 持有）
+    if (scheduledTaskWidget && scheduledTaskWidget->model()) {
+        httpServer->setTaskModel(scheduledTaskWidget->model());
     }
     emit initStatus(tr("外部控制初始化完成"));
     // 更新默认布局
@@ -676,7 +669,8 @@ void MainWindow::loadFileFromPath(const QString &path)
             autosaveManager->setPaused(false);
         }
         reportStatus(msg);
-        QMessageBox::warning(this, "", msg);
+        //不要弹窗，只splash显示信息
+        // QMessageBox::warning(this, "", msg);
     };
 
     ProjectLoadTargets targets;

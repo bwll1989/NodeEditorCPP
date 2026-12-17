@@ -1,5 +1,8 @@
 #include "HttpServer.hpp"
 #include "ActionRegistry.h"
+#include "RestApiService.hpp" // REST v1 独立服务（graph/tasks 已迁出，本类只做路由委托）
+#include "../NodeWidget/CustomDataFlowGraphModel.h" // REST v1 节点图 API：主线程直接操作图模型
+#include "../CalendarWidget/ScheduledTaskModel.hpp"
 #include <QDebug>
 #include <QJsonObject>
 #include <QJsonDocument>
@@ -908,6 +911,12 @@ void StaticRequestHandler::handleRequest(HTTPServerRequest& request,
         } else if (path.rfind("/api/logs/", 0) == 0) {
             const std::string subPath = path.substr(std::string("/api/logs/").size());
             handleApiLogs(request, response, subPath);
+        } else if (path.rfind("/api/v1/", 0) == 0) {
+            // REST v1（graph/tasks）：委托 RestApiService（独立服务类）。
+            // 未装配（Runtime）或 Settings 开关关闭 → 404 rest_api_disabled
+            if (!_server.handleRestApi(request, response, path)) {
+                sendJsonResponse(response, "{\"ok\":false,\"error\":\"unknown_resource\"}", HTTPResponse::HTTP_NOT_FOUND);
+            }
         } else if (path.rfind("/api/media/", 0) == 0) {
             const std::string subPath = path.substr(std::string("/api/media/").size());
             handleApiMedia(request, response, subPath);
@@ -1242,7 +1251,7 @@ void NodeHttpServer::startDiscoveryResponder()
         static_cast<quint16>(AppConfigs::FLOW_DISCOVERY_PORT),
         QUdpSocket::ShareAddress | QUdpSocket::ReuseAddressHint);
     if (!bound) {
-        qWarning() << "Failed to bind Flow discovery UDP port"
+        qWarning() << "Failed to bind MergeLink discovery UDP port"
                    << AppConfigs::FLOW_DISCOVERY_PORT
                    << _discoverySocket->errorString();
         delete _discoverySocket;
@@ -1250,7 +1259,7 @@ void NodeHttpServer::startDiscoveryResponder()
         return;
     }
     connect(_discoverySocket, &QUdpSocket::readyRead, this, &NodeHttpServer::onDiscoveryDatagram);
-    qInfo() << "Flow discovery UDP listening on" << AppConfigs::FLOW_DISCOVERY_PORT;
+    qInfo() << "MergeLink discovery UDP listening on" << AppConfigs::FLOW_DISCOVERY_PORT;
 }
 
 void NodeHttpServer::stopDiscoveryResponder()
@@ -1591,3 +1600,44 @@ void NodeHttpServer::notifyActionsChanged(const QString& action, const QJsonObje
     evt[QStringLiteral("count")] = _actionRegistry.all().size();
     broadcastJson(evt);
 }
+
+// ======================================================================
+// REST v1 路由委托（【2026-12-16】graph/tasks 实现已迁 RestApiService.cpp：
+// 逻辑独立 + Settings 开关 + Runtime 不装配；本类仅保留装配点与转发）
+// ======================================================================
+
+void NodeHttpServer::setGraphApiModel(CustomDataFlowGraphModel* model)
+{
+    if (_restApi) {
+        _restApi->setGraphApiModel(model);
+    }
+}
+
+void NodeHttpServer::setTaskModel(ScheduledTaskModel* model)
+{
+    if (_restApi) {
+        _restApi->setTaskModel(model);
+    }
+}
+
+void NodeHttpServer::setRestApiService(std::unique_ptr<RestApiService> restApi)
+{
+    _restApi = std::move(restApi);
+}
+
+bool NodeHttpServer::handleRestApi(HTTPServerRequest& request,
+                                   HTTPServerResponse& response,
+                                   const std::string& path)
+{
+    if (!_restApi) {
+        // Runtime（headless）：服务未装配，管理面恒不可用（页面服务不受影响）
+        response.setStatus(HTTPResponse::HTTP_NOT_FOUND);
+        response.setContentType("application/json; charset=utf-8");
+        response.set("Cache-Control", "no-cache");
+        std::ostream& ostr = response.send();
+        ostr << "{\"ok\":false,\"error\":\"rest_api_disabled\"}";
+        return true;
+    }
+    return _restApi->handleRequest(request, response, path);
+}
+

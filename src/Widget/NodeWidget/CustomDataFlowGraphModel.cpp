@@ -917,16 +917,27 @@ bool CustomDataFlowGraphModel::applySnapshotNodes(const QJsonArray &nodesJson)
         }
 
         setNodeData(nodeId, NodeRole::Remarks, nodeJson.value(QStringLiteral("remarks")).toString());
-        setNodeData(nodeId, NodeRole::PortEditable, nodeJson.value(QStringLiteral("port-editable")).toBool());
+        if (nodeJson.contains(QStringLiteral("port-editable"))) {
+            setNodeData(nodeId, NodeRole::PortEditable, nodeJson.value(QStringLiteral("port-editable")).toBool());
+        }
 
         // 先 load：Container 会在内部 sync 外壳端口。若先改 port count 再整图重建，
         // 中间态会拆掉外层连线。
         const QJsonObject internalData = nodeJson.value(QStringLiteral("internal-data")).toObject();
         it->second->load(internalData);
 
-        // 普通可编辑端口节点仍按快照恢复数量；若 load/sync 已设好则同值写入无害
-        setNodeData(nodeId, NodeRole::InPortCount, nodeJson.value(QStringLiteral("input-count")).toInt());
-        setNodeData(nodeId, NodeRole::OutPortCount, nodeJson.value(QStringLiteral("output-count")).toInt());
+        // 普通可编辑端口节点仍按快照恢复数量；若 load/sync 已设好则同值写入无害。
+        // 端口数闸口与 loadNode 一致：仅「端口可编辑」节点采信 JSON，防错值污染 nPorts()
+        if (it->second->portEditable()) {
+            const int inCount = nodeJson.value(QStringLiteral("input-count")).toInt();
+            const int outCount = nodeJson.value(QStringLiteral("output-count")).toInt();
+            if (inCount > 0) {
+                setNodeData(nodeId, NodeRole::InPortCount, inCount);
+            }
+            if (nodeJson.contains(QStringLiteral("output-count")) && nodeJson["output-count"].toInt() > 0) {
+                setNodeData(nodeId, NodeRole::OutPortCount, nodeJson["output-count"].toInt());
+            }
+        }
 
         if (nodeJson.contains(QStringLiteral("title-color"))) {
             QtNodes::NodeStyle style = it->second->nodeStyle();
@@ -1064,11 +1075,26 @@ void CustomDataFlowGraphModel::loadNode(QJsonObject const &nodeJson)
         QPointF const pos(posJson["x"].toDouble(), posJson["y"].toDouble());
 
         setNodeData(restoredNodeId, NodeRole::Position, pos);
-        //      设置位置
         setNodeData(restoredNodeId, NodeRole::Remarks, nodeJson["remarks"].toString());
-        setNodeData(restoredNodeId, NodeRole::PortEditable, nodeJson["port-editable"].toBool());
-        setNodeData(restoredNodeId, NodeRole::InPortCount, nodeJson["input-count"].toInt());
-        setNodeData(restoredNodeId, NodeRole::OutPortCount, nodeJson["output-count"].toInt());
+        // port-editable：仅当 JSON 显式携带时才覆盖模型构造值——外部生成的 JSON（如 MCP
+        // apply_graph）常省略该键，缺省 false 会把可编辑端口节点（Audio Matrix 等）洗成不可编辑
+        if (nodeJson.contains(QStringLiteral("port-editable"))) {
+            setNodeData(restoredNodeId, NodeRole::PortEditable, nodeJson["port-editable"].toBool());
+        }
+        // 端口数闸口：只有「端口可编辑」的节点才采用 JSON 端口数（通道数随工程保存，
+        // 恢复时必须按 JSON 重建）；非可编辑节点的端口数是注册模型固有属性，
+        // 外部 JSON（AI 生成/知识库端口表不准）写错或省略时一律忽略，信任构造默认值，
+        // 防止 nPorts() 被 0/错值污染导致端口数量错误。模型内部 load 还会按配置重建端口。
+        if (_models[restoredNodeId]->portEditable()) {
+            const int inCount = nodeJson[QStringLiteral("input-count")].toInt();
+            const int outCount = nodeJson[QStringLiteral("output-count")].toInt();
+            if (inCount > 0) {
+                setNodeData(restoredNodeId, NodeRole::InPortCount, inCount);
+            }
+            if (nodeJson.contains(QStringLiteral("output-count")) && nodeJson["output-count"].toInt() > 0) {
+                setNodeData(restoredNodeId, NodeRole::OutPortCount, nodeJson["output-count"].toInt());
+            }
+        }
         if (nodeJson.contains(QStringLiteral("title-color"))) {
             QtNodes::NodeStyle style = _models[restoredNodeId]->nodeStyle();
             style.TitleColor = QColor(nodeJson.value(QStringLiteral("title-color")).toString());

@@ -156,6 +156,13 @@ SettingWidget::SettingWidget(QWidget* parent)
     formGeneral->addRow(tr("保存间隔:"), m_autosaveIntervalSpin);
     connect(m_autosaveEnabledCheck, &QCheckBox::toggled,
             m_autosaveIntervalSpin, &QWidget::setEnabled);
+
+    m_recoveryPromptCheck = new QCheckBox(this);
+    m_recoveryPromptCheck->setToolTip(tr(
+        "上次异常退出后，启动时弹窗询问是否恢复自动保存的版本。"
+        "关闭后不再弹窗，直接按正常方式加载（自动保存本身不受影响）。"
+        "频繁强杀进程做测试时可关闭。"));
+    formGeneral->addRow(tr("启动时提示恢复自动保存:"), m_recoveryPromptCheck);
     auto* lblClock = new QLabel(tr("时钟设置"));
     lblClock->setFont(titleFont);
     formGeneral->addRow(lblClock);
@@ -196,6 +203,13 @@ SettingWidget::SettingWidget(QWidget* parent)
     formWeb->addRow(tr("HTTP 服务器端口:"), m_httpPortSpin);
     m_webPasswordEdit = new QLineEdit(this);
     formWeb->addRow(tr("网页访问密码:"), m_webPasswordEdit);
+    // 【2026-12-16 REST v1 拆分】/api/v1/graph|tasks（MCP/外部工具增量编辑）管理面开关：
+    // 默认关（安全默认），打开后即时生效（路由层逐请求读配置）；Runtime 恒禁用
+    m_restApiEnabledCheck = new QCheckBox(tr("启用"), this);
+    m_restApiEnabledCheck->setToolTip(tr(
+        "开放 REST v1 接口（/api/v1/graph、/api/v1/tasks），供 MCP 与外部工具增量编辑节点图。\n"
+        "默认关闭；切换即时生效，无需重启。仅本机 MCP 工具或可信局域网内建议开启。"));
+    formWeb->addRow(tr("REST API (MCP/外部工具):"), m_restApiEnabledCheck);
     layoutWeb->addLayout(formWeb);
     layoutWeb->addStretch();
     m_stackedWidget->addWidget(pageWeb);
@@ -493,6 +507,7 @@ void SettingWidget::loadCurrentSettings() {
     m_autosaveEnabledCheck->setChecked(config.isAutosaveEnabled());
     m_autosaveIntervalSpin->setValue(config.getAutosaveIntervalSeconds());
     m_autosaveIntervalSpin->setEnabled(m_autosaveEnabledCheck->isChecked());
+    m_recoveryPromptCheck->setChecked(config.isRecoveryPromptEnabled());
     {
         const double fps = config.getTimestampFrameRate();
         m_timestampFrameRateLabel->setText(QStringLiteral("%1 Hz").arg(fps, 0, 'f', 0));
@@ -516,6 +531,7 @@ void SettingWidget::loadCurrentSettings() {
     m_mqttFeedbackTopicEdit->setText(config.getMqttFeedbackTopic());
     m_mqttEnabledCheck->setChecked(config.isMqttEnabled());
     m_webPasswordEdit->setText(config.getWebAccessPassword());
+    m_restApiEnabledCheck->setChecked(config.isRestApiEnabled());
     // Log Settings
     m_maxLogEntriesSpin->setValue(config.getMaxLogEntries());
     m_maxLogSaveEntriesSpin->setValue(config.getMaxLogSaveEntries());
@@ -577,6 +593,7 @@ void SettingWidget::saveSettings() {
     obj["DefaultDarkTheme"] = m_themeCombo->currentData().toBool();
     obj["AutosaveEnabled"] = m_autosaveEnabledCheck->isChecked();
     obj["AutosaveIntervalSeconds"] = m_autosaveIntervalSpin->value();
+    obj["RecoveryPromptEnabled"] = m_recoveryPromptCheck->isChecked();
     obj["AudioOutputDelayFrames"] = m_audioOutputDelaySpin->value();
     obj["ArtnetMergeMode"] = m_artnetMergeCombo->currentIndex();
     obj["ArtnetSendFps"] = m_artnetFpsSpin->value();
@@ -589,6 +606,7 @@ void SettingWidget::saveSettings() {
     obj["MqttControlTopic"] = m_mqttControlTopicEdit->text();
     obj["MqttFeedbackTopic"] = m_mqttFeedbackTopicEdit->text();
     obj["WebAccessPassword"] = m_webPasswordEdit->text();
+    obj["RestApiEnabled"] = m_restApiEnabledCheck->isChecked();
     // Log Settings
     obj["MaxLogEntries"] = m_maxLogEntriesSpin->value();
     obj["MaxLogSaveEntries"] = m_maxLogSaveEntriesSpin->value();

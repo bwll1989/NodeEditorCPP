@@ -25,6 +25,9 @@ public:
     QJsonObject save() const;
     void load(const QJsonObject& json);
 
+    /** 供外部控制（REST v1 /api/v1/tasks）访问任务模型 */
+    ScheduledTaskModel* model() const { return m_model; }
+
     /** 供 Dock 标题栏菜单使用 */
     QList<QAction*> getActions();
 

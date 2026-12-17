@@ -97,6 +97,8 @@ private:
     void pushLevel(Level level);
     void connectSceneNavigation(CustomFlowGraphicsScene *scene);
     void connectHttpServerToScene(CustomFlowGraphicsScene *scene);
+    /// 把当前活动图模型注册给 HTTP 服务（REST v1 节点图 API 的操作目标）
+    void updateGraphApiTarget();
     void onSendOscBindingToWebPanel(QJsonObject const &binding);
     void onNodeDoubleClicked(QtNodes::NodeId nodeId);
     void updateBreadcrumb();

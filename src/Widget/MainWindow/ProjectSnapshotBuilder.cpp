@@ -3,6 +3,7 @@
 //
 #include "ProjectSnapshotBuilder.hpp"
 
+#include "Common/AppConfig/ConfigManager.h"
 #include "Common/AppConfig/ConstantDefines.h"
 #include "Common/AppConfig/ProjectPersistence.h"
 #include "Widget/CalendarWidget/ScheduledTaskModel.hpp"
@@ -413,6 +414,12 @@ bool loadProjectModulesFromJson(const QJsonObject& root,
  */
 bool shouldOfferRecovery(const QString& requestedPath)
 {
+    // 设置页「启动时提示恢复自动保存」开关：关闭时跳过弹窗直接走正常加载
+    // （自动保存本身照常进行；测试中频繁强杀进程的场景可关此开关）
+    if (!ConfigManager::instance().isRecoveryPromptEnabled()) {
+        return false;
+    }
+
     if (ProjectPersistence::wasLastShutdownClean()) {
         return false;
     }

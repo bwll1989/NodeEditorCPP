@@ -289,6 +289,44 @@ void ScheduledTaskModel::fromJson(const QJsonObject& json) {
     setItems(newItems);
 }
 
+int ScheduledTaskModel::addTaskFromJson(const QJsonObject& obj) {
+    ScheduledTaskItem item;
+    item.osc = oscMessageFromJson(obj["osc message"].toObject());
+    if (item.osc.address.trimmed().isEmpty())
+        return -1;
+    item.scheduled = scheduledFromJson(obj["scheduled"].toObject());
+    item.remarks = obj["remarks"].toString();
+    addItem(item);
+    return static_cast<int>(m_items.size()) - 1;
+}
+
+bool ScheduledTaskModel::updateTaskFromJson(int row, const QJsonObject& obj) {
+    if (row < 0 || row >= static_cast<int>(m_items.size()))
+        return false;
+    ScheduledTaskItem item = m_items.at(row);
+    if (obj.contains(QStringLiteral("osc message")))
+        item.osc = oscMessageFromJson(obj["osc message"].toObject());
+    if (obj.contains(QStringLiteral("scheduled"))) {
+        // 部分更新调度信息：仅覆盖携带的键，避免误清空 Conditions
+        ScheduledInfo cur = m_items.at(row).scheduled;
+        const QJsonObject sched = obj[QStringLiteral("scheduled")].toObject();
+        if (sched.contains("type")) cur.type = sched.value("type").toString(cur.type);
+        if (sched.contains("time"))
+            cur.time = QDateTime::fromString(sched.value("time").toString(), "yyyy/MM/dd HH:mm:ss");
+        if (sched.contains("Conditions")) {
+            cur.conditions.clear();
+            const QJsonArray conds = sched.value("Conditions").toArray();
+            for (const auto& v : conds) {
+                if (v.isString()) cur.conditions.append(v.toString());
+            }
+        }
+        item.scheduled = cur;
+    }
+    if (obj.contains(QStringLiteral("remarks")))
+        item.remarks = obj[QStringLiteral("remarks")].toString();
+    return updateTaskFields(row, item.osc, item.scheduled, item.remarks);
+}
+
 /**
  * @brief OSCMessage -> JSON
  */

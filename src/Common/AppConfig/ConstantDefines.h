@@ -101,6 +101,8 @@ namespace AppConfigs {
     constexpr int AUTOSAVE_INTERVAL_SECONDS = 60;
     // 是否默认启用自动保存
     constexpr bool AUTOSAVE_ENABLED = true;
+    // 是否默认启用「启动时恢复自动保存」提示（异常退出后弹窗询问；测试场景可关）
+    constexpr bool RECOVERY_PROMPT_ENABLED = true;
     // 全局时间戳帧率（固定，不在设置页修改）
     constexpr double TIMESTAMP_FRAME_RATE = 50.0;
     // 多源音频处理节点写出时追加的时间戳帧数（设置页可改；越大越稳，延迟越高）

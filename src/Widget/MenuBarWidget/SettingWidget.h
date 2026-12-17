@@ -35,6 +35,7 @@ private:
     QComboBox* m_languageCombo; ///< 界面语言（i18n，General/Language，随确认保存，重启生效）
     QComboBox* m_importTranscodeCombo; ///< 导入视频默认处理（General/ImportTranscodeMode：ask/hap5/original）
     QCheckBox* m_autosaveEnabledCheck;
+    QCheckBox* m_recoveryPromptCheck; ///< 启动时提示恢复自动保存（Autosave/RecoveryPrompt，默认开）
     IntDragValueWidget* m_autosaveIntervalSpin;
     QLabel* m_timestampFrameRateLabel;
     IntDragValueWidget* m_audioOutputDelaySpin;
@@ -56,6 +57,7 @@ private:
     QLineEdit* m_mqttControlTopicEdit;
     QLineEdit* m_mqttFeedbackTopicEdit;
     QLineEdit* m_webPasswordEdit;
+    QCheckBox* m_restApiEnabledCheck; ///< REST v1 管理面开关（Network/RestApiEnabled，默认关，即时生效）
 
     // 授权（LicenseClient SDK：立即激活=浏览器扫码 → 授权文件离线导入 → 状态展示）
     QLabel* m_licenseStatusLabel;      ///< 激活状态（载荷摘要 / 未授权 / 无效原因）

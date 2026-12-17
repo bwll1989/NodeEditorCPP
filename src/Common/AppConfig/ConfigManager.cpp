@@ -61,6 +61,7 @@ ConfigManager::ConfigManager()
     , m_oscInternalControlHost(AppConfigs::OSC_INTERNAL_CONTROL_HOST)
     , m_oscEnabled(AppConfigs::OSC_ENABLED)
     , m_mqttEnabled(AppConfigs::MQTT_ENABLED)
+    , m_restApiEnabled(false) // REST v1 管理面默认关（安全默认：Settings 按需开放）
     , m_mqttHost(AppConfigs::MQTT_HOST)
     , m_mqttPort(AppConfigs::MQTT_PORT)
     , m_mqttControlTopic(AppConfigs::MQTT_CONTROL_TOPIC)
@@ -71,6 +72,7 @@ ConfigManager::ConfigManager()
     , m_MaxLogSaveEntries(AppConfigs::MAX_LOG_SAVE_ENTRIES)
     , m_autosaveEnabled(AppConfigs::AUTOSAVE_ENABLED)
     , m_autosaveIntervalSeconds(AppConfigs::AUTOSAVE_INTERVAL_SECONDS)
+    , m_recoveryPromptEnabled(AppConfigs::RECOVERY_PROMPT_ENABLED)
     , m_timestampFrameRate(AppConfigs::TIMESTAMP_FRAME_RATE)
     , m_audioOutputDelayFrames(AppConfigs::AUDIO_OUTPUT_DELAY_FRAMES)
     , m_artnetMergeMode(AppConfigs::ARTNET_MERGE_MODE)
@@ -101,6 +103,7 @@ QStringList ConfigManager::getRecentFiles() const { return m_recentFiles; }
 QString ConfigManager::getCurrentFlowPath() const { return m_currentFlowPath; }
 bool ConfigManager::isOscEnabled() const { return m_oscEnabled; }
 bool ConfigManager::isMqttEnabled() const { return m_mqttEnabled; }
+bool ConfigManager::isRestApiEnabled() const { return m_restApiEnabled; }
 QString ConfigManager::getMqttHost() const { return m_mqttHost; }
 int ConfigManager::getMqttPort() const { return m_mqttPort; }
 QString ConfigManager::getMqttUsername() const { return m_mqttUsername; }
@@ -110,6 +113,7 @@ QString ConfigManager::getMqttFeedbackTopic() const { return m_mqttFeedbackTopic
 QString ConfigManager::getWebAccessPassword() const { return m_webAccessPassword; }
 bool ConfigManager::isAutosaveEnabled() const { return m_autosaveEnabled; }
 int ConfigManager::getAutosaveIntervalSeconds() const { return m_autosaveIntervalSeconds; }
+bool ConfigManager::isRecoveryPromptEnabled() const { return m_recoveryPromptEnabled; }
 double ConfigManager::getTimestampFrameRate() const { return AppConfigs::TIMESTAMP_FRAME_RATE; }
 int ConfigManager::getAudioOutputDelayFrames() const { return m_audioOutputDelayFrames; }
 int ConfigManager::getSceneAutoPublishMs() const { return m_sceneAutoPublishMs; }
@@ -178,6 +182,9 @@ void ConfigManager::loadConfig()
     m_oscInternalControlHost = settings.value("Network/OscInternalControlHost", AppConfigs::OSC_INTERNAL_CONTROL_HOST).toString();
     m_oscEnabled = settings.value("Network/OscEnabled", AppConfigs::OSC_ENABLED).toBool();
     m_mqttEnabled = settings.value("Network/MqttEnabled", AppConfigs::MQTT_ENABLED).toBool();
+    // REST v1 管理面开关（/api/v1/graph|tasks，MCP/外部工具）：默认关——
+    // 攻击面按需开放；Runtime 恒禁用（不装配），GUI Settings 可即时切换
+    m_restApiEnabled = settings.value("Network/RestApiEnabled", false).toBool();
     m_mqttHost = sanitizeMqttHost(settings.value("Network/MqttHost", AppConfigs::MQTT_HOST).toString());
     m_mqttPort = settings.value("Network/MqttPort", AppConfigs::MQTT_PORT).toInt();
     m_mqttUsername = settings.value("Network/MqttUsername").toString();
@@ -193,6 +200,8 @@ void ConfigManager::loadConfig()
     m_autosaveIntervalSeconds = settings.value("Autosave/IntervalSeconds",
                                                 AppConfigs::AUTOSAVE_INTERVAL_SECONDS).toInt();
     m_autosaveIntervalSeconds = qBound(5, m_autosaveIntervalSeconds, 3600);
+    m_recoveryPromptEnabled = settings.value("Autosave/RecoveryPrompt",
+                                             AppConfigs::RECOVERY_PROMPT_ENABLED).toBool();
     // 时钟帧率固定为常量，忽略已保存的旧值
     m_timestampFrameRate = AppConfigs::TIMESTAMP_FRAME_RATE;
     m_audioOutputDelayFrames = settings.value("Timestamp/AudioOutputDelayFrames",
@@ -259,6 +268,7 @@ void ConfigManager::saveConfig()
     settings.setValue("Network/OscInternalControlHost", m_oscInternalControlHost);
     settings.setValue("Network/OscEnabled", m_oscEnabled);
     settings.setValue("Network/MqttEnabled", m_mqttEnabled);
+    settings.setValue("Network/RestApiEnabled", m_restApiEnabled);
     settings.setValue("Network/MqttHost", m_mqttHost);
     settings.setValue("Network/MqttPort", m_mqttPort);
     settings.setValue("Network/MqttUsername", m_mqttUsername);
@@ -272,6 +282,8 @@ void ConfigManager::saveConfig()
     // Autosave
     settings.setValue("Autosave/Enabled", m_autosaveEnabled);
     settings.setValue("Autosave/IntervalSeconds", m_autosaveIntervalSeconds);
+    // 启动恢复提示开关（默认开；测试场景可关）
+    settings.setValue("Autosave/RecoveryPrompt", m_recoveryPromptEnabled);
     // Timestamp
     settings.setValue("Timestamp/FrameRate", AppConfigs::TIMESTAMP_FRAME_RATE);
     settings.setValue("Timestamp/AudioOutputDelayFrames", m_audioOutputDelayFrames);
@@ -310,6 +322,7 @@ void ConfigManager::updateConfig(const QJsonObject& newConfig)
     }
     if (newConfig.contains("OscEnabled")) m_oscEnabled = newConfig["OscEnabled"].toBool();
     if (newConfig.contains("MqttEnabled")) m_mqttEnabled = newConfig["MqttEnabled"].toBool();
+    if (newConfig.contains("RestApiEnabled")) m_restApiEnabled = newConfig["RestApiEnabled"].toBool();
     if (newConfig.contains("MqttHost")) m_mqttHost = sanitizeMqttHost(newConfig["MqttHost"].toString());
     if (newConfig.contains("MqttPort")) m_mqttPort = newConfig["MqttPort"].toInt();
     if (newConfig.contains("MqttUsername")) m_mqttUsername = newConfig["MqttUsername"].toString();
@@ -318,6 +331,7 @@ void ConfigManager::updateConfig(const QJsonObject& newConfig)
     if (newConfig.contains("MqttFeedbackTopic")) m_mqttFeedbackTopic = newConfig["MqttFeedbackTopic"].toString();
     if (newConfig.contains("WebAccessPassword")) m_webAccessPassword = newConfig["WebAccessPassword"].toString();
     if (newConfig.contains("AutosaveEnabled")) m_autosaveEnabled = newConfig["AutosaveEnabled"].toBool();
+    if (newConfig.contains("RecoveryPromptEnabled")) m_recoveryPromptEnabled = newConfig["RecoveryPromptEnabled"].toBool();
     if (newConfig.contains("AutosaveIntervalSeconds")) {
         m_autosaveIntervalSeconds = qBound(5, newConfig["AutosaveIntervalSeconds"].toInt(), 3600);
     }

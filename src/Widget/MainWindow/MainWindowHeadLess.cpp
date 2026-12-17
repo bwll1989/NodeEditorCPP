@@ -145,6 +145,13 @@ void MainWindowHeadLess::init()
         emit initStatus(tr("HTTP server failed to start; port may be in use: %1").arg(port));
     }
     connect(httpServer, &Flow::NodeHttpServer::flowFileUploaded, this, &MainWindowHeadLess::loadFileFromPath);
+    // 页面服务注册：导航栈刷新联动（setGraphApiModel 经 NodeHttpServer 转发，
+    // 未装配 RestApiService 时为无害空操作）
+    if (dataflowViewsManger)
+        dataflowViewsManger->setHttpServer(httpServer);
+    // 【2026-12-16 REST v1 拆分】Runtime 只运行 flow 工程：刻意不装配
+    // RestApiService → /api/v1/* 恒 404（rest_api_disabled），不受 Settings
+    // 开关影响；页面服务（flow 上传打开 / 媒体上传 / WS 状态 / UDP 发现）照常。
     emit initStatus(tr("HTTP service initialized"));
 
     // ---- 时间轴回放运行时（headless 回放半边）--------------------------------

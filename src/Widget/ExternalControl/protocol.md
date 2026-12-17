@@ -299,6 +299,171 @@ ws.onmessage = (ev) => {
 
 ---
 
+## REST v1 节点图 API（`/api/v1/graph`）
+
+> 供 MCP（mergelink-mcp）与外部工具**增量编辑**当前数据流图；
+> 与整文件上传 `/api/upload/flow` 互补：节点 ID 稳定、界面实时刷新、失败只影响单项操作。
+> 仅作用于**导航栈当前层**（进入 Container 子图后操作的是子图）。
+
+所有端点返回 JSON；成功 `{"ok":true,...}`，失败按语义返回 400/404/405，`{"ok":false,"error":"..."}`。
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| `GET` | `/api/v1/graph` | 读当前图（节点轻量信息 + 全部连线） |
+| `POST` | `/api/v1/graph/nodes` | 创建节点，返回 `node_id` |
+| `GET` | `/api/v1/graph/nodes/{id}` | 读单节点完整状态（含 internal-data） |
+| `PATCH` | `/api/v1/graph/nodes/{id}` | 增量改属性/位置（internal-data 顶层键合并） |
+| `DELETE` | `/api/v1/graph/nodes/{id}` | 删除节点（连线自动断开） |
+| `POST` | `/api/v1/graph/connections` | 建连线 |
+| `DELETE` | `/api/v1/graph/connections/{out}/{outPort}/{in}/{inPort}` | 删连线 |
+
+### `POST /api/v1/graph/nodes`
+
+```json
+{"type": "String Source", "position": {"x": 120, "y": 80}}
+```
+
+- `type`：节点库注册名（与「插件管理/节点库」面板中的名称一致，如 `String Source`、
+  `Image Display`、`Audio In`；非法类型返回 `unknown_node_type`）。
+  类型名必须精确匹配注册名，通用名（如 `Add`）并非本工程注册类型。
+- `position` 可省略（默认按现有节点数瀑布排布）
+
+成功返回 `{"ok":true,"node_id":42,"node":{...saveNode 完整状态...}}`（`node_id` 为数字）。
+
+### `POST /api/v1/graph/connections`
+
+```json
+{"out_node": 1, "out_port": 0, "in_node": 2, "in_port": 0}
+```
+
+| 结果 | HTTP | 说明 |
+|---|---|---|
+| 成功 | 200 | `{"ok":true,"connection":{...}}` |
+| 端口越界 | 400 | `{"ok":false,"error":"port_out_of_range","out_ports":N,"in_ports":M}` |
+| 类型不符/被占用 | 400 | `{"ok":false,"error":"connection_rejected","detail":"..."}` |
+| 已存在 | 200 | `{"ok":true,"already_connected":true,...}` |
+| 节点不存在 | 404 | `node_not_found` |
+
+### `PATCH /api/v1/graph/nodes/{id}`
+
+请求体（任意子集）：
+
+```json
+{
+  "internal-data": {"value": 60},
+  "position": {"x": 100, "y": 80},
+  "remarks": "备注",
+  "muted": false
+}
+```
+
+- `internal-data` 为**顶层键合并**：只写要改的属性键，未携带的键保持不变
+- 其余字段直写；返回更新后的节点完整状态
+
+### 使能开关
+
+REST v1 为**管理面**（可增删节点、上传工程并触发重启加载），默认**关闭**：
+
+- **GUI（MergeLink）**：设置 → WEB 设置 → `REST API (MCP/外部工具)` 复选框
+  （配置键 `Network/RestApiEnabled`，默认关）。切换**即时生效**（路由层逐请求
+  读配置，无需重启端口）。
+- **Runtime（MergeLink Runtime）**：不装配 REST 服务，`/api/v1/*` 恒返回
+  `404 {"ok":false,"error":"rest_api_disabled"}`（不受开关影响）；页面服务
+  （flow 上传打开 / 媒体上传 / WS 状态广播 / UDP 发现）照常可用。
+- 未使能时所有 `/api/v1/*` 请求返回 `404 {"ok":false,"error":"rest_api_disabled"}`。
+
+### 线程模型
+
+HTTP 工作线程解析请求后经 `RestApiService::executeGraphOp` 派发到**主线程**执行
+（`BlockingQueuedConnection`），模型访问与 GUI 串行，无需加锁。
+图模型注册点：`DataflowViewsManger::updateGraphApiTarget()`（导航切换/重建时自动刷新）。
+
+## REST v1 计划任务（`/api/v1/tasks`）
+
+> 与节点图 API 同期新增。直接读写 `ScheduledTaskModel`（由 ScheduledTaskWidget 持有），
+> 调度器每秒轮询模型，**增删改即时生效**，无需重启。
+> 任务执行暂无事件推送（可后续经 WebSocket 广播 `taskExecuted`）。
+> headless（MergeLink Runtime）不装配任务模型，该 API 返回 `rest_api_disabled`。
+> 同受「使能开关」控制（见节点图 API 章节的使能开关小节）。
+
+任务 JSON 结构（与工程内存储一致）：
+
+```json
+{
+  "osc message": {"address": "/dataflow/DataFlow/3/int", "host": "127.0.0.1", "port": 6001, "type": "String", "value": "60"},
+  "scheduled": {"type": "once", "time": "2026/12/16 20:00:00", "Conditions": ["Monday"]},
+  "remarks": "开场亮灯"
+}
+```
+
+- `scheduled.type`：`once`（一次性，`time` 为完整日期时间）或 `loop`（按星期循环，
+  `Conditions` 为星期名数组）。模型统一以完整日期时间存储 `time`（GUI 内部=绑定日期+触发时刻）；
+  REST 层接受纯时刻写法 `HH:mm:ss`（loop 常用），自动补当天日期后入模。
+
+### 请求写法（POST / PATCH 均支持）
+
+```json
+{"address": "/dataflow/DataFlow/3/int", "host": "127.0.0.1", "port": 6001, "osc_type": "String",
+ "value": "60", "schedule_type": "once", "time": "2026/12/16 20:00:00", "conditions": ["Monday"], "remarks": "开场亮灯"}
+```
+
+- **POST**：扁平字段自动收拢为完整结构（`osc_type`/`type` 均映射为 OSC 消息类型）；
+  `host` 缺省 `127.0.0.1`、`port` 缺省 `6001`。
+- **PATCH**：任意子集部分更新。扁平 OSC 字段（address/host/port/osc_type/type/value）
+  与现有任务的 `osc message` **合并**（仅覆盖携带字段）；`schedule_type`/`time`/`conditions`
+  收拢为 `scheduled` 部分更新（未携带的 `Conditions` 保持不变）；`remarks` 直写。
+  完整结构键（`osc message`/`scheduled`/`remarks`）也照常支持。
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| `GET` | `/api/v1/tasks` | 列出全部任务（含 count） |
+| `POST` | `/api/v1/tasks` | 新建任务，返回 `index` |
+| `PATCH` | `/api/v1/tasks/{index}` | 部分更新（仅覆盖携带字段） |
+| `DELETE` | `/api/v1/tasks/{index}` | 删除任务 |
+| `PUT` | `/api/v1/tasks` | 整表替换（body = `{"tasks":[...]}`，同 `fromJson`） |
+
+错误：`task_not_found`(404) / `invalid_task`（address 为空）(400) / `tasks_unavailable`(400)。
+
+### 错误码汇总（REST v1）
+
+所有 `/api/v1/*` 失败响应统一为 `{"ok":false,"error":"<错误名>"[,附加上下文字段]}`。
+
+| 错误名 | HTTP | 出处 | 说明 |
+|---|---|---|---|
+| `rest_api_disabled` | 404 | 全部 `/api/v1/*` | 开关关闭或 Runtime 未装配 |
+| `invalid_json` | 400 | 请求体解析失败 | POST/PATCH/PUT 必须为 JSON Object |
+| `read_body_failed` | 400 | 请求体读取异常 | |
+| `method_not_allowed` | 405 | 全部端点 | 方法不支持 |
+| `unknown_resource` | 404 | graph / tasks | 子路径不匹配任何端点 |
+| `graph_unavailable` | 200* | graph 全部 | 未注册图模型（未打开工程/栈空） |
+| `tasks_unavailable` | 200* | tasks 全部 | 未装配任务模型 |
+| `unknown_node_type` | 400 | POST nodes | 类型名不匹配注册名 |
+| `invalid_node_id` | 400 | nodes/{id} | ID 非法 |
+| `node_not_found` | 404 | graph nodes/connections | 节点不存在 |
+| `nothing_to_patch` | 400 | PATCH nodes / PATCH tasks | 请求体无可识别字段 |
+| `patch_rejected` | 400 | PATCH nodes | 模型拒绝补丁（applySnapshotNodes 失败） |
+| `port_out_of_range` | 400 | POST connections | 附 `out_ports`/`in_ports` |
+| `connection_rejected` | 400 | POST connections | 端口类型不符或被占用 |
+| `connection_not_found` | 404 | DELETE connections | 连线不存在 |
+| `invalid_connection_id` | 400 | DELETE connections | 四元组 ID 非法 |
+| `missing_or_invalid_type` | 400 | POST nodes | 缺 `type` |
+| `missing_or_invalid_connection_fields` | 400 | POST connections | 四元组缺漏/非法 |
+| `invalid_task_index` | 400 | tasks/{index} | 下标非法 |
+| `task_not_found` | 404 | PATCH/DELETE tasks | 下标越界 |
+| `invalid_task` | 400 | POST tasks | `osc message.address` 为空 |
+| `update_rejected` | 400 | PATCH tasks | 模型拒绝更新 |
+| `graph_op_exception` / `task_op_exception` | 400 | 全部 | 主线程 op 抛异常（detail=what） |
+
+> \* `graph_unavailable`/`tasks_unavailable` 为模型未注册的语义错误，随 op 结果返回（HTTP 400）。
+
+### REST v1 小结
+
+| 命名空间 | 状态 |
+|---|---|
+| `/api/v1/graph/*` | 节点图增量编辑（本文件上文） |
+| `/api/v1/tasks/*` | 计划任务增删改查 |
+| `/api/v1/timeline/*`、`/api/v1/preview/*` | 规划中（时间轴/预览画布） |
+
 ## 静态文件服务
 
 - 文档根：`setDocRoot` 设置；默认 `./www`
@@ -328,6 +493,7 @@ ws.onmessage = (ev) => {
 |---|---|
 | 声明 | `HttpServer.hpp` |
 | 实现 | `HttpServer.cpp` |
+| REST v1（graph/tasks） | `RestApiService.hpp/.cpp` |
 | WebSocket | `PageWebSocketHandler` |
 | HTTP 路由 | `StaticRequestHandler::handleRequest` |
 | 广播 | `NodeHttpServer::onOscMessageSent` |

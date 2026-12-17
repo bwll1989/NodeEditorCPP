@@ -1,4 +1,5 @@
 #include "DataflowViewsManger.hpp"
+#include "../CalendarWidget/ScheduledTaskModel.hpp" // REST v1 计划任务注册（QPointer 需完整类型）
 
 #include "ContainerDataModel.hpp"
 #include "GraphSnapshotBridge/GraphSnapshotBridge.hpp"
@@ -274,6 +275,7 @@ CustomFlowGraphicsScene *DataflowViewsManger::resetDataflow(const QString &title
         updateBreadcrumb();
 
     notifyLevelChanged();
+    updateGraphApiTarget();
     return scene;
 }
 
@@ -337,6 +339,7 @@ void DataflowViewsManger::connectSceneNavigation(CustomFlowGraphicsScene *scene)
 void DataflowViewsManger::setHttpServer(Flow::NodeHttpServer *server)
 {
     _httpServer = server;
+    updateGraphApiTarget();
     for (CustomFlowGraphicsScene *scene : findChildren<CustomFlowGraphicsScene *>())
         connectHttpServerToScene(scene);
 }
@@ -432,6 +435,7 @@ void DataflowViewsManger::switchToScene(CustomFlowGraphicsScene *scene)
 void DataflowViewsManger::pushLevel(Level level)
 {
     _stack.push_back(level);
+    updateGraphApiTarget();
     switchToScene(level.scene);
     notifyLevelChanged();
 }
@@ -501,6 +505,7 @@ void DataflowViewsManger::goBackToLevel(int levelIndex)
         _stack.pop_back();
     }
     switchToScene(_stack.back().scene);
+    updateGraphApiTarget();
     notifyLevelChanged();
 }
 
@@ -611,6 +616,7 @@ void DataflowViewsManger::clearDataflow()
 
     GraphSnapshotBridge::instance()->clearAll();
     clearStackAndScenes();
+    updateGraphApiTarget();
     updateBreadcrumb();
 }
 
@@ -679,4 +685,18 @@ void DataflowViewsManger::refreshView()
     _view->update();
     if (_view->scene())
         _view->scene()->update();
+}
+
+
+void DataflowViewsManger::updateGraphApiTarget()
+{
+    if (!_httpServer)
+        return;
+    // 导航栈当前层为 REST 图 API 的操作目标；栈空时回退根模型，彻底清空则置空
+    CustomDataFlowGraphModel *model = nullptr;
+    if (!_stack.empty())
+        model = _stack.back().model;
+    if (!model)
+        model = _rootModel.get();
+    _httpServer->setGraphApiModel(model);
 }
