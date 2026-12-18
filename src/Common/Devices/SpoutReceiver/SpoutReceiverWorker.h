@@ -21,6 +21,7 @@
 #include <QDebug>
 
 #include <cstdio>
+#include <vector>
 
 #include "SpoutLibrary.h"
 
@@ -116,6 +117,16 @@ private:
     void noteGpuFailure(const QString& reason);
 
     /**
+     * @brief 取一块可复用的 CPU 接收缓冲（仅 CPU 兜底路径）
+     *
+     * QueuedConnection 对 cv::Mat 是浅拷贝（引用计数共享），因此不能简单双缓冲轮转
+     * ——下游 GUI 未消费时下一帧覆写会造成数据竞争。这里只复用引用计数为 1
+     * （仅本池持有、下游已全部释放）的缓冲；否则新建。稳态零分配，池大小随下游
+     * ring buffer 深度收敛（被挤出的帧释放引用后其块自动回到可复用状态）。
+     */
+    cv::Mat& acquireCpuBuffer();
+
+    /**
      * @brief 文件式诊断日志（闪屏排查用）
      *
      * 环境变量 FLOW_SPOUTIN_DBG=<文件路径> 开启；stderr 随后台 shell 退出即丢，
@@ -149,9 +160,11 @@ private:
 
     // Spout 资源
     SPOUTHANDLE m_spout;
-    unsigned char* m_imageBuffer; // CPU 兜底路径的接收缓冲
     unsigned int m_width;
     unsigned int m_height;
+
+    // CPU 兜底接收缓冲池（引用计数复用，消除每帧 clone 的 malloc；仅工作线程访问）
+    std::vector<cv::Mat> m_cpuBufferPool;
 
     // GPU 直通状态（仅工作线程访问，无需加锁）
     GLuint m_scratchTex = 0;      ///< 持久接收 scratch 纹理（Spout 拷入；非新帧轮询拍零分配）

@@ -59,8 +59,9 @@ using namespace NodeDataTypes;
 
 namespace
 {
-/** 保底开关：设置 FLOW_SPOUT_FORCE_CPU=1 强制走 SendImage CPU 路径（诊断对照用） */
-const bool kSpoutForceCpu = qEnvironmentVariableIsSet("FLOW_SPOUT_FORCE_CPU");
+/** 保底开关：设置 FLOW_SPOUT_FORCE_CPU=1 强制走 SendImage CPU 路径（诊断对照用）；
+ *  用 int 值判断，"=0" 必须真的关闭（qEnvironmentVariableIsSet 只看存在性会误开） */
+const bool kSpoutForceCpu = qEnvironmentVariableIntValue("FLOW_SPOUT_FORCE_CPU") != 0;
 } // namespace
 
 namespace Nodes
@@ -370,10 +371,14 @@ cv::Mat toBgraMat(const cv::Mat& src)
                         }
                     } else {
                         // CPU 兜底：格式转换在发送线程，SendImage 上传。
-                        // 纯纹理帧（无 CPU 缓存）在此路径经共享上下文读回（保底开关用）。
+                        // 纯纹理帧（无 CPU 缓存）必须传本线程已 makeCurrent 的 GL 函数表：
+                        // 传 nullptr 会委托 ImageGpuUpload 单例，其 context 绑定在 GUI 线程，
+                        // 工作线程 makeCurrent 会触发 Qt qFatal "Cannot make QOpenGLContext current in a different thread"。
+                        // m_context 在 run() 内创建并 makeCurrent，且与上游纹理同处 globalShareContext 共享组，
+                        // 读回可在本线程完成，不跨线程触碰 GUI context。
                         cv::Mat src = currentFrame.image;
                         if (src.empty() && currentFrame.texture.valid()) {
-                            src = ImageReadback::matFromFrame(currentFrame);
+                            src = ImageReadback::matFromFrame(currentFrame, m_context->functions());
                         }
                         if (!src.empty()) {
                             cv::Mat bgra = toBgraMat(src);

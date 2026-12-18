@@ -10,8 +10,9 @@
 
 namespace
 {
-/** 保底开关：设置 FLOW_SPOUTIN_FORCE_CPU=1 强制走 ReceiveImage CPU 路径（诊断对照用） */
-const bool kSpoutInForceCpu = qEnvironmentVariableIsSet("FLOW_SPOUTIN_FORCE_CPU");
+/** 保底开关：设置 FLOW_SPOUTIN_FORCE_CPU=1 强制走 ReceiveImage CPU 路径（诊断对照用）；
+ *  用 int 值判断，"=0" 必须真的关闭（qEnvironmentVariableIsSet 只看存在性会误开） */
+const bool kSpoutInForceCpu = qEnvironmentVariableIntValue("FLOW_SPOUTIN_FORCE_CPU") != 0;
 } // namespace
 
 SpoutReceiverWorker::SpoutReceiverWorker(QObject* parent)
@@ -22,7 +23,6 @@ SpoutReceiverWorker::SpoutReceiverWorker(QObject* parent)
     , m_context(nullptr)
     , m_surface(nullptr)
     , m_spout(nullptr)
-    , m_imageBuffer(nullptr)
     , m_width(0)
     , m_height(0)
 {
@@ -134,10 +134,7 @@ void SpoutReceiverWorker::run()
             if (m_spout) {
                 m_spout->ReleaseReceiver();
             }
-            if (m_imageBuffer) {
-                delete[] m_imageBuffer;
-                m_imageBuffer = nullptr;
-            }
+            m_cpuBufferPool.clear();
             m_width = 0;
             m_height = 0;
             // 更新名称
@@ -146,6 +143,11 @@ void SpoutReceiverWorker::run()
             if (!m_senderName.isEmpty() && m_spout) {
                 m_spout->SetReceiverName(m_senderName.toLocal8Bit().data());
             }
+
+            // 换源给 GPU 直通一次重试机会：熔断计数只针对旧 sender 有意义，
+            // 新 sender 的 interop/分辨率可能正常，否则会永久锁死在 CPU 兜底路径
+            m_gpuFailStreak = 0;
+            m_gpuDisabled = false;
 
             // 重置连接状态
             m_isConnected = false;
@@ -212,19 +214,20 @@ bool SpoutReceiverWorker::receiveFrame()
             return false; // 找不到发送器 = 断开
         }
         if (m_width != senderWidth || m_height != senderHeight) {
-            // 分辨率变化，重新分配缓冲区
-            delete[] m_imageBuffer;
-            m_imageBuffer = nullptr;
+            // 分辨率变化，丢弃旧尺寸的 CPU 缓冲池（下一拍按新尺寸惰性重建）
+            m_cpuBufferPool.clear();
             m_width = senderWidth;
             m_height = senderHeight;
-            m_imageBuffer = new unsigned char[m_width * m_height * 4]; // BGRA（CPU 兜底路径用）
             // 释放接收器强制干净重建：interop 与 Spout 内部纹理尺寸缓存随重建刷新，
             // 下一拍 ReceiveTexture 置 IsUpdated（本函数对该拍跳过出帧）
             m_spout->ReleaseReceiver();
+            // 尺寸变化通常伴随新的 interop，给 GPU 直通一次重试机会
+            m_gpuFailStreak = 0;
+            m_gpuDisabled = false;
         }
     }
 
-    if (m_width == 0 || m_height == 0 || !m_imageBuffer) return false;
+    if (m_width == 0 || m_height == 0) return false;
 
     // 2. GPU 直通（默认）：持久 scratch 纹理接收 Spout 共享纹理拷贝，确认新帧后
     //    blit 到独立 RAII 输出纹理发布，全程无 CPU 像素路径。scratch/输出分离的原因：
@@ -309,16 +312,40 @@ bool SpoutReceiverWorker::receiveFrame()
 
     // 3. CPU 兜底：仅在强制开关或 GPU 熔断后逐帧执行。
     //    ReceiveImage → BGRA 直出（下游 fromBgra8Mat 快路径，跳过 BGR 转换）
-    const bool result = m_spout->ReceiveImage(m_imageBuffer, GL_BGRA, false); // false = 不翻转
+    //
+    //    frameReceived 走 QueuedConnection，Qt 对 cv::Mat 参数是浅拷贝（引用计数共享）。
+    //    故不能用单缓冲轮转——GUI 未消费时下一帧覆写会造成跨线程竞争；clone() 虽安全但
+    //    每帧 malloc 整张 BGRA。这里用引用计数缓冲池：只复用"仅池持有"(use_count==1)
+    //    的缓冲，其余新建。emit 时 cv::Mat 按值传递自动 +1 引用，GUI 消费完自动归还。
+    cv::Mat& bgra = acquireCpuBuffer();
+    const bool result = m_spout->ReceiveImage(bgra.data, GL_BGRA, false); // false = 不翻转
     if (result) {
         if (m_spout->IsFrameNew()) {
-            cv::Mat bgraFrame(m_height, m_width, CV_8UC4, m_imageBuffer);
-            emit frameReceived(bgraFrame.clone()); // 深拷贝（单缓冲会被下一轮覆写）
+            emit frameReceived(bgra); // 浅拷贝入队（引用+1），无需 clone
         }
         return true;
     }
 
     return false;
+}
+
+cv::Mat& SpoutReceiverWorker::acquireCpuBuffer()
+{
+    const cv::Size want(static_cast<int>(m_width), static_cast<int>(m_height));
+    // 只复用"仅本池持有"(refcount==1)、且尺寸匹配的缓冲：下游 GUI 与 ring buffer
+    // 都已释放引用，覆写安全。refcount 由 GUI 线程增减，这里用 CV_XADD 原子读，
+    // 避免跨线程裸读的数据竞争（与 OpenCV 自身 addref/release 同一机制）。
+    for (cv::Mat& buf : m_cpuBufferPool) {
+        if (buf.size() == want && buf.type() == CV_8UC4 && buf.u
+            && CV_XADD(&buf.u->refcount, 0) == 1) {
+            return buf;
+        }
+    }
+    // 无可复用缓冲：新建一块。稳态池大小 ≈ 下游 ring buffer 深度（被挤出的帧
+    // 释放引用后其块回到 refcount==1、被本池复用），与 clone 方案常驻内存相当，
+    // 但省掉每帧对整张 BGRA 的 malloc/free。
+    m_cpuBufferPool.emplace_back(want, CV_8UC4);
+    return m_cpuBufferPool.back();
 }
 
 void SpoutReceiverWorker::cleanup()
@@ -331,10 +358,8 @@ void SpoutReceiverWorker::cleanup()
     m_scratchWidth = 0;
     m_scratchHeight = 0;
 
-    if (m_imageBuffer) {
-        delete[] m_imageBuffer;
-        m_imageBuffer = nullptr;
-    }
+    // CPU 缓冲池由 std::vector<cv::Mat> 按引用计数自动回收（下游持有的块待其消费完再释放）
+    m_cpuBufferPool.clear();
 
     if (m_spout) {
         m_spout->ReleaseReceiver();
