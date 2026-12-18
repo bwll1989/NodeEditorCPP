@@ -66,7 +66,8 @@ namespace Nodes
     public:
         // 修正后的成员变量
         QGridLayout *main_layout;  // 统一使用网格布局
-        SelectorComboBox *fileSelectComboBox = new SelectorComboBox(MediaLibrary::Category::Video,this);
+        // 只列标准视频（Video 去掉 .fap）：FAP 是转码产物/私有格式，标准解码器打不开
+        SelectorComboBox *fileSelectComboBox = new SelectorComboBox(MediaLibrary::Category::StandardVideo,this);
         QPushButton *playButton=new QPushButton(QStringLiteral("Play"));
         QPushButton *stopButton = new QPushButton(QStringLiteral("Stop")); ///< 独立停止：归零回起点（走带三分）
         QSlider *progressSlider = new QSlider(this);

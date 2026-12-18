@@ -235,6 +235,7 @@ QString categoryDisplayLabel(MediaLibrary::Category cat)
 {
     switch (cat) {
     case MediaLibrary::Category::Video:     return QObject::tr("视频");
+    case MediaLibrary::Category::StandardVideo: return QObject::tr("标准视频");
     case MediaLibrary::Category::Audio:     return QObject::tr("音频");
     case MediaLibrary::Category::DMX:       return QStringLiteral("DMX");
     case MediaLibrary::Category::Image:     return QObject::tr("图片");
@@ -270,29 +271,33 @@ QString MediaLibraryWidget::categoryDialogFilter(MediaLibrary::Category cat) con
 }
 
 /**
- * @brief 导入转码决策：候选文件含视频时按 Settings.ini 默认得出转码意图。
+ * @brief 导入转码决策：候选文件含"需转码视频"时按 Settings.ini 默认得出转码意图。
  *        ask（默认）= 弹窗选择一次（可记住默认）；original/hap5 = 直接采用。
  *        ffmpeg 未找到时强制原格式并留痕，导入不中断。取消返回 false。
- *        无视频文件时不打扰（图片/音频等直接导入）
+ *        .fap 已是转码产物（私有格式，底层 maybeTranscode 亦直接跳过），不计入需转码视频：
+ *        纯 FAP 导入不弹窗，混合导入时弹窗数量也不含 FAP（图片/音频同理不打扰）
  */
 bool MediaLibraryWidget::resolveImportTranscode(MediaLibrary::TranscodeIntent& intent,
                                                 const QStringList& candidateFiles)
 {
     intent = MediaLibrary::TranscodeIntent::FollowSettings;
 
-    // 视频检测：与 MediaLibrary::detectCategory 同源的扩展名集合
+    // 视频检测：用"标准视频"查询类别（Video 去掉 .fap）。
+    // .fap 是转码产物/私有格式，ffprobe/ffmpeg 打不开、底层 maybeTranscode 亦直接跳过，
+    // 因此纯 FAP 导入不弹窗；混合导入时弹窗计数也只统计真正需要转码的标准视频。
     static const QSet<QString> kVideoExts =
         [] {
             QSet<QString> s;
-            for (const QString& e : MediaLibrary::categoryExtensions(MediaLibrary::Category::Video))
+            for (const QString& e : MediaLibrary::categoryExtensions(MediaLibrary::Category::StandardVideo))
                 s.insert(e);
             return s;
         }();
+    const auto needsDecision = [](const QString& p) {
+        return kVideoExts.contains(QFileInfo(p).suffix().toLower());
+    };
     const bool hasVideo = std::any_of(candidateFiles.cbegin(), candidateFiles.cend(),
-                                      [](const QString& p) {
-                                          return kVideoExts.contains(QFileInfo(p).suffix().toLower());
-                                      });
-    if (!hasVideo) return true; // 无视频：按设置（对非视频无意义），不打扰
+                                      needsDecision);
+    if (!hasVideo) return true; // 无需转码决策（图片/音频/纯 FAP）：不打扰
 
     const bool ffmpegOk = !VideoTranscoder::ffmpegExecutable().isEmpty();
     const QString mode = ConfigManager::instance().getImportTranscodeMode();
@@ -318,9 +323,7 @@ bool MediaLibraryWidget::resolveImportTranscode(MediaLibrary::TranscodeIntent& i
 
     // ask：弹窗选择
     const int videoCount = int(std::count_if(candidateFiles.cbegin(), candidateFiles.cend(),
-                                             [](const QString& p) {
-                                                 return kVideoExts.contains(QFileInfo(p).suffix().toLower());
-                                             }));
+                                             needsDecision));
     const HapImportChoiceDialog::Result res =
         HapImportChoiceDialog::ask(this, videoCount, ffmpegOk);
     if (res.decision == HapImportChoiceDialog::Decision::Cancel) return false;

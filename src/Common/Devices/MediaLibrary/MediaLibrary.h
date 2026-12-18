@@ -44,7 +44,14 @@ public:
         Game,
         Gesture,
         Faust,
-        Unknown
+        Unknown,
+        /**
+         * 查询用虚拟类别：标准视频 = Video 去掉 .fap（转码产物，标准解码器打不开）。
+         * 刻意排在末尾——不改变既有枚举值（跨 DLL CategoryRole int 兼容）。
+         * 不建顶层组、不参与 detectCategory 入库/JSON 持久化/拖拽 mime；
+         * 仅供 getFileList()/categoryExtensions() 显式查询（VideoDecoder 候选框、导入转码决策）。
+         */
+        StandardVideo
     };
     Q_ENUM(Category)
 

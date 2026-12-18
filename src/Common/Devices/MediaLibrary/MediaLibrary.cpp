@@ -484,13 +484,20 @@ QStringList MediaLibrary::allFiles() const
 QStringList MediaLibrary::getFileList(Category cat) const
 {
     QStringList out;
-    const QStandardItem* group = m_categories.value(cat);
+    // StandardVideo 是查询视图：与 Video 共用同一个组节点（媒体库树仍只有 "Video Files"
+    // 一组，fap 也在其中），但候选列表剔除 .fap——标准解码器（VideoDecoder 节点等）
+    // 只应播放普通视频；.fap 是转码产物/私有格式，ffmpeg 打不开。
+    const bool standardVideoOnly = (cat == Category::StandardVideo);
+    const QStandardItem* group = m_categories.value(standardVideoOnly ? Category::Video : cat);
     if (!group) return out;
     for (int r = 0; r < group->rowCount(); ++r) {
         const QStandardItem* item = group->child(r);
         if (!item) continue;
         const QString path = item->data(PathRole).toString();
-        if (!path.isEmpty()) out << QFileInfo(path).fileName();
+        if (path.isEmpty()) continue;
+        if (standardVideoOnly && path.endsWith(QLatin1String(".fap"), Qt::CaseInsensitive))
+            continue;
+        out << QFileInfo(path).fileName();
     }
     return out;
 }
@@ -597,7 +604,9 @@ bool MediaLibrary::loadFromFile(const QString& jsonPath)
 QStringList MediaLibrary::categoryExtensions(Category cat)
 {
     switch (cat) {
-    case Category::Video:    return { "mp4", "mov", "mkv", "avi", "wmv", "flv", "webm", "fap" };
+    case Category::Video:         return { "mp4", "mov", "mkv", "avi", "wmv", "flv", "webm", "fap" };
+    // 标准视频：与 Video 同源，仅剔除 .fap（转码产物/私有格式，标准解码器打不开）
+    case Category::StandardVideo: return { "mp4", "mov", "mkv", "avi", "wmv", "flv", "webm" };
     case Category::Audio:    return { "wav", "mp3", "flac", "aac", "ogg", "m4a" };
     case Category::DMX:      return { "dmx" };
     case Category::Image:    return { "jpg", "jpeg", "png", "bmp", "gif", "webp", "tif", "tiff" };
@@ -648,7 +657,8 @@ QIcon MediaLibrary::categoryIcon(int cat)
 {
     using Cat = Category;
     switch (static_cast<Cat>(cat)) {
-    case Cat::Video:     return QIcon(QStringLiteral(":/icons/icons/video.png"));
+    case Cat::Video:
+    case Cat::StandardVideo: return QIcon(QStringLiteral(":/icons/icons/video.png"));
     case Cat::Audio:     return QIcon(QStringLiteral(":/icons/icons/audio.png"));
     case Cat::DMX:       return QIcon(QStringLiteral(":/icons/icons/stage.png"));
     case Cat::Image:     return QIcon(QStringLiteral(":/icons/icons/image.png"));
@@ -674,7 +684,8 @@ QIcon MediaLibrary::categoryIcon(int cat)
 QString MediaLibrary::categoryName(Category cat) const
 {
     switch (cat) {
-    case Category::Video:   return QStringLiteral("Video Files");
+    case Category::Video:         return QStringLiteral("Video Files");
+    case Category::StandardVideo: return QStringLiteral("Standard Video Files");
     case Category::Audio:   return QStringLiteral("Audio Files");
     case Category::DMX:     return QStringLiteral("DMX Files");
     case Category::Image: return QStringLiteral("Image Files");
@@ -911,6 +922,16 @@ QMimeData* MediaLibrary::mimeData(const QModelIndexList& indexes) const
         const QString path = item->data(PathRole).toString();
         if (path.isEmpty()) continue;
 
+        // 【2026-12-18】拖到节点图只允许标准视频：.fap 是转码产物/私有格式，
+        // 标准解码器（VideoDecoder 节点）打不开。对 FAP 不产 application/media-item、
+        // 也不写剪贴板节点模板 → 节点图 dragEnter 检测不到 media-item 即拒收，
+        // 避免生成 FAP 版 VideoDecoder 节点（源头拦截还避免污染剪贴板——若在接收端
+        // 拦截，模板已入剪贴板，Ctrl+V 仍会粘出 FAP 节点）。
+        // 主时间轴走 MediaLibraryTree 附加的 x-flow-media-import 通道，不受影响
+        // （视频 clip 由 MediaCore FapMediaSource 支持 FAP）。
+        if (path.endsWith(QLatin1String(".fap"), Qt::CaseInsensitive))
+            continue;
+
         const QString name = QFileInfo(path).fileName();
         const int catInt   = item->data(CategoryRole).toInt();
         const Category cat = static_cast<Category>(catInt);
@@ -947,6 +968,7 @@ QMimeData* MediaLibrary::mimeData(const QModelIndexList& indexes) const
         QString tpl;
         switch (cat) {
             case Category::Video:
+            case Category::StandardVideo:
                 tpl = VideoFileNode.arg(fileName);
                     break;
                 case Category::Audio:
