@@ -305,28 +305,34 @@ namespace Nodes
             if (data == nullptr) {
                 return;
             }
-            m_inData = std::dynamic_pointer_cast<VariableData>(data);
+            auto inData = std::dynamic_pointer_cast<VariableData>(data);
+            if (!inData) {
+                // qWarning() << "PJLink: setInData cast to VariableData failed on port" << portIndex;
+                return;
+            }
+            m_inData = inData;
+            const bool on = m_inData->asBool();
+            // qDebug() << "PJLink: setInData port" << portIndex << "on=" << on
+            //          << "default=" << m_inData->value().toString();
             switch (portIndex) {
-            case 0: {
-                if (m_inData && m_inData->asBool()) {
+            case 0:
+                if (on) {
                     setPowerOn(true);
                 } else {
                     setPowerOff(true);
                 }
-            }
                 break;
-            case 1:{
-                if (m_inData && m_inData->asBool()) {
+            case 1:
+                if (on) {
                     setMuteOn(true);
                 } else {
                     setMuteOff(true);
                 }
-                }
-            case 2: {
-                if (m_inData && m_inData->asBool()) {
+                break;
+            case 2:
+                if (on) {
                     setSendCustom(true);
                 }
-            }
                 break;
             default:
                 break;
@@ -686,23 +692,36 @@ namespace Nodes
      */
     void handlePJLinkResponse(const QString &response)
     {
-        QStringList parts = response.split(" ");
-        if (parts.size() >= 3 && parts[0] == "PJLINK") {
-            QString classVersion = parts[1];
-            QString authInfo = parts[2];
-            
-            if (authInfo == "0") {
-                // 无需认证
-                m_isAuthenticated = true;
-                qDebug() << "PJLink: no password authentication required";
-            } else if (authInfo.length() == 8) {
-                // 需要密码认证
-                m_randomKey = authInfo;
-                performAuthentication();
-            } else if (authInfo == "ERRA") {
+        // PJLink greeting frame: "PJLINK <auth-flag> [random-key]\r"
+        //   flag "0"    -> no authentication required (2 parts, e.g. "PJLINK 0")
+        //   flag "1"    -> password required (3 parts, "PJLINK 1 <8-char-key>")
+        //   flag "ERRA" -> projector rejected authentication (2 parts)
+        QStringList parts = response.split(' ', Qt::SkipEmptyParts);
+        if (parts.size() < 2 || parts[0] != "PJLINK") {
+            return;
+        }
 
+        const QString authFlag = parts[1];
+        if (authFlag == "0") {
+            // No authentication: reset any stale hash/key, then mark authenticated.
+            m_randomKey.clear();
+            m_authHash.clear();
+            m_isAuthenticated = true;
+            qDebug() << "PJLink: no password authentication required";
+        } else if (authFlag == "1") {
+            // Authentication required: parts[2] is the 8-char random key.
+            if (parts.size() >= 3 && parts[2].length() == 8) {
+                m_randomKey = parts[2];
+                performAuthentication();
+            } else {
                 m_isAuthenticated = false;
+                qWarning() << "PJLink: malformed authentication greeting, random key missing";
             }
+        } else if (authFlag == "ERRA") {
+            // Projector rejected the previous authentication (wrong password).
+            m_isAuthenticated = false;
+            m_authHash.clear();
+            qWarning() << "PJLink: authentication rejected by projector (ERRA)";
         }
     }
     

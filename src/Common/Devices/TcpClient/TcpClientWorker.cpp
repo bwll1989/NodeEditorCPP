@@ -2,6 +2,7 @@
 #include <QByteArray>
 #include <QHostInfo>
 #include <QThread>
+#include <QNetworkProxy>
 // 修改构造函数
 TcpClientWorker::TcpClientWorker(QObject *parent) : QObject(parent)
 {
@@ -21,7 +22,13 @@ void TcpClientWorker::initialize()
 {
     // 在工作线程中创建套接字
     tcpClient = new QTcpSocket(this);
-    
+
+    // This client talks to LAN devices directly (e.g. PJLink projectors on :4352).
+    // Qt picks up http_proxy/https_proxy from the environment by default; if the host
+    // is not in NO_PROXY the socket tries to tunnel through that HTTP proxy and fails
+    // with "The proxy type is invalid for this operation", so never proxy this socket.
+    tcpClient->setProxy(QNetworkProxy::NoProxy);
+
     // 连接信号和槽
     connect(tcpClient, &QTcpSocket::readyRead, this, &TcpClientWorker::onReadyRead);
     connect(tcpClient, &QTcpSocket::connected, this, &TcpClientWorker::onConnected);
@@ -47,7 +54,7 @@ void TcpClientWorker::connectToServer(const QString &dstHost, int dstPort)
         m_timer->stop();
 
     // 2. 断开当前连接
-    if (tcpClient->state() != QAbstractSocket::UnconnectedState) {
+    if (tcpClient && tcpClient->state() != QAbstractSocket::UnconnectedState) {
         tcpClient->abort();
     }
 
