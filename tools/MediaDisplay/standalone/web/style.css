@@ -836,6 +836,26 @@ input.inline-rename {
   border-radius: 50%; background: var(--accent-soft); color: var(--green-ink);  /* [A1] */
   border: 1px solid var(--accent);
 }
+/* 输出校准启用中：整个校准配置只读（校准源/布局/融合选项）——锁定徽标 +
+   提示条 + 控件整体降饱和。各控件本身另带 :disabled，这里只负责可见提示。 */
+.m-lock-tag {
+  padding: 2px 7px; border-radius: 999px;
+  font-size: 10px; font-weight: 600;
+  background: var(--warning-soft); color: #8A6116; border: 1px solid var(--warning);
+}
+.m-status .m-lock-tag { margin-left: 0; }
+.m-lock-note {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 9px; border-radius: var(--radius);
+  background: var(--warning-soft); border: 1px solid var(--warning);
+  color: #8A6116; font-size: 12px; line-height: 1.4;
+}
+.m-lock-note button { flex: none; }
+.m-step.config-locked .m-row,
+.m-step.config-locked .m-grid,
+.m-step.config-locked .m-grid-ctl,
+.m-step.config-locked .m-opts,
+.m-step.config-locked .r-pills { opacity: .55; }
 /* 横向控件行（select 列与上传按钮底对齐；column 规则限定直接子级，
    避免误伤行内嵌套 label——同 .m-sec 教训） */
 .m-row { display: flex; align-items: flex-end; gap: 10px; min-width: 0; }

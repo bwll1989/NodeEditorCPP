@@ -430,27 +430,34 @@
           <span v-if="mpcdi.status && mpcdi.status.enabled" class="mono small">
             {{ t("包") }} {{ mpcdi.status.package_id }} · {{ mpcdi.status.region }}
           </span>
+          <span v-if="mpcdiConfigLocked" class="chip m-lock-tag">{{ t("已锁定") }}</span>
           <span class="grow"></span>
           <button class="mini" :title="t('刷新状态/包列表')" @click="refreshMpcdi">⟳ {{ t("刷新") }}</button>
+        </div>
+
+        <!-- 启用中：整个校准配置只读（校准源/布局/融合选项），给出去停用的快捷入口 -->
+        <div v-if="mpcdiConfigLocked" class="m-lock-note">
+          {{ t("变形融合启用中，校准配置已锁定；请先停用变形融合再更改。") }}
+          <button type="button" class="mini" @click="disableMpcdi">{{ t("立即停用") }}</button>
         </div>
 
         <!-- 校准任务三步流（2026-11-12 二次精简：参与勾选步并入布局——
              region 摆进格子本身就是选择，勾选与摆放语义重复；自定义摆放
              下后端本就以 slots 推导参与集（mpcdi_service.cpp slots 优先），
              勾选在自定义模式是死代码。region 目录改为只读信息并入步骤 1） -->
-        <div class="m-step">
+        <div class="m-step" :class="{ 'config-locked': mpcdiConfigLocked }">
           <h3><i>1</i>{{ t("校准源") }}</h3>
           <div class="m-row">
             <label class="m-grow" :title="t('已上传的包（current = 最近上传）')">
               {{ t("选择包") }}
-              <select v-model="mpcdi.sel" @change="onMpcdiPackageChange">
+              <select v-model="mpcdi.sel" :disabled="mpcdiConfigLocked" @change="onMpcdiPackageChange">
                 <option v-for="p in mpcdi.packages" :key="p.id" :value="p.id">
                   {{ p.name }}（{{ fmtSize(p.size) }}）
                 </option>
               </select>
             </label>
             <label class="upload-btn" :title="t('选择本地 .mpcdi 校准包上传（单槽存储：新包替换 current）')">
-              {{ t("上传包文件…") }}<input type="file" accept=".mpcdi,.zip" hidden @change="uploadMpcdi" :disabled="mpcdi.uploading">
+              {{ t("上传包文件…") }}<input type="file" accept=".mpcdi,.zip" hidden @change="uploadMpcdi" :disabled="mpcdi.uploading || mpcdiConfigLocked">
             </label>
           </div>
           <div v-if="mpcdi.uploading" class="hint">{{ t("上传中…") }}</div>
@@ -464,23 +471,25 @@
           <div v-else class="hint">{{ t("先选择校准包，region 目录将显示在此") }}</div>
         </div>
 
-        <div class="m-step">
+        <div class="m-step" :class="{ 'config-locked': mpcdiConfigLocked }">
           <h3><i>2</i>{{ t("拼接布局") }}</h3>
           <div class="m-row">
             <!-- 拼接布局：自动排列=预设模式；自定义摆放=网格编辑器
                  （mosaic：每格下拉选 region，空格留白，同 region 可多格） -->
             <div class="m-kind">
               <button type="button" :class="{ on: mpcdi.layoutKind === 'auto' }"
+                      :disabled="mpcdiConfigLocked"
                       :title="tf('包内全部 %1 个 region 按预设方式排列', mpcdi.regions.length)"
-                      @click="mpcdi.layoutKind = 'auto'">{{ t("自动排列") }}</button>
+                      @click="setMpcdiLayoutKind('auto')">{{ t("自动排列") }}</button>
               <button type="button" :class="{ on: mpcdi.layoutKind === 'custom' }"
+                      :disabled="mpcdiConfigLocked"
                       :title="t('逐格摆放 region；未摆入格子的 region 不参与投影')"
-                      @click="mpcdi.layoutKind = 'custom'">{{ t("自定义摆放") }}</button>
+                      @click="setMpcdiLayoutKind('custom')">{{ t("自定义摆放") }}</button>
             </div>
             <template v-if="mpcdi.layoutKind === 'auto'">
               <label class="m-grow" :title="t('多 region 拼接布局：grid=自动网格；row/column=单行/单列')">
                 {{ t("排列方式") }}
-                <select v-model="mpcdi.layout">
+                <select v-model="mpcdi.layout" :disabled="mpcdiConfigLocked">
                   <option value="grid">{{ t("grid（自动网格）") }}</option>
                   <option value="row">{{ t("row（单行）") }}</option>
                   <option value="column">{{ t("column（单列）") }}</option>
@@ -492,9 +501,9 @@
             </template>
             <template v-else>
               <div class="m-grid-ctl">
-                <label>{{ t("列") }} <input type="number" min="1" max="6" step="1" v-model.number="mpcdi.mosaicCols"></label>
-                <label>{{ t("行") }} <input type="number" min="1" max="4" step="1" v-model.number="mpcdi.mosaicRows"></label>
-                <button type="button" class="mini" :disabled="!mpcdi.regions.length"
+                <label>{{ t("列") }} <input type="number" min="1" max="6" step="1" v-model.number="mpcdi.mosaicCols" :disabled="mpcdiConfigLocked"></label>
+                <label>{{ t("行") }} <input type="number" min="1" max="4" step="1" v-model.number="mpcdi.mosaicRows" :disabled="mpcdiConfigLocked"></label>
+                <button type="button" class="mini" :disabled="mpcdiConfigLocked || !mpcdi.regions.length"
                         :title="t('按包内 region 顺序行优先填入网格')"
                         @click="fillMosaicAuto">{{ t("自动填充") }}</button>
                 <span class="hint" v-if="mosaicRes">{{ t("拼接输出 ≈") }} {{ mosaicRes }}</span>
@@ -505,7 +514,7 @@
             <div class="m-grid"
                  :style="{ gridTemplateColumns: 'repeat(' + Math.max(1, mpcdi.mosaicCols) + ', 1fr)' }">
               <div v-for="(s, i) in mosaicCells" :key="i" class="m-cell" :class="{ empty: !s }">
-                <select v-model="mpcdi.mosaicSlots[i]" :title="tf('网格位置（行优先第 %1 格）', i + 1)">
+                <select v-model="mpcdi.mosaicSlots[i]" :disabled="mpcdiConfigLocked" :title="tf('网格位置（行优先第 %1 格）', i + 1)">
                   <option value="">{{ t("（空）") }}</option>
                   <option v-for="r in mpcdi.regions" :key="r.key" :value="r.key">{{ r.id }}</option>
                 </select>
@@ -515,17 +524,17 @@
           </template>
         </div>
 
-        <div class="m-step">
+        <div class="m-step" :class="{ 'config-locked': mpcdiConfigLocked }">
           <h3><i>3</i>{{ t("融合选项") }}</h3>
           <div class="m-opts">
             <label class="inline" :title="t('alphaMap 融合按 gamma 2.2 线性化（包标注 gammaEmbedded 时）')">
-              <input type="checkbox" v-model="mpcdi.opts.alpha_linearize">{{ t("alpha 线性化") }}</label>
+              <input type="checkbox" v-model="mpcdi.opts.alpha_linearize" :disabled="mpcdiConfigLocked">{{ t("alpha 线性化") }}</label>
             <label class="inline" :title="t('源内容上下镜像（warp 输出 uv.y 取反）')">
-              <input type="checkbox" v-model="mpcdi.opts.flip_y">{{ t("内容翻转") }}</label>
+              <input type="checkbox" v-model="mpcdi.opts.flip_y" :disabled="mpcdiConfigLocked">{{ t("内容翻转") }}</label>
             <label class="inline" :title="t('变形整体上下翻转（warp 查表 y 镜像）')">
-              <input type="checkbox" v-model="mpcdi.opts.flip_screen_y">{{ t("屏幕翻转") }}</label>
+              <input type="checkbox" v-model="mpcdi.opts.flip_screen_y" :disabled="mpcdiConfigLocked">{{ t("屏幕翻转") }}</label>
             <label class="inline" :title="t('关闭后不乘 alphaMap（用全 1 占位）')">
-              <input type="checkbox" v-model="mpcdi.opts.blend_enabled">{{ t("启用融合") }}</label>
+              <input type="checkbox" v-model="mpcdi.opts.blend_enabled" :disabled="mpcdiConfigLocked">{{ t("启用融合") }}</label>
           </div>
         </div>
 

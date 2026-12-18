@@ -2200,6 +2200,10 @@ const app = createApp({
     /** 输出校准启用中？（顶栏按钮启用态标识 + 启用/停用按钮状态切换） */
     const mpcdiWarpOn = computed(() => !!(mpcdi.status && mpcdi.status.enabled));
 
+    /** 校准配置锁定中（输出校准启用时：校准源 / 拼接布局 / 融合选项一律
+     *  只读，必须先停用再改）。与 mpcdiWarpOn 同源；独立命名供模板语义化绑定。 */
+    const mpcdiConfigLocked = computed(() => mpcdiWarpOn.value);
+
     /** 轻量刷新校准状态（只拉 status，不动包/region 选择）——启动预拉 +
      *  启用/停用后同步，顶栏"▣ 输出校准"按钮据此显示启用态。 */
     async function refreshMpcdiStatus() {
@@ -2225,10 +2229,16 @@ const app = createApp({
     /** 按包内 region 顺序行优先填充网格（多余格留空）。
      *  [R8 改版] 参与 region 勾选步已删——参与集合=摆进格子的 region。 */
     function fillMosaicAuto() {
+      if (mpcdiConfigLocked.value) return;   // 启用中配置锁定（UI 亦 disabled，双保险）
       const n = Math.max(1, mpcdi.mosaicCols) * Math.max(1, mpcdi.mosaicRows);
       const keys = mpcdi.regions.map((r) => r.key);
       mpcdi.mosaicSlots = keys.slice(0, n).concat(
         Array.from({ length: Math.max(0, n - keys.length) }, () => ""));
+    }
+    /** 切换布局方式（自动排列 / 自定义摆放）；启用中禁止改动。 */
+    function setMpcdiLayoutKind(kind) {
+      if (mpcdiConfigLocked.value) return;
+      mpcdi.layoutKind = kind;
     }
     /** 自定义摆放的拼接输出分辨率预览（取所摆 region 的最大单格分辨率）。 */
     const mosaicRes = computed(() => {
@@ -2351,6 +2361,7 @@ const app = createApp({
 
     /** 上传（multipart 单文件；后端三段式落位为 current）。 */
     async function uploadMpcdi(ev) {
+      if (mpcdiConfigLocked.value) return;   // 启用中禁止换包（UI 亦 disabled，双保险）
       const f = ev.target && ev.target.files && ev.target.files[0];
       ev.target.value = "";   // 允许重选同一文件
       if (!f) return;
@@ -2432,6 +2443,7 @@ const app = createApp({
       // MPCDI 输出校准（M4）
       mpcdi, refreshMpcdi, refreshMpcdiStatus, mpcdiWarpOn, onMpcdiPackageChange,
       uploadMpcdi, enableMpcdi, disableMpcdi,
+      mpcdiConfigLocked, setMpcdiLayoutKind,
       mosaicCells, mosaicRes, fillMosaicAuto, mpcdiCanEnable,
       // 运行日志窗口（2026-11-24；/api/v1/logs 增量轮询）
       logLines, filteredLogLines, logFilter, logPaused, logUnread, logDropped, logUnavailable,
