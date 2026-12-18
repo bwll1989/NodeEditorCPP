@@ -167,7 +167,10 @@ cv::Mat toBgraMat(const cv::Mat& src)
         ~SpoutSenderThread() override {
             stopSending();
             if (isRunning()) {
-                wait(3000);
+                if (!wait(3000)) {
+                    qWarning() << "SpoutSenderThread: waiting for sender to stop";
+                    wait();
+                }
             }
             // m_surface 在主线程创建/销毁；m_context 仅在工作线程 run() 内创建/销毁
             if (m_surface) {
@@ -498,18 +501,11 @@ cv::Mat toBgraMat(const cv::Mat& src)
 
             disconnect(TimestampGenerator::getInstance(), nullptr, this, nullptr);
 
-            if (m_isSending) {
-                m_isSending = false;
-                if (m_sendThread) {
-                    m_sendThread->stopSending();
-                }
-            }
+            m_isSending = false;
 
             if (m_sendThread) {
                 disconnect(m_sendThread, nullptr, this, nullptr);
-                if (m_sendThread->isRunning()) {
-                    m_sendThread->wait(3000);
-                }
+                // 线程析构负责停止并等待，确保 surface 在线程退出后销毁。
                 delete m_sendThread;
                 m_sendThread = nullptr;
             }

@@ -3,6 +3,7 @@
 #include "GpuTextureHandle.h"
 
 #include <QMutex>
+#include <vector>
 
 #include <functional>
 #include <type_traits>
@@ -11,6 +12,7 @@
 class QOpenGLFunctions;
 class QOpenGLContext;
 class QOffscreenSurface;
+class QObject;
 
 namespace NodeDataTypes
 {
@@ -45,7 +47,7 @@ public:
     /** 离屏上下文是否已成功创建 */
     bool isReady() const;
 
-    /** 在离屏 GL 上下文中删除纹理（纹理 lifetime 析构时调用，线程安全） */
+    /** 删除纹理。非上下文线程的请求交给上下文所属线程处理。 */
     void destroyTexture(unsigned int textureId);
 
     /** 从共享组纹理读回 BGR Mat（须 GUI 线程或经 mutex 串行化） */
@@ -82,10 +84,14 @@ private:
     /** 懒创建离屏 QOpenGLContext + QOffscreenSurface，并与 globalShareContext 共享 */
     bool ensureContext();
     void releaseContext();
+    void flushTextureDeletes();
 
     mutable QMutex m_mutex;
     QOpenGLContext* m_context = nullptr;
     QOffscreenSurface* m_surface = nullptr;
+    QObject* m_deleteDispatcher = nullptr;
+    std::vector<unsigned int> m_pendingDeletes;
+    bool m_deleteScheduled = false;
     bool m_ready = false;
 };
 
