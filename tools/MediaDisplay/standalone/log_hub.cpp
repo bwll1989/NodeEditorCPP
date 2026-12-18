@@ -102,7 +102,16 @@ bool validUtf8(const char* p, std::size_t n) {
     return true;
 }
 
-/// 级别粗判（ASCII 小写化 + 中英双词子串匹配——display 日志两种都多）。
+/// 级别粗判（ASCII 小写化 + 子串匹配——display 日志两种都多）。
+///
+/// 三级语义（2026-12-18 owner 定案）：
+///   · info  — 常规运行信息（启动参数、配置、状态心跳、正常路径切换）；
+///   · warn  — 影响内容呈现但进程仍在跑：无场景/无帧可画、丢帧、素材缺失、
+///             解码/渲染回退、失联超时、输出异常但已自愈或降级；
+///   · error — 硬失败：明确失败/异常/致命，通常需要人工介入。
+/// 判序：先 error 再 warn，避免 "failed ... timeout" 之类落到 warn；
+/// warn 词组刻意不含 "not set / default / sw (回退提示以外的常规路径)"
+/// 等启动期常态措辞，防止满屏黄条。
 const char* classifyLevel(const std::string& text) {
     std::string low;
     low.reserve(text.size());
@@ -110,14 +119,52 @@ const char* classifyLevel(const std::string& text) {
         const unsigned char u = static_cast<unsigned char>(c);
         low.push_back(static_cast<char>((u >= 'A' && u <= 'Z') ? u + 32 : u));
     }
+    // ---- error：硬失败（保留原有判定）----
     if (low.find("error") != std::string::npos ||
         low.find("fatal") != std::string::npos ||
         low.find("failed") != std::string::npos ||
+        low.find("exception") != std::string::npos ||
         low.find("错误") != std::string::npos ||
         low.find("失败") != std::string::npos)
         return "error";
+    // ---- warn：影响内容呈现（进程未死，但画面/声音可能不对）----
+    // 无内容可画 / 丢帧
+    if (low.find("nothing to draw") != std::string::npos ||
+        low.find("scene=null") != std::string::npos ||
+        low.find("no frame") != std::string::npos ||
+        low.find("frame dropped") != std::string::npos ||
+        low.find("frames dropped") != std::string::npos ||
+        low.find("drop frame") != std::string::npos ||
+        low.find("black-screen") != std::string::npos ||
+        low.find("black screen") != std::string::npos)
+        return "warn";
+    // 素材/流缺失或不可用
+    if (low.find("not found") != std::string::npos ||
+        low.find("no usable video") != std::string::npos ||
+        low.find("no usable video stream") != std::string::npos ||
+        low.find("no decoder") != std::string::npos ||
+        low.find("asset unavailable") != std::string::npos ||
+        low.find("invalid stream") != std::string::npos ||
+        low.find("invalid header") != std::string::npos)
+        return "warn";
+    // 渲染/解码降级（内容仍出但质量/路径已恶化）
+    if (low.find("falling back") != std::string::npos ||
+        low.find("fallback") != std::string::npos ||
+        low.find("degrad") != std::string::npos ||
+        low.find("stale") != std::string::npos)
+        return "warn";
+    // 链路失联 / 超时（呈现可能冻结）
+    if (low.find("timeout") != std::string::npos ||
+        low.find("offline") != std::string::npos ||
+        low.find("connection lost") != std::string::npos ||
+        low.find("disconnected") != std::string::npos ||
+        low.find("reconnecting") != std::string::npos)
+        return "warn";
+    // 显式告警词 + 中文
     if (low.find("warn") != std::string::npos ||
-        low.find("警告") != std::string::npos)
+        low.find("警告") != std::string::npos ||
+        low.find("丢帧") != std::string::npos ||
+        low.find("无信号") != std::string::npos)
         return "warn";
     return "info";
 }

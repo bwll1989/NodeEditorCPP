@@ -70,6 +70,19 @@ sync 模式下访问时间轴/播放/媒体库接口一律返回：
 Flow 播放图标 + 控制面地址行（`http://<本机IP>:<http_port>/`；HTTP 控制面禁用时显示 player_id）。
 排障时屏幕上的地址即本 API 的入口；首次播放后待机卡永久撤下，回黑屏。
 
+### 1.6 运行日志分级（`GET /api/v1/logs`）
+
+display 进程全部 stdout/stderr（含三方库输出）重定向进环形缓冲，按行给出 `level`：
+
+| 级别 | 含义 | 典型场景 |
+|---|---|---|
+| `info` | 常规运行信息 | 启动参数、配置读取、状态心跳、正常路径切换 |
+| `warn` | 影响内容呈现、但进程仍在运行 | 无场景/无帧可画（`scene=null`）、丢帧、素材缺失、解码/渲染回退（`falling back`）、失联超时（`timeout`/`OFFLINE`）、断线重连 |
+| `error` | 硬失败，通常需人工介入 | `failed`/`error`/`exception`（shader 编译失败、startup failed、场景加载失败） |
+
+判序为 `error` → `warn` → `info`：同时含失败与告警措辞的行按 `error` 计。网页「运行日志」窗口
+据此给三档不同底色，关键字过滤仍针对日志正文。
+
 ---
 
 ## 2. 状态
