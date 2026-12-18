@@ -169,9 +169,42 @@ add_custom_command(TARGET MergePlayer POST_BUILD
 # ---- standalone 网页（缩水版 Editor：编排/媒体库/播放/设置）→ bin/display/web/
 # StandaloneApi 以 exe 同目录 web/ 为静态根（web_dir=exe_dir+"/web"）——
 # 目标目录跟 RUNTIME_OUTPUT_DIRECTORY 自动落到 display/web/。
+# 文档内嵌截图（![...](img.png)）按相对 help/ 解析：把 docs/ 下的图片
+# 一并复制到部署 help/，新增截图后重新 configure 即自动带上。
+file(GLOB HELP_DOC_IMAGES
+    "${CMAKE_CURRENT_SOURCE_DIR}/docs/*.png"
+    "${CMAKE_CURRENT_SOURCE_DIR}/docs/*.jpg"
+    "${CMAKE_CURRENT_SOURCE_DIR}/docs/*.jpeg"
+    "${CMAKE_CURRENT_SOURCE_DIR}/docs/*.gif"
+    "${CMAKE_CURRENT_SOURCE_DIR}/docs/*.webp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/docs/*.svg")
+set(HELP_IMAGE_COPY_CMDS "")
+foreach(_img IN LISTS HELP_DOC_IMAGES)
+    list(APPEND HELP_IMAGE_COPY_CMDS
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${_img}" "$<TARGET_FILE_DIR:MergePlayer>/web/help/")
+endforeach()
 add_custom_command(TARGET MergePlayer POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
         "${CMAKE_CURRENT_SOURCE_DIR}/standalone/web"
         "$<TARGET_FILE_DIR:MergePlayer>/web"
-    COMMENT "deploy standalone web -> bin/display/web/"
+    # 帮助页 = standalone/web/help/index.html（顶栏"? 帮助"新页面打开），
+    # 文档真相源=docs/MergePlayer用户使用文档.md；其「相关文档」引用的
+    # display-standalone-api.md / display-deployment.md 也已收进同目录。
+    # 每次构建把三份文档覆盖到部署副本，避免帮助页与 docs 漂移
+    # （help/*.md 是源码态预览快照，不作为权威副本；help/index.html|css|js 随目录复制）。
+    COMMAND ${CMAKE_COMMAND} -E make_directory
+        "$<TARGET_FILE_DIR:MergePlayer>/web/help"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${CMAKE_CURRENT_SOURCE_DIR}/docs/MergePlayer用户使用文档.md"
+        "$<TARGET_FILE_DIR:MergePlayer>/web/help/guide.md"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${CMAKE_CURRENT_SOURCE_DIR}/docs/display-standalone-api.md"
+        "$<TARGET_FILE_DIR:MergePlayer>/web/help/display-standalone-api.md"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${CMAKE_CURRENT_SOURCE_DIR}/docs/display-deployment.md"
+        "$<TARGET_FILE_DIR:MergePlayer>/web/help/display-deployment.md"
+    # 文档截图等资源（docs/img.png 等）随构建同步到 help/
+    ${HELP_IMAGE_COPY_CMDS}
+    COMMENT "deploy standalone web -> bin/display/web/ (help doc + images synced)"
     VERBATIM)

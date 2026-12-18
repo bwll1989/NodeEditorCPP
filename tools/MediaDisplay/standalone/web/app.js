@@ -20,6 +20,7 @@
      GET  /api/v1/library(?q=)                媒体库
      POST /api/v1/library/upload              上传（multipart）
      DELETE /api/v1/library/{id}              删除素材（assets_root 内磁盘删文件）
+   内置帮助：顶栏"? 帮助" → 新页面 help/index.html（随包独立帮助页，本地渲染无外网依赖）
 
    编辑模型：整文档下载 → 本地编辑（doc ref，深度响应式）→ vis 拖拽落定/
    属性面板修改回写 doc → 400ms 防抖整文档 PUT → 后端重装配 + 活跃热更新
@@ -1571,6 +1572,7 @@ const app = createApp({
       // （headless 截图/走查用）
       if (location.hash === "#settings=1") { ui.settings = true; loadSettings(); }
       if (location.hash === "#logs=1") openLogs();                        // headless 截图
+      // 帮助已拆成独立页：直达用 help/index.html（不再有 #help=1 浮层钩子）
       if (location.hash.startsWith("#mpcdi=")) {
         ui.mpcdi = true; refreshMpcdi();
         if (location.hash === "#mpcdi=custom") mpcdi.layoutKind = "custom";

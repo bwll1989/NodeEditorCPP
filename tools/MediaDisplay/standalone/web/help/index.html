@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FAFAF6">
+<title>MergePlayer 使用帮助</title>
+<link rel="icon" type="image/png" sizes="256x256" href="../favicon.png?v=3">
+<link rel="stylesheet" href="help.css?v=1">
+</head>
+<body>
+<!-- 全局错误条（脚本崩溃时也要可见；headless 排障） -->
+<div id="err-bar" hidden></div>
+
+<div id="app" v-cloak>
+  <header id="help-top">
+    <a class="brand" href="../index.html" :title="t('返回编排台')">
+      <span class="logo" aria-hidden="true"></span>MergePlayer <span class="sub">{{ t("使用帮助") }}</span>
+    </a>
+    <nav id="doc-tabs" aria-label="文档切换">
+      <a v-for="d in docTabs" :key="d.file" :href="'?doc=' + d.file"
+         :class="{ on: d.file === curDoc }" @click.prevent="switchDoc(d.file)">{{ t(d.label) }}</a>
+    </nav>
+    <span class="grow"></span>
+    <button id="btn-lang" class="hbtn" :title="t('切换界面语言')" @click="switchLang">{{ t("中 / EN") }}</button>
+    <button id="btn-raw" class="hbtn" :title="t('在新窗口打开原始文档（可另存为 .md）')"
+            @click="openRaw">{{ t("原文") }}</button>
+    <a id="btn-back" class="hbtn primary" href="../index.html" :title="t('返回编排台')">◀ {{ t("返回编排台") }}</a>
+  </header>
+
+  <div id="help-body">
+    <nav id="help-toc" ref="tocEl" :title="t('点击章节标题跳转')"></nav>
+    <main id="help-main">
+      <div id="help-status" :class="{ bad: !!statusBad }" aria-live="polite">{{ status }}</div>
+      <article id="help-content" ref="contentEl" @click="onContentClick"></article>
+      <div id="help-foot">
+        <span class="hint">{{ t("文档路径：help/文档名.md · 点击左侧目录跳转章节") }}</span>
+        <span class="grow"></span>
+        <button id="btn-top" class="hbtn" @click="toTop">↑ {{ t("回到顶部") }}</button>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- 本地资源：Vue 模板 + marked 渲染 + i18n 词典；无 CDN / 无外网依赖 -->
+<script src="../lib/vue.global.prod.js"></script>
+<script src="../lib/marked.umd.js"></script>
+<script src="../i18n.js"></script>
+<script src="../i18n-en.js"></script>
+<script src="help.js"></script>
+</body>
+</html>

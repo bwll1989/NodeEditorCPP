@@ -61,6 +61,8 @@
             v-if="mpcdiWarpOn" class="warp-tag">{{ t("启用中") }}</span></button>
     <button id="btn-settings" class="chip" :title="t('显示设置（模式切换/端口/渲染/素材根）')"
             @click="ui.settings = true; loadSettings()">⚙<span class="btn-txt">{{ t("设置") }}</span></button>
+    <a id="btn-help" class="chip" href="help/index.html" target="_blank" rel="noopener"
+       :title="t('在新页面打开帮助文档（使用说明 / 快捷键 / 故障排除）')">?<span class="btn-txt"> {{ t("帮助") }}</span></a>
   </header>
 
   <main id="layout" :class="{ 'mode-sync': modeIsSync }">
@@ -585,6 +587,7 @@
       </div>
     </div>
   </div>
+
 </div>
 
 <script src="lib/vue.global.prod.js"></script>

@@ -1,0 +1,188 @@
+/* ============================================================================
+   help/help.css —— MergePlayer 独立帮助页（help/index.html）专用样式
+   自包含：自带品牌 token 副本，不依赖编排台 style.css；与编排台视觉同源。
+   本地资源、无外部字体/图标，断网可用。
+   ========================================================================== */
+:root {
+  --green: #79AE31; --green-hover: #629327; --green-deep: #4A7021; --green-ink: #2B421A;
+  --ink: #1B2113; --ink-2: #5C6353; --ink-3: #9BA294;
+  --paper: #FAFAF6; --paper-2: #F1F2E9; --paper-3: #E8EADB;
+  --line: #DFE2D3; --line-strong: #C6CBBA;
+  --success-soft: #E8F1D2; --danger: #C4432E; --danger-soft: #FBE9E5;
+  --accent-soft: var(--success-soft); --border: var(--line);
+  --text-dim: var(--ink-2); --accent: var(--green);
+  --shadow-md: 0 1px 2px rgba(27,33,19,.05), 0 12px 32px -18px rgba(27,33,19,.25);
+  --focus-ring: 0 0 0 3px rgba(121,174,49,.18);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --radius: 6px;
+}
+* { box-sizing: border-box; }
+::selection { background: rgba(121, 174, 49, .30); }
+html, body { height: 100%; }
+@supports (height: 100dvh) { html, body { height: 100dvh; } }
+body {
+  margin: 0;
+  font: 13.5px/1.55 "Segoe UI Variable Text", "Segoe UI", "PingFang SC",
+        "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei UI", "Microsoft YaHei",
+        system-ui, sans-serif;
+  background: var(--paper-2); color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: rgba(0,0,0,0);
+}
+[v-cloak] { display: none !important; }
+.grow { flex: 1; }
+.hint { color: var(--text-dim); font-size: 12px; }
+
+/* ---- 全局错误条 ---- */
+#err-bar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 99;
+  background: var(--danger); color: #fff; padding: 8px 14px; font-size: 12px;
+}
+#err-bar[hidden] { display: none; }
+
+/* ---- 顶栏 ---- */
+#help-top {
+  display: flex; align-items: center; gap: 8px;
+  height: 52px; padding: 0 16px; padding-top: var(--safe-top);
+  background: var(--paper); border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 20;
+}
+#help-top .brand {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-weight: 700; font-size: 15px; color: var(--ink); text-decoration: none;
+  white-space: nowrap;
+}
+#help-top .brand .sub { font-weight: 400; font-size: 12px; color: var(--text-dim); }
+#help-top .brand .logo {
+  width: 18px; height: 18px; border-radius: 5px;
+  background: linear-gradient(135deg, var(--green), var(--green-deep));
+  box-shadow: inset 0 0 0 3px rgba(255,255,255,.35); flex: none;
+}
+#doc-tabs { display: flex; gap: 4px; margin-left: 14px; }
+#doc-tabs a {
+  display: inline-flex; align-items: center; padding: 4px 11px; border-radius: 16px;
+  color: var(--text-dim); text-decoration: none; font-size: 12px; white-space: nowrap;
+}
+#doc-tabs a:hover { background: var(--accent-soft); color: var(--green-ink); }
+#doc-tabs a.on { background: var(--green-deep); color: #fff; font-weight: 600; }
+.hbtn {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 11px; border-radius: var(--radius);
+  border: 1px solid var(--border-strong, var(--line-strong)); background: var(--paper);
+  color: var(--ink); font: inherit; font-size: 12px; cursor: pointer; text-decoration: none;
+  white-space: nowrap;
+}
+.hbtn:hover { background: var(--accent-soft); border-color: var(--green); }
+.hbtn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.hbtn.primary { background: var(--green-deep); color: #fff; border-color: var(--green-deep); }
+.hbtn.primary:hover { background: #3D5D1B; }
+
+/* ---- 主体：左目录 + 右文章 ---- */
+#help-body {
+  display: flex; gap: 0; align-items: flex-start;
+  max-width: 1180px; margin: 0 auto; padding: 0 16px calc(24px + var(--safe-bottom));
+}
+#help-toc {
+  flex: none; width: 232px; position: sticky; top: 52px;
+  max-height: calc(100vh - 52px); max-height: calc(100dvh - 52px);
+  overflow-y: auto; overscroll-behavior: contain;
+  padding: 18px 12px 18px 0; border-right: 1px solid var(--border);
+}
+#help-toc .toc-title {
+  font-size: 11px; font-weight: 700; letter-spacing: .08em;
+  color: var(--ink-3); text-transform: uppercase; padding: 2px 8px 8px;
+}
+#help-toc a {
+  display: block; padding: 4px 8px; border-radius: 5px;
+  color: var(--text-dim); text-decoration: none; font-size: 12px; line-height: 1.35;
+}
+#help-toc a:hover { background: var(--accent-soft); color: var(--green-ink); }
+#help-toc a.toc-h3 { padding-left: 18px; font-size: 11.5px; color: var(--ink-3); }
+#help-main { flex: 1; min-width: 0; padding: 4px 0 0 24px; }
+#help-status { min-height: 0; }
+#help-status:not(:empty) {
+  margin: 0 0 12px; padding: 8px 12px; border-radius: 6px;
+  background: var(--accent-soft); color: var(--green-ink); font-size: 12px;
+}
+#help-status.bad { background: var(--danger-soft); color: var(--danger); }
+
+/* ---- 文档正文排版 ---- */
+#help-content { font-size: 13.5px; line-height: 1.7; }
+#help-content > :first-child { margin-top: 6px; }
+#help-content h1, #help-content h2, #help-content h3, #help-content h4 {
+  color: var(--green-ink); line-height: 1.3; scroll-margin-top: 64px;
+}
+#help-content h1 { font-size: 24px; margin: 6px 0 16px; }
+#help-content h2 {
+  font-size: 18px; margin: 30px 0 12px; padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+#help-content h3 { font-size: 15px; margin: 20px 0 8px; }
+#help-content h4 { font-size: 13.5px; margin: 16px 0 6px; }
+#help-content p { margin: 8px 0; }
+#help-content ul, #help-content ol { margin: 8px 0; padding-left: 24px; }
+#help-content li { margin: 3px 0; }
+#help-content strong { color: var(--ink); }
+#help-content a { color: var(--green-deep); text-underline-offset: 2px; }
+#help-content a:hover { color: var(--accent); }
+#help-content code {
+  font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+  font-size: 12px; background: var(--paper-2); border: 1px solid var(--border);
+  border-radius: 4px; padding: 1px 4px;
+}
+#help-content pre {
+  background: var(--paper-2); border: 1px solid var(--border);
+  border-radius: 7px; padding: 10px 13px; overflow-x: auto; margin: 12px 0;
+}
+#help-content pre code { background: none; border: 0; padding: 0; }
+#help-content blockquote {
+  margin: 12px 0; padding: 6px 14px; border-left: 3px solid var(--green);
+  background: var(--accent-soft); border-radius: 0 6px 6px 0; color: var(--ink-2);
+}
+#help-content blockquote p { margin: 3px 0; }
+#help-content table {
+  border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 12.5px;
+  display: block; overflow-x: auto;
+}
+#help-content th, #help-content td {
+  border: 1px solid var(--border); padding: 6px 10px;
+  text-align: left; vertical-align: top;
+}
+#help-content th { background: var(--paper-2); color: var(--green-ink); font-weight: 600; }
+#help-content tr:nth-child(even) td { background: #F7F8EF; }
+#help-content hr { border: 0; border-top: 1px solid var(--border); margin: 22px 0; }
+/* 文档内嵌截图：限制在正文宽度内、保持比例，可点击新窗口看大图 */
+#help-content img {
+  max-width: 100%; height: auto; display: block;
+  margin: 12px 0; border: 1px solid var(--border); border-radius: 6px;
+  background: #fff; cursor: zoom-in;
+}
+
+#help-foot {
+  display: flex; align-items: center; gap: 10px; margin-top: 28px;
+  padding-top: 12px; border-top: 1px solid var(--border);
+}
+
+/* ---- 窄屏：目录压成顶部横向条 ---- */
+@media (max-width: 860px) {
+  #help-top { flex-wrap: wrap; height: auto; min-height: 52px; flex-wrap: nowrap; }
+  #help-top .brand .sub { display: none; }
+  #doc-tabs { margin-left: 4px; overflow-x: auto; }
+  #btn-back .hbtn-txt, #btn-back { font-size: 0; }
+  #btn-back { font-size: 12px; }
+  #help-body { flex-direction: column; padding: 0 12px calc(20px + var(--safe-bottom)); }
+  #help-toc {
+    position: static; width: 100%; max-height: none; border-right: 0;
+    border-bottom: 1px solid var(--border); padding: 8px 0;
+    display: flex; flex-wrap: nowrap; gap: 4px; overflow-x: auto;
+  }
+  #help-toc .toc-title { display: none; }
+  #help-toc a { flex: none; white-space: nowrap; }
+  #help-toc a.toc-h3 { padding-left: 8px; }
+  #help-main { padding-left: 0; }
+}
+@media (max-width: 520px) {
+  #help-top .brand .sub, #btn-raw, #btn-lang { display: none; }
+  #doc-tabs { margin-left: 0; }
+}
