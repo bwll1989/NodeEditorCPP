@@ -30,6 +30,7 @@
 #  与 MediaCore 同名目录的消歧靠本地 include 置前，见文件尾注释）。
 add_library(StandaloneBase STATIC
     standalone/http_server.cpp            # 骨架：分发/静态托管/CORS/起停
+    standalone/discovery.cpp              # UDP 8993 设备发现应答（与 MergeLink 共用协议）
     standalone/standalone_api.cpp         # REST API：timelines/playback/status/library
     standalone/http_util.cpp              # 响应发送/MIME/请求体
     standalone/log_hub.cpp                # 日志枢纽（2026-11-24：stdout/stderr

@@ -23,9 +23,23 @@ struct LaunchDefaults {
 struct FlowEndpoint {
     host: String,
     port: u16,
+    /// "mergelink" | "mergeplayer"; old replies without kind default to mergelink.
+    kind: String,
     name: String,
     version: String,
     project: String,
+    /// MergePlayer only: speaker/player id.
+    #[serde(default)]
+    player_id: String,
+    /// MergePlayer only: "standalone" | "sync".
+    #[serde(default)]
+    mode: String,
+}
+
+impl FlowEndpoint {
+    fn dedup_key(&self) -> String {
+        format!("{}:{}:{}", self.kind, self.host, self.port)
+    }
 }
 
 fn clean_host(raw: &str) -> Option<String> {
@@ -136,14 +150,28 @@ fn parse_discover_reply(bytes: &[u8]) -> Option<FlowEndpoint> {
     if port == 0 {
         return None;
     }
+    let name = value
+        .get("name")
+        .and_then(|v| v.as_str())
+        .unwrap_or("MergeLink")
+        .to_string();
+    // New replies carry `kind`; old ones (both products) are inferred from name.
+    let kind = value
+        .get("kind")
+        .and_then(|v| v.as_str())
+        .map(str::to_string)
+        .unwrap_or_else(|| {
+            if name == "MergePlayer" {
+                "mergeplayer".to_string()
+            } else {
+                "mergelink".to_string()
+            }
+        });
     Some(FlowEndpoint {
         host,
         port,
-        name: value
-            .get("name")
-            .and_then(|v| v.as_str())
-            .unwrap_or("MergeLink")
-            .to_string(),
+        kind,
+        name,
         version: value
             .get("version")
             .and_then(|v| v.as_str())
@@ -151,6 +179,17 @@ fn parse_discover_reply(bytes: &[u8]) -> Option<FlowEndpoint> {
             .to_string(),
         project: value
             .get("project")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string(),
+        player_id: value
+            .get("playerId")
+            .or_else(|| value.get("player_id"))
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string(),
+        mode: value
+            .get("mode")
             .and_then(|v| v.as_str())
             .unwrap_or("")
             .to_string(),
@@ -182,7 +221,9 @@ fn discover_flows(timeout_ms: Option<u64>) -> Result<Vec<FlowEndpoint>, String> 
         match socket.recv_from(&mut buf) {
             Ok((n, _)) => {
                 if let Some(endpoint) = parse_discover_reply(&buf[..n]) {
-                    let key = format!("{}:{}", endpoint.host, endpoint.port);
+                    // Editor (8992) and Player (8995) on the same host must not
+                    // collapse into one entry: dedup on kind + host + port.
+                    let key = endpoint.dedup_key();
                     found.insert(key, endpoint);
                 }
             }

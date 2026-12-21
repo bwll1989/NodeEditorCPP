@@ -1343,6 +1343,7 @@ void NodeHttpServer::onDiscoveryDatagram()
         QJsonObject reply;
         reply.insert(QStringLiteral("type"), QStringLiteral("flow_discover_reply"));
         reply.insert(QStringLiteral("v"), 1);
+        reply.insert(QStringLiteral("kind"), QStringLiteral("mergelink"));
         reply.insert(QStringLiteral("name"), AppConstants::PRODUCT_NAME);
         reply.insert(QStringLiteral("version"), QStringLiteral(PRODUCT_VERSION));
         reply.insert(QStringLiteral("host"), host.toString());

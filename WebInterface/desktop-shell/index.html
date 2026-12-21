@@ -124,6 +124,10 @@
       border-color: #2a7da8;
       color: #4fc3f7;
     }
+    .badge.player {
+      border-color: #2e7d5b;
+      color: #66d9a0;
+    }
     .empty {
       padding: 12px;
       border: 1px dashed #3a3a44;
@@ -211,10 +215,10 @@
   <main>
     <div class="panel">
       <h1>MergeLink Viewer</h1>
-      <p class="hint">扫描局域网中的 MergeLink，点列表进入。已记住的条目可点 × 删除，手填地址默认折叠。</p>
+      <p class="hint">扫描局域网中的 MergeLink / MergePlayer，点列表进入。已记住的条目可点 × 删除，手填地址默认折叠。</p>
 
       <div class="section-title">
-        <span>可用 MergeLink</span>
+        <span>可用设备</span>
         <button id="refresh" class="secondary" type="button">重新扫描</button>
       </div>
       <div id="endpoint-list"></div>
@@ -227,7 +231,7 @@
             <label>IP / 主机
               <input id="host" name="host" autocomplete="off" spellcheck="false" value="127.0.0.1" />
             </label>
-            <label>端口
+            <label>端口（MergeLink 8992 / MergePlayer 8995）
               <input id="port" name="port" inputmode="numeric" autocomplete="off" value="8992" />
             </label>
           </div>
@@ -263,7 +267,11 @@
       try {
         const raw = localStorage.getItem(SAVED_KEY);
         const list = raw ? JSON.parse(raw) : [];
-        return Array.isArray(list) ? list.filter((item) => item && item.host && item.port) : [];
+        return Array.isArray(list)
+          ? list
+              .filter((item) => item && item.host && item.port)
+              .map((item) => ({ ...item, kind: item.kind || "mergelink" }))
+          : [];
       } catch {
         return [];
       }
@@ -280,9 +288,12 @@
       const next = {
         host,
         port,
+        kind: endpoint.kind || "mergelink",
         name: endpoint.name || "MergeLink",
         version: endpoint.version || "",
         project: endpoint.project || "",
+        playerId: endpoint.playerId || endpoint.player_id || "",
+        mode: endpoint.mode || "",
         lastUsed: Date.now(),
       };
       saved = [next, ...saved.filter((item) => !(item.host === host && Number(item.port) === port))];
@@ -294,8 +305,11 @@
     function removeSaved(endpoint) {
       const host = String(endpoint.host || "");
       const port = Number(endpoint.port);
+      const kind = endpoint.kind || "mergelink";
       const remaining = saved.filter(
-        (item) => !(item.host === host && Number(item.port) === port)
+        (item) =>
+          !((item.kind || "mergelink") === kind &&
+            item.host === host && Number(item.port) === port)
       );
       if (remaining.length === saved.length) return;
       saved = remaining;
@@ -324,35 +338,47 @@
         : (savedPort || defaults.port || 8992);
     }
 
+    function isPlayer(item) {
+      return item.kind === "mergeplayer" || item.name === "MergePlayer";
+    }
+
     function displayTitle(item) {
       const project = String(item.project || "").trim();
       if (project) return project;
-      return item.name || "MergeLink";
+      const name = item.name || (isPlayer(item) ? "MergePlayer" : "MergeLink");
+      const id = String(item.playerId || "").trim();
+      return isPlayer(item) && id ? `${name} · ${id}` : name;
     }
 
     function mergedEndpoints() {
       const map = new Map();
       for (const item of saved) {
-        const key = `${item.host}:${item.port}`;
+        const key = `${item.kind || "mergelink"}:${item.host}:${item.port}`;
         map.set(key, {
           host: item.host,
           port: Number(item.port),
+          kind: item.kind || "mergelink",
           name: item.name || "MergeLink",
           version: item.version || "",
           project: item.project || "",
+          playerId: item.playerId || "",
+          mode: item.mode || "",
           online: false,
           remembered: true,
         });
       }
       for (const item of discovered) {
-        const key = `${item.host}:${item.port}`;
+        const key = `${item.kind || "mergelink"}:${item.host}:${item.port}`;
         const prev = map.get(key);
         map.set(key, {
           host: item.host,
           port: Number(item.port),
+          kind: item.kind || "mergelink",
           name: item.name || (prev && prev.name) || "MergeLink",
           version: item.version || (prev && prev.version) || "",
           project: item.project || (prev && prev.project) || "",
+          playerId: item.playerId || (prev && prev.playerId) || "",
+          mode: item.mode || (prev && prev.mode) || "",
           online: true,
           remembered: !!(prev && prev.remembered),
         });
@@ -372,9 +398,11 @@
         button.type = "button";
         button.className = "endpoint";
         const title = displayTitle(item);
+        const player = isPlayer(item);
         const subParts = [
           `${item.host}:${item.port}`,
           item.version || "",
+          player && item.mode ? String(item.mode) : "",
           item.remembered ? "已记住" : "",
         ].filter(Boolean);
         button.innerHTML =
@@ -382,7 +410,8 @@
           `<div class="title">${escapeHtml(title)}</div>` +
           `<div class="sub">${escapeHtml(subParts.join(" · "))}</div>` +
           `</span>` +
-          `<span class="badge ${item.online ? "online" : ""}">${item.online ? "在线" : "上次"}</span>`;
+          `<span class="badge ${player ? "player" : ""} ${item.online ? "online" : ""}">` +
+          `${player ? "播放器" : "编辑器"} · ${item.online ? "在线" : "上次"}</span>`;
         if (item.remembered) {
           const del = document.createElement("button");
           del.type = "button";
@@ -448,9 +477,12 @@
         rememberEndpoint({
           host,
           port,
+          kind: (endpoint && endpoint.kind) || "mergelink",
           name: (endpoint && endpoint.name) || "MergeLink",
           version: (endpoint && endpoint.version) || "",
           project: (endpoint && endpoint.project) || "",
+          playerId: endpoint && (endpoint.playerId || endpoint.player_id),
+          mode: endpoint && endpoint.mode,
         });
       } catch (error) {
         connecting = false;
@@ -475,9 +507,11 @@
       try {
         discovered = await invoke("discover_flows", { timeoutMs: 900 });
         if (!Array.isArray(discovered)) discovered = [];
+        const players = discovered.filter((x) => x.kind === "mergeplayer").length;
+        const editors = discovered.length - players;
         status.textContent = discovered.length
-          ? `发现 ${discovered.length} 台 MergeLink。`
-          : "没有发现在线的 MergeLink。";
+          ? `发现 ${editors} 台 MergeLink、${players} 台 MergePlayer。`
+          : "没有发现在线的设备。";
       } catch (error) {
         discovered = [];
         status.textContent = typeof error === "string" ? error : "扫描失败。";
@@ -505,6 +539,7 @@
         await connectToConsole({
           host: defaults.host,
           port: defaults.port,
+          kind: "mergelink",
           name: "MergeLink",
           project: "",
         });

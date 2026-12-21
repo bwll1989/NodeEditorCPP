@@ -56,6 +56,7 @@
 #include "standalone/standalone_api.hpp"  // M2 控制面 REST API（时间轴文档）
 #include "standalone/mpcdi_service.hpp"   // M4 MPCDI 校准包（上传/enable/会话）
 #include "standalone/http_server.hpp"     // M2 HTTP 骨架（收编 MMC）
+#include "standalone/discovery.hpp"       // UDP 8993 设备发现应答（MergePlayer 可被 Viewer 扫到）
 #include "standalone/log_hub.hpp"         // 日志枢纽（stdout/stderr→网页）
 
 #if defined(_WIN32)
@@ -1162,6 +1163,9 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
     // registry → player，退出链"先停消费方再拆资源"铁律满足）
     std::optional<media_api::StandaloneApi> standalone_api;
     std::optional<media_api::HttpServer>    http_server;
+    // 设备发现应答器（声明在 http_server 之后 → 逆序析构先停、先于 registry）：
+    // 回调捕获 timeline_registry 裸指针读活跃时间轴，故必须比 registry 先销毁。
+    std::optional<media_api::DiscoveryResponder> discovery;
     // MPCDI 服务（M4 收编自 MMC；声明在 api 之前 → 逆序析构 http → api
     // → mpcdi —— api 析构不引用 service ✓；service 只持 RenderThread 裸
     // 指针（不拥有），析构不触碰渲染线程生命周期 ✓）。MPCDI 是本机输出
@@ -1315,6 +1319,29 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
                 args.http_port,
                 standalone_mode ? "timeline authoring / media library / playback / settings"
                                 : "仅状态与设置——同步模式下编排面已关闭");
+
+            // 设备发现应答器：控制面起来后才有可导航的 HTTP 地址，此时才应答。
+            media_api::DiscoveryResponder::Config discovery_cfg;
+            discovery_cfg.http_port  = static_cast<int>(args.http_port);
+            discovery_cfg.mode       = mode_effective;
+            discovery_cfg.player_id  = player_id;
+            discovery_cfg.project_provider = [&timeline_registry]() -> std::string {
+                return timeline_registry ? timeline_registry->activeId() : std::string();
+            };
+            discovery.emplace(std::move(discovery_cfg));
+            std::string discovery_err;
+            if (!discovery->start(discovery_err)) {
+                // 发现端口被占不影响主功能（控制面仍可用）——降级告警，不致命。
+                std::fprintf(stderr,
+                             "[display] discovery responder not started (port %u): %s\n"
+                             "-- MergeLinkViewer will not list this player; control plane still up\n",
+                             static_cast<unsigned>(media_api::kDiscoveryPort),
+                             discovery_err.c_str());
+                discovery.reset();
+            } else {
+                std::printf("[display] discovery responder up: UDP %u\n",
+                            static_cast<unsigned>(media_api::kDiscoveryPort));
+            }
         } else {
             // S2-2（2026-11-11 测试清单）：端口独占修复后，同端口第二实例
             // 从此分支失败退出。控制面是显式启用项（http_port>0）——
@@ -1525,9 +1552,10 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
                 player.assets_ready() ? 1 : 0,
                 static_cast<unsigned long long>(player.rendered_frames()),
                 exit_tail.c_str());
-    // 退出链（顺序纪律）：HTTP 控制面先停（不再受理请求、工作线程退出，
-    // 之后无人触碰 registry/player）→ 预览窗 → 渲染/网络线程（player.stop
-    // 内部 join）——"先停消费方再拆资源"。
+    // 退出链（顺序纪律）：discovery 先停（其线程回调用到 registry）→ HTTP
+    // 控制面停（不再受理请求、工作线程退出，之后无人触碰 registry/player）
+    // → 预览窗 → 渲染/网络线程（player.stop 内部 join）——"先停消费方再拆资源"。
+    if (discovery) discovery->stop();
     if (http_server) http_server->stop();   // optional 析构再兜底一次（幂等）
 #if defined(_WIN32)
     ms::PreviewWindowWin32::stop(); // 关预览窗口 + join 消息泵（幂等）
