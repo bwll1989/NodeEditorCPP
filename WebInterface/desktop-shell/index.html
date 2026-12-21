@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <title>MergeLink Viewer</title>
@@ -152,13 +152,13 @@
     }
     details.manual > summary::-webkit-details-marker { display: none; }
     details.manual > summary::after {
-      content: "展开";
+      content: "Expand";
       float: right;
       color: #4fc3f7;
       text-transform: none;
       letter-spacing: 0;
     }
-    details.manual[open] > summary::after { content: "收起"; }
+    details.manual[open] > summary::after { content: "Collapse"; }
     .manual-body { padding-top: 10px; }
     label {
       display: block;
@@ -215,27 +215,27 @@
   <main>
     <div class="panel">
       <h1>MergeLink Viewer</h1>
-      <p class="hint">扫描局域网中的 MergeLink / MergePlayer，点列表进入。已记住的条目可点 × 删除，手填地址默认折叠。</p>
+      <p class="hint">Scan the LAN for MergeLink / MergePlayer hosts and click one to connect. Click × to remove a saved entry; manual connection is collapsed by default.</p>
 
       <div class="section-title">
-        <span>可用设备</span>
-        <button id="refresh" class="secondary" type="button">重新扫描</button>
+        <span>Available Devices</span>
+        <button id="refresh" class="secondary" type="button">Rescan</button>
       </div>
       <div id="endpoint-list"></div>
-      <div id="endpoint-empty" class="empty" hidden>暂未发现。可点重新扫描，或展开下方手填。</div>
+      <div id="endpoint-empty" class="empty" hidden>No devices found. Click Rescan or expand the manual connection form below.</div>
 
       <details class="manual" id="manual-panel">
-        <summary>手动连接</summary>
+        <summary>Manual Connection</summary>
         <form id="connect-form" class="manual-body">
           <div class="row">
-            <label>IP / 主机
+            <label>IP / Host
               <input id="host" name="host" autocomplete="off" spellcheck="false" value="127.0.0.1" />
             </label>
-            <label>端口（MergeLink 8992 / MergePlayer 8995）
+            <label>Port
               <input id="port" name="port" inputmode="numeric" autocomplete="off" value="8992" />
             </label>
           </div>
-          <button id="connect" type="submit">连接并记住</button>
+          <button id="connect" type="submit">Connect &amp; Save</button>
         </form>
       </details>
       <p id="status"></p>
@@ -323,7 +323,7 @@
         fillDefaults();
       }
       renderList();
-      status.textContent = `已删除 ${host}:${port} 的记录。`;
+      status.textContent = `Removed saved entry ${host}:${port}.`;
     }
 
     function fillDefaults() {
@@ -343,11 +343,14 @@
     }
 
     function displayTitle(item) {
+      // Large title is the device identity: playerID for players, project file
+      // name for editors. The product name lives in the badge instead.
+      if (isPlayer(item)) {
+        const id = String(item.playerId || "").trim();
+        return id || item.name || "MergePlayer";
+      }
       const project = String(item.project || "").trim();
-      if (project) return project;
-      const name = item.name || (isPlayer(item) ? "MergePlayer" : "MergeLink");
-      const id = String(item.playerId || "").trim();
-      return isPlayer(item) && id ? `${name} · ${id}` : name;
+      return project || item.name || "MergeLink";
     }
 
     function mergedEndpoints() {
@@ -385,7 +388,7 @@
       }
       return Array.from(map.values()).sort((a, b) => {
         if (a.online !== b.online) return a.online ? -1 : 1;
-        return displayTitle(a).localeCompare(displayTitle(b), "zh");
+        return displayTitle(a).localeCompare(displayTitle(b), "en");
       });
     }
 
@@ -403,7 +406,7 @@
           `${item.host}:${item.port}`,
           item.version || "",
           player && item.mode ? String(item.mode) : "",
-          item.remembered ? "已记住" : "",
+          item.remembered ? "Saved" : "",
         ].filter(Boolean);
         button.innerHTML =
           `<span class="meta">` +
@@ -411,14 +414,14 @@
           `<div class="sub">${escapeHtml(subParts.join(" · "))}</div>` +
           `</span>` +
           `<span class="badge ${player ? "player" : ""} ${item.online ? "online" : ""}">` +
-          `${player ? "播放器" : "编辑器"} · ${item.online ? "在线" : "上次"}</span>`;
+          `${player ? "MergePlayer" : "MergeLink"} · ${item.online ? "Online" : "Last seen"}</span>`;
         if (item.remembered) {
           const del = document.createElement("button");
           del.type = "button";
           del.className = "del";
           del.textContent = "×";
-          del.title = "删除这条已记住的记录";
-          del.setAttribute("aria-label", `删除 ${title}`);
+          del.title = "Remove this saved entry";
+          del.setAttribute("aria-label", `Remove ${title}`);
           del.addEventListener("click", (event) => {
             event.stopPropagation();
             if (del.dataset.armed === "1") {
@@ -426,7 +429,7 @@
               return;
             }
             del.dataset.armed = "1";
-            del.textContent = "删除?";
+            del.textContent = "Delete?";
             del.classList.add("armed");
             setTimeout(() => {
               if (!del.isConnected) return;
@@ -459,19 +462,19 @@
       const host = String((endpoint && endpoint.host) || hostInput.value).trim();
       const port = Number((endpoint && endpoint.port) || portInput.value);
       if (!host || !Number.isInteger(port) || port < 1 || port > 65535) {
-        status.textContent = "请输入有效的地址和端口。";
+        status.textContent = "Enter a valid host and port.";
         manualPanel.open = true;
         return;
       }
       const invoke = invokeReady();
       if (!invoke) {
-        status.textContent = "窗口接口还没准备好，请稍后再试。";
+        status.textContent = "Window API is not ready yet. Please try again.";
         return;
       }
       connecting = true;
       connectButton.disabled = true;
       refreshButton.disabled = true;
-      status.textContent = `正在连接 ${host}:${port}…`;
+      status.textContent = `Connecting to ${host}:${port}…`;
       try {
         await invoke("connect_console", { host, port });
         rememberEndpoint({
@@ -488,7 +491,7 @@
         connecting = false;
         connectButton.disabled = false;
         refreshButton.disabled = false;
-        status.textContent = typeof error === "string" ? error : "连接失败。";
+        status.textContent = typeof error === "string" ? error : "Connection failed.";
         manualPanel.open = true;
         renderList();
       }
@@ -498,23 +501,23 @@
       if (scanning) return;
       const invoke = invokeReady();
       if (!invoke) {
-        status.textContent = "窗口接口还没准备好，请稍后再试。";
+        status.textContent = "Window API is not ready yet. Please try again.";
         return;
       }
       scanning = true;
       refreshButton.disabled = true;
-      status.textContent = "正在扫描局域网…";
+      status.textContent = "Scanning LAN…";
       try {
         discovered = await invoke("discover_flows", { timeoutMs: 900 });
         if (!Array.isArray(discovered)) discovered = [];
         const players = discovered.filter((x) => x.kind === "mergeplayer").length;
         const editors = discovered.length - players;
         status.textContent = discovered.length
-          ? `发现 ${editors} 台 MergeLink、${players} 台 MergePlayer。`
-          : "没有发现在线的设备。";
+          ? `Found ${editors} MergeLink and ${players} MergePlayer.`
+          : "No devices found.";
       } catch (error) {
         discovered = [];
-        status.textContent = typeof error === "string" ? error : "扫描失败。";
+        status.textContent = typeof error === "string" ? error : "Scan failed.";
       } finally {
         scanning = false;
         refreshButton.disabled = false;
@@ -535,7 +538,7 @@
 
       const defaults = window.__FLOW_CONSOLE_DEFAULTS || {};
       if (defaults.hostFromArg && defaults.portFromArg) {
-        status.textContent = "正在连接菜单指定的地址…";
+        status.textContent = "Connecting to the address from the menu…";
         await connectToConsole({
           host: defaults.host,
           port: defaults.port,
