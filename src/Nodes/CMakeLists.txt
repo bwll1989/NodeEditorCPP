@@ -83,6 +83,7 @@ set(ALL_NODES
     ArtnetTimeCodeDecoderNode                   #Art-Net时间码解码节点
     ArtnetTimeCodeGeneratorNode                 #Art-Net时间码生成节点
     AudioMatrixNode                             #音频矩阵节点
+    SpatialPannerNode                           #空间音频渲染节点（DBAP 对象音频）
     AudioAnalysisNode                           #音频分析节点
     DAWController                          #DAW控制器节点
     StyleTransferONNXNode                       #神经网络风格迁移

@@ -77,6 +77,52 @@ EXTRA = {
         'Couleur cible : cliquer la pastille pour ouvrir le sélecteur (roue/TSV/Hex/pipette écran) — choisir une grande zone plate du fond plutôt qu\u2019un bord (les mélanges de bord élargissent la bande de fondu)',
     ('fr', 'ms::TweenSection', '容差：与目标色的距离 ≤ 容差的像素变透明（默认 0.5）——调大 = 抠除范围扩大；容差边缘 15% 自动羽化，边缘平滑过渡'):
         'Tolérance : les pixels à une distance ≤ la tolérance de la couleur cible deviennent transparents (défaut 0,5) — plus grand = suppression plus large ; les 15 % extérieurs de la tolérance sont adoucis automatiquement pour des bords lisses',
+
+    # ---- SpatialPannerNode / SpeakerLayoutViewport（2026-12-21）----
+    ('ja', 'Nodes::SpatialPannerDialog', '+ 扬声器'): '＋ スピーカー',
+    ('fr', 'Nodes::SpatialPannerDialog', '+ 扬声器'): '+ Haut-parleur',
+    ('ja', 'Nodes::SpatialPannerDialog', '- 删除选中'): '－ 選択を削除',
+    ('fr', 'Nodes::SpatialPannerDialog', '- 删除选中'): '- Supprimer la sélection',
+    ('ja', 'Nodes::SpatialPannerDialog', '适应视图'): '表示を合わせる',
+    ('fr', 'Nodes::SpatialPannerDialog', '适应视图'): 'Ajuster la vue',
+    ('ja', 'Nodes::SpatialPannerDialog', '预设: 环绕8'): 'プリセット: サラウンド8',
+    ('fr', 'Nodes::SpatialPannerDialog', '预设: 环绕8'): 'Préréglage : Surround 8',
+    ('ja', 'Nodes::SpatialPannerDialog', '预设: 5.1'): 'プリセット: 5.1',
+    ('fr', 'Nodes::SpatialPannerDialog', '预设: 5.1'): 'Préréglage : 5.1',
+    ('ja', 'Nodes::SpatialPannerDialog', '预设: 7.1.4'): 'プリセット: 7.1.4',
+    ('fr', 'Nodes::SpatialPannerDialog', '预设: 7.1.4'): 'Préréglage : 7.1.4',
+    ('ja', 'Nodes::SpatialPannerDialog', '显示声源射线'): '音源レイを表示',
+    ('fr', 'Nodes::SpatialPannerDialog', '显示声源射线'): 'Afficher les rayons de la source',
+    ('ja', 'Nodes::SpatialPannerDialog', '选中扬声器坐标 (m)'): '選択したスピーカーの座標 (m)',
+    ('fr', 'Nodes::SpatialPannerDialog', '选中扬声器坐标 (m)'): 'Position du haut-parleur sélectionné (m)',
+    ('ja', 'Nodes::SpatialPannerDialog', '声源位置测试 (m)'): '音源位置テスト (m)',
+    ('fr', 'Nodes::SpatialPannerDialog', '声源位置测试 (m)'): 'Test de position de la source (m)',
+    ('ja', 'Nodes::SpatialPannerDialog', 'DBAP 参数'): 'DBAP パラメータ',
+    ('fr', 'Nodes::SpatialPannerDialog', 'DBAP 参数'): 'Paramètres DBAP',
+    ('ja', 'Nodes::SpatialPannerDialog', '空间音频布局编辑 - Spatial Panner'): '空间オーディオ配置エディタ - Spatial Panner',
+    ('fr', 'Nodes::SpatialPannerDialog', '空间音频布局编辑 - Spatial Panner'): 'Éditeur de disposition audio spatiale - Spatial Panner',
+    ('ja', 'Nodes::SpatialPannerDialog', '扬声器 %1 只 | 拖动视口中的扬声器调整位置，双击地面新增，Delete 删除'):
+        'スピーカー %1 台 | ビュー内でドラッグして移動、地面をダブルクリックで追加、Delete で削除',
+    ('fr', 'Nodes::SpatialPannerDialog', '扬声器 %1 只 | 拖动视口中的扬声器调整位置，双击地面新增，Delete 删除'):
+        '%1 haut-parleurs | Glisser dans la vue pour déplacer, double-clic sur le sol pour ajouter, Suppr pour retirer',
+    ('ja', 'Nodes::SpatialPannerDialog', '扬声器 %1 只 | 增益 Σg²=1（等功率）'): 'スピーカー %1 台 | ゲイン Σg²=1（等電力）',
+    ('fr', 'Nodes::SpatialPannerDialog', '扬声器 %1 只 | 增益 Σg²=1（等功率）'): '%1 haut-parleurs | Gain Σg²=1 (puissance égale)',
+    ('ja', 'Nodes::SpatialPannerPanel', '布局编辑'): '配置編集',
+    ('fr', 'Nodes::SpatialPannerPanel', '布局编辑'): 'Modifier la disposition',
+    ('ja', 'Nodes::SpatialPannerPanel', '打开扬声器布局编辑窗口'): 'スピーカー配置編集ウィンドウを開く',
+    ('fr', 'Nodes::SpatialPannerPanel', '打开扬声器布局编辑窗口'): 'Ouvrir la fenêtre d’édition de la disposition des haut-parleurs',
+    ('ja', 'Nodes::SpeakerLayoutViewport', '左键拖动扬声器，按住 X/Y/Z 锁定轴向；双击地面添加扬声器；右键旋转，中键或 Shift+左键平移，滚轮缩放；Delete 删除选中'):
+        '左ドラッグでスピーカー移動、X/Y/Z 押下で軸固定、地面ダブルクリックで追加、右ドラッグで回転、中ドラッグまたは Shift＋左ドラッグで平行移動、ホイールでズーム、Delete で削除',
+    ('fr', 'Nodes::SpeakerLayoutViewport', '左键拖动扬声器，按住 X/Y/Z 锁定轴向；双击地面添加扬声器；右键旋转，中键或 Shift+左键平移，滚轮缩放；Delete 删除选中'):
+        'Glisser à gauche pour déplacer, maintenir X/Y/Z pour verrouiller un axe, double-clic sur le sol pour ajouter, clic droit pour pivoter, molette du milieu ou Maj+clic gauche pour translater, molette pour zoomer, Suppr pour supprimer',
+    ('ja', 'Nodes::SpeakerLayoutViewport', '在地面添加扬声器'): '地面にスピーカーを追加',
+    ('fr', 'Nodes::SpeakerLayoutViewport', '在地面添加扬声器'): 'Ajouter un haut-parleur au sol',
+    ('ja', 'Nodes::SpeakerLayoutViewport', '删除选中扬声器'): '選択したスピーカーを削除',
+    ('fr', 'Nodes::SpeakerLayoutViewport', '删除选中扬声器'): 'Supprimer le haut-parleur sélectionné',
+    ('ja', 'Nodes::SpeakerLayoutViewport', '适应视图'): '表示を合わせる',
+    ('fr', 'Nodes::SpeakerLayoutViewport', '适应视图'): 'Ajuster la vue',
+    ('ja', 'Plugin', '空间音频渲染'): '空间オーディオレンダリング',
+    ('fr', 'Plugin', '空间音频渲染'): 'Rendu audio spatial',
 }
 
 def lookup(lang, ctx, src):
