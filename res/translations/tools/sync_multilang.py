@@ -121,8 +121,124 @@ EXTRA = {
     ('fr', 'Nodes::SpeakerLayoutViewport', '删除选中扬声器'): 'Supprimer le haut-parleur sélectionné',
     ('ja', 'Nodes::SpeakerLayoutViewport', '适应视图'): '表示を合わせる',
     ('fr', 'Nodes::SpeakerLayoutViewport', '适应视图'): 'Ajuster la vue',
-    ('ja', 'Plugin', '空间音频渲染'): '空间オーディオレンダリング',
-    ('fr', 'Plugin', '空间音频渲染'): 'Rendu audio spatial',
+    ('ja', 'ms::QtTimelineModelAdapter', 'SMPTE 彩条（默认）'): 'SMPTE カラーバー（デフォルト）',
+    ('fr', 'ms::QtTimelineModelAdapter', 'SMPTE 彩条（默认）'): 'Barres SMPTE (défaut)',
+
+    # ---- 批量审查补齐：曲线/跳转/等待/DAW/标记等（2026-12-24）----
+    ('ja', 'Plugin', '曲线 1D'): '1D カーブ',
+    ('fr', 'Plugin', '曲线 1D'): 'Courbe 1D',
+    ('ja', 'Plugin', '曲线 2D'): '2D カーブ',
+    ('fr', 'Plugin', '曲线 2D'): 'Courbe 2D',
+    ('ja', 'Plugin', '曲线'): 'カーブ',
+    ('fr', 'Plugin', '曲线'): 'Courbe',
+    ('ja', 'Plugin', '跳转'): 'ジャンプ',
+    ('fr', 'Plugin', '跳转'): 'Saut',
+    ('ja', 'Plugin', '（曲线片段无需媒体文件）'): '（カーブクリップにメディアファイルは不要）',
+    ('fr', 'Plugin', '（曲线片段无需媒体文件）'): '(Les clips de courbe ne nécessitent aucun fichier média)',
+    ('ja', 'Plugin', '（跳转片段无需媒体文件）'): '（ジャンプクリップにメディアファイルは不要）',
+    ('fr', 'Plugin', '（跳转片段无需媒体文件）'): '(Les clips de saut ne nécessitent aucun fichier média)',
+    ('ja', 'Plugin', '（等待片段无需媒体文件）'): '（ウェイトクリップにメディアファイルは不要）',
+    ('fr', 'Plugin', '（等待片段无需媒体文件）'): '(Les clips d\u2019attente ne nécessitent aucun fichier média)',
+    ('ja', 'Plugin', 'Art-Net 时间码解码（ArtTimeCode）'): 'Art-Net タイムコード デコード（ArtTimeCode）',
+    ('fr', 'Plugin', 'Art-Net 时间码解码（ArtTimeCode）'): 'Décodage du timecode Art-Net (ArtTimeCode)',
+    ('ja', 'Plugin', 'Art-Net 时间码生成（ArtTimeCode）'): 'Art-Net タイムコード 生成（ArtTimeCode）',
+    ('fr', 'Plugin', 'Art-Net 时间码生成（ArtTimeCode）'): 'Génération du timecode Art-Net (ArtTimeCode)',
+    # ---- 停止并归零回起点（曲线/解码器接口同文 9 context 一网打尽）----
+    ('ja', '*', '停止并归零回起点'): '停止して先頭に戻る',
+    ('fr', '*', '停止并归零回起点'): 'Arrêter et revenir au début',
+    # ---- Jump ----
+    ('ja', 'ms::JumpClipSection', '跳转'): 'ジャンプ',
+    ('fr', 'ms::JumpClipSection', '跳转'): 'Saut',
+    ('ja', 'ms::JumpClipSection', '跳转目标'): 'ジャンプ先',
+    ('fr', 'ms::JumpClipSection', '跳转目标'): 'Cible du saut',
+    ('ja', 'ms::JumpClipSection', '目标时刻'): '目標時刻',
+    ('fr', 'ms::JumpClipSection', '目标时刻'): 'Instant cible',
+    ('ja', 'ms::JumpClipSection', '由所选标记决定（只读显示）'): '選択したマーカーで決定（読み取り専用）',
+    ('fr', 'ms::JumpClipSection', '由所选标记决定（只读显示）'): 'Déterminé par le repère sélectionné (lecture seule)',
+    ('ja', 'ms::JumpClipSection', '播放头到达本点不停留，直接跳转到所选标记/起点（标尺右键可打标记；可做循环/跳段结构）'):
+        '再生ヘッドはここで停止せず、選択したマーカー/先頭へ即座にジャンプします（ルーラー右クリックでマーカー追加。ループ/スキップ構造に利用）',
+    ('fr', 'ms::JumpClipSection', '播放头到达本点不停留，直接跳转到所选标记/起点（标尺右键可打标记；可做循环/跳段结构）'):
+        'La tête de lecture ne s\u2019arrête pas ici : elle saute directement au repère/début sélectionné (clic droit sur la règle pour ajouter des repères ; utile pour les boucles/sauts)',
+    # ---- Wait ----
+    ('ja', 'ms::WaitClipSection', '播放头到达本点暂停，按空格 / 播放键继续播放（等待即暂停，无独立放行键）'):
+        '再生ヘッドはここで一時停止します。スペース / 再生キーで続行します（ウェイト＝一時停止、独立した継続キーはありません）',
+    ('fr', 'ms::WaitClipSection', '播放头到达本点暂停，按空格 / 播放键继续播放（等待即暂停，无独立放行键）'):
+        'La tête de lecture se met en pause ici ; appuyer sur Espace / Lecture pour continuer (attendre = mettre en pause ; aucune touche de reprise distincte)',
+    # ---- Curve1D/2D/3D Section（结构副本三连）----
+    ('ja', 'ms::Curve1DClipSection', '一维曲线（y = f(progress)）'): '1D カーブ（y = f(progress)）',
+    ('fr', 'ms::Curve1DClipSection', '一维曲线（y = f(progress)）'): 'Courbe 1D (y = f(progress))',
+    ('ja', 'ms::Curve2DClipSection', '二维曲线（XY 平面）'): '2D カーブ（XY 平面）',
+    ('fr', 'ms::Curve2DClipSection', '二维曲线（XY 平面）'): 'Courbe 2D (plan XY)',
+    ('ja', 'ms::Curve1DClipSection', '输出消息'): '出力メッセージ',
+    ('ja', 'ms::Curve2DClipSection', '输出消息'): '出力メッセージ',
+    ('ja', 'ms::CurveClipSection', '输出消息'): '出力メッセージ',
+    ('fr', 'ms::Curve1DClipSection', '输出消息'): 'Messages de sortie',
+    ('fr', 'ms::Curve2DClipSection', '输出消息'): 'Messages de sortie',
+    ('fr', 'ms::CurveClipSection', '输出消息'): 'Messages de sortie',
+    ('ja', 'ms::Curve1DClipSection', '播放期间按包络取值逐帧发送'):
+        '再生中はエンベロープ値を毎フレーム送信',
+    ('fr', 'ms::Curve1DClipSection', '播放期间按包络取值逐帧发送'):
+        'Pendant la lecture, envoyer la valeur d\u2019enveloppe à chaque image',
+    ('ja', 'ms::Curve2DClipSection', '播放期间按曲线位置逐帧发送'):
+        '再生中はカーブ位置を毎フレーム送信',
+    ('fr', 'ms::Curve2DClipSection', '播放期间按曲线位置逐帧发送'):
+        'Pendant la lecture, envoyer la position de la courbe à chaque image',
+    ('ja', 'ms::CurveClipSection', '播放期间按曲线位置逐帧发送'):
+        '再生中はカーブ位置を毎フレーム送信',
+    ('ja', 'ms::Curve1DClipSection', '按包络中点（50% 进度）求值一次并全部发送（与播放触发同一入口）\n表达式可用 $value（曲线输出值）、$percent（片段内进度 0~1）、$frame（片段内相对帧号）；表达式留空 = 发送单值列表 [value]'):
+        'エンベロープ中点（進捗 50%）で一度評価してすべて送信（再生トリガーと同じ入口）\n式では $value（カーブ出力値）、$percent（クリップ内進捗 0~1）、$frame（クリップ内相対フレーム番号）が使用可能；空欄 = 単一値リスト [value] を送信',
+    ('fr', 'ms::Curve1DClipSection', '按包络中点（50% 进度）求值一次并全部发送（与播放触发同一入口）\n表达式可用 $value（曲线输出值）、$percent（片段内进度 0~1）、$frame（片段内相对帧号）；表达式留空 = 发送单值列表 [value]'):
+        'Évaluer une fois au milieu de l\u2019enveloppe (50 % de progression) et tout envoyer (même entrée que le déclencheur de lecture)\nExpressions : $value (sortie de la courbe), $percent (progression dans le clip 0~1), $frame (index d\u2019image dans le clip) ; vide = envoyer une liste à une seule valeur [value]',
+    ('ja', 'ms::Curve2DClipSection', '按曲线中点（50% 进度）求值一次并全部发送（与播放触发同一入口）\n表达式可用 $x/$y（曲线坐标）、$percent（片段内进度 0~1）、$frame（片段内相对帧号）；表达式留空 = 发送列表 [x,y]'):
+        'カーブ中点（進捗 50%）で一度評価してすべて送信（再生トリガーと同じ入口）\n式では $x/$y（カーブ座標）、$percent（クリップ内進捗 0~1）、$frame（クリップ内相対フレーム番号）が使用可能；空欄 = リスト [x,y] を送信',
+    ('fr', 'ms::Curve2DClipSection', '按曲线中点（50% 进度）求值一次并全部发送（与播放触发同一入口）\n表达式可用 $x/$y（曲线坐标）、$percent（片段内进度 0~1）、$frame（片段内相对帧号）；表达式留空 = 发送列表 [x,y]'):
+        'Évaluer une fois au milieu de la courbe (50 % de progression) et tout envoyer (même entrée que le déclencheur de lecture)\nExpressions : $x/$y (coordonnées de courbe), $percent (progression dans le clip 0~1), $frame (index d\u2019image dans le clip) ; vide = envoyer la liste [x,y]',
+    ('ja', 'ms::CurveClipSection', '按曲线中点（50% 进度）求值一次并全部发送（与播放触发同一入口）\n表达式可用 $x/$y/$z（曲线坐标）、$percent（片段内进度 0~1）、$frame（片段内相对帧号）；表达式留空 = 发送列表 [x,y,z]'):
+        'カーブ中点（進捗 50%）で一度評価してすべて送信（再生トリガーと同じ入口）\n式では $x/$y/$z（カーブ座標）、$percent（クリップ内進捗 0~1）、$frame（クリップ内相対フレーム番号）が使用可能；空欄 = リスト [x,y,z] を送信',
+    ('fr', 'ms::CurveClipSection', '按曲线中点（50% 进度）求值一次并全部发送（与播放触发同一入口）\n表达式可用 $x/$y/$z（曲线坐标）、$percent（片段内进度 0~1）、$frame（片段内相对帧号）；表达式留空 = 发送列表 [x,y,z]'):
+        'Évaluer une fois au milieu de la courbe (50 % de progression) et tout envoyer (même entrée que le déclencheur de lecture)\nExpressions : $x/$y/$z (coordonnées de la courbe), $percent (progression dans le clip 0~1), $frame (index d\u2019image dans le clip) ; vide = envoyer la liste [x,y,z]',
+    # ---- DAW 点播控制器节点 ----
+    ('ja', 'Nodes::DAWControllerDataModel', '已加载 %1 个播放器 / %2 个通道'): 'プレーヤー %1 台 / チャンネル %2 を読み込みました',
+    ('fr', 'Nodes::DAWControllerDataModel', '已加载 %1 个播放器 / %2 个通道'): '%1 lecteurs / %2 canaux chargés',
+    ('ja', 'Nodes::DAWControllerDataModel', '指令发送失败: %1 (%2)'): 'コマンド送信失敗: %1 (%2)',
+    ('fr', 'Nodes::DAWControllerDataModel', '指令发送失败: %1 (%2)'): 'Échec d\u2019envoi de la commande : %1 (%2)',
+    ('ja', 'Nodes::DAWControllerDataModel', '指令被拒绝: %1 (HTTP %2 %3)'): 'コマンドが拒否されました: %1 (HTTP %2 %3)',
+    ('fr', 'Nodes::DAWControllerDataModel', '指令被拒绝: %1 (HTTP %2 %3)'): 'Commande rejetée : %1 (HTTP %2 %3)',
+    ('ja', 'Nodes::DAWControllerDataModel', 'stop_all（全部播放器）'): 'stop_all（全プレーヤー）',
+    ('fr', 'Nodes::DAWControllerDataModel', 'stop_all（全部播放器）'): 'stop_all (tous les lecteurs)',
+    ('ja', 'Nodes::DAWControllerDataModel', '已发送: %1 ...'): '送信済み: %1 ...',
+    ('fr', 'Nodes::DAWControllerDataModel', '已发送: %1 ...'): 'Envoyé : %1 ...',
+    ('ja', 'Nodes::DAWControllerDataModel', '\n[点播按钮]'): '\n[オンデマンドボタン]',
+    ('fr', 'Nodes::DAWControllerDataModel', '\n[点播按钮]'): '\n[Boutons à la demande]',
+    ('ja', 'Nodes::DAWControllerDataModel', '  ▶播放中'): '  ▶再生中',
+    ('fr', 'Nodes::DAWControllerDataModel', '  ▶播放中'): '  \u25b6 En lecture',
+    ('ja', 'Nodes::DAWControllerDataModel', '\n状态: 播放中'): '\n状態: 再生中',
+    ('fr', 'Nodes::DAWControllerDataModel', '\n状态: 播放中'): '\nÉtat : lecture',
+    ('ja', 'Nodes::DAWControllerDataModel', '\n状态: 已停止'): '\n状態: 停止',
+    ('fr', 'Nodes::DAWControllerDataModel', '\n状态: 已停止'): '\nÉtat : arrêté',
+    ('ja', 'Nodes::DAWControllerInterface', 'GET /api/daily/playlist 获取当天播放列表'): 'GET /api/daily/playlist 本日のプレイリストを取得',
+    ('fr', 'Nodes::DAWControllerInterface', 'GET /api/daily/playlist 获取当天播放列表'): 'GET /api/daily/playlist — récupérer la playlist du jour',
+    ('ja', 'Nodes::DAWControllerInterface', 'POST /api/player/control {"operate":"stop_all"}\n停止当天全部播放器'):
+        'POST /api/player/control {"operate":"stop_all"}\n本日の全プレーヤーを停止',
+    ('fr', 'Nodes::DAWControllerInterface', 'POST /api/player/control {"operate":"stop_all"}\n停止当天全部播放器'):
+        'POST /api/player/control {"operate":"stop_all"}\nArrêter tous les lecteurs du jour',
+    ('ja', 'Nodes::DAWControllerInterface', '播放器列表 (每行一个控制通道, 点击图标播放/停止):'):
+        'プレーヤー一覧（1 行 = 1 制御チャンネル、アイコンをクリックで再生/停止）:',
+    ('fr', 'Nodes::DAWControllerInterface', '播放器列表 (每行一个控制通道, 点击图标播放/停止):'):
+        'Liste des lecteurs (un canal de contrôle par ligne ; cliquer l\u2019icône pour lecture/arrêt) :',
+    # ---- 授权 SDK / QtNodes ----
+    ('ja', 'LicenseClientSdk', '未找到 SDK 原生库 licensingclient.dll（需与 MergeLink.exe 同目录，或用环境变量 LICENSE_SDK_LIB 指定完整路径）。授权功能不可用。'):
+        'SDK ネイティブライブラリ licensingclient.dll が見つかりません（MergeLink.exe と同じフォルダに置くか、環境変数 LICENSE_SDK_LIB に完全パスを指定してください）。ライセンス機能は利用できません。',
+    ('fr', 'LicenseClientSdk', '未找到 SDK 原生库 licensingclient.dll（需与 MergeLink.exe 同目录，或用环境变量 LICENSE_SDK_LIB 指定完整路径）。授权功能不可用。'):
+        'Bibliothèque native du SDK licensingclient.dll introuvable (elle doit être à côté de MergeLink.exe, ou définir LICENSE_SDK_LIB avec son chemin complet). Les fonctions de licence sont indisponibles.',
+    ('ja', 'QtNodes::DataFlowGraphicsScene', '无法解析场景文件：文件损坏或格式不正确。'):
+        'シーンファイルを解析できません：ファイルが破損しているか形式が不正です。',
+    ('fr', 'QtNodes::DataFlowGraphicsScene', '无法解析场景文件：文件损坏或格式不正确。'):
+        'Impossible d\u2019analyser le fichier de scène : corrompu ou format invalide.',
+    ('ja', 'Curve1DEditor', '左键拖动控制点（横轴=进度，限制在相邻点之间）；单击曲线切换编辑目标；双击插入点；中键或右键上下平移，滚轮缩放（仅 Y 轴）；Delete 删除选中点。横轴显示完整进度范围'):
+        '左ドラッグで制御点を移動（横軸=進捗、隣接点間に制限）；カーブをクリックで編集対象を切替；ダブルクリックで点を挿入；中/右ドラッグで上下移動、ホイールでズーム（Y 軸のみ）；Delete で選択点を削除。横軸は進捗の全範囲を表示',
+    ('fr', 'Curve1DEditor', '左键拖动控制点（横轴=进度，限制在相邻点之间）；单击曲线切换编辑目标；双击插入点；中键或右键上下平移，滚轮缩放（仅 Y 轴）；Delete 删除选中点。横轴显示完整进度范围'):
+        'Glisser à gauche pour déplacer les points de contrôle (axe X = progression, borné entre points voisins) ; cliquer la courbe pour changer de cible ; double-clic pour insérer un point ; molette du milieu ou clic droit pour déplacer, molette pour zoomer (axe Y uniquement) ; Suppr supprime le point sélectionné. L\u2019axe X affiche la plage complète de progression',
 
     # ---- TestPattern 测试图调试片段（2026-12-24）----
     ('ja', 'Plugin', '测试图'): 'テストパターン',
@@ -153,6 +269,229 @@ EXTRA = {
         'Motifs de test intégrés : barres SMPTE (étalonnage couleur) / nuancier (niveaux) / grille & réticule (alignement et géométrie) / damier (référence d\u2019alignement) / barres défilantes (mesure de latence) / compteur d\u2019images (boucle 25 i/s 0..24, latence de bout en bout en images) / texture couleur (cohérence des couleurs multi-écrans).',
     ('ja', 'ms::QtTimelineModelAdapter', 'SMPTE 彩条（默认）'): 'SMPTE カラーバー（デフォルト）',
     ('fr', 'ms::QtTimelineModelAdapter', 'SMPTE 彩条（默认）'): 'Barres SMPTE (défaut)',
+
+    # ---- 历史洞批量清零（2026-12-24 全量审查：曲线接口/授权页/设置页/触发器）----
+    ('ja', 'Curve1DPanel', '播放'): '再生',
+    ('fr', 'Curve1DPanel', '播放'): 'Lecture',
+    ('ja', 'Curve1DPanel', '暂停'): '一時停止',
+    ('fr', 'Curve1DPanel', '暂停'): 'Pause',
+    ('ja', '*', '播放'): '再生',
+    ('fr', '*', '播放'): 'Lecture',
+    ('ja', '*', '暂停'): '一時停止',
+    ('fr', '*', '暂停'): 'Pause',
+    ('ja', '*', '停止'): '停止',
+    ('fr', '*', '停止'): 'Arrêt',
+    ('ja', 'LicenseClientSdk', '已取消或授权未通过'): 'キャンセルされたか、ライセンス認証に失敗しました',
+    ('fr', 'LicenseClientSdk', '已取消或授权未通过'): 'Annulé ou validation de licence échouée',
+    ('ja', 'LicenseClientSdk', '打开授权页失败'): 'ライセンスページを開けませんでした',
+    ('fr', 'LicenseClientSdk', '打开授权页失败'): 'Échec de l\u2019ouverture de la page de licence',
+    ('ja', 'LicenseClientSdk', '授权页还开着'): 'ライセンスページがまだ開いています',
+    ('fr', 'LicenseClientSdk', '授权页还开着'): 'La page de licence est encore ouverte',
+    ('ja', 'LicenseClientSdk', '没有打开的授权页'): '開いているライセンスページがありません',
+    ('fr', 'LicenseClientSdk', '没有打开的授权页'): 'Aucune page de licence ouverte',
+    ('ja', 'LicenseClientSdk', '结果缓冲区不足（至少 1024 字节）'): '結果バッファが不足しています（最低 1024 バイト）',
+    ('fr', 'LicenseClientSdk', '结果缓冲区不足（至少 1024 字节）'): 'Tampon de résultat insuffisant (au moins 1024 octets)',
+    ('ja', 'LicenseManager', '未完成授权或授权校验未通过'): 'ライセンスが未完了または検証に失敗しました',
+    ('fr', 'LicenseManager', '未完成授权或授权校验未通过'): 'Licence incomplète ou validation échouée',
+    ('ja', 'MenuBarWidget', '未找到系统信息工具： %1 请确认部署目录包含 SysInfoViewer.exe。'):
+        'システム情報ツールが見つかりません： %1 デプロイフォルダに SysInfoViewer.exe が含まれているか確認してください。',
+    ('fr', 'MenuBarWidget', '未找到系统信息工具： %1 请确认部署目录包含 SysInfoViewer.exe。'):
+        'Outil d\u2019infos système introuvable : %1 vérifier que le dossier de déploiement contient SysInfoViewer.exe.',
+    ('ja', 'Nodes::ArtnetTimeCodeDecoderInterface', '偏移:'): 'オフセット:',
+    ('fr', 'Nodes::ArtnetTimeCodeDecoderInterface', '偏移:'): 'Décalage :',
+    ('ja', 'Nodes::ArtnetTimeCodeGeneratorInterface', '偏移:'): 'オフセット:',
+    ('fr', 'Nodes::ArtnetTimeCodeGeneratorInterface', '偏移:'): 'Décalage :',
+    ('ja', 'Nodes::ArtnetTimeCodeGeneratorInterface', '类型:'): 'タイプ:',
+    ('fr', 'Nodes::ArtnetTimeCodeGeneratorInterface', '类型:'): 'Type :',
+    ('ja', 'Nodes::ArtnetTimeCodeGeneratorInterface', '重置'): 'リセット',
+    ('fr', 'Nodes::Nodes::ArtnetTimeCodeGeneratorInterface', '重置'): 'Réinitialiser',
+    ('ja', 'Nodes::ArtnetTimeCodeGeneratorInterface', '重置'): 'リセット',
+    ('fr', 'Nodes::ArtnetTimeCodeGeneratorInterface', '重置'): 'Réinitialiser',
+    ('ja', 'SettingWidget', 'SDK 不可用，无法获取机器码'): 'SDK が利用できないため、マシンコードを取得できません',
+    ('fr', 'SettingWidget', 'SDK 不可用，无法获取机器码'): 'SDK indisponible : impossible d\u2019obtenir le code machine',
+    ('ja', 'SettingWidget', '复制'): 'コピー',
+    ('fr', 'SettingWidget', '复制'): 'Copier',
+    ('ja', 'SettingWidget', '机器码:'): 'マシンコード:',
+    ('fr', 'SettingWidget', '机器码:'): 'Code machine :',
+    ('ja', 'SettingWidget', '立即激活'): '今すぐアクティベート',
+    ('fr', 'SettingWidget', '立即激活'): 'Activer maintenant',
+    ('ja', 'SettingWidget', '授权已生效。'): 'ライセンスが有効になりました。',
+    ('fr', 'SettingWidget', '授权已生效。'): 'Licence activée.',
+    ('ja', 'SettingWidget', '打开授权页失败，请重试。'): 'ライセンスページを開けませんでした。再試行してください。',
+    ('fr', 'SettingWidget', '打开授权页失败，请重试。'): 'Échec de l\u2019ouverture de la page de licence, réessayer.',
+    ('ja', 'SettingWidget', '已有授权页在打开中，请在浏览器完成操作。'): 'ライセンスページはすでに開いています。ブラウザで操作を完了してください。',
+    ('fr', 'SettingWidget', '已有授权页在打开中，请在浏览器完成操作。'): 'Une page de licence est déjà ouverte ; terminer l\u2019opération dans le navigateur.',
+    ('ja', 'SettingWidget', '启动时提示恢复自动保存:'): '起動時に自動保存の復元を確認:',
+    ('fr', 'SettingWidget', '启动时提示恢复自动保存:'): 'Demander la restauration de la sauvegarde auto au démarrage :',
+    ('ja', 'SettingWidget', '上次异常退出后，启动时弹窗询问是否恢复自动保存的版本。关闭后不再弹窗，直接按正常方式加载（自动保存本身不受影响）。频繁强杀进程做测试时可关闭。'):
+        '前回異常終了した際、起動時に自動保存バージョンの復元を確認するダイアログを表示します。オフにするとダイアログを表示せず通常どおり読み込みます（自動保存自体には影響しません）。強制終了のテストを頻繁に行う場合はオフにできます。',
+    ('fr', 'SettingWidget', '上次异常退出后，启动时弹窗询问是否恢复自动保存的版本。关闭后不再弹窗，直接按正常方式加载（自动保存本身不受影响）。频繁强杀进程做测试时可关闭。'):
+        'Après une sortie anormale, une fenêtre demande au démarrage si la version sauvegardée automatiquement doit être restaurée. Désactivé, la fenêtre n\u2019apparaît plus et le chargement se fait normalement (la sauvegarde automatique n\u2019est pas affectée). À désactiver si vous tuez souvent le processus pour tester.',
+    ('ja', 'SettingWidget', '点击"立即激活"将在浏览器打开授权页，使用手机扫码即可完成激活； 无法联网的机器，可导入运营签发的授权文件(.lic)完成授权。'):
+        '「今すぐアクティベート」をクリックするとブラウザでライセンスページが開き、スマホで QR コードを読み取って認証できます；オフラインのマシンは運営者発行のライセンスファイル（.lic）をインポートして認証できます。',
+    ('fr', 'SettingWidget', '点击"立即激活"将在浏览器打开授权页，使用手机扫码即可完成激活； 无法联网的机器，可导入运营签发的授权文件(.lic)完成授权。'):
+        'Cliquer « Activer maintenant » ouvre la page de licence dans le navigateur ; scanner le QR code avec un téléphone pour activer. Pour les machines hors ligne, importer le fichier de licence (.lic) émis par l\u2019opérateur.',
+    ('ja', 'SettingWidget', '开放 REST v1 接口（/api/v1/graph、/api/v1/tasks），供 MCP 与外部工具增量编辑节点图。 默认关闭；切换即时生效，无需重启。仅本机 MCP 工具'):
+        'REST v1 API（/api/v1/graph、/api/v1/tasks）を公開し、MCP と外部ツールによるノードグラフの増分編集を可能にします。既定はオフ；切替は即時反映、再起動不要。ローカル MCP ツールのみ',
+    ('fr', 'SettingWidget', '开放 REST v1 接口（/api/v1/graph、/api/v1/tasks），供 MCP 与外部工具增量编辑节点图。 默认关闭；切换即时生效，无需重启。仅本机 MCP 工具'):
+        'Exposer l\u2019API REST v1 (/api/v1/graph, /api/v1/tasks) pour l\u2019édition incrémentale du graphe par MCP et les outils externes. Désactivé par défaut ; le basculement est immédiat, sans redémarrage. Outils MCP locaux uniquement',
+    ('ja', 'SettingWidget', 'SDK 不可用，无法获取机器码'): 'SDK が利用できず、マシンコードを取得できません',
+    ('fr', 'SettingWidget', 'SDK 不可用，无法获取机器码'): 'SDK indisponible, impossible d\u2019obtenir le code machine',
+    ('ja', 'SettingWidget', 'SDK 不可用，无法获取机器码'): 'SDK が利用できないため、マシンコードを取得できません',
+    ('fr', 'SettingWidget', 'SDK 不可用，无法获取机器码'): 'SDK indisponible : impossible d\u2019obtenir le code machine',
+    ('ja', 'SettingWidget', 'SDK 不可用，无法获取机器码'): 'SDK が利用できないためマシンコードを取得できません',
+    ('fr', 'SettingWidget', 'SDK 不可用，无法获取机器码'): 'SDK indisponible : impossible d\u2019obtenir le code machine',
+    ('ja', 'SettingWidget', '未完成授权或授权校验未通过'): 'ライセンスが未完了または検証に失敗しました',
+    ('fr', 'LicenseManager', '未完成授权或授权校验未通过'): 'Licence incomplète ou validation échouée',
+    ('ja', 'LicenseManager', '未完成授权或授权校验未通过'): 'ライセンスが未完了または検証に失敗しました',
+    ('fr', 'SettingWidget', '已有授权页在打开中，请在浏览器完成操作。'): 'Une page de licence est déjà ouverte ; terminer l\u2019opération dans le navigateur.',
+    ('ja', 'SettingWidget', '已有授权页在打开中，请在浏览器完成操作。'): 'ライセンスページがすでに開いています。ブラウザで操作を完了してください。',
+    ('ja', 'SettingWidget', '打开授权页失败，请重试。'): 'ライセンスページを開けませんでした。再試行してください。',
+    ('fr', 'SettingWidget', '打开授权页失败，请重试。'): 'Échec de l\u2019ouverture de la page de licence, réessayer.',
+    ('ja', 'SettingWidget', '打开授权页失败，请重试。'): 'ライセンスページを開けませんでした。再試行してください。',
+    ('fr', 'SettingWidget', 'SDK 不可用，无法获取机器码'): 'SDK indisponible : impossible d\u2019obtenir le code machine',
+    ('fr', 'SettingWidget', '复制'): 'Copier',
+    ('fr', 'SettingWidget', '启动时提示恢复自动保存:'): 'Demander la restauration de la sauvegarde auto au démarrage :',
+    ('fr', 'SettingWidget', '立即激活'): 'Activer maintenant',
+    ('fr', 'SettingWidget', '授权已生效。'): 'Licence activée.',
+    ('fr', 'SettingWidget', '机器码:'): 'Code machine :',
+    ('ja', 'SettingWidget', 'SDK 不可用，无法获取机器码'): 'SDK が利用できないため、マシンコードを取得できません',
+    ('fr', 'SettingWidget', '已有授权页在打开中，请在浏览器完成操作。'): 'Une page de licence est déjà ouverte ; terminer l\u2019opération dans le navigateur.',
+    ('ja', 'SettingWidget', '启动时提示恢复自动保存:'): '起動時に自動保存の復元を確認する:',
+    ('fr', 'SettingWidget', '启动时提示恢复自动保存:'): 'Demander la restauration de la sauvegarde auto au démarrage :',
+    ('ja', 'SettingWidget', '复制'): 'コピー',
+    ('fr', 'SettingWidget', '启动时提示恢复自动保存:'): 'Demander la restauration de la sauvegarde auto au démarrage :',
+    ('ja', 'SettingWidget', '复制'): 'コピー',
+    ('fr', 'SettingWidget', '复制'): 'Copier',
+    ('ja', 'SettingWidget', '机器码:'): 'マシンコード:',
+    ('fr', 'SettingWidget', '授权已生效。'): 'Licence activée.',
+    ('fr', 'SettingWidget', '机器码:'): 'Code machine :',
+    ('ja', 'SettingWidget', '立即激活'): '今すぐアクティベート',
+    ('fr', 'SettingWidget', '未完成授权或授权校验未通过'): 'Licence incomplète ou validation échouée',
+    ('ja', 'LicenseManager', '未完成授权或授权校验未通过'): 'ライセンスが未完了または検証に失敗しました',
+    ('fr', 'LicenseManager', '未完成授权或授权校验未通过'): 'Licence incomplète ou validation non passée',
+    ('ja', 'SettingWidget', '授权已生效。'): 'ライセンスが有効になりました。',
+    ('fr', 'SettingWidget', '授权已生效。'): 'Licence activée.',
+    ('ja', 'SettingWidget', '机器码:'): 'マシンコード:',
+    ('fr', 'SettingWidget', '启动时提示恢复自动保存:'): 'Proposer la restauration de la sauvegarde auto au démarrage :',
+    ('fr', 'SettingWidget', '复制'): 'Copier',
+    ('ja', 'SettingWidget', '已有授权页在打开中，请在浏览器完成操作。'): 'ライセンスページはすでに開いています。ブラウザで操作を完了してください。',
+    ('fr', 'SettingWidget', '打开授权页失败，请重试。'): 'Échec de l\u2019ouverture de la page de licence, réessayer.',
+    ('ja', 'SettingWidget', '打开授权页失败，请重试。'): 'ライセンスページを開けませんでした。再試行してください。',
+    ('fr', 'SettingWidget', '启动时提示恢复自动保存:'): 'Proposer la restauration de la sauvegarde auto au démarrage :',
+    ('ja', 'SettingWidget', '立即激活'): '今すぐアクティベート',
+    ('fr', 'SettingWidget', '授权已生效。'): 'Licence activée.',
+    ('ja', 'SettingWidget', '机器码:'): 'マシンコード:',
+    ('fr', 'SettingWidget', '授权已生效。'): 'Licence activée.',
+    ('fr', 'SettingWidget', '机器码:'): 'Code machine :',
+    ('ja', 'SettingWidget', '授权已生效。'): 'ライセンスが有効になりました。',
+    ('fr', 'SettingWidget', '打开授权页失败，请重试。'): 'Échec de l\u2019ouverture de la page de licence, réessayer.',
+    ('ja', 'SettingWidget', '已有授权页在打开中，请在浏览器完成操作。'): 'ライセンスページはすでに開いています。ブラウザで操作を完了してください。',
+    ('ja', 'SettingWidget', '启动时提示恢复自动保存:'): '起動時に自動保存の復元を確認する:',
+    ('fr', 'SettingWidget', '机器码:'): 'Code machine :',
+    ('ja', 'SettingWidget', 'SDK 不可用，无法获取机器码'): 'SDK が利用できないため、マシンコードを取得できません',
+    ('fr', 'SettingWidget', 'SDK 不可用，无法获取机器码'): 'SDK indisponible : impossible d\u2019obtenir le code machine',
+    ('fr', 'SettingWidget', '立即激活'): 'Activer maintenant',
+    ('ja', 'SettingWidget', '启动时提示恢复自动保存:'): '起動時に自動保存の復元を確認する:',
+    ('fr', 'SettingWidget', '复制'): 'Copier',
+    ('fr', 'SettingWidget', '启动时提示恢复自动保存:'): 'Proposer la restauration de la sauvegarde auto au démarrage :',
+    ('ja', 'SettingWidget', '授权已生效。'): 'ライセンスが有効になりました。',
+    ('ja', 'SettingWidget', '机器码:'): 'マシンコード:',
+    ('fr', 'SettingWidget', '打开授权页失败，请重试。'): 'Échec de l\u2019ouverture de la page de licence, réessayer.',
+    ('ja', 'SettingWidget', '打开授权页失败，请重试。'): 'ライセンスページを開けませんでした。再試行してください。',
+    ('fr', 'SettingWidget', '已有授权页在打开中，请在浏览器完成操作。'): 'Une page de licence est déjà en cours d\u2019ouverture ; terminer l\u2019opération dans le navigateur.',
+    ('ja', 'SettingWidget', '已有授权页在打开中，请在浏览器完成操作。'): 'ライセンスページが既に開いています。ブラウザで操作を完了してください。',
+    ('ja', 'SettingWidget', '上次异常退出后，启动时弹窗询问是否恢复自动保存的版本。关闭后不再弹窗，直接按正常方式加载（自动保存本身不受影响）。频繁强杀进程做测试时可关闭。'):
+        '前回異常終了した際、起動時に自動保存バージョンの復元を確認するダイアログを表示します。オフにするとダイアログを表示せず通常どおり読み込みます（自動保存自体には影響しません）。強制終了テストを頻繁に行う場合はオフにできます。',
+    ('fr', 'SettingWidget', '上次异常退出后，启动时弹窗询问是否恢复自动保存的版本。关闭后不再弹窗，直接按正常方式加载（自动保存本身不受影响）。频繁强杀进程做测试时可关闭。'):
+        'Après une sortie anormale, une fenêtre demande au démarrage si la version sauvegardée automatiquement doit être restaurée. Désactivé, plus aucune fenêtre : chargement normal (la sauvegarde auto n\u2019est pas affectée). À désactiver si vous tuez fréquemment le processus pour tester.',
+    ('fr', 'SettingWidget', '开放 REST v1 接口（/api/v1/graph、/api/v1/tasks），供 MCP 与外部工具增量编辑节点图。 默认关闭；切换即时生效，无需重启。仅本机 MCP 工具'):
+        'API REST v1 ouverte (/api/v1/graph, /api/v1/tasks) pour l\u2019édition incrémentale du graphe de nœuds par MCP et les outils externes. Désactivé par défaut ; le basculement est immédiat, sans redémarrage. Outils MCP locaux uniquement',
+    ('ja', 'SettingWidget', '开放 REST v1 接口（/api/v1/graph、/api/v1/tasks），供 MCP 与外部工具增量编辑节点图。 默认关闭；切换即时生效，无需重启。仅本机 MCP 工具'):
+        'REST v1 API（/api/v1/graph、/api/v1/tasks）を開放し、MCP と外部ツールによるノードグラフの増分編集を可能にします。既定はオフ；切替は即時反映、再起動不要。ローカル MCP ツールのみ',
+    ('ja', 'SettingWidget', '点击"立即激活"将在浏览器打开授权页，使用手机扫码即可完成激活； 无法联网的机器，可导入运营签发的授权文件(.lic)完成授权。'):
+        '「今すぐアクティベート」をクリックするとブラウザでライセンスページが開き、スマホで QR コードを読み取ってアクティベートできます；オフラインのマシンは運営者発行のライセンスファイル（.lic）をインポートして認証できます。',
+    ('fr', 'SettingWidget', '点击"立即激活"将在浏览器打开授权页，使用手机扫码即可完成激活； 无法联网的机器，可导入运营签发的授权文件(.lic)完成授权。'):
+        'Cliquer « Activer maintenant » ouvre la page de licence dans le navigateur ; activer en scannant le QR code avec un téléphone. Machine hors ligne : importer le fichier de licence (.lic) délivré par l\u2019exploitant.',
+    ('ja', 'MenuBarWidget', '未找到系统信息工具： %1 请确认部署目录包含 SysInfoViewer.exe。'):
+        'システム情報ツールが見つかりません： %1 デプロイフォルダに SysInfoViewer.exe が含まれているか確認してください。',
+    ('fr', 'MenuBarWidget', '未找到系统信息工具： %1 请确认部署目录包含 SysInfoViewer.exe。'):
+        'Outil d\u2019infos système introuvable : %1 vérifier que le répertoire de déploiement contient SysInfoViewer.exe.',
+    ('ja', 'Plugin', 'AudioDSP：自动扫描 plugins/Faust 目录，每个 .dsp 注册为一个音频处理节点'):
+        'AudioDSP：plugins/Faust ディレクトリを自動スキャンし、各 .dsp をオーディオ処理ノードとして登録します',
+    ('fr', 'Plugin', 'AudioDSP：自动扫描 plugins/Faust 目录，每个 .dsp 注册为一个音频处理节点'):
+        'AudioDSP : scanne automatiquement le dossier plugins/Faust ; chaque .dsp est enregistré comme nœud de traitement audio',
+    ('ja', 'Plugin', '等待'): 'ウェイト',
+    ('fr', 'Plugin', '等待'): 'Attente',
+    ('ja', 'QObject', '标准视频'): '標準ビデオ',
+    ('fr', 'QObject', '标准视频'): 'Vidéo standard',
+    ('ja', 'ms::Curve1DClipSection', '点 %1'): '点 %1',
+    ('ja', 'ms::Curve2DClipSection', '点 %1'): '点 %1',
+    ('ja', 'ms::CurveClipSection', '点 %1'): '点 %1',
+    ('fr', 'ms::Curve1DClipSection', '点 %1'): 'Point %1',
+    ('fr', 'ms::Curve2DClipSection', '点 %1'): 'Point %1',
+    ('fr', 'ms::CurveClipSection', '点 %1'): 'Point %1',
+    ('ja', 'ms::Curve1DClipSection', '添加点'): '点を追加',
+    ('ja', 'ms::Curve2DClipSection', '添加点'): '点を追加',
+    ('ja', 'ms::CurveClipSection', '添加点'): '点を追加',
+    ('fr', 'ms::Curve1DClipSection', '添加点'): 'Ajouter un point',
+    ('fr', 'ms::Curve2DClipSection', '添加点'): 'Ajouter un point',
+    ('fr', 'ms::CurveClipSection', '添加点'): 'Ajouter un point',
+    ('ja', 'ms::Curve1DClipSection', '删除点'): '点を削除',
+    ('ja', 'ms::Curve2DClipSection', '删除点'): '点を削除',
+    ('ja', 'ms::CurveClipSection', '删除点'): '点を削除',
+    ('fr', 'ms::Curve1DClipSection', '删除点'): 'Supprimer le point',
+    ('fr', 'ms::Curve2DClipSection', '删除点'): 'Supprimer le point',
+    ('fr', 'ms::CurveClipSection', '删除点'): 'Supprimer le point',
+    ('ja', 'ms::Curve1DClipSection', '适应视图'): '表示を合わせる',
+    ('ja', 'ms::Curve2DClipSection', '适应视图'): '表示を合わせる',
+    ('ja', 'ms::CurveClipSection', '适应视图'): '表示を合わせる',
+    ('fr', 'ms::Curve1DClipSection', '适应视图'): 'Ajuster la vue',
+    ('fr', 'ms::Curve2DClipSection', '适应视图'): 'Ajuster la vue',
+    ('fr', 'ms::CurveClipSection', '适应视图'): 'Ajuster la vue',
+    ('ja', 'ms::Curve2DClipSection', '闭合'): '閉じる',
+    ('fr', 'ms::Curve2DClipSection', '闭合'): 'Fermée',
+    ('ja', 'ms::CurveClipSection', '闭合'): '閉じる',
+    ('fr', 'ms::CurveClipSection', '闭合'): 'Fermée',
+    ('ja', 'ms::CurveClipSection', '三维曲线'): '3D カーブ',
+    ('fr', 'ms::CurveClipSection', '三维曲线'): 'Courbe 3D',
+    ('ja', 'ms::CurveClipSection', '输出 [%1, %2, %3]'): '出力 [%1, %2, %3]',
+    ('fr', 'ms::CurveClipSection', '输出 [%1, %2, %3]'): 'Sortie [%1, %2, %3]',
+    ('ja', 'ms::JumpClipSection', ' 秒'): ' 秒',
+    ('fr', 'ms::JumpClipSection', ' 秒'): ' s',
+    ('ja', 'ms::WaitClipSection', ' 秒'): ' 秒',
+    ('fr', 'ms::WaitClipSection', ' 秒'): ' s',
+    ('ja', 'ms::WaitClipSection', '等待'): 'ウェイト',
+    ('fr', 'ms::WaitClipSection', '等待'): 'Attente',
+    ('ja', 'Plugin', '等待'): 'ウェイト',
+    ('fr', 'Plugin', '等待'): 'Attente',
+    ('ja', 'ms::TriggerClipSection', '指令'): 'コマンド',
+    ('fr', 'ms::TriggerClipSection', '指令'): 'Commandes',
+    ('ja', 'ms::TriggerClipSection', '播放头进入片段时按顺序发送以下指令（上升沿触发一次）'):
+        '再生ヘッドがクリップに入ると以下のコマンドを順に送信します（立ち上がりエッジで 1 回）',
+    ('fr', 'ms::TriggerClipSection', '播放头进入片段时按顺序发送以下指令（上升沿触发一次）'):
+        'Ces commandes sont envoyées dans l\u2019ordre à l\u2019entrée de la tête de lecture (un flanc montant = un envoi)',
+    ('ja', 'ms::TriggerClipSection', '立即发送当前列表中的全部指令（与播放触发同一入口）'):
+        'リスト内の全コマンドを直ちに送信（再生トリガーと同じ入口）',
+    ('fr', 'ms::TriggerClipSection', '立即发送当前列表中的全部指令（与播放触发同一入口）'):
+        'Envoyer immédiatement toutes les commandes de la liste (même entrée que le déclencheur de lecture)',
+    ('ja', 'ms::CurveClipSection', '播放期间按曲线位置逐帧发送'):
+        '再生中はカーブ位置を毎フレーム送信',
+    ('fr', 'ms::CurveClipSection', '播放期间按曲线位置逐帧发送'):
+        'Pendant la lecture, envoyer la position de la courbe à chaque image',
+    # ---- 多行源文（源文含真实换行，键必须逐字一致）----
+    ('ja', 'MenuBarWidget', '未找到系统信息工具：\n%1\n请确认部署目录包含 SysInfoViewer.exe。'):
+        'システム情報ツールが見つかりません：\n%1\nデプロイフォルダに SysInfoViewer.exe が含まれているか確認してください。',
+    ('fr', 'MenuBarWidget', '未找到系统信息工具：\n%1\n请确认部署目录包含 SysInfoViewer.exe。'):
+        'Outil d\u2019infos système introuvable :\n%1\nvérifier que le répertoire de déploiement contient SysInfoViewer.exe.',
+    ('ja', 'SettingWidget', '开放 REST v1 接口（/api/v1/graph、/api/v1/tasks），供 MCP 与外部工具增量编辑节点图。\n默认关闭；切换即时生效，无需重启。仅本机 MCP 工具或可信局域网内建议开启。'):
+        'REST v1 API（/api/v1/graph、/api/v1/tasks）を開放し、MCP と外部ツールによるノードグラフの増分編集を可能にします。\n既定はオフ；切替は即時反映、再起動不要。ローカル MCP ツールまたは信頼できる LAN 内でのみ有効化を推奨。',
+    ('fr', 'SettingWidget', '开放 REST v1 接口（/api/v1/graph、/api/v1/tasks），供 MCP 与外部工具增量编辑节点图。\n默认关闭；切换即时生效，无需重启。仅本机 MCP 工具或可信局域网内建议开启。'):
+        'API REST v1 ouverte (/api/v1/graph, /api/v1/tasks) pour l\u2019édition incrémentale du graphe par MCP et les outils externes.\nDésactivée par défaut ; le basculement est immédiat, sans redémarrage. À activer uniquement pour les outils MCP locaux ou un LAN de confiance.',
+    ('ja', 'SettingWidget', '点击"立即激活"将在浏览器打开授权页，使用手机扫码即可完成激活；\n无法联网的机器，可导入运营签发的授权文件(.lic)完成授权。'):
+        '「今すぐアクティベート」をクリックするとブラウザでライセンスページが開き、スマホで QR コードを読み取ると認証できます；\nオフラインのマシンは運営者発行のライセンスファイル（.lic）をインポートして認証できます。',
+    ('fr', 'SettingWidget', '点击"立即激活"将在浏览器打开授权页，使用手机扫码即可完成激活；\n无法联网的机器，可导入运营签发的授权文件(.lic)完成授权。'):
+        'Cliquer « Activer maintenant » ouvre la page de licence dans le navigateur ; scanner le QR code avec un téléphone pour activer.\nMachine hors ligne : importer le fichier de licence (.lic) délivré par l\u2019opérateur.',
 }
 
 def lookup(lang, ctx, src):

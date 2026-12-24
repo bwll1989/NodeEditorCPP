@@ -250,17 +250,17 @@ Error: %2</translation>
     <message>
         <location filename="../../src/Common/TimeLineBase/BaseTimeLineView.cpp" line="770" />
         <source>跳转到标记 %1</source>
-        <translation type="unfinished" />
+        <translation>Go to marker %1</translation>
     </message>
     <message>
         <location filename="../../src/Common/TimeLineBase/BaseTimeLineView.cpp" line="774" />
         <source>删除标记 %1</source>
-        <translation type="unfinished" />
+        <translation>Delete marker %1</translation>
     </message>
     <message>
         <location filename="../../src/Common/TimeLineBase/BaseTimeLineView.cpp" line="781" />
         <source>在此添加标记</source>
-        <translation type="unfinished" />
+        <translation>Add marker here</translation>
     </message>
     <message>
         <location filename="../../src/Common/TimeLineBase/BaseTimeLineView.cpp" line="802" />
@@ -672,7 +672,7 @@ Error: %2</translation>
         <location filename="../../src/Clips/Curve1D/Curve1DEditor.cpp" line="54" />
         <location filename="../../src/Nodes/CurvesNode/Core/Curve1DEditor.cpp" line="54" />
         <source>左键拖动控制点（横轴=进度，限制在相邻点之间）；单击曲线切换编辑目标；双击插入点；中键或右键上下平移，滚轮缩放（仅 Y 轴）；Delete 删除选中点。横轴显示完整进度范围</source>
-        <translation type="unfinished" />
+        <translation>Left-drag control points (X axis = progress, clamped between adjacent points); click the curve to switch edit target; double-click to insert a point; middle-drag or right-drag to pan, wheel to zoom (Y axis only); Delete removes the selected point. The X axis shows the full progress range</translation>
     </message>
 </context>
 <context>
@@ -795,19 +795,19 @@ Error: %2</translation>
         <location filename="../../src/Widget/NodeWidget/CustomDataFlowGraphModel.cpp" line="1152" />
         <location filename="../../src/Widget/NodeWidget/CustomDataFlowGraphModel.cpp" line="1157" />
         <source>Nodes</source>
-        <translation type="unfinished" />
+        <translation>Nodes</translation>
     </message>
     <message>
         <location filename="../../src/Widget/NodeWidget/CustomDataFlowGraphModel.cpp" line="1182" />
         <location filename="../../src/Widget/NodeWidget/CustomDataFlowGraphModel.cpp" line="1187" />
         <source>Groups</source>
-        <translation type="unfinished" />
+        <translation>Groups</translation>
     </message>
     <message>
         <location filename="../../src/Widget/NodeWidget/CustomDataFlowGraphModel.cpp" line="1196" />
         <location filename="../../src/Widget/NodeWidget/CustomDataFlowGraphModel.cpp" line="1209" />
         <source>Links</source>
-        <translation type="unfinished" />
+        <translation>Links</translation>
     </message>
 </context>
 <context>
@@ -1154,7 +1154,7 @@ FAP is a proprietary format: third-party software can neither open it nor extrac
     <message>
         <location filename="../../src/Common/AppConfig/LicenseClientSdk.cpp" line="110" />
         <source>未找到 SDK 原生库 licensingclient.dll（需与 MergeLink.exe 同目录，或用环境变量 LICENSE_SDK_LIB 指定完整路径）。授权功能不可用。</source>
-        <translation type="unfinished" />
+        <translation>SDK native library licensingclient.dll not found (it must sit next to MergeLink.exe, or set env LICENSE_SDK_LIB to its full path). Licensing features are unavailable.</translation>
     </message>
     <message>
         <location filename="../../src/Common/AppConfig/LicenseClientSdk.cpp" line="115" />
@@ -1540,47 +1540,47 @@ FAP is a proprietary format: third-party software can neither open it nor extrac
     <message>
         <location filename="../../src/Widget/MainWindow/MainWindowHeadLess.cpp" line="126" />
         <source>Log component initialized</source>
-        <translation type="unfinished" />
+        <translation>Log component initialized</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/MainWindowHeadLess.cpp" line="129" />
         <source>Dataflow views initialized</source>
-        <translation type="unfinished" />
+        <translation>Dataflow views initialized</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/MainWindowHeadLess.cpp" line="137" />
         <source>Scheduled tasks initialized</source>
-        <translation type="unfinished" />
+        <translation>Scheduled tasks initialized</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/MainWindowHeadLess.cpp" line="140" />
         <source>External control initialized</source>
-        <translation type="unfinished" />
+        <translation>External control initialized</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/MainWindowHeadLess.cpp" line="145" />
         <source>HTTP server failed to start; port may be in use: %1</source>
-        <translation type="unfinished" />
+        <translation>HTTP server failed to start; port may be in use: %1</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/MainWindowHeadLess.cpp" line="155" />
         <source>HTTP service initialized</source>
-        <translation type="unfinished" />
+        <translation>HTTP service initialized</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/MainWindowHeadLess.cpp" line="188" />
         <source>Timeline playback runtime initialized</source>
-        <translation type="unfinished" />
+        <translation>Timeline playback runtime initialized</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/MainWindowHeadLess.cpp" line="194" />
         <source>  Exit  </source>
-        <translation type="unfinished" />
+        <translation>  Exit  </translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/MainWindowHeadLess.cpp" line="229" />
         <source>Path is empty</source>
-        <translation type="unfinished" />
+        <translation>Path is empty</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/MainWindowHeadLess.cpp" line="257" />
@@ -1595,12 +1595,12 @@ FAP is a proprietary format: third-party software can neither open it nor extrac
     <message>
         <location filename="../../src/Widget/MainWindow/MainWindowHeadLess.cpp" line="298" />
         <source>Flow file loaded</source>
-        <translation type="unfinished" />
+        <translation>Flow file loaded</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/MainWindowHeadLess.cpp" line="334" />
         <source>Restart-and-open failed: cannot spawn new process</source>
-        <translation type="unfinished" />
+        <translation>Restart-and-open failed: cannot spawn new process</translation>
     </message>
     <message>
         <source>流程文件加载完成</source>
@@ -2167,7 +2167,7 @@ Media files in the storage directory will also be deleted. This action cannot be
     <message>
         <location filename="../../src/Nodes/AudioDecoderNode/AudioDecoderInterface.hpp" line="33" />
         <source>停止并归零回起点</source>
-        <translation type="unfinished" />
+        <translation>Stop and return to start</translation>
     </message>
     <message>
         <source>请先选择音频文件</source>
@@ -2626,7 +2626,7 @@ Media files in the storage directory will also be deleted. This action cannot be
     <message>
         <location filename="../../src/Nodes/CurvesNode/Curve1D/Curve1DDialog.cpp" line="49" />
         <source>停止并归零回起点</source>
-        <translation type="unfinished" />
+        <translation>Stop and return to start</translation>
     </message>
     <message>
         <source>+曲线</source>
@@ -2700,7 +2700,7 @@ Media files in the storage directory will also be deleted. This action cannot be
     <message>
         <location filename="../../src/Nodes/CurvesNode/Curve1D/Curve1DPanel.cpp" line="48" />
         <source>停止并归零回起点</source>
-        <translation type="unfinished" />
+        <translation>Stop and return to start</translation>
     </message>
     <message>
         <source>循环</source>
@@ -2751,7 +2751,7 @@ Media files in the storage directory will also be deleted. This action cannot be
     <message>
         <location filename="../../src/Nodes/CurvesNode/Curve2D/Curve2DDialog.cpp" line="46" />
         <source>停止并归零回起点</source>
-        <translation type="unfinished" />
+        <translation>Stop and return to start</translation>
     </message>
     <message>
         <source>+曲线</source>
@@ -2827,7 +2827,7 @@ Media files in the storage directory will also be deleted. This action cannot be
     <message>
         <location filename="../../src/Nodes/CurvesNode/Curve2D/Curve2DPanel.cpp" line="48" />
         <source>停止并归零回起点</source>
-        <translation type="unfinished" />
+        <translation>Stop and return to start</translation>
     </message>
     <message>
         <source>循环</source>
@@ -2878,7 +2878,7 @@ Media files in the storage directory will also be deleted. This action cannot be
     <message>
         <location filename="../../src/Nodes/CurvesNode/Curve3D/Curve3DDialog.cpp" line="46" />
         <source>停止并归零回起点</source>
-        <translation type="unfinished" />
+        <translation>Stop and return to start</translation>
     </message>
     <message>
         <source>+曲线</source>
@@ -2954,7 +2954,7 @@ Media files in the storage directory will also be deleted. This action cannot be
     <message>
         <location filename="../../src/Nodes/CurvesNode/Curve3D/Curve3DPanel.cpp" line="48" />
         <source>停止并归零回起点</source>
-        <translation type="unfinished" />
+        <translation>Stop and return to start</translation>
     </message>
     <message>
         <source>循环</source>
@@ -3003,50 +3003,53 @@ Media files in the storage directory will also be deleted. This action cannot be
     <message>
         <location filename="../../src/Nodes/DAWController/DAWControllerDataModel.hpp" line="482" />
         <source>已加载 %1 个播放器 / %2 个通道</source>
-        <translation type="unfinished" />
+        <translation>Loaded %1 players / %2 channels</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/DAWController/DAWControllerDataModel.hpp" line="490" />
         <source>指令发送失败: %1 (%2)</source>
-        <translation type="unfinished" />
+        <translation>Command send failed: %1 (%2)</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/DAWController/DAWControllerDataModel.hpp" line="507" />
         <source>指令被拒绝: %1 (HTTP %2 %3)</source>
-        <translation type="unfinished" />
+        <translation>Command rejected: %1 (HTTP %2 %3)</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/DAWController/DAWControllerDataModel.hpp" line="928" />
         <source>stop_all（全部播放器）</source>
-        <translation type="unfinished" />
+        <translation>stop_all (all players)</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/DAWController/DAWControllerDataModel.hpp" line="955" />
         <source>已发送: %1 ...</source>
-        <translation type="unfinished" />
+        <translation>Sent: %1 ...</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/DAWController/DAWControllerDataModel.hpp" line="1118" />
         <source>
 [点播按钮]</source>
-        <translation type="unfinished" />
+        <translation>
+[On-demand buttons]</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/DAWController/DAWControllerDataModel.hpp" line="1125" />
         <source>  ▶播放中</source>
-        <translation type="unfinished" />
+        <translation>  ▶ Playing</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/DAWController/DAWControllerDataModel.hpp" line="1160" />
         <source>
 状态: 播放中</source>
-        <translation type="unfinished" />
+        <translation>
+Status: playing</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/DAWController/DAWControllerDataModel.hpp" line="1161" />
         <source>
 状态: 已停止</source>
-        <translation type="unfinished" />
+        <translation>
+Status: stopped</translation>
     </message>
     <message>
         <source>已加载 %1 个播放器</source>
@@ -3104,13 +3107,14 @@ Media files in the storage directory will also be deleted. This action cannot be
     <message>
         <location filename="../../src/Nodes/DAWController/DAWControllerInterface.hpp" line="55" />
         <source>GET /api/daily/playlist 获取当天播放列表</source>
-        <translation type="unfinished" />
+        <translation>GET /api/daily/playlist — fetch today's playlist</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/DAWController/DAWControllerInterface.hpp" line="58" />
         <source>POST /api/player/control {"operate":"stop_all"}
 停止当天全部播放器</source>
-        <translation type="unfinished" />
+        <translation>POST /api/player/control {"operate":"stop_all"}
+Stop all players for today</translation>
     </message>
     <message>
         <source>连接: 未连接</source>
@@ -3127,7 +3131,7 @@ Media files in the storage directory will also be deleted. This action cannot be
     <message>
         <location filename="../../src/Nodes/DAWController/DAWControllerInterface.hpp" line="90" />
         <source>播放器列表 (每行一个控制通道, 点击图标播放/停止):</source>
-        <translation type="unfinished" />
+        <translation>Player list (one control channel per row; click icon to play/stop):</translation>
     </message>
     <message>
         <source>播放器列表 (点击图标切换播放/停止):</source>
@@ -7577,7 +7581,7 @@ Unchecked: stop current hold and process the new signal</translation>
     <message>
         <location filename="../../src/Nodes/TimeLineNode/TimelineInterface.hpp" line="34" />
         <source>停止并归零回起点</source>
-        <translation type="unfinished" />
+        <translation>Stop and return to start</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/TimeLineNode/TimelineInterface.hpp" line="54" />
@@ -7981,7 +7985,7 @@ Unchecked: stop current hold and process the new signal</translation>
     <message>
         <location filename="../../src/Nodes/VideoDecoderNode/VideoDecoderInterface.hpp" line="38" />
         <source>停止并归零回起点</source>
-        <translation type="unfinished" />
+        <translation>Stop and return to start</translation>
     </message>
     <message>
         <source>停止</source>
@@ -9154,54 +9158,54 @@ Shift+click = rebuild browser instance</translation>
     <message>
         <location filename="../../src/Clips/Curve1D/PluginDefinition.hpp" line="46" />
         <source>曲线 1D</source>
-        <translation type="unfinished" />
+        <translation>Curve 1D</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Curve1D/PluginDefinition.hpp" line="53" />
         <location filename="../../src/Clips/Curve2D/PluginDefinition.hpp" line="55" />
         <location filename="../../src/Clips/Curve3D/PluginDefinition.hpp" line="56" />
         <source>（曲线片段无需媒体文件）</source>
-        <translation type="unfinished" />
+        <translation>(Curve clips need no media file)</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Curve2D/PluginDefinition.hpp" line="48" />
         <source>曲线 2D</source>
-        <translation type="unfinished" />
+        <translation>Curve 2D</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Curve3D/PluginDefinition.hpp" line="48" />
         <source>曲线</source>
-        <translation type="unfinished" />
+        <translation>Curve</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Jump/PluginDefinition.hpp" line="32" />
         <source>跳转</source>
-        <translation type="unfinished" />
+        <translation>Jump</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Jump/PluginDefinition.hpp" line="36" />
         <source>（跳转片段无需媒体文件）</source>
-        <translation type="unfinished" />
+        <translation>(Jump clips need no media file)</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Wait/PluginDefinition.hpp" line="41" />
         <source>等待</source>
-        <translation type="unfinished">Wait</translation>
+        <translation>Wait</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Wait/PluginDefinition.hpp" line="46" />
         <source>（等待片段无需媒体文件）</source>
-        <translation type="unfinished" />
+        <translation>(Wait clips need no media file)</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/ArtnetTimeCodeDecoderNode/PluginDefinition.hpp" line="18" />
         <source>Art-Net 时间码解码（ArtTimeCode）</source>
-        <translation type="unfinished" />
+        <translation>Art-Net Timecode Decode (ArtTimeCode)</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/ArtnetTimeCodeGeneratorNode/PluginDefinition.hpp" line="18" />
         <source>Art-Net 时间码生成（ArtTimeCode）</source>
-        <translation type="unfinished" />
+        <translation>Art-Net Timecode Generate (ArtTimeCode)</translation>
     </message>
     <message>
         <location filename="../../src/Nodes/AudioDSPNode/PluginDefinition.hpp" line="28" />
@@ -9275,12 +9279,12 @@ Shift+click = rebuild browser instance</translation>
         <location filename="../../src/Widget/PluginsMangerWidget/PluginsManagerWidget.cpp" line="191" />
         <location filename="../../src/Widget/PluginsMangerWidget/PluginsManagerWidget.cpp" line="206" />
         <source>Loading built-in plugins</source>
-        <translation type="unfinished" />
+        <translation>Loading built-in plugins</translation>
     </message>
     <message>
         <location filename="../../src/Widget/PluginsMangerWidget/PluginsManagerWidget.cpp" line="221" />
         <source>Unauthorized, skipped: %1</source>
-        <translation type="unfinished" />
+        <translation>Unauthorized, skipped: %1</translation>
     </message>
     <message>
         <source>正在加载内置插件</source>
@@ -9463,162 +9467,162 @@ Shift+click = rebuild browser instance</translation>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="136" />
         <source>Path is empty</source>
-        <translation type="unfinished" />
+        <translation>Path is empty</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="143" />
         <source>Preparing to open: %1</source>
-        <translation type="unfinished" />
+        <translation>Preparing to open: %1</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="144" />
         <source>Resolved path: %1</source>
-        <translation type="unfinished" />
+        <translation>Resolved path: %1</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="148" />
         <source>Failed to open file: %1</source>
-        <translation type="unfinished" />
+        <translation>Failed to open file: %1</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="155" />
         <source>File too large: %1 bytes</source>
-        <translation type="unfinished" />
+        <translation>File too large: %1 bytes</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="160" />
         <source>Reading file: %1</source>
-        <translation type="unfinished" />
+        <translation>Reading file: %1</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="177" />
         <source>Reading file... %1% (%2/%3)</source>
-        <translation type="unfinished" />
+        <translation>Reading file... %1% (%2/%3)</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="179" />
         <source>Reading file... %1 bytes</source>
-        <translation type="unfinished" />
+        <translation>Reading file... %1 bytes</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="184" />
         <source>Failed to read file: %1</source>
-        <translation type="unfinished" />
+        <translation>Failed to read file: %1</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="189" />
         <source>Parsing flow file...</source>
-        <translation type="unfinished" />
+        <translation>Parsing flow file...</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="195" />
         <source>Unknown error</source>
-        <translation type="unfinished" />
+        <translation>Unknown error</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="197" />
         <source>Failed to parse flow file: %1</source>
-        <translation type="unfinished" />
+        <translation>Failed to parse flow file: %1</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="238" />
         <source>Loading dataflow model...</source>
-        <translation type="unfinished" />
+        <translation>Loading dataflow model...</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="240" />
         <source>DataflowViewsManger is null</source>
-        <translation type="unfinished" />
+        <translation>DataflowViewsManger is null</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="262" />
         <source>DataFlow data missing or malformed</source>
-        <translation type="unfinished" />
+        <translation>DataFlow data missing or malformed</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="269" />
         <source>Failed to load DataFlow: %1</source>
-        <translation type="unfinished" />
+        <translation>Failed to load DataFlow: %1</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="274" />
         <source>Failed to load DataFlow</source>
-        <translation type="unfinished" />
+        <translation>Failed to load DataFlow</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="280" />
         <source>Skipping timeline model...</source>
-        <translation type="unfinished" />
+        <translation>Skipping timeline model...</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="291" />
         <source>mediaTimeline data malformed</source>
-        <translation type="unfinished" />
+        <translation>mediaTimeline data malformed</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="299" />
         <source>Failed to load mediaTimeline: %1</source>
-        <translation type="unfinished" />
+        <translation>Failed to load mediaTimeline: %1</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="300" />
         <source>scene data is empty</source>
-        <translation type="unfinished" />
+        <translation>scene data is empty</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="317" />
         <source>MediaServer timeline loaded</source>
-        <translation type="unfinished" />
+        <translation>MediaServer timeline loaded</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="330" />
         <source>mediaDisplays data malformed</source>
-        <translation type="unfinished" />
+        <translation>mediaDisplays data malformed</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="332" />
         <source>Loading display registry...</source>
-        <translation type="unfinished" />
+        <translation>Loading display registry...</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="361" />
         <source>Display registry loaded (%1 entries)</source>
-        <translation type="unfinished" />
+        <translation>Display registry loaded (%1 entries)</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="366" />
         <source>Loading scheduled task model...</source>
-        <translation type="unfinished" />
+        <translation>Loading scheduled task model...</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="368" />
         <source>Scheduled task model is null</source>
-        <translation type="unfinished" />
+        <translation>Scheduled task model is null</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="373" />
         <source>ScheduledTasks data missing or malformed</source>
-        <translation type="unfinished" />
+        <translation>ScheduledTasks data missing or malformed</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="382" />
         <source>Failed to load ScheduledTasks: %1</source>
-        <translation type="unfinished" />
+        <translation>Failed to load ScheduledTasks: %1</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="384" />
         <source>Failed to load ScheduledTasks</source>
-        <translation type="unfinished" />
+        <translation>Failed to load ScheduledTasks</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="390" />
         <source>Loading visual layout...</source>
-        <translation type="unfinished" />
+        <translation>Loading visual layout...</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="401" />
         <source>Loading web layout...</source>
-        <translation type="unfinished" />
+        <translation>Loading web layout...</translation>
     </message>
     <message>
         <location filename="../../src/Widget/MainWindow/ProjectSnapshotBuilder.cpp" line="492" />
@@ -9727,12 +9731,12 @@ Restore the autosaved version?</translation>
     <message>
         <location filename="../../src/Widget/PluginsMangerWidget/PluginsManagerWidget.cpp" line="208" />
         <source>Built-in plugins loaded</source>
-        <translation type="unfinished" />
+        <translation>Built-in plugins loaded</translation>
     </message>
     <message>
         <location filename="../../src/Widget/PluginsMangerWidget/PluginsManagerWidget.cpp" line="225" />
         <source>Loading plugin: %1</source>
-        <translation type="unfinished" />
+        <translation>Loading plugin: %1</translation>
     </message>
     <message>
         <source>正在加载 %1</source>
@@ -10024,7 +10028,7 @@ Restore the autosaved version?</translation>
     <message>
         <location filename="../../3rdParty/nodeeditor/src/DataFlowGraphicsScene.cpp" line="200" />
         <source>无法解析场景文件：文件损坏或格式不正确。</source>
-        <translation type="unfinished" />
+        <translation>Cannot parse the scene file: corrupted or in an invalid format.</translation>
     </message>
 </context>
 <context>
@@ -11436,38 +11440,39 @@ Please submit this file to the vendor to complete offline activation. After down
     <message>
         <location filename="../../src/Clips/Curve1D/Curve1DClipSection.cpp" line="64" />
         <source>一维曲线（y = f(progress)）</source>
-        <translation type="unfinished" />
+        <translation>1D curve (y = f(progress))</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Curve1D/Curve1DClipSection.cpp" line="70" />
         <source>添加点</source>
-        <translation type="unfinished">Add point</translation>
+        <translation>Add point</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Curve1D/Curve1DClipSection.cpp" line="71" />
         <source>删除点</source>
-        <translation type="unfinished">Delete point</translation>
+        <translation>Delete point</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Curve1D/Curve1DClipSection.cpp" line="72" />
         <source>适应视图</source>
-        <translation type="unfinished">Fit view</translation>
+        <translation>Fit view</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Curve1D/Curve1DClipSection.cpp" line="105" />
         <source>输出消息</source>
-        <translation type="unfinished" />
+        <translation>Output messages</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Curve1D/Curve1DClipSection.cpp" line="110" />
         <source>播放期间按包络取值逐帧发送</source>
-        <translation type="unfinished" />
+        <translation>While playing, send the envelope value every frame</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Curve1D/Curve1DClipSection.cpp" line="124" />
         <source>按包络中点（50% 进度）求值一次并全部发送（与播放触发同一入口）
 表达式可用 $value（曲线输出值）、$percent（片段内进度 0~1）、$frame（片段内相对帧号）；表达式留空 = 发送单值列表 [value]</source>
-        <translation type="unfinished" />
+        <translation>Evaluate once at the envelope midpoint (50% progress) and send all (same entry as play trigger)
+Expressions may use $value (curve output), $percent (in-clip progress 0~1), $frame (in-clip frame index); leave empty to send a single-value list [value]</translation>
     </message>
     <message>
         <source>点 %1</source>
@@ -11479,43 +11484,44 @@ Please submit this file to the vendor to complete offline activation. After down
     <message>
         <location filename="../../src/Clips/Curve2D/Curve2DClipSection.cpp" line="62" />
         <source>二维曲线（XY 平面）</source>
-        <translation type="unfinished" />
+        <translation>2D curve (XY plane)</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Curve2D/Curve2DClipSection.cpp" line="68" />
         <source>添加点</source>
-        <translation type="unfinished">Add point</translation>
+        <translation>Add point</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Curve2D/Curve2DClipSection.cpp" line="69" />
         <source>删除点</source>
-        <translation type="unfinished">Delete point</translation>
+        <translation>Delete point</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Curve2D/Curve2DClipSection.cpp" line="70" />
         <source>适应视图</source>
-        <translation type="unfinished">Fit view</translation>
+        <translation>Fit view</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Curve2D/Curve2DClipSection.cpp" line="71" />
         <source>闭合</source>
-        <translation type="unfinished">Closed</translation>
+        <translation>Closed</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Curve2D/Curve2DClipSection.cpp" line="104" />
         <source>输出消息</source>
-        <translation type="unfinished" />
+        <translation>Output messages</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Curve2D/Curve2DClipSection.cpp" line="109" />
         <source>播放期间按曲线位置逐帧发送</source>
-        <translation type="unfinished" />
+        <translation>While playing, send the curve position every frame</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Curve2D/Curve2DClipSection.cpp" line="123" />
         <source>按曲线中点（50% 进度）求值一次并全部发送（与播放触发同一入口）
 表达式可用 $x/$y（曲线坐标）、$percent（片段内进度 0~1）、$frame（片段内相对帧号）；表达式留空 = 发送列表 [x,y]</source>
-        <translation type="unfinished" />
+        <translation>Evaluate once at the curve midpoint (50% progress) and send all (same entry as play trigger)
+Expressions may use $x/$y (curve coordinates), $percent (in-clip progress 0~1), $frame (in-clip frame index); leave empty to send list [x,y]</translation>
     </message>
     <message>
         <source>点 %1</source>
@@ -11527,43 +11533,44 @@ Please submit this file to the vendor to complete offline activation. After down
     <message>
         <location filename="../../src/Clips/Curve3D/CurveClipSection.cpp" line="67" />
         <source>三维曲线</source>
-        <translation type="unfinished">3D curve</translation>
+        <translation>3D curve</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Curve3D/CurveClipSection.cpp" line="73" />
         <source>添加点</source>
-        <translation type="unfinished">Add point</translation>
+        <translation>Add point</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Curve3D/CurveClipSection.cpp" line="74" />
         <source>删除点</source>
-        <translation type="unfinished">Delete point</translation>
+        <translation>Delete point</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Curve3D/CurveClipSection.cpp" line="75" />
         <source>适应视图</source>
-        <translation type="unfinished">Fit view</translation>
+        <translation>Fit view</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Curve3D/CurveClipSection.cpp" line="76" />
         <source>闭合</source>
-        <translation type="unfinished">Closed</translation>
+        <translation>Closed</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Curve3D/CurveClipSection.cpp" line="111" />
         <source>输出消息</source>
-        <translation type="unfinished" />
+        <translation>Output messages</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Curve3D/CurveClipSection.cpp" line="117" />
         <source>播放期间按曲线位置逐帧发送</source>
-        <translation type="unfinished" />
+        <translation>While playing, send the curve position every frame</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Curve3D/CurveClipSection.cpp" line="131" />
         <source>按曲线中点（50% 进度）求值一次并全部发送（与播放触发同一入口）
 表达式可用 $x/$y/$z（曲线坐标）、$percent（片段内进度 0~1）、$frame（片段内相对帧号）；表达式留空 = 发送列表 [x,y,z]</source>
-        <translation type="unfinished" />
+        <translation>Evaluate once at the curve midpoint (50% progress) and send all (same entry as play trigger)
+Expressions may use $x/$y/$z (curve coordinates), $percent (in-clip progress 0~1), $frame (in-clip frame index); leave empty to send list [x,y,z]</translation>
     </message>
     <message>
         <source>输出 [%1, %2, %3]</source>
@@ -11579,32 +11586,32 @@ Please submit this file to the vendor to complete offline activation. After down
     <message>
         <location filename="../../src/Clips/Jump/JumpClipSection.cpp" line="45" />
         <source>跳转</source>
-        <translation type="unfinished" />
+        <translation>Jump</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Jump/JumpClipSection.cpp" line="51" />
         <source>播放头到达本点不停留，直接跳转到所选标记/起点（标尺右键可打标记；可做循环/跳段结构）</source>
-        <translation type="unfinished" />
+        <translation>The playhead does not pause here; it jumps straight to the selected marker/start (right-click the ruler to add markers; enables loop/skip structures)</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Jump/JumpClipSection.cpp" line="65" />
         <source>跳转目标</source>
-        <translation type="unfinished" />
+        <translation>Jump target</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Jump/JumpClipSection.cpp" line="82" />
         <source>目标时刻</source>
-        <translation type="unfinished" />
+        <translation>Target time</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Jump/JumpClipSection.cpp" line="89" />
         <source> 秒</source>
-        <translation type="unfinished"> s</translation>
+        <translation> s</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Jump/JumpClipSection.cpp" line="90" />
         <source>由所选标记决定（只读显示）</source>
-        <translation type="unfinished" />
+        <translation>Determined by the selected marker (read-only)</translation>
     </message>
 </context>
 <context>
@@ -12379,17 +12386,17 @@ When non-zero, framing uses a perspective homography (content is not scaled; sem
     <message>
         <location filename="../../src/Clips/Trigger/TriggerClipSection.cpp" line="61" />
         <source>指令</source>
-        <translation type="unfinished">Control</translation>
+        <translation>Control</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Trigger/TriggerClipSection.cpp" line="68" />
         <source>播放头进入片段时按顺序发送以下指令（上升沿触发一次）</source>
-        <translation type="unfinished">These commands are sent in order when the playhead enters the clip (rising edge, fired once)</translation>
+        <translation>These commands are sent in order when the playhead enters the clip (rising edge, fired once)</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Trigger/TriggerClipSection.cpp" line="85" />
         <source>立即发送当前列表中的全部指令（与播放触发同一入口）</source>
-        <translation type="unfinished">Send all commands in the list immediately (same path as playback trigger)</translation>
+        <translation>Send all commands in the list immediately (same path as playback trigger)</translation>
     </message>
 </context>
 <context>
@@ -12645,12 +12652,12 @@ Invert: keep colors near the target and remove the rest — e.g. pick black then
     <message>
         <location filename="../../src/Clips/Wait/WaitClipSection.cpp" line="44" />
         <source>等待</source>
-        <translation type="unfinished">Wait</translation>
+        <translation>Wait</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Wait/WaitClipSection.cpp" line="50" />
         <source>播放头到达本点暂停，按空格 / 播放键继续播放（等待即暂停，无独立放行键）</source>
-        <translation type="unfinished" />
+        <translation>The playhead pauses here; press Space / Play to continue (waiting = pausing; there is no separate resume key)</translation>
     </message>
     <message>
         <source> 秒</source>
