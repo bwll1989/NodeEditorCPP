@@ -279,6 +279,8 @@ void ConditionClipSection::rebuildRuleWidgets() {
             onEdited();
         });
 
+        rules_lay_->addWidget(w.card); // 卡片必须进规则布局（漏=悬浮裁剪）
+
         rule_widgets_.append(w); // 先入表再校 exists 置灰（内部按表取控件）
         syncValueEnabled(i);
     }
