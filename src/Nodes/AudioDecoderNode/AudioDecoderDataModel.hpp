@@ -60,7 +60,7 @@ namespace Nodes
        */
         AudioDecoderDataModel(){
             InPortCount = 4;
-            OutPortCount = 3;  // 0/1 = 声道输出，2 = SYNC 同步发布
+            OutPortCount = 3;  // 0..N-2 = 声道输出（AudioData），末端口 = SYNC 同步发布（对齐 VideoDecoder）
             CaptionVisible = true;
             Caption = "Audio Decoder";
             WidgetEmbeddable = false;
@@ -338,7 +338,9 @@ namespace Nodes
             case PortType::In:
                 return (portIndex == 3) ? SyncData().type() : VariableData().type();
             case PortType::Out:
-                return (portIndex == 2) ? SyncData().type() : AudioData().type();
+                // 末端口 = SYNC 发布（相对 OutPortCount 定位，对齐 VideoDecoder）：
+                // 手工增删端口只作用于中间的 AudioData 声道口，SYNC 恒居末位
+                return (portIndex + 1 >= OutPortCount) ? SyncData().type() : AudioData().type();
             case PortType::None:
                 break;
             }
@@ -353,12 +355,12 @@ namespace Nodes
          */
         std::shared_ptr<NodeData> outData(PortIndex port) override
         {
-            // SYNC 发布端口：输出共享同步状态句柄（主机角色）
-            if (port == 2) {
+            // SYNC 发布端口（末端口，相对 OutPortCount 定位）：输出共享同步状态句柄（主机角色）
+            if (port + 1 >= OutPortCount) {
                 return std::make_shared<SyncData>(m_syncPublisher);
             }
 
-            // 创建新的AudioData并设置共享环形缓冲区
+            // 创建新的AudioData并设置共享环形缓冲区（声道口 0..OutPortCount-2，声道号=端口下标）
             auto audioData = std::make_shared<AudioData>();
             audioData->setSharedAudioBuffer(player->getAudioBuffer(port));
 
@@ -386,7 +388,7 @@ namespace Nodes
                     return "";
                 }
             case PortType::Out:
-                    return (portIndex == 2) ? QStringLiteral("SYNC")
+                    return (portIndex + 1 >= OutPortCount) ? QStringLiteral("SYNC")
                                             : QStringLiteral("CH ") + QString::number(portIndex);
             default:
                 return "";
