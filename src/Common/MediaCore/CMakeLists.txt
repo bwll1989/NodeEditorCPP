@@ -108,6 +108,7 @@ add_library(MediaCore SHARED
     media/TextRasterizer.cpp
     media/TextMediaSource.cpp
     media/LiveMediaSource.cpp
+    media/PatternMediaSource.cpp
     media/PreviewSourceAssembly.cpp
     # ---- fap：Flow 专用视频容器（P0 私有格式，设计文档
     #      docs/fap容器库详细设计_2026-11-30.md；安卓 FlowDisplayer

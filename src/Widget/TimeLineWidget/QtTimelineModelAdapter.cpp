@@ -194,6 +194,7 @@ QString QtTimelineModelAdapter::typeForKind(AssetKind kind) {
         case AssetKind::Control: return "Trigger"; // Control 更名 2026-12-07（旧轨 kind 提示映射新类型）
         case AssetKind::Artnet:  return "Artnet";
         case AssetKind::Mapping: return "Mapping";
+        case AssetKind::TestPattern: return "TestPattern"; // 测试图（调试，2026-12-22）
         // 【2026-11-15 去类型化】无类型轨道返回空串（非 "Unknown"）——
         // TrackData.type 语义 = 类型提示，空 = 无提示；Add Item 回退路径
         // 只对旧场景（kind 非空）有意义
@@ -290,6 +291,27 @@ void QtTimelineModelAdapter::loadSceneToModel(const Scene& scene) {
                 std::fprintf(stderr,
                              "adapter: live clip %s asset missing (legacy unbound),"
                              "load self-heal rebuilt %s\n", c.id.c_str(), la.id.c_str());
+                std::fflush(stderr);
+            }
+            // TestPattern 片段素材缺失自愈（2026-12-22，与 Live 同款防御）：
+            // 手工编辑场景/历史中间态可能 asset_id 空——装载时补建默认
+            // 测试图素材并回绑（与 Add Item 同默认值）
+            if (clip_type == "TestPattern" && bound_asset.empty() && work_) {
+                Asset pa;
+                pa.kind          = AssetKind::TestPattern;
+                pa.pattern_name  = "smpte";
+                pa.pattern_speed = 1.0;
+                pa.width         = 1920;
+                pa.height        = 1080;
+                pa.id = uniqueAssetId("pattern");
+                work_->assets.push_back(pa);
+                bound_asset = pa.id;
+                for (auto& wt : work_->timeline.tracks)
+                    for (auto& wc : wt.clips)
+                        if (wc.id == c.id) { wc.asset_id = pa.id; break; }
+                std::fprintf(stderr,
+                             "adapter: testpattern clip %s asset missing,"
+                             "load self-heal rebuilt %s\n", c.id.c_str(), pa.id.c_str());
                 std::fflush(stderr);
             }
             // 素材引用镜像进模型（画布渲染/属性对话框联动用）+
@@ -542,6 +564,15 @@ QWidget* QtTimelineModelAdapter::makeClipPropertyPanel(
                 binding_name = a.live_source_name.empty()
                     ? tr("（实况源未选——在下方实况区选择）")
                     : QString::fromStdString(a.live_source_name);
+                break;
+            }
+    } else if (kind == AssetKind::TestPattern) {
+        // 测试图无文件（path 恒空）——显示图案名而非误导性的"未绑定"
+        for (const auto& a : work_->assets)
+            if (a.id == c->asset_id) {
+                binding_name = a.pattern_name.empty()
+                    ? tr("SMPTE 彩条（默认）")
+                    : QString::fromStdString(a.pattern_name);
                 break;
             }
     } else {
@@ -1664,6 +1695,8 @@ namespace {
 inline bool isHostMediaType(const QString& type) {
     return type == "Video" || type == "Image" ||
            type == "Text"  || type == "Audio" || type == "Live" ||
+           type == "TestPattern" || // 测试图（2026-12-22 调试片段：程序化
+                                    // 渲染无文件，有画布呈现——与 Live 同口径）
            type == "Control" || type == "Artnet" || type == "Mapping" ||
            type == "Curve" || // 曲线片段旧类型串（2026-12-07 改名 Curve3D
                               // 前的存档防御；SceneLoader 载入即归一）
@@ -1819,6 +1852,7 @@ AssetKind QtTimelineModelAdapter::kindForType(const QString& type) {
     if (type == "Control") return AssetKind::Control; // 旧类型串防御（载入已归一）
     if (type == "Artnet")  return AssetKind::Artnet;  // 灯控片段（无媒体，2026-11-15 移植）
     if (type == "Mapping") return AssetKind::Mapping; // 映射片段（无媒体，2026-11-15 移植）
+    if (type == "TestPattern") return AssetKind::TestPattern; // 测试图（调试，2026-12-22）
     return AssetKind::Unknown;
 }
 
@@ -1845,6 +1879,7 @@ const char* QtTimelineModelAdapter::kindShortName(AssetKind kind) {
         case AssetKind::Control: return "control";
         case AssetKind::Artnet:  return "artnet";
         case AssetKind::Mapping: return "mapping";
+        case AssetKind::TestPattern: return "testpattern";
         default:               return "track";
     }
 }
@@ -2011,11 +2046,35 @@ void QtTimelineModelAdapter::onAddClip(int trackIndex, qint64 startUs,
         std::fflush(stderr);
     }
 
+    // ---- TestPattern 片段：自动创建默认测试图素材并绑定（2026-12-22）------
+    // 测试图与 Text/Live 同款"无文件素材"（程序化渲染随场景 pb 分发）——
+    // Add Item 即自动生成默认 SMPTE 彩条素材（1920x1080），图案/速度在
+    // 片段属性面板切换（写回 → sceneEdited → 下发）。
+    std::string pattern_asset_id;
+    if (clip_type == "TestPattern") {
+        Asset pa;
+        pa.kind          = AssetKind::TestPattern;
+        pa.pattern_name  = "smpte"; // 默认 SMPTE 彩条
+        pa.pattern_speed = 1.0;
+        pa.width         = 1920;    // 帧尺寸（PatternMediaSource 渲染基准）
+        pa.height        = 1080;
+        // id：pattern-1、pattern-2…线性探测（对既有素材表防重；探测内核收敛）
+        pa.id = uniqueAssetId("pattern");
+        work_->assets.push_back(pa);
+        pattern_asset_id = pa.id;
+        std::fprintf(stderr,
+                     "adapter: testpattern track auto-created default pattern asset: %s"
+                     " (pick pattern in the clip property panel)\n", pa.id.c_str());
+        std::fflush(stderr);
+    }
+
     if (auto* sc = dynamic_cast<SceneClipModel*>(mc)) {
         if (!text_asset_id.empty())
             sc->setAssetId(QString::fromStdString(text_asset_id));
         if (!live_asset_id.empty())
             sc->setAssetId(QString::fromStdString(live_asset_id));
+        if (!pattern_asset_id.empty())
+            sc->setAssetId(QString::fromStdString(pattern_asset_id));
         configureClipPanel(sc, id, clip_type); // 片段类型（跟片段走）
     }
 
@@ -2036,11 +2095,13 @@ void QtTimelineModelAdapter::onAddClip(int trackIndex, qint64 startUs,
     c.id          = id;
     // 片段插件类型（2026-11-15 去类型化）：类型跟片段走，随场景 pb 分发
     c.type        = clip_type.toStdString();
-    // 素材绑定：Text/Live 轨道=Add Item 自动创建的素材（2026-11-09 修：
-    // 此前只回填 text_asset_id，live_asset_id 漏绑——工作副本 asset_id 空
-    // → 双击面板 findAsset 落空 → 实况区不追加 + 实况写回链路断裂）；
-    // 其余轨道=未绑定占位（双击绑文件）
-    c.asset_id    = !text_asset_id.empty() ? text_asset_id : live_asset_id;
+    // 素材绑定：Text/Live/TestPattern 轨道=Add Item 自动创建的素材
+    //（2026-11-09 修：此前只回填 text_asset_id，live_asset_id 漏绑——工作
+    // 副本 asset_id 空 → 双击面板 findAsset 落空 → 实况区不追加 + 实况
+    // 写回链路断裂）；其余轨道=未绑定占位（双击绑文件）
+    c.asset_id = !text_asset_id.empty()    ? text_asset_id
+                 : !live_asset_id.empty()  ? live_asset_id
+                                           : pattern_asset_id;
     c.start_us    = mc->start(); // μs 同基直传（2026-11-10 微秒原生）
     // 时长 = 模型默认片段长度（μs 差值；至少 1μs 防除零/零长片段）
     c.duration_us = std::max<std::int64_t>(

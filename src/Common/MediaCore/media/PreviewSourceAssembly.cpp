@@ -10,6 +10,7 @@
 #include "media/FapMediaSource.hpp"
 #include "media/LiveMediaSource.hpp"
 #include "media/TextMediaSource.hpp"
+#include "media/PatternMediaSource.hpp"
 
 namespace ms {
 
@@ -51,6 +52,11 @@ void registerPreviewMediaSources(MediaFactory& factory,
     // 与 display 端 RenderThread 注册同源——两端同源渲染铁律。
     factory.registerCreator(AssetKind::Live, [](const Asset&) {
         return std::make_unique<LiveMediaSource>();
+    });
+    // ---- TestPattern（无条件：测试图程序化渲染，无文件不依赖 assets_root）--
+    // 与 display 端 RenderThread 注册同源——两端同源渲染铁律。
+    factory.registerCreator(AssetKind::TestPattern, [](const Asset&) {
+        return std::make_unique<PatternMediaSource>();
     });
 }
 

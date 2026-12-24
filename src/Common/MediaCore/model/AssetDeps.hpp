@@ -135,11 +135,14 @@ inline std::vector<std::string> computeAssetDeps(const Scene& scene,
         }
     }
 
-    // 素材 id → 是否无文件素材（文本/实时源随场景 pb 分发，任何情况都不拉）
+    // 素材 id → 是否无文件素材（文本/实时源/测试图随场景 pb 分发，任何
+    // 情况都不拉）
     // 【2026-11-08 Live Hub】Live 素材的源名/URL 随 pb 走——display 端
     // LiveMediaSource 直接连 editor 再发布的流，与素材文件分发通道无关。
+    // 【2026-12-22 TestPattern】测试图程序化渲染，同"无文件"家族。
     auto is_fileless_asset = [&scene](const Asset& a) {
-        return a.kind == AssetKind::Text || a.kind == AssetKind::Live;
+        return a.kind == AssetKind::Text || a.kind == AssetKind::Live ||
+               a.kind == AssetKind::TestPattern;
     };
 
     // Show 全局透视仪（场景级常量——循环外求值一次，覆盖判定复用）

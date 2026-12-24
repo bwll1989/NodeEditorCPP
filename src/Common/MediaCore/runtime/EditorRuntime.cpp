@@ -165,8 +165,10 @@ bool EditorRuntime::start(const std::string& scene_path) {
         if (scene_) {
             // start 阶段 server 尚未启动（无并发访问 scene_），可直接回填
             for (auto& a : scene_->assets) {
-                // Text 素材无文件（text_content 随场景 pb 下发），跳过注册
-                if (a.kind == AssetKind::Text) continue;
+                // Text/TestPattern 素材无文件（载荷随场景 pb 下发），跳过注册
+                if (a.kind == AssetKind::Text ||
+                    a.kind == AssetKind::TestPattern)
+                    continue;
                 ++total;
                 // std::filesystem 兼容 '/' 分隔（Windows 也接受）；
                 // 绝对路径直通（Flow 编辑器空素材根语义）
@@ -999,9 +1001,12 @@ std::size_t EditorRuntime::ensureAssetsRegistered(Scene& target) {
     if (!assets_http_) return 0;
     std::size_t registered = 0;
     for (auto& a : target.assets) {
-        // Text/Live 无磁盘文件（Live 帧随 Hub 再发布分发）——Live 走下方
-        // 文件 stat 路径会拿空 path 误报"素材注册失败"（2026-11-10 修正）
-        if (a.kind == AssetKind::Text || a.kind == AssetKind::Live) continue;
+        // Text/Live/TestPattern 无磁盘文件（Live 帧随 Hub 再发布分发）——
+        // 走下方文件 stat 路径会拿空 path 误报"素材注册失败"（2026-11-10
+        // 修正；2026-12-22 TestPattern 同口径）
+        if (a.kind == AssetKind::Text || a.kind == AssetKind::Live ||
+            a.kind == AssetKind::TestPattern)
+            continue;
         // 绝对路径直通（Flow 编辑器空素材根语义）；相对拼 assets_root
         const std::string full = assetFullPath(cfg_.assets_root, a.path);
         // 幂等快判：已注册 + 路径同 + 大小同 + mtime 同 → 只回填 CRC
@@ -1204,7 +1209,9 @@ std::size_t EditorRuntime::pushAssetSync(const Scene& source) {
     m->set_scene_version(source.version);
     std::size_t n = 0;
     for (const auto& a : source.assets) {
-        if (a.kind == AssetKind::Text) continue; // Text 无文件，随场景下发
+        if (a.kind == AssetKind::Text ||
+            a.kind == AssetKind::TestPattern)
+            continue; // Text/TestPattern 无文件，随场景下发
         auto* e = m->add_entries();
         e->set_asset_id(a.id);
         e->set_path(a.path);

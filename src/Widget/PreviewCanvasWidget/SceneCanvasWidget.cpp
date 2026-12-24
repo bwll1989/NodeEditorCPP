@@ -111,6 +111,7 @@ QColor trackKindColor(AssetKind kind) {
         case AssetKind::Text:  return QColor(0xD9, 0xC2, 0x3C); // 黄
         case AssetKind::Audio: return QColor(0x9B, 0x6F, 0xD1); // 紫
         case AssetKind::Live:  return QColor(0x3C, 0xC4, 0xD9); // 亮青（实时源）
+        case AssetKind::TestPattern: return QColor(0xD9, 0x53, 0x3C); // 砖红（测试图）
         default:               return QColor(0x88, 0x88, 0x88); // 未知·灰
     }
 }

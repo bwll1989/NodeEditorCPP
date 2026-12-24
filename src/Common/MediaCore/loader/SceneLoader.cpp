@@ -51,6 +51,7 @@ static AssetKind FromProtoKind(ms_proto::AssetKind k) noexcept {
         case ms_proto::ASSET_CONTROL: return AssetKind::Control;
         case ms_proto::ASSET_ARTNET: return AssetKind::Artnet;
         case ms_proto::ASSET_MAPPING: return AssetKind::Mapping;
+        case ms_proto::ASSET_TEST_PATTERN: return AssetKind::TestPattern;
         default:                    return AssetKind::Unknown;
     }
 }
@@ -65,6 +66,7 @@ static ms_proto::AssetKind ToProtoKind(AssetKind k) noexcept {
         case AssetKind::Control: return ms_proto::ASSET_CONTROL;
         case AssetKind::Artnet: return ms_proto::ASSET_ARTNET;
         case AssetKind::Mapping: return ms_proto::ASSET_MAPPING;
+        case AssetKind::TestPattern: return ms_proto::ASSET_TEST_PATTERN;
         default:               return ms_proto::ASSET_UNKNOWN;
     }
 }
@@ -364,6 +366,14 @@ ms_proto::Asset SceneLoader::toProtoAsset(const Asset& a) {
         lv->set_work_w(a.live_work_w);
         lv->set_work_h(a.live_work_h);
     }
+    if (a.kind == AssetKind::TestPattern) {
+        // 测试图载荷（2026-12-22 调试片段）：无文件随 pb 分发，同 Text/Live
+        // 模式。name 为普通标量，缺席 = 空 = 默认 smpte 彩条；speed 为
+        // optional（业务默认 1.0 ≠ 0，proto3 铁律），恒显式写出
+        auto* pt = pa.mutable_pattern();
+        pt->set_name(a.pattern_name);
+        pt->set_speed(a.pattern_speed);
+    }
     return pa;
 }
 
@@ -416,6 +426,12 @@ Asset SceneLoader::fromProtoAsset(const ms_proto::Asset& pa) {
         // 标量，业务默认恰为 0，无需 has_ 收口）
         a.live_work_w = pa.live().work_w();
         a.live_work_h = pa.live().work_h();
+    }
+    if (pa.has_pattern()) {
+        // 测试图载荷（2026-12-22）：name 空 = 默认 smpte；speed 为 optional
+        // （业务默认 1.0），缺席回填 1.0、显式 0 也照常保留（= 冻结，合法值）
+        a.pattern_name  = pa.pattern().name();
+        a.pattern_speed = pa.pattern().has_speed() ? pa.pattern().speed() : 1.0;
     }
     return a;
 }
@@ -1050,9 +1066,13 @@ bool SceneLoader::validateScene(const Scene& scene, std::string& err) {
                     // 但编辑中间态（刚建片段未落内容/asset 未建）asset_id
                     // 恒空——R1 拒收会拖死整场景下发（渲染端本就该对无
                     // 内容 Text 显示占位帧）。asset_id 非空但找不到仍拒。
+                    // 【2026-12-22 TestPattern 同口径】测试图同"无文件随
+                    // 场景分发"家族，编辑中间态 asset 未建时同口径豁免。
                     const bool optional_asset =
                         t.kind == AssetKind::Text || c.type == "Text" ||
-                        t.kind == AssetKind::Live  || c.type == "Live";
+                        t.kind == AssetKind::Live  || c.type == "Live" ||
+                        t.kind == AssetKind::TestPattern ||
+                        c.type == "TestPattern";
                     if (!optional_asset) {
                         err = "R1: clip '" + c.id + "' 引用的素材不存在 (asset_id='" +
                               c.asset_id + "')";

@@ -52,7 +52,9 @@
 # Wait/Jump（2026-12-07）：演出流控片段（初版为 Gate 单插件 wait/waitJump/
 # jump 三模式，同日定案拆分）——Wait=原地暂停等续行；Jump=跳转 marker。
 # 无媒体无画布，业务数据存 clip_data。Control 同日更名 Trigger（回归旧名）。
-set(MS_PLUGIN_TYPES Video Image Text Audio Live Trigger Artnet Mapping Curve3D Curve2D Curve1D Wait Jump)
+# TestPattern（2026-12-22）：测试图调试片段——内置测试图程序化渲染无文件
+# （PatternMediaSource 消费），有画布呈现（与 Live 同口径）。
+set(MS_PLUGIN_TYPES Video Image Text Audio Live Trigger Artnet Mapping Curve3D Curve2D Curve1D Wait Jump TestPattern)
 
 # 【2026-12-07 存在性守卫】清单允许先登记规划中的类型（Curve2D/Curve1D
 # 目录未建期间 configure 不再阻塞全链构建）——目录建好后自动收编。

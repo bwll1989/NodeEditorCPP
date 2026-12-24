@@ -44,6 +44,11 @@ enum AssetKind {
                       // 按 $percent/$frame 求值重发（StatusContainer）；消息
                       // 表在 Clip.clip_data（JSON）。仅编辑器端消费；无素材
                       // 绑定、无画布呈现
+  ASSET_TEST_PATTERN = 9; // 测试图（2026-12-22 TestPatterns 调试片段）——
+                      // 程序化渲染的常用测试图/动态图案（SMPTE 彩条/灰阶/
+                      // 网格准星/棋盘/滚动条纹/帧计数）。无文件、随场景
+                      // pb 分发（同 Text/Live 模式）；PatternMediaSource
+                      // 消费。有画布呈现（与 Live 同口径）
 }
 
 // ---------------------------------------------------------------------------
@@ -268,6 +273,23 @@ message LivePayload {
 }
 
 // ---------------------------------------------------------------------------
+// 测试图载荷 —— PatternMediaSource 的渲染参数（2026-12-22 调试片段）
+// 内置图案程序化渲染（无文件，同 Text/Live 模式）；帧尺寸用 Asset
+// width/height（编辑器建素材时定，默认 1920x1080）。
+// ---------------------------------------------------------------------------
+message PatternPayload {
+  string name  = 1; // 图案标识："smpte"(SMPTE 彩条，默认) / "gray"(灰阶) /
+                    // "grid"(网格准星) / "checker"(棋盘) / "scroll"(滚动
+                    // 条纹) / "framecount"(帧计数)。空 = 默认 smpte。
+                    // 越界值消费端钳回 smpte（宽容解析，与 live_ingest 同纪律）
+  optional double speed = 2; // 动态图案速度倍率（scroll 等；1.0 = 基准速度，
+                             // 静态图案忽略）。【optional 语义（opacity 先例）】
+                             // 业务默认 1.0 ≠ 0，普通标量缺席会覆盖成 0
+                             // （动态图案冻结）——用 optional + has_speed()
+                             // 读端缺席回填 1.0
+}
+
+// ---------------------------------------------------------------------------
 // 素材 —— 媒体文件的元数据描述；文件本体经 HTTP 分发（§5.5 Distributor）
 // ---------------------------------------------------------------------------
 message Asset {
@@ -285,6 +307,8 @@ message Asset {
   oneof payload {
     TextPayload text = 20; // kind == ASSET_TEXT 时有效
     LivePayload live = 21; // kind == ASSET_LIVE 时有效（无文件，path 恒空）
+    PatternPayload pattern = 22; // kind == ASSET_TEST_PATTERN 时有效
+                                 // （无文件，path 恒空）
   }
 }
 

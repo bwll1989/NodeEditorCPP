@@ -35,6 +35,7 @@
 #include "media/FapMediaSource.hpp"  // .fap 专用格式源（creator 分流 2026-12-02）
 #include "media/TextMediaSource.hpp" // 文本源注册（无条件，无文件依赖）
 #include "media/LiveMediaSource.hpp" // 实时源注册（无条件：NDI 直收/Hub 转发消费端）
+#include "media/PatternMediaSource.hpp" // 测试图源注册（无条件：程序化渲染无文件）
 #include "engine/TweenEngine.hpp"    // resolveGain（音频增益解算，P3）
 #include "audio/AudioEngine.hpp"     // 混音引擎（P3 音频拍）
 #include "audio/AudioCasting.hpp"    // 选源出口（两端共用，含换绑素材指纹）
@@ -243,6 +244,13 @@ RenderThread::RenderThread(Config cfg, SceneProvider scene_fn,
     // 时 produce 返回 false，占位语义与视频源降级一致）
     factory_.registerCreator(AssetKind::Live, [](const Asset&) {
         return std::make_unique<LiveMediaSource>();
+    });
+
+    // ---- 测试图源注册【无条件】----------------------------------------------
+    // TestPattern 与 Text/Live 同款"无文件素材"：程序化渲染（帧内容现算，
+    // 无文件无解码），不依赖 assets_root——裸启动即出图（调试用测试片段）
+    factory_.registerCreator(AssetKind::TestPattern, [](const Asset&) {
+        return std::make_unique<PatternMediaSource>();
     });
     // ---- 音频输出装配（P3；构造期装配——renderOnce 直调的确定性
     // 测试路径不经过 start()，音频拍必须已就位）----
