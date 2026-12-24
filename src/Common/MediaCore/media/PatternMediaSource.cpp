@@ -74,6 +74,95 @@ void blendCenter(PatternMediaSource::Frame& f,
     }
 }
 
+/// HSV → RGBA（h∈[0,360)，s/v∈[0,1]；经典 HSV 公式，两端同源唯一实现）
+Rgba hsvToRgb(double h, double s, double v) {
+    h = std::fmod(h < 0 ? h + 360.0 : h, 360.0);
+    const int    i = static_cast<int>(h / 60.0) % 6;
+    const double f = h / 60.0 - static_cast<int>(h / 60.0);
+    const double p = v * (1 - s);
+    const double q = v * (1 - f * s);
+    const double t = v * (1 - (1 - f) * s);
+    double r, g, b;
+    switch (i) {
+        case 0: r = v; g = t; b = p; break;
+        case 1: r = q; g = v; b = p; break;
+        case 2: r = p; g = v; b = t; break;
+        case 3: r = p; g = q; b = v; break;
+        case 4: r = t; g = p; b = v; break;
+        default: r = v; g = p; b = q; break;
+    }
+    return Rgba{static_cast<std::uint8_t>(std::lround(r * 255)),
+                static_cast<std::uint8_t>(std::lround(g * 255)),
+                static_cast<std::uint8_t>(std::lround(b * 255)), 255};
+}
+
+/// 文本帧 src-over blit 到画布指定左上角（逐像素带裁剪；labelAt 的底层
+/// 合成原语——文本帧带 alpha coverage，画布底恒不透明）
+void blitAt(PatternMediaSource::Frame& f,
+            const std::vector<std::uint8_t>& txt, int tw, int th,
+            int ox, int oy) {
+    if (tw <= 0 || th <= 0 ||
+        txt.size() < static_cast<std::size_t>(tw) * th * 4)
+        return;
+    const std::size_t drow = static_cast<std::size_t>(f.w) * 4;
+    for (int y = 0; y < th; ++y) {
+        const int dy = oy + y;
+        if (dy < 0 || dy >= f.h) continue; // 垂直裁剪
+        const auto* s = txt.data() + static_cast<std::size_t>(y) * tw * 4;
+        auto* d = f.rgba.data() + static_cast<std::size_t>(dy) * drow +
+                  static_cast<std::size_t>(std::max(0, ox)) * 4;
+        for (int x = 0; x < tw; ++x, s += 4, d += 4) {
+            const int dx = ox + x;
+            if (dx < 0 || dx >= f.w) continue; // 水平裁剪
+            const std::uint32_t a = s[3]; // 0..255
+            if (a == 0) continue;
+            if (a >= 255) {
+                d[0] = s[0]; d[1] = s[1]; d[2] = s[2]; d[3] = 255;
+            } else {
+                // src-over（画布底恒不透明）
+                d[0] = static_cast<std::uint8_t>(
+                    (s[0] * a + d[0] * (255 - a)) / 255);
+                d[1] = static_cast<std::uint8_t>(
+                    (s[1] * a + d[1] * (255 - a)) / 255);
+                d[2] = static_cast<std::uint8_t>(
+                    (s[2] * a + d[2] * (255 - a)) / 255);
+                d[3] = 255;
+            }
+        }
+    }
+}
+
+/// 标签（白描边 8 向偏移 + 黑主字压顶）绘制到画布指定中心——亮暗底均
+/// 可读；TextRasterizer 两端同源光栅化，无可用字体静默跳过（格子色块
+/// 仍是完整测试信号）
+void labelAt(PatternMediaSource::Frame& f, const char* text,
+             int cx, int cy, int font_px) {
+    TextStyle st; // ms::TextStyle（TextRasterizer.hpp 同 namespace 定义）
+    st.content   = text;
+    st.font_size = font_px;
+    st.color     = 0xFFFFFF; // 描边层：白
+    st.h_align   = 1;
+    std::vector<std::uint8_t> txt;
+    int tw = 0, th = 0;
+    if (!TextRasterizer::render(st, txt, tw, th) || tw <= 0 || th <= 0)
+        return;
+    TextStyle stb = st;
+    stb.color = 0x000000; // 主字层：黑
+    std::vector<std::uint8_t> blk;
+    int bw = 0, bh = 0;
+    if (!TextRasterizer::render(stb, blk, bw, bh) || bw <= 0 || bh <= 0) {
+        blitAt(f, txt, tw, th, cx - tw / 2, cy - th / 2); // 退化单层
+        return;
+    }
+    for (int oy = -1; oy <= 1; ++oy)         // 8 向白描边
+        for (int ox = -1; ox <= 1; ++ox) {
+            if (ox == 0 && oy == 0) continue;
+            blitAt(f, txt, tw, th,
+                   cx - tw / 2 + ox, cy - th / 2 + oy);
+        }
+    blitAt(f, blk, bw, bh, cx - bw / 2, cy - bh / 2); // 黑主字压顶
+}
+
 /// 图案名 → 枚举（宽容解析：未知值落回 SMPTE，与 live_ingest 同纪律）
 PatternMediaSource::PatternId parsePatternName(const std::string& raw) {
     std::string n;
@@ -87,6 +176,7 @@ PatternMediaSource::PatternId parsePatternName(const std::string& raw) {
     if (n == "checker")                return PatternMediaSource::PatternId::Checker;
     if (n == "scroll")                 return PatternMediaSource::PatternId::Scroll;
     if (n == "framecount")             return PatternMediaSource::PatternId::FrameCount;
+    if (n == "texture")                return PatternMediaSource::PatternId::Texture;
     return PatternMediaSource::PatternId::Smpte; // 未知名宽容回退（默认彩条）
 }
 
@@ -102,9 +192,8 @@ bool PatternMediaSource::prepare(const Asset& asset) {
 
 bool PatternMediaSource::prepareFrame(const Asset& asset) {
     pattern_  = parsePatternName(asset.pattern_name);
-    speed_    = asset.pattern_speed > 0.0 ? asset.pattern_speed : 1.0;
-    animated_ =
-        (pattern_ == PatternId::Scroll || pattern_ == PatternId::FrameCount);
+    animated_ = (pattern_ == PatternId::Scroll ||
+                 pattern_ == PatternId::FrameCount);
 
     auto f = std::make_shared<Frame>();
     // 帧尺寸 = asset.width/height（编辑器建素材定）；非法值回退 1080p
@@ -183,8 +272,9 @@ bool PatternMediaSource::renderFrame(PatternId id, std::int64_t phase_us,
         case PatternId::Gray:       drawGray(f);                     break;
         case PatternId::Grid:       drawGrid(f);                     break;
         case PatternId::Checker:    drawChecker(f);                  break;
-        case PatternId::Scroll:     drawScroll(f, phase_us, speed_); break;
+        case PatternId::Scroll:     drawScroll(f, phase_us);         break;
         case PatternId::FrameCount: drawFrameCount(f, phase_us);     break;
+        case PatternId::Texture:    drawTexture(f);                  break;
     }
     return true;
 }
@@ -311,15 +401,14 @@ void PatternMediaSource::drawChecker(Frame& f) {
 }
 
 // ---------------------------------------------------------------------------
-// 滚动条纹（动态）：竖条纹水平循环滚动，speed 倍率；每周期前 3 条着
+// 滚动条纹（动态）：竖条纹水平循环滚动（固定基准速度）；每周期前 3 条着
 // 红绿蓝（肉眼直读滚动方向与延迟），其余黑白交替
 // ---------------------------------------------------------------------------
-void PatternMediaSource::drawScroll(Frame& f, std::int64_t phase_us,
-                                    double speed) {
+void PatternMediaSource::drawScroll(Frame& f, std::int64_t phase_us) {
     const int bar_w = std::max(8, f.h / 12);       // 条宽随帧高缩放
     const int period = bar_w * 8;                  // 8 条一周期
-    // 1 倍速 = 每秒滚 1/4 屏（1080p ≈ 270 px/s，肉眼舒适）
-    const double px_per_sec = f.h / 4.0 * (speed > 0.0 ? speed : 1.0);
+    // 固定基准速度：每秒滚 1/4 屏（1080p ≈ 270 px/s，肉眼舒适）
+    const double px_per_sec = f.h / 4.0;
     const long long off = static_cast<long long>(
         std::llround(phase_us / 1e6 * px_per_sec)) % period;
 
@@ -339,31 +428,84 @@ void PatternMediaSource::drawScroll(Frame& f, std::int64_t phase_us,
 }
 
 // ---------------------------------------------------------------------------
-// 帧计数（动态）：黑底中央白字 "Frame N" + "MM:SS.mmm"（25fps 假定帧号；
-// TextRasterizer 两端同源光栅化 + src-over 合成）
+// 帧计数圆盘（动态，2026-12-24 用户定案样式）：黑底 + 中央暗灰圆 +
+// 白色大号数字，25fps 循环 0..24（1 秒一圈——数字与实际秒的差 = 端到端
+// 延迟帧数）；TextRasterizer 两端同源光栅化 + src-over 合成
 // ---------------------------------------------------------------------------
 void PatternMediaSource::drawFrameCount(Frame& f, std::int64_t phase_us) {
-    fillRect(f, 0, 0, f.w, f.h, {0, 0, 0, 255});
-    const long long frame_no = phase_us / 40000; // 25 fps 基准
-    const long long ms = phase_us / 1000;
-    char buf[96];
-    std::snprintf(buf, sizeof(buf), "Frame %lld\n%02lld:%02lld.%03lld",
-                  frame_no, ms / 60000, (ms / 1000) % 60, ms % 1000);
+    fillRect(f, 0, 0, f.w, f.h, {0, 0, 0, 255}); // 纯黑底
+    // 中央暗灰圆（直径 = 短边 42%；扫描线逐行填充）
+    const int r = std::min(f.w, f.h) * 21 / 100;
+    const int cx = f.w / 2, cy = f.h / 2;
+    const int r2 = r * r;
+    for (int dy = -r; dy <= r; ++dy) {
+        const int dx = static_cast<int>(
+            std::sqrt(static_cast<double>(r2 - dy * dy)));
+        fillRect(f, cx - dx, cy + dy, dx * 2, 1, {35, 35, 35, 255});
+    }
+    // 帧号（25fps 循环 0..24；白色大字居中于圆心 = 画布中心）
+    const long long n = (phase_us / 40000) % 25;
+    char buf[16];
+    std::snprintf(buf, sizeof(buf), "%lld", n);
 
     TextStyle st; // ms::TextStyle（TextRasterizer.hpp 同 namespace 定义）
-    st.content  = buf;    st.font_size = std::clamp(f.h / 10, 24, 128);
-    st.color    = 0xFFFFFF;
+    st.content  = buf;
+    st.font_size = std::clamp(f.h / 6, 24, 256);
+    st.color    = 0xE8E8E8;
     st.h_align  = 1;
     std::vector<std::uint8_t> txt;
     int tw = 0, th = 0;
     if (TextRasterizer::render(st, txt, tw, th)) {
         blendCenter(f, txt, tw, th);
     } else {
-        // 无可用字体：占位 = 中央白块闪现（1Hz 翻转，仍可测延迟）
-        const int bw = f.w / 8, bh = f.h / 4;
-        const bool on = (phase_us / 500000) % 2 == 0;
-        if (on) fillRect(f, f.w / 2 - bw / 2, f.h / 2 - bh / 2, bw, bh,
-                         {255, 255, 255, 255});
+        // 无可用字体：占位 = 圆内白块 1Hz 翻转（仍可测延迟）
+        const int bw = r, bh = r;
+        if ((phase_us / 500000) % 2 == 0)
+            fillRect(f, f.w / 2 - bw / 2, f.h / 2 - bh / 2, bw, bh,
+                     {232, 232, 232, 255});
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 彩色纹理网格（texture.png 同款，2026-12-24 用户需求）：5 色相区 × 2 列
+// = 10 列、6 行亮度阶梯（底 A 暗 → 顶 F 鲜艳），每格十六进制标签
+// （行 A-F + 列 1..9,A），白描边黑字标签 + 细白网格线——多屏色彩一致性
+// / 纹理对位检查用
+// ---------------------------------------------------------------------------
+void PatternMediaSource::drawTexture(Frame& f) {
+    const int cols = 10, rows = 6;
+    const int cw = std::max(1, f.w / cols);
+    const int ch = std::max(1, f.h / rows);
+    // 5 区基准色相（红/黄绿/绿/蓝/紫红，度）——对齐 texture.png 观感
+    const double hue_base[5] = {0.0, 70.0, 140.0, 235.0, 285.0};
+    for (int row = 0; row < rows; ++row) {          // row 0 = 顶行（F，最亮）
+        const double t = static_cast<double>(rows - 1 - row) / (rows - 1);
+        const double V = 0.30 + 0.70 * t;           // 亮度：底暗顶亮
+        const double S = 0.55 + 0.40 * t;           // 饱和度同步抬升
+        for (int c = 0; c < cols; ++c) {
+            const int zone = c / 2;
+            // 区内两列色相微偏（同区深浅差，肉眼可分辨相邻列）
+            const double hue =
+                hue_base[zone] + ((c % 2 == 0) ? -8.0 : 10.0);
+            const auto rgb = hsvToRgb(hue, S, V);
+            fillRect(f, c * cw, row * ch, cw, ch, rgb);
+            // 细白网格线（右/下边界；alpha 30% 观感=图示细线）
+            fillRect(f, (c + 1) * cw - 1, row * ch, 1, ch,
+                     {210, 210, 210, 255});
+            fillRect(f, c * cw, (row + 1) * ch - 1, cw, 1,
+                     {210, 210, 210, 255});
+        }
+    }
+    // 标签：行 A..F（底→顶）× 列 1..9,A（十六进制），白描边黑字居中
+    for (int row = 0; row < rows; ++row) {
+        const char line = static_cast<char>('A' + (rows - 1 - row)); // 底=A
+        for (int c = 0; c < cols; ++c) {
+            const char colch = (c < 9) ? static_cast<char>('1' + c) : 'A';
+            char buf[8];
+            std::snprintf(buf, sizeof(buf), "%c%c", line, colch);
+            labelAt(f, buf, c * cw + cw / 2, row * ch + ch / 2,
+                    std::clamp(ch * 2 / 5, 18, 160));
+        }
     }
 }
 

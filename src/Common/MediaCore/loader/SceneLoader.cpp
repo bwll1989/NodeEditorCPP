@@ -368,11 +368,10 @@ ms_proto::Asset SceneLoader::toProtoAsset(const Asset& a) {
     }
     if (a.kind == AssetKind::TestPattern) {
         // 测试图载荷（2026-12-22 调试片段）：无文件随 pb 分发，同 Text/Live
-        // 模式。name 为普通标量，缺席 = 空 = 默认 smpte 彩条；speed 为
-        // optional（业务默认 1.0 ≠ 0，proto3 铁律），恒显式写出
+        // 模式。name 为普通标量，缺席 = 空 = 默认 smpte 彩条（动态图案
+        // 固定基准速度，2026-12-24 用户定案删除速度倍率）
         auto* pt = pa.mutable_pattern();
         pt->set_name(a.pattern_name);
-        pt->set_speed(a.pattern_speed);
     }
     return pa;
 }
@@ -428,10 +427,9 @@ Asset SceneLoader::fromProtoAsset(const ms_proto::Asset& pa) {
         a.live_work_h = pa.live().work_h();
     }
     if (pa.has_pattern()) {
-        // 测试图载荷（2026-12-22）：name 空 = 默认 smpte；speed 为 optional
-        // （业务默认 1.0），缺席回填 1.0、显式 0 也照常保留（= 冻结，合法值）
-        a.pattern_name  = pa.pattern().name();
-        a.pattern_speed = pa.pattern().has_speed() ? pa.pattern().speed() : 1.0;
+        // 测试图载荷（2026-12-22）：name 空 = 默认 smpte；旧场景的 speed
+        // 字段已删除（proto 保留字段号 2，读端不再消费）
+        a.pattern_name = pa.pattern().name();
     }
     return a;
 }

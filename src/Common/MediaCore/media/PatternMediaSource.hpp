@@ -3,13 +3,14 @@
 //
 //  定位（§4.7 扩展点："新增媒体类型 = 1 个 IMediaSource 实现 + 1 行注册"）：
 //    * 程序化渲染的内置测试图/动态图案（无文件、随场景 pb 分发，同 Text/
-//      Live 模式）：SMPTE 彩条 / 灰阶 / 网格准星 / 棋盘 / 滚动条纹 / 帧计数；
+//      Live 模式）：SMPTE 彩条 / 灰阶 / 网格准星 / 棋盘 / 滚动条纹 / 帧计数
+//      圆盘 / 彩色纹理网格；
 //    * 帧尺寸 = asset.width/height（编辑器建素材时定，默认 1920x1080）；
-//    * 静态图案（smpte/gray/grid/checker）：prepare 期渲染一次，produce
-//      任意时刻恒命中（与 Text 单帧媒体同语义）；
-//    * 动态图案（scroll/framecount）：produce(media_us) 按 media_us*speed
-//      现算相位重绘——媒体时间冻结（暂停）图案即冻结，与"测试片段跟随
-//      时间轴"语义一致。
+//    * 静态图案（smpte/gray/grid/checker/texture）：prepare 期渲染一次，
+//      produce 任意时刻恒命中（与 Text 单帧媒体同语义）；
+//    * 动态图案（scroll/framecount）：produce(media_us) 按 media_us 现算
+//      相位重绘——媒体时间冻结（暂停）图案即冻结，与"测试片段跟随时间轴"
+//      语义一致（固定基准速度，无速度倍率——2026-12-24 用户定案删除）。
 //
 //  线程契约：与 FfmpegMediaSource 一致——prepare/produce 在解码驱动线程
 //  （MediaScheduler::ensureSource/produce），frameView 在渲染线程。动态图案
@@ -47,7 +48,8 @@ public:
         Grid,       ///< 网格准星
         Checker,    ///< 棋盘格
         Scroll,     ///< 滚动条纹（动态）
-        FrameCount, ///< 帧计数/时间码（动态）
+        FrameCount, ///< 帧计数圆盘（动态：25fps 循环 0..24）
+        Texture,    ///< 彩色纹理网格（HSV 色域块 + 十六进制标签）
     };
 
     /// 解析载荷并渲染初始帧（无文件 IO，失败仅限内部错误——可重试语义与
@@ -74,12 +76,12 @@ private:
     static void drawGray(Frame& f);
     static void drawGrid(Frame& f);
     static void drawChecker(Frame& f);
-    static void drawScroll(Frame& f, std::int64_t phase_us, double speed);
+    static void drawScroll(Frame& f, std::int64_t phase_us);
     static void drawFrameCount(Frame& f, std::int64_t phase_us);
+    static void drawTexture(Frame& f);
 
     // ---- 装配状态（prepare 写一次，produce/frameView 只读）------------------
     PatternId pattern_ = PatternId::Smpte;
-    double    speed_   = 1.0;  ///< 动态图案速度倍率
     bool      animated_ = false; ///< 动态图案（scroll/framecount）
 
     /// 已发布帧快照（produce 线程写 / 渲染线程读，锁内指针交换；

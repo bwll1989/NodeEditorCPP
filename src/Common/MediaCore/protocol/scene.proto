@@ -280,13 +280,9 @@ message LivePayload {
 message PatternPayload {
   string name  = 1; // 图案标识："smpte"(SMPTE 彩条，默认) / "gray"(灰阶) /
                     // "grid"(网格准星) / "checker"(棋盘) / "scroll"(滚动
-                    // 条纹) / "framecount"(帧计数)。空 = 默认 smpte。
+                    // 条纹，固定基准速度) / "framecount"(帧计数，25fps 循环
+                    // 0..24) / "texture"(彩色纹理网格)。空 = 默认 smpte。
                     // 越界值消费端钳回 smpte（宽容解析，与 live_ingest 同纪律）
-  optional double speed = 2; // 动态图案速度倍率（scroll 等；1.0 = 基准速度，
-                             // 静态图案忽略）。【optional 语义（opacity 先例）】
-                             // 业务默认 1.0 ≠ 0，普通标量缺席会覆盖成 0
-                             // （动态图案冻结）——用 optional + has_speed()
-                             // 读端缺席回填 1.0
 }
 
 // ---------------------------------------------------------------------------

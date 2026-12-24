@@ -58,9 +58,9 @@ enum class AssetKind : int {
                  ///< 端消费；无素材绑定、无画布呈现
     TestPattern = 9, ///< 测试图（2026-12-22 TestPatterns 调试片段）——
                      ///< 程序化渲染的常用测试图/动态图案（SMPTE 彩条/灰阶/
-                     ///< 网格准星/棋盘/滚动条纹/帧计数），无文件随场景 pb
-                     ///< 分发（同 Text/Live 模式，PatternMediaSource 消费）；
-                     ///< 载荷 pattern_name/pattern_speed，帧尺寸用
+                     ///< 网格准星/棋盘/滚动条纹/帧计数/彩色纹理），无文件
+                     ///< 随场景 pb 分发（同 Text/Live 模式，PatternMediaSource
+                     ///< 消费）；载荷 pattern_name，帧尺寸用
                      ///< width/height。有画布呈现（与 Live 同口径）
 };
 
@@ -383,14 +383,10 @@ struct Asset {
 
     // 【2026-12-22 TestPatterns 调试片段】测试图载荷内存镜像（kind ==
     // TestPattern 时有效；path 恒空随场景 pb 分发，同 Text/Live 模式）。
-    // speed 为"缺席 = 1.0 = 图案默认速度"的非零默认标量——proto3 普通标
-    // 量缺席会覆盖成 0（静止），故 proto 侧用 optional（has_speed 判定，
-    // opacity 先例），读端缺席回填 1.0。
+    // 动态图案固定基准速度（2026-12-24 用户定案删除速度倍率字段）。
     std::string pattern_name;    ///< 图案标识（"smpte"/"gray"/"grid"/
-                                 ///< "checker"/"scroll"/"framecount"；
-                                 ///< 空 = 默认 smpte 彩条）
-    double pattern_speed = 1.0;  ///< 动态图案速度倍率（滚动条纹等；1.0 =
-                                 ///< 基准速度；静态图案忽略）
+                                 ///< "checker"/"scroll"/"framecount"/
+                                 ///< "texture"；空 = 默认 smpte 彩条）
 };
 
 /// 实时源采集器类型（与 proto LivePayload.ingest 一一对应；
@@ -419,8 +415,7 @@ inline bool operator==(const Asset& a, const Asset& b) {
            a.live_enabled == b.live_enabled &&
            a.live_bind_ip == b.live_bind_ip &&
            a.live_work_w == b.live_work_w && a.live_work_h == b.live_work_h &&
-           a.pattern_name == b.pattern_name &&
-           a.pattern_speed == b.pattern_speed;
+           a.pattern_name == b.pattern_name;
 }
 
 // ---------------------------------------------------------------------------

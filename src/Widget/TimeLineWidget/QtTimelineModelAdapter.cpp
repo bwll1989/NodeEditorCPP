@@ -300,7 +300,6 @@ void QtTimelineModelAdapter::loadSceneToModel(const Scene& scene) {
                 Asset pa;
                 pa.kind          = AssetKind::TestPattern;
                 pa.pattern_name  = "smpte";
-                pa.pattern_speed = 1.0;
                 pa.width         = 1920;
                 pa.height        = 1080;
                 pa.id = uniqueAssetId("pattern");
@@ -2048,14 +2047,13 @@ void QtTimelineModelAdapter::onAddClip(int trackIndex, qint64 startUs,
 
     // ---- TestPattern 片段：自动创建默认测试图素材并绑定（2026-12-22）------
     // 测试图与 Text/Live 同款"无文件素材"（程序化渲染随场景 pb 分发）——
-    // Add Item 即自动生成默认 SMPTE 彩条素材（1920x1080），图案/速度在
+    // Add Item 即自动生成默认 SMPTE 彩条素材（1920x1080），图案在
     // 片段属性面板切换（写回 → sceneEdited → 下发）。
     std::string pattern_asset_id;
     if (clip_type == "TestPattern") {
         Asset pa;
         pa.kind          = AssetKind::TestPattern;
         pa.pattern_name  = "smpte"; // 默认 SMPTE 彩条
-        pa.pattern_speed = 1.0;
         pa.width         = 1920;    // 帧尺寸（PatternMediaSource 渲染基准）
         pa.height        = 1080;
         // id：pattern-1、pattern-2…线性探测（对既有素材表防重；探测内核收敛）

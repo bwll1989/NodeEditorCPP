@@ -2,13 +2,13 @@
 //  TestPatternClipSection —— 测试图片段专属编辑区（片段属性面板类型扩展区）
 //
 //  定位（2026-12-22 调试片段；结构对齐 LiveClipSection 先例）：
-//    * 编辑域 = 绑定素材的 Asset.pattern_*（图案名/速度）——素材按
+//    * 编辑域 = 绑定素材的 Asset.pattern_name（图案名）——素材按
 //      ctx.clip_lookup 现查（换绑安全）；写回后经 ctx.on_edited 落定
 //     （宿主 sceneEdited 自动下发 + 调度器指纹失效重建 → 画面即切图案）；
 //    * 图案下拉数据源 = kPatterns 表（与 PatternMediaSource::parsePatternName
-//      同名值——两端同源渲染铁律：插件只发协议串，渲染归 PatternMediaSource）；
-//    * 静态图案（彩条/灰阶/网格/棋盘）速度控件置灰（无动画语义）。
-//  测试定位锚：objectName 前缀 pattern*（patternName/patternSpeed）。
+//      同名值——两端同源渲染铁律：插件只发协议串，渲染归 PatternMediaSource）。
+//    * 动态图案固定基准速度（2026-12-24 用户定案：无速度倍率控件）。
+//  测试定位锚：objectName 前缀 pattern*（patternName）。
 // ============================================================================
 
 #pragma once
@@ -20,11 +20,10 @@
 #include "model/SceneModel.hpp"
 
 class QComboBox;
-class QDoubleSpinBox;
 
 namespace ms {
 
-/// 测试图片段专属编辑区：素材 pattern_* 域即时编辑（写回内化 + on_edited
+/// 测试图片段专属编辑区：素材 pattern_name 域即时编辑（写回内化 + on_edited
 /// 落定）。生命周期：作为 ClipPropertyPanel::appendSection 的子控件由
 /// Qt 父子关系管理（随面板销毁）；ctx 内指针由宿主保证覆盖本控件存活期。
 class TestPatternClipSection : public QWidget, public ClipSectionInterface {
@@ -41,11 +40,11 @@ public:
     void refreshFromClip(const ms::Clip* clip) override;
 
 private slots:
-    /// 任一控件变更 → 直写素材 pattern_* 全字段 + ctx.on_edited 落定回调
+    /// 图案下拉变更 → 直写素材 pattern_name + ctx.on_edited 落定回调
     void onEdited();
 
 private:
-    /// 控件当前值 → 素材 pattern_* 全字段（无条件覆盖：pattern 域只有
+    /// 控件当前值 → 素材 pattern_name（无条件覆盖：pattern 域只有
     /// 本区块一个写者）
     void applyTo(Asset& a) const;
 
@@ -64,8 +63,6 @@ private:
 
     // ---- 控件（objectName = 测试定位锚）---------------------------------------
     QComboBox* pattern_ = nullptr; ///< patternName：图案选择（data 存协议串）
-    QDoubleSpinBox* speed_ = nullptr; ///< patternSpeed：动态图案速度倍率
-                                     ///< （静态图案置灰）
 
     ClipSectionContext ctx_; ///< 编辑上下文（clip/scene/on_edited——值拷贝）
 };

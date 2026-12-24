@@ -107,13 +107,12 @@ public:
 
     /// TestPattern 素材内容指纹（FNV-1a 64；非 TestPattern 恒 0）。
     /// 【2026-12-22 调试片段】测试图同 Text/Live：path 恒空随场景 pb 分发
-    /// ——图案名/速度/帧尺寸任一变化即失效重建（无指纹时切换图案画面
+    /// ——图案名/帧尺寸任一变化即失效重建（无指纹时切换图案画面
     /// 永不更新）。
     static std::uint64_t patternFingerprint(const Asset& a) {
         if (a.kind != AssetKind::TestPattern) return 0;
         Fnv1a64 f;
         f.feed(a.pattern_name);
-        f.feed(a.pattern_speed);
         f.feed(a.width);  // 帧尺寸参与指纹（尺寸变 → 重建重渲染）
         f.feed(a.height);
         return f.h;
