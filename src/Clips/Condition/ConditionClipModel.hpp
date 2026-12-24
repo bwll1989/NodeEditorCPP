@@ -16,8 +16,9 @@
 //     "metUs":us,"metName":"…","missUs":us,"missName":"…"}
 //  —— metUs/missUs < 0 = 该分支不跳转（继续播放）。零 proto 变更零安卓同步。
 //
-//  【clip_data 镜像】setClipPayload 解析配置进模型（幂等 diff）——服务
-//  块面文字（"IF 地址 op 值"）。变更后 appearanceChanged → 重绘。
+//  【块面文字 2026-12-24 用户定案】备注名优先，空 = 片段类型字面 COND
+//  （与其他片段一致，不显示条件表达式——配置只在属性面板看）；模型不
+//  镜像 clip_data（无 setClipPayload override，业务消费在宿主求值链）。
 //
 //  默认色琥珀棕 #8D6E63（条件分支语义；避开视频橙/Trigger 蓝/文本黄/
 //  Wait 绿/Jump 砖红/Mapping 玫红/音频紫/青系/Curve 蓝系）。绘制复用
@@ -26,8 +27,6 @@
 
 #pragma once
 
-#include <QJsonDocument>
-#include <QJsonObject>
 #include <QPainter>
 #include <QString>
 
@@ -44,46 +43,16 @@ public:
         setColor(QColor(0x8D, 0x6E, 0x63)); // 琥珀棕（条件分支语义）
     }
 
-    /// 【clip_data 镜像】解析配置供块面文字显示（幂等 diff；坏 JSON 保守默认）
-    void setClipPayload(const QString& json) override {
-        // 解析进临时值（空串/坏 JSON = 默认），与现值比对后才落成员
-        //（Jump 同款三态范式——清空可复位显示）
-        QString addr, op = QStringLiteral("=="), met_name, miss_name;
-        double value = 0.0;
-        if (!json.isEmpty()) {
-            const QJsonDocument doc = QJsonDocument::fromJson(json.toUtf8());
-            if (doc.isObject()) {
-                const QJsonObject o = doc.object();
-                addr      = o[QStringLiteral("statusAddress")].toString().trimmed();
-                op        = o[QStringLiteral("op")].toString(QStringLiteral("=="));
-                value     = o[QStringLiteral("value")].toDouble(0.0);
-                met_name  = o[QStringLiteral("metName")].toString();
-                miss_name = o[QStringLiteral("missName")].toString();
-            }
-        }
-        if (addr == addr_cache_ && op == op_cache_ && value == value_cache_ &&
-            met_name == met_cache_ && miss_name == miss_cache_) return; // 幂等
-        addr_  = addr;
-        op_    = op;
-        value_ = value;
-        addr_cache_  = addr;
-        op_cache_    = op;
-        value_cache_ = value;
-        met_cache_   = met_name;
-        miss_cache_  = miss_name;
-        emit appearanceChanged(); // 块面文字变更 → dataChanged 重绘
-    }
-
-    /// 片段块文字：备注名优先；无备注 = "IF 地址 op 值"（块面窄，elide 截断）
+    /// 片段块文字：备注名优先；无备注 = 片段类型字面 COND
+    ///（【2026-12-24 用户定案】与其他片段一致——不显示条件表达式；
+    /// 条件配置只在属性面板看）
     QString conditionDisplayText() const {
         const QString note = noteName();
         if (!note.isEmpty()) return note;
-        if (addr_.isEmpty()) return QStringLiteral("COND");
-        if (op_ == QLatin1String("exists")) return addr_;
-        return QStringLiteral("%1 %2 %3").arg(addr_, op_).arg(value_);
+        return QStringLiteral("COND");
     }
 
-    /// 片段绘制：复用 Control 定稿的 L 形角标（Jump 同款，字面换 IF）
+    /// 片段绘制：复用 Control 定稿的 L 形角标（Jump 同款）
     void paint(QPainter* painter, const QRect& rect, bool selected) const override {
         painter->save();  // 保存状态
         painter->setRenderHint(QPainter::Antialiasing);
@@ -123,14 +92,4 @@ public:
                               Qt::AlignCenter, text);
         painter->restore();  // 恢复状态
     }
-
-private:
-    // ---- 业务字段（clip_data 镜像；权威在 ms::Clip.clip_data）--------------
-    QString addr_;             ///< 观察地址（StatusContainer key）
-    QString op_     = "==";    ///< 比较运算符（== != > >= < <= exists）
-    double  value_  = 0.0;     ///< 比较目标值
-    // ---- 幂等比对镜像（上一轮显示值；setClipPayload diff 用）---------------
-    QString addr_cache_, op_cache_ = QStringLiteral("==");
-    double  value_cache_ = 0.0;
-    QString met_cache_, miss_cache_; ///< 分支 marker 引用名（显示镜像）
 };
