@@ -19,18 +19,20 @@ namespace {
 /// 图案下拉表（data = 协议串，与 PatternMediaSource::parsePatternName
 /// 同名值——两端同源：本表只发协议串，渲染实现归 PatternMediaSource；
 /// 加图案 = 渲染端 switch + 本表各一行）。
+/// 标签用 QT_TRANSLATE_NOOP 显式绑定本类 context（QT_TR_NOOP 在匿名
+/// namespace 会错落 ms 命名空间 context，lupdate 警告 + 运行期查表 MISS）。
 struct PatternDesc {
     const char* name;  ///< 协议串（PatternPayload.name）
-    const char* label; ///< 显示名
+    const char* label; ///< 显示名（中文源文，tr() 查表见下）
 };
 constexpr PatternDesc kPatterns[] = {
-    {"smpte",      QT_TR_NOOP("SMPTE 彩条"),  },
-    {"gray",       QT_TR_NOOP("灰阶条"),      },
-    {"grid",       QT_TR_NOOP("网格准星"),    },
-    {"checker",    QT_TR_NOOP("棋盘格"),      },
-    {"scroll",     QT_TR_NOOP("滚动条纹"),    },
-    {"framecount", QT_TR_NOOP("帧计数"),      },
-    {"texture",    QT_TR_NOOP("彩色纹理"),    },
+    {"smpte",      QT_TRANSLATE_NOOP("ms::TestPatternClipSection", "SMPTE 彩条") },
+    {"gray",       QT_TRANSLATE_NOOP("ms::TestPatternClipSection", "灰阶条") },
+    {"grid",       QT_TRANSLATE_NOOP("ms::TestPatternClipSection", "网格准星") },
+    {"checker",    QT_TRANSLATE_NOOP("ms::TestPatternClipSection", "棋盘格") },
+    {"scroll",     QT_TRANSLATE_NOOP("ms::TestPatternClipSection", "滚动条纹") },
+    {"framecount", QT_TRANSLATE_NOOP("ms::TestPatternClipSection", "帧计数") },
+    {"texture",    QT_TRANSLATE_NOOP("ms::TestPatternClipSection", "彩色纹理") },
 };
 
 /// 下拉中按协议串 data 找项索引（未知名回落 0 = smpte 默认）
@@ -62,11 +64,12 @@ TestPatternClipSection::TestPatternClipSection(const ClipSectionContext& ctx,
     lay->setSpacing(4);
 
     // ---- 图案选择（data = 协议串，与渲染端 parsePatternName 同名值）--------
+    // label 存 QT_TR_NOOP 标注的中文源文，此处经 tr() 查表（i18n：en/ja/
+    // zh_TW/fr 由 flow_<lang>.qm 提供译文，context = TestPatternClipSection）
     pattern_ = new QComboBox(box);
     pattern_->setObjectName("patternName"); // 测试定位锚
     for (const auto& p : kPatterns) {
-        pattern_->addItem(QString::fromUtf8(p.label),
-                          QString::fromLatin1(p.name));
+        pattern_->addItem(tr(p.label), QString::fromLatin1(p.name));
     }
     pattern_->setToolTip(tr(
         "内置测试图案：SMPTE 彩条（色彩校准）/ 灰阶（亮度层次）/ "

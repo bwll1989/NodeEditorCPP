@@ -123,6 +123,36 @@ EXTRA = {
     ('fr', 'Nodes::SpeakerLayoutViewport', '适应视图'): 'Ajuster la vue',
     ('ja', 'Plugin', '空间音频渲染'): '空间オーディオレンダリング',
     ('fr', 'Plugin', '空间音频渲染'): 'Rendu audio spatial',
+
+    # ---- TestPattern 测试图调试片段（2026-12-24）----
+    ('ja', 'Plugin', '测试图'): 'テストパターン',
+    ('fr', 'Plugin', '测试图'): 'Mire d\u2019essai',
+    ('ja', 'Plugin', '调试'): 'デバッグ',
+    ('fr', 'Plugin', '调试'): 'Débogage',
+    ('ja', 'ms::TestPatternClipSection', 'SMPTE 彩条'): 'SMPTE カラーバー',
+    ('fr', 'ms::TestPatternClipSection', 'SMPTE 彩条'): 'Barres SMPTE',
+    ('ja', 'ms::TestPatternClipSection', '灰阶条'): 'グレースケール',
+    ('fr', 'ms::TestPatternClipSection', '灰阶条'): 'Nuancier de gris',
+    ('ja', 'ms::TestPatternClipSection', '网格准星'): 'グリッド十字',
+    ('fr', 'ms::TestPatternClipSection', '网格准星'): 'Grille & réticule',
+    ('ja', 'ms::TestPatternClipSection', '棋盘格'): 'チェッカーボード',
+    ('fr', 'ms::TestPatternClipSection', '棋盘格'): 'Damier',
+    ('ja', 'ms::TestPatternClipSection', '滚动条纹'): 'スクロール縞',
+    ('fr', 'ms::TestPatternClipSection', '滚动条纹'): 'Barres défilantes',
+    ('ja', 'ms::TestPatternClipSection', '帧计数'): 'フレームカウンター',
+    ('fr', 'ms::TestPatternClipSection', '帧计数'): 'Compteur d\u2019images',
+    ('ja', 'ms::TestPatternClipSection', '彩色纹理'): 'カラーテクスチャ',
+    ('fr', 'ms::TestPatternClipSection', '彩色纹理'): 'Texture couleur',
+    ('ja', 'ms::TestPatternClipSection', '测试图'): 'テストパターン',
+    ('fr', 'ms::TestPatternClipSection', '测试图'): 'Mire d\u2019essai',
+    ('ja', 'ms::TestPatternClipSection', '图案'): 'パターン',
+    ('fr', 'ms::TestPatternClipSection', '图案'): 'Motif',
+    ('ja', 'ms::TestPatternClipSection', '内置测试图案：SMPTE 彩条（色彩校准）/ 灰阶（亮度层次）/ 网格准星（对位与几何畸变）/ 棋盘（对齐参照）/ 滚动条纹（延迟测量）/帧计数（25fps 循环 0..24，端到端延迟帧数直读）/ 彩色纹理（多屏色彩一致性）。'):
+        '内蔵テストパターン：SMPTE カラーバー（色調整）/ グレースケール（階調）/ グリッド十字（位置合わせと幾何歪み）/ チェッカー（整列基準）/ スクロール縞（遅延測定）/ フレームカウンター（25fps で 0..24 ループ、端末間遅延をフレーム数で直読）/ カラーテクスチャ（マルチスクリーンの色一貫性）。',
+    ('fr', 'ms::TestPatternClipSection', '内置测试图案：SMPTE 彩条（色彩校准）/ 灰阶（亮度层次）/ 网格准星（对位与几何畸变）/ 棋盘（对齐参照）/ 滚动条纹（延迟测量）/帧计数（25fps 循环 0..24，端到端延迟帧数直读）/ 彩色纹理（多屏色彩一致性）。'):
+        'Motifs de test intégrés : barres SMPTE (étalonnage couleur) / nuancier (niveaux) / grille & réticule (alignement et géométrie) / damier (référence d\u2019alignement) / barres défilantes (mesure de latence) / compteur d\u2019images (boucle 25 i/s 0..24, latence de bout en bout en images) / texture couleur (cohérence des couleurs multi-écrans).',
+    ('ja', 'ms::QtTimelineModelAdapter', 'SMPTE 彩条（默认）'): 'SMPTE カラーバー（デフォルト）',
+    ('fr', 'ms::QtTimelineModelAdapter', 'SMPTE 彩条（默认）'): 'Barres SMPTE (défaut)',
 }
 
 def lookup(lang, ctx, src):
