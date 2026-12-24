@@ -1677,19 +1677,85 @@ void QtTimelineModelAdapter::fireJumpCommand(const Clip& c, std::int64_t step_us
 }
 
 // ---------------------------------------------------------------------------
-// 【2026-12-24 Condition】条件跳转求值 + 发射。
+// 【2026-12-24 Condition】条件跳转求值 + 发射；同日多规则化（lookUp 首条命中）。
 // 上升沿快照判定（演出语义：到达该点时状态是什么就怎么走）：
-//   * clip_data = {"statusAddress","op","value","metUs","metName",
-//                  "missUs","missName"}（见 ConditionClipSection 序列化域）；
-//   * 求值源 = StatusContainer::last(address)（全局状态容器——OSC/UDP、
-//     HTTP /api/command、WS、界面控件一切写入的汇聚点，线程安全读）；
-//   * 地址未写入 → 条件不成立（保守默认；exists 同口径 contains）；
-//   * 数值比较（QVariant→double；bool=1/0，数字串可转，列/非法→0.0）；
+//   * clip_data = {"rules":[{address,op,value,targetUs,targetName},…],
+//                  "defaultUs","defaultName"}（ConditionClipSection 序列化域）；
+//     旧单条件扁平域（statusAddress/op/value/metUs/missUs…）读入即迁移；
+//   * 求值 = 规则表自上而下逐条判，首条成立者生效跳其目标；全不成立走
+//     default（原 miss 语义）；求值源 = StatusContainer::last(address)
+//     （OSC/UDP、HTTP /api/command、WS、界面控件一切写入的汇聚点）；
+//   * 地址未写入 → 该条不成立（保守 fail-safe；exists 同口径 contains）；
+//   * 比较：>/>=/</<= 仅数值（QVariant→double，任一侧不可数值化=不成立；
+//     bool=1/0，数字串可转）；==/!= 数值优先、任一侧非数值回退文本比较
+//     （忽略大小写）；contains/notcontains/startsWith/endsWith 文本忽略
+//     大小写；未知运算符保守不成立；
 //   * 分支 targetUs < 0（面板哨兵"不跳转"）= 直行不跳；
-//   * 活引用：分支 targetName 非空按名现查 marker 现值覆盖快照（Jump 同
-//     口径——marker 拖拽移位后跟随；匹配不到回退快照 Us）；
+//   * 活引用：命中分支 targetName 非空按名现查 marker 现值覆盖快照（Jump
+//     同口径——marker 拖拽移位后跟随；匹配不到回退快照 Us）；
 //   * 发射 {mode:"jump", targetUs} —— 控制器 handleSeekTo 单源执行。
 // ---------------------------------------------------------------------------
+namespace {
+
+// QVariant→double 严格数值化（不可转 = false，供数值/文本双轨判选）
+inline bool conditionToNumber(const QVariant& v, double* out) {
+    if (v.canConvert<double>()) { *out = v.toDouble(); return true; }
+    if (v.canConvert<QString>()) {
+        bool ok = false;
+        *out = v.toString().toDouble(&ok);
+        return ok;
+    }
+    return false;
+}
+
+// 单条规则求值（StatusContainer 现值快照；value 统一文本承载）
+bool evalConditionRule(const QString& op, const QString& value_text,
+                       const QString& address) {
+    if (op == QLatin1String("exists")) {
+        return !address.isEmpty()
+            && StatusContainer::instance()->contains(address);
+    }
+    const StatusItem it = address.isEmpty()
+        ? StatusItem()
+        : StatusContainer::instance()->last(address);
+    const QString cur_text = it.value.toString();
+    const QString rhs      = value_text.trimmed();
+    if (op == QLatin1String(">") || op == QLatin1String(">=")
+        || op == QLatin1String("<") || op == QLatin1String("<=")) {
+        // 有序比较仅数值（任一侧不可数值化 = 保守不成立）
+        double cur = 0.0, num = 0.0;
+        bool ok_rhs = false;
+        rhs.toDouble(&ok_rhs);
+        if (!conditionToNumber(it.value, &cur) || !ok_rhs) return false;
+        if      (op == QLatin1String(">"))  return cur >  num;
+        else if (op == QLatin1String(">=")) return cur >= num;
+        else if (op == QLatin1String("<"))  return cur <  num;
+        return cur <= num;
+    }
+    if (op == QLatin1String("==") || op == QLatin1String("!=")) {
+        // 数值优先：两侧均可数值化走数值；否则文本比较（忽略大小写）
+        double cur = 0.0, rhs_num = 0.0;
+        bool ok_rhs = false;
+        const bool ok_cur = conditionToNumber(it.value, &cur);
+        rhs_num = rhs.toDouble(&ok_rhs);
+        const bool met = (ok_cur && ok_rhs)
+            ? (cur == rhs_num)
+            : (cur_text.compare(rhs, Qt::CaseInsensitive) == 0);
+        return op == QLatin1String("==") ? met : !met;
+    }
+    if (op == QLatin1String("contains"))
+        return cur_text.contains(rhs, Qt::CaseInsensitive);
+    if (op == QLatin1String("notcontains"))
+        return !cur_text.contains(rhs, Qt::CaseInsensitive);
+    if (op == QLatin1String("startsWith"))
+        return cur_text.startsWith(rhs, Qt::CaseInsensitive);
+    if (op == QLatin1String("endsWith"))
+        return cur_text.endsWith(rhs, Qt::CaseInsensitive);
+    return false; // 未知运算符（旧存档/手改 JSON）保守不成立
+}
+
+} // namespace
+
 void QtTimelineModelAdapter::fireConditionCommand(const Clip& c,
                                                   std::int64_t step_us) {
     constexpr std::int64_t kFlowEdgeMaxStepUs = 250 * 1000; // 上升沿步长护栏
@@ -1703,48 +1769,72 @@ void QtTimelineModelAdapter::fireConditionCommand(const Clip& c,
     const QJsonDocument doc = QJsonDocument::fromJson(
         QString::fromStdString(c.clip_data).toUtf8());
     const QJsonObject o = doc.object();
-    const QString address =
-        o["statusAddress"].toString().trimmed();
-    const QString op =
-        o["op"].toString(QStringLiteral("=="));
-    const double threshold = o["value"].toDouble(0.0);
 
-    // ---- 条件求值（StatusContainer 现值快照）--------------------------------
-    bool met = false;
-    if (op == QLatin1String("exists")) {
-        met = !address.isEmpty() && StatusContainer::instance()->contains(address);
+    // ---- 规则表装配（新 rules 数组；旧单条件扁平域读入迁移）------------------
+    struct ConditionRule {
+        QString address, op, value, ref_name;
+        qint64  target_us = -1;
+    };
+    std::vector<ConditionRule> rules;
+    const QJsonValue rules_v = o[QStringLiteral("rules")];
+    if (rules_v.isArray()) {
+        for (const QJsonValue& rv : rules_v.toArray()) {
+            if (!rv.isObject()) continue;
+            const QJsonObject ro = rv.toObject();
+            ConditionRule r;
+            r.address    = ro[QStringLiteral("address")].toString().trimmed();
+            r.op         = ro[QStringLiteral("op")].toString(QStringLiteral("=="));
+            r.value      = ro[QStringLiteral("value")].toString();
+            r.target_us  = static_cast<qint64>(ro["targetUs"].toDouble(-1.0));
+            r.ref_name   = ro[QStringLiteral("targetName")].toString();
+            rules.push_back(std::move(r));
+        }
+    } else if (o.contains(QStringLiteral("statusAddress"))) {
+        // 旧单条件扁平域迁移（value 原为 double——toString 取不到，转文本）
+        ConditionRule r;
+        r.address   = o["statusAddress"].toString().trimmed();
+        r.op        = o["op"].toString(QStringLiteral("=="));
+        const QJsonValue vv = o["value"];
+        r.value     = vv.isString() ? vv.toString()
+                                    : QString::number(vv.toDouble(0.0), 'g', 15);
+        r.target_us = static_cast<qint64>(o["metUs"].toDouble(-1.0));
+        r.ref_name  = o["metName"].toString();
+        rules.push_back(std::move(r));
+    }
+    qint64  default_us = -1;
+    QString default_name;
+    if (o.contains(QStringLiteral("defaultUs"))) {
+        default_us = static_cast<qint64>(o["defaultUs"].toDouble(-1.0));
+        default_name = o["defaultName"].toString();
+    } else if (o.contains("missUs")) { // 旧未达成分支 → 未命中默认分支
+        default_us = static_cast<qint64>(o["missUs"].toDouble(-1.0));
+        default_name = o["missName"].toString();
+    }
+
+    // ---- 规则表自上而下逐条求值，首条成立者生效 ------------------------------
+    int hit = -1;
+    for (int i = 0; i < static_cast<int>(rules.size()); ++i) {
+        if (evalConditionRule(rules[i].op, rules[i].value, rules[i].address)) {
+            hit = i;
+            break;
+        }
+    }
+    qint64  target_us = 0;
+    QString ref_name;
+    if (hit >= 0) {
+        target_us = rules[static_cast<std::size_t>(hit)].target_us;
+        ref_name  = rules[static_cast<std::size_t>(hit)].ref_name;
+        std::fprintf(stderr, "flow: condition clip=%s rule %d met\n",
+                     c.id.c_str(), hit);
     } else {
-        // 地址未写入 = 保守判不成立（演出 fail-safe：默认走 miss 分支，
-        // 与 Wait 失联定格、Jump 快照兜底同保守取向）
-        const StatusItem it = address.isEmpty()
-            ? StatusItem()
-            : StatusContainer::instance()->last(address);
-        // 数值化：QVariant 数字直取；字符串尝试转（不可转=0.0 保守）；
-        // bool → 1/0（canConvert<double> 覆盖）
-        double cur = 0.0;
-        if (it.value.canConvert<double>()) cur = it.value.toDouble();
-        else if (it.value.canConvert<QString>())
-            cur = it.value.toString().toDouble();
-        if      (op == QLatin1String("==")) met = (cur == threshold);
-        else if (op == QLatin1String("!=")) met = (cur != threshold);
-        else if (op == QLatin1String(">"))  met = (cur >  threshold);
-        else if (op == QLatin1String(">=")) met = (cur >= threshold);
-        else if (op == QLatin1String("<"))  met = (cur < threshold);
-        else if (op == QLatin1String("<=")) met = (cur <= threshold);
-        else met = false; // 未知运算符（旧存档/手改 JSON）保守不成立
-    }
-
-    // ---- 分支目标选择（哨兵 <0 = 不跳转直行）--------------------------------
-    qint64  target_us  = static_cast<qint64>(met ? o["metUs"].toDouble(-1.0)
-                                                 : o["missUs"].toDouble(-1.0));
-    const QString ref_name =
-        (met ? o["metName"].toString() : o["missName"].toString());
-    if (target_us < 0) {
-        std::fprintf(stderr, "flow: condition clip=%s branch not met -> no jump\n",
+        target_us = default_us; // 全不成立 = 默认分支（原 miss 语义）
+        ref_name  = default_name;
+        std::fprintf(stderr,
+                     "flow: condition clip=%s no rule met -> default branch\n",
                      c.id.c_str());
-        std::fflush(stderr);
-        return; // 哨兵：该分支不跳转（继续播放）
     }
+    std::fflush(stderr);
+    if (target_us < 0) return; // 哨兵：该分支不跳转（继续播放）
     // 活引用：按名现查 marker 现值（Jump 同口径——marker 拖拽移位后跳转
     // 跟随现值；匹配不到 = 回退快照 targetUs 兜底）
     if (!ref_name.isEmpty() && work_) {
