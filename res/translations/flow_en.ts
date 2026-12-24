@@ -11617,7 +11617,37 @@ Expressions may use $x/$y/$z (curve coordinates), $percent (in-clip progress 0~1
 <context>
     <name>ms::LiveClipSection</name>
     <message>
-        <location filename="../../src/Clips/Live/LiveClipSection.cpp" line="101" />
+        <location filename="../../src/Clips/Live/LiveClipSection.cpp" line="93" />
+        <source>NDI 源</source>
+        <translation>NDI Source</translation>
+    </message>
+    <message>
+        <location filename="../../src/Clips/Live/LiveClipSection.cpp" line="94" />
+        <source>窗口捕获</source>
+        <translation>Window Capture</translation>
+    </message>
+    <message>
+        <location filename="../../src/Clips/Live/LiveClipSection.cpp" line="95" />
+        <source>Spout 纹理</source>
+        <translation>Spout Texture</translation>
+    </message>
+    <message>
+        <location filename="../../src/Clips/Live/LiveClipSection.cpp" line="96" />
+        <source>显示器捕获</source>
+        <translation>Monitor Capture</translation>
+    </message>
+    <message>
+        <location filename="../../src/Clips/Live/LiveClipSection.cpp" line="97" />
+        <source>摄像头</source>
+        <translation>Camera</translation>
+    </message>
+    <message>
+        <location filename="../../src/Clips/Live/LiveClipSection.cpp" line="98" />
+        <source>网络流</source>
+        <translation>Network Stream</translation>
+    </message>
+    <message>
+        <location filename="../../src/Clips/Live/LiveClipSection.cpp" line="117" />
         <source>实况源</source>
         <translation>Live Source</translation>
     </message>
@@ -11626,7 +11656,7 @@ Expressions may use $x/$y/$z (curve coordinates), $percent (in-clip progress 0~1
         <translation type="vanished">Enable</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Live/LiveClipSection.cpp" line="114" />
+        <location filename="../../src/Clips/Live/LiveClipSection.cpp" line="130" />
         <source>启用：开始采集并组播下发（display 端有画面），同时锁定源选择。
 停止：结束采集与下发（display 占位），解锁后可切换源。</source>
         <translation>Enable: start capture and multicast (displays show the picture); source selection is locked.
@@ -11637,7 +11667,7 @@ Disable: stop capture and multicast (displays hold a placeholder); sources unloc
         <translation type="vanished">Refresh</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Live/LiveClipSection.cpp" line="156" />
+        <location filename="../../src/Clips/Live/LiveClipSection.cpp" line="174" />
         <source>重新枚举当前接入方式的源列表（过滤本机再发布流）</source>
         <translation>Re-enumerate sources for the current capture mode (filters this machine's own republished streams)</translation>
     </message>
@@ -11646,7 +11676,7 @@ Disable: stop capture and multicast (displays hold a placeholder); sources unloc
         <translation type="vanished">Frame Sync</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Live/LiveClipSection.cpp" line="168" />
+        <location filename="../../src/Clips/Live/LiveClipSection.cpp" line="186" />
         <source>按帧接收时间戳 + 本延迟排程显示：多台 display 选同一档即可跨机帧同步。建议 80~200ms。</source>
         <translation>Schedule display by frame timestamp plus this delay: displays choosing the same value stay frame-synced across machines. Recommended 80-200 ms.</translation>
     </message>
@@ -11655,7 +11685,7 @@ Disable: stop capture and multicast (displays hold a placeholder); sources unloc
         <translation type="vanished">Send NIC</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Live/LiveClipSection.cpp" line="192" />
+        <location filename="../../src/Clips/Live/LiveClipSection.cpp" line="210" />
         <source>组播流从哪块网卡发出。默认自动探测（单网卡机器无需改动）；
 多网卡机器若 display 端收不到流，在此指定与 display 同网段的网卡。</source>
         <translation>Which NIC sends the multicast stream. Auto-detect by default (no change needed on single-NIC machines);

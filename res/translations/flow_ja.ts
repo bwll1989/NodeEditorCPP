@@ -11566,7 +11566,7 @@ LTP：最も新しく更新されたソースが全体を引き継ぎます。�
         <source>组播地址: </source>
         <translation>マルチキャストアドレス: </translation>
     </message>
-</context>
+<message><source>NDI 源</source><translation>NDI ソース</translation></message><message><source>窗口捕获</source><translation>ウィンドウキャプチャ</translation></message><message><source>Spout 纹理</source><translation>Spout テクスチャ</translation></message><message><source>显示器捕获</source><translation>ディスプレイキャプチャ</translation></message><message><source>摄像头</source><translation>カメラ</translation></message><message><source>网络流</source><translation>ネットワークストリーム</translation></message></context>
 <context>
     <name>ms::MappingClipSection</name>
     <message>

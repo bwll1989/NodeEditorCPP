@@ -82,6 +82,22 @@ int findIndexByData(const QComboBox* box, const QString& ref) {
     return -1;
 }
 
+// ---- i18n 标注锚（接入方式下拉显示名）--------------------------------------
+// Ingest 注册表显示名（LiveIngest.cpp kRegistry 的 IngestDesc::name）定义在
+// MediaCore 内——该库刻意不依赖 Qt（Core 解耦原则），无法用 QT_TRANSLATE_NOOP
+// 就地标注。此处集中放置同文锚供 lupdate 发掘（context 与下方使用点的
+// LiveClipSection::tr 一致）；运行期下拉仍从注册表取值经 tr() 查表翻译。
+// ⚠️ 两处字符串必须逐字同步（改注册表显示名 = 同步改本锚，否则翻译 MISS
+// 回退中文源文）。
+const char* const kIngestNameForLupdate[] = {
+    QT_TRANSLATE_NOOP("ms::LiveClipSection", "NDI 源"),
+    QT_TRANSLATE_NOOP("ms::LiveClipSection", "窗口捕获"),
+    QT_TRANSLATE_NOOP("ms::LiveClipSection", "Spout 纹理"),
+    QT_TRANSLATE_NOOP("ms::LiveClipSection", "显示器捕获"),
+    QT_TRANSLATE_NOOP("ms::LiveClipSection", "摄像头"),
+    QT_TRANSLATE_NOOP("ms::LiveClipSection", "网络流"),
+};
+
 } // namespace
 
 // ---------------------------------------------------------------------------
@@ -125,7 +141,9 @@ LiveClipSection::LiveClipSection(const ClipSectionContext& ctx, QWidget* parent)
         const auto& reg = ingestRegistry();
         int preselect = -1;
         for (std::size_t i = 0; i < reg.size(); ++i) {
-            auto* item = new QStandardItem(QString::fromUtf8(reg[i].name));
+            // tr 查表（源文=注册表显示名；翻译锚见匿名 namespace
+            // kIngestNameForLupdate——MediaCore 无 Qt，标注集中在此）
+            auto* item = new QStandardItem(tr(reg[i].name));
             item->setEnabled(reg[i].implemented);
             ing_model->appendRow(item);
             if (static_cast<std::int32_t>(reg[i].kind) == asset.live_ingest)

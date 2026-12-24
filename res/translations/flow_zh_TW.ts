@@ -11566,7 +11566,7 @@ LTP：最近更新的源整包勝出，適合單源活躍的接管場景。</tra
         <source>组播地址: </source>
         <translation>組播地址: </translation>
     </message>
-</context>
+<message><source>NDI 源</source><translation>NDI 源</translation></message><message><source>窗口捕获</source><translation>視窗捕獲</translation></message><message><source>Spout 纹理</source><translation>Spout 紋理</translation></message><message><source>显示器捕获</source><translation>顯示器捕獲</translation></message><message><source>摄像头</source><translation>攝像頭</translation></message><message><source>网络流</source><translation>網路流</translation></message></context>
 <context>
     <name>ms::MappingClipSection</name>
     <message>

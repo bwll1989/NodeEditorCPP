@@ -11566,7 +11566,7 @@ sur une machine multi-cartes, si les afficheurs ne reçoivent pas le flux, indiq
         <source>组播地址: </source>
         <translation>Adresse multicast :  </translation>
     </message>
-</context>
+<message><source>NDI 源</source><translation>Source NDI</translation></message><message><source>窗口捕获</source><translation>Capture de fenêtre</translation></message><message><source>Spout 纹理</source><translation>Texture Spout</translation></message><message><source>显示器捕获</source><translation>Capture d’écran</translation></message><message><source>摄像头</source><translation>Caméra</translation></message><message><source>网络流</source><translation>Flux réseau</translation></message></context>
 <context>
     <name>ms::MappingClipSection</name>
     <message>

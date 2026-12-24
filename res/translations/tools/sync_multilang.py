@@ -492,6 +492,19 @@ EXTRA = {
         '「今すぐアクティベート」をクリックするとブラウザでライセンスページが開き、スマホで QR コードを読み取ると認証できます；\nオフラインのマシンは運営者発行のライセンスファイル（.lic）をインポートして認証できます。',
     ('fr', 'SettingWidget', '点击"立即激活"将在浏览器打开授权页，使用手机扫码即可完成激活；\n无法联网的机器，可导入运营签发的授权文件(.lic)完成授权。'):
         'Cliquer « Activer maintenant » ouvre la page de licence dans le navigateur ; scanner le QR code avec un téléphone pour activer.\nMachine hors ligne : importer le fichier de licence (.lic) délivré par l\u2019opérateur.',
+    # ---- Live clip 接入方式下拉（注册表显示名，2026-12-24）----
+    ('ja', 'ms::LiveClipSection', 'NDI 源'): 'NDI ソース',
+    ('fr', 'ms::LiveClipSection', 'NDI 源'): 'Source NDI',
+    ('ja', 'ms::LiveClipSection', '窗口捕获'): 'ウィンドウキャプチャ',
+    ('fr', 'ms::LiveClipSection', '窗口捕获'): 'Capture de fenêtre',
+    ('ja', 'ms::LiveClipSection', 'Spout 纹理'): 'Spout テクスチャ',
+    ('fr', 'ms::LiveClipSection', 'Spout 纹理'): 'Texture Spout',
+    ('ja', 'ms::LiveClipSection', '显示器捕获'): 'ディスプレイキャプチャ',
+    ('fr', 'ms::LiveClipSection', '显示器捕获'): 'Capture d\u2019écran',
+    ('ja', 'ms::LiveClipSection', '摄像头'): 'カメラ',
+    ('fr', 'ms::LiveClipSection', '摄像头'): 'Caméra',
+    ('ja', 'ms::LiveClipSection', '网络流'): 'ネットワークストリーム',
+    ('fr', 'ms::LiveClipSection', '网络流'): 'Flux réseau',
 }
 
 def lookup(lang, ctx, src):
