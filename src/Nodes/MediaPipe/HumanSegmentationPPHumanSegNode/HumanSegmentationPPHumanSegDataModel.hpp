@@ -9,6 +9,11 @@
  *   上游 ImageData → readInputMatForInference (GUI) → QtConcurrent 分割
  *        → foreground / background Mat → pushMatToRingBuffer × 2 (GUI)
  *
+ * ## 输出格式
+ *
+ *   前景/背景均为 CV_8UC4 BGRA：保留区 alpha=255，抠掉区 (0,0,0,0) 透明黑
+ *   （启用 alpha 混合的下游呈透明；禁用混合的直绘下游按 RGB 仍显黑色）
+ *
  * ## 与 Pose/Hand 节点差异
  *
  * - 无双模型级联，单 ONNX PPHumanSegModel

@@ -52,9 +52,21 @@ inline void dnnForward(cv::dnn::Net& net,
     }
 }
 
+/** 将单通道 0/255 alpha 写入 BGRA Mat 的 A 通道（其余通道不动） */
+inline void replaceAlphaChannel(cv::Mat& bgra, const cv::Mat& alpha255)
+{
+    CV_Assert(bgra.type() == CV_8UC4 && alpha255.type() == CV_8UC1);
+    const int fromTo[] = {0, 3};
+    std::vector<cv::Mat> src{alpha255};
+    std::vector<cv::Mat> dst{bgra};
+    cv::mixChannels(src, dst, fromTo, 1);
+}
+
 struct SegmentationResult
 {
+    /// 前景：CV_8UC4 BGRA，人像区 alpha=255，其余 (0,0,0,0) 透明黑
     cv::Mat foreground;
+    /// 背景：CV_8UC4 BGRA，非人像区 alpha=255，人像区 (0,0,0,0) 透明黑
     cv::Mat background;
     cv::Mat mask;
     bool valid = false;
@@ -90,6 +102,15 @@ public:
         return postprocessMask(outputs, cv::Size(srcImage.cols, srcImage.rows));
     }
 
+    /**
+     * @brief 按 mask 拆分前景/背景，输出 BGRA 带 alpha（黑底改透明）
+     *
+     * - 前景：人像区保留原 RGB 且 alpha=255；其余区域 RGB 置黑、alpha=0
+     *   （透明黑：启用混合的下游（Canvas3DGl/ImageConst/ROI）呈现透明；
+     *   禁用混合的直绘下游按 RGB 显示仍为黑色，与旧行为一致）
+     * - 背景：对称处理（非人像区保留）
+     * - 下游 OpenCV 消费经 resolveBgrMatFromFrame/ensureBgr 自动转 BGR，不受影响
+     */
     static SegmentationResult splitForegroundBackground(const cv::Mat& srcImage, const cv::Mat& mask)
     {
         SegmentationResult result;
@@ -97,16 +118,36 @@ public:
             return result;
         }
 
+        // 统一为 BGR（历史调用方传 BGR；防 4ch/灰度直入）
+        cv::Mat bgr;
+        if (srcImage.channels() == 4) {
+            cv::cvtColor(srcImage, bgr, cv::COLOR_BGRA2BGR);
+        } else if (srcImage.channels() == 3) {
+            bgr = srcImage;
+        } else {
+            cv::cvtColor(srcImage, bgr, cv::COLOR_GRAY2BGR);
+        }
+
         cv::Mat personMask;
-        cv::compare(mask, 1, personMask, cv::CMP_EQ);
+        cv::compare(mask, 1, personMask, cv::CMP_EQ);   // 0/1
 
-        result.foreground = cv::Mat::zeros(srcImage.size(), srcImage.type());
-        srcImage.copyTo(result.foreground, personMask);
-
+        cv::Mat personAlpha;
+        cv::compare(personMask, 0, personAlpha, cv::CMP_GT);  // 0/255
         cv::Mat bgMask;
         cv::bitwise_not(personMask, bgMask);
-        result.background = cv::Mat::zeros(srcImage.size(), srcImage.type());
-        srcImage.copyTo(result.background, bgMask);
+        cv::Mat bgAlpha;
+        cv::bitwise_not(personAlpha, bgAlpha);
+
+        // 前景：mask 外像素被 copyTo 置黑，再写 alpha 通道成透明黑
+        cv::Mat fgBgr;
+        bgr.copyTo(fgBgr, personMask);
+        cv::cvtColor(fgBgr, result.foreground, cv::COLOR_BGR2BGRA);
+        replaceAlphaChannel(result.foreground, personAlpha);
+
+        cv::Mat bgBgr;
+        bgr.copyTo(bgBgr, bgMask);
+        cv::cvtColor(bgBgr, result.background, cv::COLOR_BGR2BGRA);
+        replaceAlphaChannel(result.background, bgAlpha);
 
         result.mask = std::move(personMask);
         result.valid = true;
