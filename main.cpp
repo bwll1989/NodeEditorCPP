@@ -10,6 +10,7 @@
 #include "Widget/SplashWidget/CustomSplashScreen.hpp"
 #include "Widget/PluginsMangerWidget/PluginsManagerWidget.hpp"
 #include "Common/AppConfig/ConfigManager.h"
+#include "Common/AppConfig/LicenseManager.h"
 #include "Common/AppConfig/ProjectPersistence.h"
 #include "Common/AppConfig/TranslationLoader.h"
 #include "platform/CrashDump.hpp" // 崩溃现场捕获（2026-11-13 补挂：此前从未调用，terminate 类静默死亡无 dmp）
@@ -133,6 +134,11 @@ int main(int argc, char *argv[])
 
     // 设置应用程序基本信息
     setupAppInfo();
+    // 【授权 2026-12-24】启动即向 SDK 注入产品编码/版本编码（lc_set_app_info）：
+    // SDK 2026-12-16 起校验 .lic 时逐字比对 productCode/editionCode，未注入则
+    // 恒报「请先传入产品名称和版本号」→ 扫码激活成功后重启又显示未激活的根因。
+    // 必须在首次 isAuthorized()（图标/插件门控）之前完成。
+    LicenseManager::initAppInfo();
     // 【i18n 2026-11-28】按 General/Language 加载翻译（"en" → flow_en.qm）；
     // 必须在首个窗口/控件构造前装入，否则构造期写入的文本无法命中译文
     TranslationLoader::installAppTranslators();

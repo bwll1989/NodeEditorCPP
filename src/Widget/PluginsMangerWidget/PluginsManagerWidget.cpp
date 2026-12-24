@@ -21,7 +21,7 @@ namespace {
 
 bool pluginAllowed(PluginInterface* plugin)
 {
-    // return plugin && (!plugin->NeedAuthorized() || LicenseManager::isAuthorized());
+    return plugin && (!plugin->NeedAuthorized() || LicenseManager::isAuthorized());
     return plugin ;
 }
 

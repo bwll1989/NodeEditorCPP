@@ -45,6 +45,7 @@ set(ALL_NODES
     MpvControllerNode                         #mpv控制
     DisplayControllerNode                 #MergePlayer（Display）独立模式控制
     PingNode                                  #ICMP ping 连通性
+    WakeOnLanNode                             #Wake-on-LAN 魔术包唤醒
     VLC_ControllerNode                            #VLC远程控制
     SPlayControllerNode                       #ENTTEC S-Play 多 playlist 控制
     QSysQrcNode                               #Q-SYS ECP（Extract Named Controls XML）

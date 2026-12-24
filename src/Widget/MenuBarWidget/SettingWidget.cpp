@@ -13,12 +13,8 @@
 #include <QScreen>
 #include <QGroupBox>
 #include <QScrollArea>
-#include <QGuiApplication>
-#include <QClipboard>
 #include <QPushButton>
-#include <QFileDialog>
 #include <QFile>
-#include <QStandardPaths>
 #include <QCoreApplication>
 #include <QTimer>
 
@@ -340,89 +336,27 @@ SettingWidget::SettingWidget(QWidget* parent)
     m_licenseStatusLabel->setWordWrap(true);
     formLicense->addRow(tr("状态:"), m_licenseStatusLabel);
 
-    // 机器码（SDK 派生，扫码页二维码同源携带）：供运营核对，一键复制
-    m_machineCodeEdit = new QLineEdit(this);
-    m_machineCodeEdit->setReadOnly(true);
-    m_machineCodeEdit->setText(LicenseManager::machineCode());
-    m_machineCodeEdit->setPlaceholderText(tr("SDK 不可用，无法获取机器码"));
-    auto* copyMachineButton = new QPushButton(tr("复制"), this);
-    connect(copyMachineButton, &QPushButton::clicked, this, [this]() {
-        const QString code = m_machineCodeEdit->text();
-        if (!code.isEmpty()) {
-            QGuiApplication::clipboard()->setText(code);
-        }
-    });
-    auto* machineRow = new QHBoxLayout();
-    machineRow->addWidget(m_machineCodeEdit, 1);
-    machineRow->addWidget(copyMachineButton);
-    formLicense->addRow(tr("机器码:"), machineRow);
-
     layoutLicense->addLayout(formLicense);
 
-    // 流程说明：扫码激活是唯一在线通道，.lic 导入仅作离线部署兜底
+    // 流程说明：扫码激活是唯一通道（离线部署由运维放置 license.lic，不在 UI 暴露）
     auto* flowHintLabel = new QLabel(this);
     flowHintLabel->setWordWrap(true);
     flowHintLabel->setStyleSheet(QStringLiteral("color: gray;"));
     flowHintLabel->setText(tr(
-        "点击\"立即激活\"将在浏览器打开授权页，使用手机扫码即可完成激活；\n"
-        "无法联网的机器，可导入运营签发的授权文件(.lic)完成授权。"));
+        "点击\"立即激活\"将在浏览器打开授权页，使用手机扫码即可完成激活。"));
     layoutLicense->addWidget(flowHintLabel);
 
-    // 操作区：立即激活（未授权时显示，见 refreshLicenseStatus）/ 导入授权文件 / 清除激活
+    // 操作区：按钮互斥（refreshLicenseStatus 切换）——未授权=仅立即激活，已授权=仅清除激活
     m_activateNowButton = new QPushButton(tr("立即激活"), this);
-    auto* importLicenseButton = new QPushButton(tr("导入授权文件(.lic)..."), this);
-    auto* clearAuthButton = new QPushButton(tr("清除激活"), this);
+    m_clearAuthButton = new QPushButton(tr("清除激活"), this);
     auto* authButtonRow = new QHBoxLayout();
     authButtonRow->addWidget(m_activateNowButton, 1);
-    authButtonRow->addWidget(importLicenseButton);
-    authButtonRow->addWidget(clearAuthButton);
+    authButtonRow->addWidget(m_clearAuthButton);
     layoutLicense->addLayout(authButtonRow);
 
-    // 导入平台签发的授权文件（LP1. 令牌）：导入即验签并写入配置立即生效；清除激活可撤销
-    connect(importLicenseButton, &QPushButton::clicked, this, [this]() {
-        const QString path = QFileDialog::getOpenFileName(
-            this, tr("选择授权文件"),
-            QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation),
-            tr("授权文件") + " (*.lic);;" + tr("所有文件") + " (*)");
-        if (path.isEmpty()) {
-            return;
-        }
-        QFile file(path);
-        if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-            QMessageBox::warning(this, tr("导入授权"),
-                                 tr("无法读取文件：\n%1").arg(path));
-            return;
-        }
-        // 剥除全部空白与 BOM（令牌本身只含 base64url 与 "."）
-        QString token;
-        const QString content = QString::fromUtf8(file.readAll());
-        token.reserve(content.size());
-        for (const QChar& c : content) {
-            if (!c.isSpace() && c != QChar::ByteOrderMark) {
-                token += c;
-            }
-        }
-        if (token.isEmpty()) {
-            QMessageBox::warning(this, tr("导入授权"),
-                                 tr("文件内容为空：%1").arg(path));
-            return;
-        }
-        if (LicenseManager::isCodeValid(token)) {
-            // 验签通过立即写入配置（updateConfig 内部 saveConfig 落盘），不依赖底部 OK
-            QJsonObject patch;
-            patch["LicenseCode"] = token;
-            ConfigManager::instance().updateConfig(patch);
-        } else {
-            QMessageBox::warning(this, tr("导入授权"),
-                                 tr("授权文件无效：\n%1")
-                                     .arg(LicenseManager::verifyMessage(token)));
-        }
-        refreshLicenseStatus();
-    });
-
-    connect(clearAuthButton, &QPushButton::clicked, this, [this]() {
+    connect(m_clearAuthButton, &QPushButton::clicked, this, [this]() {
         if (QMessageBox::question(this, tr("清除激活"),
-                                  tr("确定清除本机授权吗？\n清除后 Advanced 插件不再加载，需重新导入授权文件。"))
+                                  tr("确定清除本机授权吗？\n清除后 Advanced 插件不再加载，需重新扫码激活。"))
             != QMessageBox::Yes) {
             return;
         }
@@ -445,8 +379,9 @@ SettingWidget::SettingWidget(QWidget* parent)
             QMessageBox::warning(this, tr("立即激活"), LicenseManager::sdkStatusText());
             return;
         }
+        // 产品编码统一取 LicenseManager::licenseProductCode()（与启动注入同源）
         const int rc = LicenseManager::openActivationWizardAsync(
-            AppConstants::PRODUCT_NAME, QStringLiteral(PRODUCT_VERSION));
+            LicenseManager::licenseProductCode(), QStringLiteral(PRODUCT_VERSION));
         if (rc == 1) {
             QMessageBox::information(this, tr("立即激活"),
                                      tr("已有授权页在打开中，请在浏览器完成操作。"));
@@ -539,8 +474,11 @@ void SettingWidget::loadCurrentSettings() {
 }
 
 void SettingWidget::refreshLicenseStatus() {
-    // 立即激活按钮：未授权显示、授权后隐藏（放在所有提前 return 之前，保证全路径生效）
-    m_activateNowButton->setVisible(!LicenseManager::isAuthorized());
+    // 授权状态只判一次（每次 isAuthorized 都要做 RSA 验签）；按钮互斥切换：
+    // 未授权 = 仅「立即激活」，已授权 = 仅「清除激活」
+    const bool authorized = LicenseManager::isAuthorized();
+    m_activateNowButton->setVisible(!authorized);
+    m_clearAuthButton->setVisible(authorized);
 
     // 展示优先级：配置中的令牌 > exe 旁 license.lic
     const QString token = ConfigManager::instance().getLicenseCode();
@@ -551,7 +489,7 @@ void SettingWidget::refreshLicenseStatus() {
         m_licenseStatusLabel->setToolTip(QString());
         return;
     }
-    if (LicenseManager::isAuthorized()) {
+    if (authorized) {
         m_licenseStatusLabel->setText(tr("已授权（license.lic）"));
         m_licenseStatusLabel->setStyleSheet(QStringLiteral("color: green;"));
         m_licenseStatusLabel->setToolTip(QString());
@@ -610,7 +548,7 @@ void SettingWidget::saveSettings() {
     // Log Settings
     obj["MaxLogEntries"] = m_maxLogEntriesSpin->value();
     obj["MaxLogSaveEntries"] = m_maxLogSaveEntriesSpin->value();
-    // LicenseCode 不在此处覆盖：由"导入授权文件/清除激活"即时写入配置（updateConfig 为按键合并）
+    // LicenseCode 不在此处覆盖：由"清除激活"即时写入配置（updateConfig 为按键合并）
 
     // 【i18n】语言随确认一并持久化（setLanguage 内部落盘），重启后生效，不主动重启
     ConfigManager::instance().setLanguage(m_languageCombo->currentData().toString());

@@ -320,22 +320,22 @@ Error: %2</translation>
 <context>
     <name>Bootstrap</name>
     <message>
-        <location filename="../../main.cpp" line="153"/>
+        <location filename="../../main.cpp" line="159"/>
         <source>要打开的文件路径</source>
         <translation>Path of the file to open</translation>
     </message>
     <message>
-        <location filename="../../main.cpp" line="154"/>
+        <location filename="../../main.cpp" line="160"/>
         <source>自重启启动前延迟毫秒（避免单实例冲突）</source>
         <translation>Delay in milliseconds before self-restart (avoids single-instance conflict)</translation>
     </message>
     <message>
-        <location filename="../../main.cpp" line="185"/>
+        <location filename="../../main.cpp" line="191"/>
         <source>应用程序已经在运行中。</source>
         <translation>The application is already running.</translation>
     </message>
     <message>
-        <location filename="../../main.cpp" line="198"/>
+        <location filename="../../main.cpp" line="204"/>
         <source>正在准备打开程序...</source>
         <translation>Preparing to open the program...</translation>
     </message>
@@ -1220,32 +1220,32 @@ FAP is a proprietary format: third-party software can neither open it nor extrac
 <context>
     <name>LicenseManager</name>
     <message>
-        <location filename="../../src/Common/AppConfig/LicenseManager.cpp" line="138"/>
+        <location filename="../../src/Common/AppConfig/LicenseManager.cpp" line="160"/>
         <source>试用授权</source>
         <translation>Trial license</translation>
     </message>
     <message>
-        <location filename="../../src/Common/AppConfig/LicenseManager.cpp" line="140"/>
+        <location filename="../../src/Common/AppConfig/LicenseManager.cpp" line="162"/>
         <source>订阅授权</source>
         <translation>Subscription license</translation>
     </message>
     <message>
-        <location filename="../../src/Common/AppConfig/LicenseManager.cpp" line="142"/>
+        <location filename="../../src/Common/AppConfig/LicenseManager.cpp" line="164"/>
         <source>永久授权</source>
         <translation>Perpetual license</translation>
     </message>
     <message>
-        <location filename="../../src/Common/AppConfig/LicenseManager.cpp" line="144"/>
+        <location filename="../../src/Common/AppConfig/LicenseManager.cpp" line="166"/>
         <source>授权</source>
         <translation>License</translation>
     </message>
     <message>
-        <location filename="../../src/Common/AppConfig/LicenseManager.cpp" line="154"/>
+        <location filename="../../src/Common/AppConfig/LicenseManager.cpp" line="176"/>
         <source> · 有效期至 %1</source>
         <translation> · Valid until %1</translation>
     </message>
     <message>
-        <location filename="../../src/Common/AppConfig/LicenseManager.cpp" line="159"/>
+        <location filename="../../src/Common/AppConfig/LicenseManager.cpp" line="181"/>
         <source> · 客户 %1</source>
         <translation> · Customer %1</translation>
     </message>
@@ -8159,6 +8159,44 @@ Unchecked: stop current hold and process the new signal</translation>
     </message>
 </context>
 <context>
+    <name>Nodes::WakeOnLanInterface</name>
+    <message>
+        <location filename="../../src/Nodes/WakeOnLanNode/WakeOnLanInterface.hpp" line="37"/>
+        <source>Target computer NIC MAC address (hex)</source>
+        <translation>Target computer NIC MAC address (hex)</translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/WakeOnLanNode/WakeOnLanInterface.hpp" line="43"/>
+        <source>UDP broadcast address, e.g. 255.255.255.255 or 192.168.1.255</source>
+        <translation>UDP broadcast address, e.g. 255.255.255.255 or 192.168.1.255</translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/WakeOnLanNode/WakeOnLanInterface.hpp" line="51"/>
+        <source>UDP destination port (usually 9 or 7)</source>
+        <translation>UDP destination port (usually 9 or 7)</translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/WakeOnLanNode/WakeOnLanInterface.hpp" line="58"/>
+        <source>Number of magic packets per trigger</source>
+        <translation>Number of magic packets per trigger</translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/WakeOnLanNode/WakeOnLanInterface.hpp" line="66"/>
+        <source>Delay between repeated packets</source>
+        <translation>Delay between repeated packets</translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/WakeOnLanNode/WakeOnLanInterface.hpp" line="72"/>
+        <source>Send</source>
+        <translation>Send</translation>
+    </message>
+    <message>
+        <location filename="../../src/Nodes/WakeOnLanNode/WakeOnLanInterface.hpp" line="73"/>
+        <source>Send a Wake-on-LAN magic packet now</source>
+        <translation>Send a Wake-on-LAN magic packet now</translation>
+    </message>
+</context>
+<context>
     <name>Nodes::WebMicDataModel</name>
     <message>
         <source>说话中</source>
@@ -9239,6 +9277,11 @@ Shift+click = rebuild browser instance</translation>
         <source>（条件片段无需媒体文件）</source>
         <translation>(Condition clips need no media file)</translation>
     </message>
+    <message>
+        <location filename="../../src/Nodes/WakeOnLanNode/PluginDefinition.hpp" line="21"/>
+        <source>通过 UDP 广播发送魔术包唤醒局域网电脑</source>
+        <translation>Wake computers on the LAN by sending UDP broadcast magic packets</translation>
+    </message>
 </context>
 <context>
     <name>PluginsManagerWidget</name>
@@ -10210,58 +10253,58 @@ Restore the autosaved version?</translation>
 <context>
     <name>SettingWidget</name>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="28"/>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="625"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="24"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="563"/>
         <source>设置</source>
         <translation>Settings</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="48"/>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="63"/>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="96"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="44"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="59"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="92"/>
         <source>常规设置</source>
         <translation>General Settings</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="49"/>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="66"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="45"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="62"/>
         <source>WEB设置</source>
         <translation>Web Settings</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="50"/>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="69"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="46"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="65"/>
         <source>OSC设置</source>
         <translation>OSC Settings</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="51"/>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="72"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="47"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="68"/>
         <source>MQTT设置</source>
         <translation>MQTT Settings</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="52"/>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="75"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="48"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="71"/>
         <source>Artnet设置</source>
         <translation>Artnet Settings</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="53"/>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="78"/>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="298"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="49"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="74"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="294"/>
         <source>日志设置</source>
         <translation>Log Settings</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="54"/>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="81"/>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="326"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="50"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="77"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="322"/>
         <source>授权</source>
         <translation>License</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="113"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="109"/>
         <source>最近文件数量:</source>
         <translation>Recent Files Count:</translation>
     </message>
@@ -10270,52 +10313,52 @@ Restore the autosaved version?</translation>
         <translation type="vanished">Enable dark theme (takes effect after restart)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="118"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="114"/>
         <source>浅色</source>
         <translation>Light</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="119"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="115"/>
         <source>深色</source>
         <translation>Dark</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="120"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="116"/>
         <source>界面主题，切换后重启生效</source>
         <translation>Interface theme, takes effect after restart</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="121"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="117"/>
         <source>主题:</source>
         <translation>Theme:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="127"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="123"/>
         <source>简体中文</source>
         <translation>Simplified Chinese</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="130"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="126"/>
         <source>繁体中文</source>
         <translation>Traditional Chinese</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="132"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="128"/>
         <source>界面语言，切换后重启生效</source>
         <translation>Interface language. Takes effect after restart.</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="133"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="129"/>
         <source>语言:</source>
         <translation>Language:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="138"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="134"/>
         <source>每次询问</source>
         <translation>Ask every time</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="139"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="135"/>
         <source>转码为 HAP5（推荐，GPU 直传）</source>
         <translation>Transcode to HAP5 (recommended, GPU passthrough)</translation>
     </message>
@@ -10324,7 +10367,7 @@ Restore the autosaved version?</translation>
         <translation type="vanished">Convert to FAP (Flow-specific)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="141"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="137"/>
         <source>保持原格式</source>
         <translation>Keep original format</translation>
     </message>
@@ -10337,216 +10380,227 @@ Restore the autosaved version?</translation>
         <translation type="vanished">Default handling for imported video files. HAP5 can be decoded and displayed directly by the display GPU for the smoothest playback; FAP is a Flow-specific format that third-party software cannot open</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="140"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="136"/>
         <source>转为 FAP（专有格式）</source>
         <translation>Convert to FAP (proprietary format)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="143"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="139"/>
         <source>导入视频文件的默认处理方式。HAP5 可被显示端 GPU 直接解码上屏，播放最流畅；FAP 为专有格式，第三方软件无法打开</source>
         <translation>Default handling for imported video files. HAP5 can be decoded and displayed directly by the display GPU for the smoothest playback; FAP is a proprietary format that third-party software cannot open</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="144"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="140"/>
         <source>导入视频:</source>
         <translation>Import video:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="146"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="142"/>
         <source>自动保存</source>
         <translation>Autosave</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="150"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="146"/>
         <source>启用自动保存</source>
         <translation>Enable Autosave</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="151"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="147"/>
         <source>自动保存:</source>
         <translation>Autosave:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="155"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="151"/>
         <source> 秒</source>
         <translation> s</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="156"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="152"/>
         <source>保存间隔:</source>
         <translation>Save Interval:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="161"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="157"/>
         <source>上次异常退出后，启动时弹窗询问是否恢复自动保存的版本。关闭后不再弹窗，直接按正常方式加载（自动保存本身不受影响）。频繁强杀进程做测试时可关闭。</source>
         <translation>After an abnormal exit, prompt on startup to restore the autosaved version. When disabled, no prompt appears and the project loads normally (autosave itself is unaffected). Disable this if you frequently force-kill the process during testing.</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="165"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="161"/>
         <source>启动时提示恢复自动保存:</source>
         <translation>Prompt to restore autosave on startup:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="166"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="162"/>
         <source>时钟设置</source>
         <translation>Clock Settings</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="170"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="166"/>
         <source>全局时钟频率已固定，不可在此修改</source>
         <translation>The global clock frequency is fixed and cannot be changed here</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="171"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="167"/>
         <source>全局时钟频率:</source>
         <translation>Global Clock Frequency:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="175"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="171"/>
         <source> 帧</source>
         <translation> frames</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="176"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="172"/>
         <source>多源音频处理节点写出时在时间戳上追加的帧数。50 Hz 下 1 帧约 20 ms。越大越稳，延迟越高。</source>
         <translation>Number of frames appended to timestamps when multi-source audio processing nodes write out. At 50 Hz, 1 frame ≈ 20 ms. Larger values are more stable but add latency.</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="179"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="175"/>
         <source>音频输出延时:</source>
         <translation>Audio Output Latency:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="198"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="194"/>
         <source>WEB设置 (重启生效)</source>
         <translation>Web Settings (restart to apply)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="203"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="199"/>
         <source>HTTP 服务器端口:</source>
         <translation>HTTP Server Port:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="205"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="201"/>
         <source>网页访问密码:</source>
         <translation>Web Access Password:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="209"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="205"/>
         <source>开放 REST v1 接口（/api/v1/graph、/api/v1/tasks），供 MCP 与外部工具增量编辑节点图。
 默认关闭；切换即时生效，无需重启。仅本机 MCP 工具或可信局域网内建议开启。</source>
         <translation>Enable the REST v1 API (/api/v1/graph, /api/v1/tasks) for incremental node-graph editing by MCP and external tools.
 Disabled by default; changes take effect immediately without a restart. Enable only for local MCP tools or a trusted LAN.</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="212"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="208"/>
         <source>REST API (MCP):</source>
         <translation>REST API (MCP):</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="220"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="216"/>
         <source>OSC设置 (重启生效)</source>
         <translation>OSC Settings (restart to apply)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="224"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="220"/>
         <source>OSC 反馈主机 IP:</source>
         <translation>OSC Feedback Host IP:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="227"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="223"/>
         <source>OSC 反馈端口:</source>
         <translation>OSC Feedback Port:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="230"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="226"/>
         <source>OSC 控制端口:</source>
         <translation>OSC Control Port:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="232"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="228"/>
         <source>OSC 内部主机 IP:</source>
         <translation>OSC Internal Host IP:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="208"/>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="233"/>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="261"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="345"/>
+        <source>点击&quot;立即激活&quot;将在浏览器打开授权页，使用手机扫码即可完成激活。</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="359"/>
+        <source>确定清除本机授权吗？
+清除后 Advanced 插件不再加载，需重新扫码激活。</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="204"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="229"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="257"/>
         <source>启用</source>
         <translation>Enable</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="234"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="230"/>
         <source>OSC外部反馈/控制:</source>
         <translation>OSC External Feedback/Control:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="242"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="238"/>
         <source>MQTT设置 (重启生效)</source>
         <translation>MQTT Settings (restart to apply)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="246"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="242"/>
         <source>broker.emqx.io（仅主机名，勿填 mqtt://）</source>
         <translation>broker.emqx.io (hostname only, do not include mqtt://)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="247"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="243"/>
         <source>MQTT Broker 地址:</source>
         <translation>MQTT Broker Address:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="250"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="246"/>
         <source>MQTT Broker 端口:</source>
         <translation>MQTT Broker Port:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="252"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="248"/>
         <source>公共 Broker 可留空</source>
         <translation>Leave empty for public brokers</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="253"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="249"/>
         <source>MQTT 用户名:</source>
         <translation>MQTT Username:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="256"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="252"/>
         <source>MQTT 密码:</source>
         <translation>MQTT Password:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="258"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="254"/>
         <source>MQTT 控制主题:</source>
         <translation>MQTT Control Topic:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="260"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="256"/>
         <source>MQTT 反馈主题:</source>
         <translation>MQTT Feedback Topic:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="262"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="258"/>
         <source>MQTT外部反馈/控制:</source>
         <translation>MQTT External Feedback/Control:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="270"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="266"/>
         <source>Artnet 设置（即时生效）</source>
         <translation>Artnet Settings (applied immediately)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="275"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="271"/>
         <source>HTP（取大，强度合并，多源同写不闪烁）</source>
         <translation>HTP (take highest; merges intensities; no flicker with multiple writers)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="276"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="272"/>
         <source>LTP（后写优先，最近更新的源整包胜出）</source>
         <translation>LTP (latest wins; the most recently updated source takes over entirely)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="277"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="273"/>
         <source>多个节点同时向同一 universe 写入数据时的合并策略。
 HTP：逐通道取最大值，适合强度合并；
 LTP：最近更新的源整包胜出，适合单源活跃的接管场景。</source>
@@ -10555,29 +10609,29 @@ HTP: per-channel maximum, suitable for merging intensities;
 LTP: the most recently updated source wins as a whole, suitable for takeover by a single active source.</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="281"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="277"/>
         <source>合并策略:</source>
         <translation>Merge Strategy:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="286"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="282"/>
         <source>Art-Net 发送节拍频率：发送器以固定频率重发所有活跃端点的最后状态。
 默认 50 Hz（20ms）；降低可减小网络流量，升高可降低控制延迟。</source>
         <translation>Art-Net send clock rate: the sender re-transmits the last state of all active endpoints at a fixed rate.
 Default 50 Hz (20 ms); lowering it reduces network traffic, raising it reduces control latency.</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="289"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="285"/>
         <source>发送频率:</source>
         <translation>Send Rate:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="312"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="308"/>
         <source>最大日志显示条目:</source>
         <translation>Max Log Entries Displayed:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="316"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="312"/>
         <source>最大日志保存文件数:</source>
         <translation>Max Log Files Kept:</translation>
     </message>
@@ -10594,13 +10648,12 @@ Default 50 Hz (20 ms); lowering it reduces network traffic, raising it reduces c
         <translation type="vanished">Activation Code:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="373"/>
         <source>导入授权文件(.lic)...</source>
-        <translation>Import License File (.lic)...</translation>
+        <translation type="vanished">Import License File (.lic)...</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="374"/>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="424"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="351"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="358"/>
         <source>清除激活</source>
         <translation>Deactivate</translation>
     </message>
@@ -10609,96 +10662,82 @@ Default 50 Hz (20 ms); lowering it reduces network traffic, raising it reduces c
         <translation type="vanished">License File:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="384"/>
         <source>选择授权文件</source>
-        <translation>Select License File</translation>
+        <translation type="vanished">Select License File</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="386"/>
         <source>授权文件</source>
-        <translation>License Files</translation>
+        <translation type="vanished">License Files</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="386"/>
         <source>所有文件</source>
-        <translation>All Files</translation>
+        <translation type="vanished">All Files</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="392"/>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="406"/>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="416"/>
         <source>导入授权</source>
-        <translation>Import License</translation>
+        <translation type="vanished">Import License</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="393"/>
         <source>无法读取文件：
 %1</source>
-        <translation>Cannot read file:
+        <translation type="vanished">Cannot read file:
 %1</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="407"/>
         <source>文件内容为空：%1</source>
-        <translation>File is empty: %1</translation>
+        <translation type="vanished">File is empty: %1</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="417"/>
         <source>授权文件无效：
 %1</source>
-        <translation>Invalid license file:
+        <translation type="vanished">Invalid license file:
 %1</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="372"/>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="445"/>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="451"/>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="456"/>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="581"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="350"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="379"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="386"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="391"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="519"/>
         <source>立即激活</source>
         <translation>Activate Now</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="425"/>
         <source>确定清除本机授权吗？
 清除后 Advanced 插件不再加载，需重新导入授权文件。</source>
-        <translation>Deactivate the license on this machine?
+        <translation type="vanished">Deactivate the license on this machine?
 After clearing, the Advanced plugin will no longer load; you will need to import the license file again.</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="341"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="337"/>
         <source>状态:</source>
         <translation>Status:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="347"/>
         <source>SDK 不可用，无法获取机器码</source>
-        <translation>SDK unavailable, cannot retrieve the machine code</translation>
+        <translation type="vanished">SDK unavailable, cannot retrieve the machine code</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="348"/>
         <source>复制</source>
-        <translation>Copy</translation>
+        <translation type="vanished">Copy</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="358"/>
         <source>机器码:</source>
-        <translation>Machine Code:</translation>
+        <translation type="vanished">Machine Code:</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="366"/>
         <source>点击&quot;立即激活&quot;将在浏览器打开授权页，使用手机扫码即可完成激活；
 无法联网的机器，可导入运营签发的授权文件(.lic)完成授权。</source>
-        <translation>Clicking &quot;Activate Now&quot; opens the activation page in your browser; scan the QR code with your phone to activate.
+        <translation type="vanished">Clicking &quot;Activate Now&quot; opens the activation page in your browser; scan the QR code with your phone to activate.
 Offline machines can import an activation file (.lic) issued by operations.</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="452"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="387"/>
         <source>已有授权页在打开中，请在浏览器完成操作。</source>
         <translation>A license page is already open. Please finish in the browser.</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="456"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="391"/>
         <source>打开授权页失败，请重试。</source>
         <translation>Failed to open the license page. Please try again.</translation>
     </message>
@@ -10729,42 +10768,42 @@ Machine code: %2
 Please submit this file to the vendor to complete offline activation. After downloading the license file (.lic), click &quot;Import License File (.lic)...&quot; on this page to import it and finish licensing.</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="549"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="487"/>
         <source>已授权</source>
         <translation>Licensed</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="555"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="493"/>
         <source>已授权（license.lic）</source>
         <translation>Licensed (license.lic)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="561"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="499"/>
         <source>授权无效</source>
         <translation>License Invalid</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="566"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="504"/>
         <source>未授权</source>
         <translation>Unlicensed</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="581"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="519"/>
         <source>授权已生效。</source>
         <translation>License activated.</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="623"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="561"/>
         <source>授权有效，重启后将加载外部插件。</source>
         <translation>License valid. External plugins will load after restart.</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="624"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="562"/>
         <source>授权无效，Advanced 插件不会加载。</source>
         <translation>License invalid. The Advanced plugin will not load.</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="626"/>
+        <location filename="../../src/Widget/MenuBarWidget/SettingWidget.cpp" line="564"/>
         <source>设置已保存，部分更改将在重启后生效。
 %1</source>
         <translation>Settings saved. Some changes take effect after restart.

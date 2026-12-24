@@ -550,6 +550,23 @@ EXTRA = {
     ('fr', 'ms::ConditionClipSection', '不跳转（继续播放）'): 'Pas de saut (continuer la lecture)',
     ('ja', 'ms::ConditionClipSection', '条件 %1'): '条件 %1',
     ('fr', 'ms::ConditionClipSection', '条件 %1'): 'Condition %1',
+    # ---- WakeOnLanNode（2026-12-24）----
+    ('ja', 'Nodes::WakeOnLanInterface', 'Target computer NIC MAC address (hex)'): '対象コンピューターの NIC MAC アドレス（16進数）',
+    ('fr', 'Nodes::WakeOnLanInterface', 'Target computer NIC MAC address (hex)'): 'Adresse MAC de la carte réseau de l’ordinateur cible (hexadécimal)',
+    ('ja', 'Nodes::WakeOnLanInterface', 'UDP broadcast address, e.g. 255.255.255.255 or 192.168.1.255'): 'UDP ブロードキャストアドレス（例: 255.255.255.255 または 192.168.1.255）',
+    ('fr', 'Nodes::WakeOnLanInterface', 'UDP broadcast address, e.g. 255.255.255.255 or 192.168.1.255'): 'Adresse de diffusion UDP, ex. 255.255.255.255 ou 192.168.1.255',
+    ('ja', 'Nodes::WakeOnLanInterface', 'UDP destination port (usually 9 or 7)'): 'UDP 宛先ポート（通常 9 または 7）',
+    ('fr', 'Nodes::WakeOnLanInterface', 'UDP destination port (usually 9 or 7)'): 'Port UDP de destination (généralement 9 ou 7)',
+    ('ja', 'Nodes::WakeOnLanInterface', 'Number of magic packets per trigger'): '1 回のトリガーで送信するマジックパケット数',
+    ('fr', 'Nodes::WakeOnLanInterface', 'Number of magic packets per trigger'): 'Nombre de paquets magiques par déclenchement',
+    ('ja', 'Nodes::WakeOnLanInterface', 'Delay between repeated packets'): '繰り返し送信の間隔',
+    ('fr', 'Nodes::WakeOnLanInterface', 'Delay between repeated packets'): 'Délai entre les paquets répétés',
+    ('ja', 'Nodes::WakeOnLanInterface', 'Send'): '送信',
+    ('fr', 'Nodes::WakeOnLanInterface', 'Send'): 'Envoyer',
+    ('ja', 'Nodes::WakeOnLanInterface', 'Send a Wake-on-LAN magic packet now'): '今すぐ Wake-on-LAN マジックパケットを送信',
+    ('fr', 'Nodes::WakeOnLanInterface', 'Send a Wake-on-LAN magic packet now'): 'Envoyer maintenant un paquet magique Wake-on-LAN',
+    ('ja', 'Plugin', '通过 UDP 广播发送魔术包唤醒局域网电脑'): 'UDP ブロードキャストでマジックパケットを送信し、LAN 内のコンピューターを起動',
+    ('fr', 'Plugin', '通过 UDP 广播发送魔术包唤醒局域网电脑'): 'Réveiller les ordinateurs du LAN en envoyant des paquets magiques en diffusion UDP',
 }
 
 def lookup(lang, ctx, src):

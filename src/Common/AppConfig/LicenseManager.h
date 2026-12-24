@@ -45,6 +45,15 @@ public:
     /// exe 旁授权文件的约定路径（license.lic）
     static QString licenseFilePath();
 
+    /// 授权平台产品编码（须与平台签发的 .lic 载荷 productCode 逐字一致，区分大小写）
+    static QString licenseProductCode();
+
+    /// 进程启动后尽早调用（一次性）：向 SDK 注入产品编码与版本编码（lc_set_app_info）。
+    /// SDK 2026-12-16 起校验 .lic/令牌时要求已传入且与载荷 productCode/editionCode
+    /// 逐字一致，否则报「请先传入产品名称和版本号」——此前只在点击"立即激活"时
+    /// 注入，重启后校验恒失败，是"激活成功、重启又变未授权"的根因。
+    static void initAppInfo();
+
     /// 非阻塞打开 SDK 扫码授权页（浏览器）：先注入软件名与版本（lc_set_app_info），
     /// 二维码携带 机器码/软件名/软件版本；SDK 负责页面、下载与导入 license.lic 全流程。
     /// 返回 0=已打开，1=已有页面在开（同进程仅一个），-1=异常

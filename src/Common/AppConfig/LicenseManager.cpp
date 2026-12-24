@@ -1,6 +1,7 @@
 #include "LicenseManager.h"
 
 #include "LicenseClientSdk.h"
+#include "ConstantDefines.h"
 
 #include <QCoreApplication>
 #include <QFile>
@@ -58,6 +59,22 @@ QString LicenseManager::licenseFilePath()
     return QCoreApplication::applicationDirPath() + QStringLiteral("/license.lic");
 }
 
+QString LicenseManager::licenseProductCode()
+{
+    // 平台侧产品编码（扫码页二维码 n= 参数；签发的 .lic productCode 与之逐字一致）。
+    // 2026-12-16 起 SDK 校验授权时逐字比对，未传入或不一致即拒绝。
+    return QStringLiteral("mergelink");
+}
+
+void LicenseManager::initAppInfo()
+{
+    // 产品编码 + 版本编码注入 SDK（进程级状态，启动调用一次即可）。
+    // 版本号须与 .lic 的 editionCode 逐字一致；SDK 校验顺序：验签 → 机器码 →
+    // 产品/版本编码 → 有效期，未注入时恒报「请先传入产品名称和版本号」。
+    LicenseClientSdk::instance().setAppInfo(licenseProductCode(),
+                                            QStringLiteral(PRODUCT_VERSION));
+}
+
 bool LicenseManager::isAuthorized()
 {
     auto& sdk = LicenseClientSdk::instance();
@@ -71,9 +88,14 @@ bool LicenseManager::isAuthorized()
         return true;
     }
 
-    // 来源 2：exe 旁的 license.lic 文件（部署/运维友好）
+    // 来源 2：exe 旁的 license.lic 文件（部署/运维友好）。优先 SDK 原生文件级
+    // 验证（lc_verify_license_embedded，与扫码页导入后的校验路径一致），
+    // 失败再退内容级 token 验证（lic 内容 = LP1. 令牌，两者应等价）
     const QString path = licenseFilePath();
     if (!path.isEmpty() && QFile::exists(path)) {
+        if (sdk.verifyLicenseFile(path).valid) {
+            return true;
+        }
         QFile file(path);
         if (file.open(QIODevice::ReadOnly | QIODevice::Text)) {
             const QString content = cleanToken(QString::fromUtf8(file.readAll()));
