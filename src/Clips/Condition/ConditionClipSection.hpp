@@ -15,6 +15,10 @@
 //  metUs/missUs/missName）、中间态多规则域（rules[i].address——首个非空
 //  地址提升为共享）、v3 运算符域（op+value——组装为等义 JS 表达式）。
 //  写回 = 800ms 轮询 diff（Jump 同源策略）+ 三态解析范式。
+//  【外部变更调和 2026-12-24】面板可见期间工作副本可能被外部换血（撤销/
+//  重载/另一面板写回）——轮询每拍先 reconcileFromClip 采纳外部新值，严禁
+//  旧面板状态静默覆盖（条数在内容空的丢数据根因防御）；焦点在输入框中
+//  时暂缓采纳（编辑不被抢焦点内容），焦点离开后下一拍自然对齐。
 //  条件源 = StatusContainer（地址下拉现取 instance()->addresses()，可手输）。
 // ============================================================================
 
@@ -63,7 +67,7 @@ private:
     };
     /// 单条条件行的控件组（与 rules_ 等长同序；结构性增删 = 全量重建）
     struct RuleWidgets {
-        QWidget*    row    = nullptr;        ///< condRule<n>：单条件行容器
+        QWidget*    row    = nullptr;        ///< condRule<n>：单条件卡片（QGroupBox，标题"条件 n"）
         QLineEdit*  expr   = nullptr; ///< condRule<n>Expr：JS 条件表达式
         QComboBox*  target = nullptr; ///< condRule<n>Target：成立目标下拉
         QLabel*     time   = nullptr; ///< condRule<n>Time：目标时刻（只读）
@@ -79,6 +83,7 @@ private:
     void syncDefaultTimeText();              ///< default 目标时刻显示同步
     QString serialize() const;
     void applyJson(const QString& q);
+    void reconcileFromClip(); ///< 外部变更调和：clip_data 被外部换血时先采纳再写回
     void onEdited();
     Clip* boundClip();
     const Clip* boundClip() const;

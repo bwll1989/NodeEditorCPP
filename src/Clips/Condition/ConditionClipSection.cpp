@@ -1,8 +1,8 @@
 // ============================================================================
 //  ConditionClipSection 实现 —— switch…case…default 条件跳转（JS 表达式版）
 //
-//  交互约定（2026-12-24 多规则化→去卡片化→同日按用户定案条件与值合并为
-//  单个 JS 表达式控件，语法对齐 Condition 节点）：
+//  交互约定（2026-12-24 多规则化→JS 表达式合并→同日定案每条条件一张
+//  QGroupBox 卡片，标题"条件 n"标识序号）：
 //    * 结构 = 单一状态地址（switch 判别子，StatusContainer 现值）+ N 条
 //      条件行（case：JS 表达式→各自目标）+ default 兜底行；自上而下
 //      首条成立者生效跳其目标；全部不成立走 default（未命中，原 miss
@@ -20,8 +20,8 @@
 
 #include "ConditionClipSection.hpp"
 
+#include <QApplication>
 #include <QComboBox>
-#include <QFrame>
 #include <QGroupBox>
 #include <QHBoxLayout>
 #include <QJsonArray>
@@ -218,8 +218,11 @@ ConditionClipSection::ConditionClipSection(const ClipSectionContext& ctx,
     // ---- 轮询 diff 写回（仅可见时）--------------------------------------------
     poll_ = new QTimer(this);
     poll_->setInterval(800);
-    // 每拍：重灌地址/标记下拉（外部随时增删）+ 当前值显示 + diff 写回
+    // 每拍：先调和外部变更（撤销/重载/另一面板换血 clip_data 时必须优先采纳，
+    // 旧面板状态严禁静默覆盖——条数在内容空的丢数据根因防御）→ 重灌地址/
+    // 标记下拉（外部随时增删）→ 当前值显示 → diff 写回
     connect(poll_, &QTimer::timeout, this, [this] {
+        reconcileFromClip();
         refreshAddressCombo();
         refreshMarkerCombos();
         onEdited();
@@ -241,15 +244,13 @@ void ConditionClipSection::rebuildRuleWidgets() {
 
     for (int i = 0; i < rules_.size(); ++i) {
         RuleWidgets w;
-        // 每条 case = 紧凑竖排两行（12-24 布局反馈：五控件横排挤压）——
-        // 行1 = JS 表达式独占整行（宽度全给表达式，不再截断）+ 删除钮；
-        // 行2 = → 目标下拉 + 时刻（缩进对齐表达式，层级清晰）。
-        w.row = new QFrame(this);
+        // 每条 case = 一张 QGroupBox 卡片（12-24 用户定案：每条件独立卡片，
+        // 标题"条件 n"标识序号）——卡内竖排两行：行1 = JS 表达式独占整行
+        // （宽度全给表达式）+ 删除钮；行2 = → 目标下拉 + 时刻。
+        w.row = new QGroupBox(tr("条件 %1").arg(i + 1), this);
         w.row->setObjectName(QString("condRule%1").arg(i));
-        auto* frame = static_cast<QFrame*>(w.row);
-        frame->setFrameShape(QFrame::StyledPanel);
         auto* v = new QVBoxLayout(w.row);
-        v->setContentsMargins(6, 4, 6, 6);
+        v->setContentsMargins(6, 6, 6, 6);
         v->setSpacing(4);
 
         // 行1：JS 条件表达式（对齐 Condition 节点：单控件承载完整条件；
@@ -412,6 +413,7 @@ void ConditionClipSection::syncDefaultTimeText() {
 
 void ConditionClipSection::showEvent(QShowEvent* e) {
     QWidget::showEvent(e);
+    reconcileFromClip(); // 打开即采纳隐藏期间的外部变更（撤销/重载/另一面板）
     refreshAddressCombo(); // 打开即灌最新地址/标记表（期间外部可能增删过）
     refreshMarkerCombos();
     if (poll_) poll_->start();
@@ -421,6 +423,26 @@ void ConditionClipSection::hideEvent(QHideEvent* e) {
     QWidget::hideEvent(e);
     if (poll_) poll_->stop();
     onEdited(); // 隐藏前把未落定的编辑冲掉
+}
+
+void ConditionClipSection::reconcileFromClip() {
+    // 外部变更调和：工作副本 clip_data 与本面板快照不一致 = 被外部换血
+    // （撤销 undoCheckpoint / 场景重载 / 另一面板写回），必须先采纳外部新
+    // 值，严禁后续 onEdited 把过期面板状态静默写回（丢数据根因防御）。
+    const Clip* c = boundClip();
+    if (!c) return;
+    const QString q = QString::fromStdString(c->clip_data);
+    if (q == last_json_) return; // 与本面板快照一致 = 无外部变更
+    // 焦点保护：用户正在表达式/地址输入框中编辑时暂缓采纳（防输入被外部
+    // 值冲掉），焦点离开后下一拍自然对齐。仅挡输入型控件——下拉/按钮不在列。
+    if (QWidget* fw = QApplication::focusWidget()) {
+        for (const RuleWidgets& rw : rule_widgets_) {
+            if (fw == rw.expr) return; // 表达式编辑中，暂缓采纳
+        }
+        if (addr_combo_ && addr_combo_->lineEdit()
+            && addr_combo_->lineEdit()->isAncestorOf(fw)) return; // 地址编辑中
+    }
+    applyJson(q); // 采纳外部新值（含重建条件行 + 快照更新）
 }
 
 void ConditionClipSection::refreshFromClip(const ms::Clip* clip) {

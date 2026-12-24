@@ -548,6 +548,8 @@ EXTRA = {
     ('fr', 'ms::ConditionClipSection', '当前值: （尚未收到）'): 'Valeur actuelle : (pas encore reçue)',
     ('ja', 'ms::ConditionClipSection', '不跳转（继续播放）'): 'ジャンプしない（再生継続）',
     ('fr', 'ms::ConditionClipSection', '不跳转（继续播放）'): 'Pas de saut (continuer la lecture)',
+    ('ja', 'ms::ConditionClipSection', '条件 %1'): '条件 %1',
+    ('fr', 'ms::ConditionClipSection', '条件 %1'): 'Condition %1',
 }
 
 def lookup(lang, ctx, src):

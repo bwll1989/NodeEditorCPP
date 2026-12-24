@@ -11431,7 +11431,7 @@ Please submit this file to the vendor to complete offline activation. After down
 <context>
     <name>ms::ConditionClipSection</name>
     <message>
-        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="119"/>
+        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="120"/>
         <source>条件跳转</source>
         <translation>Condition Jump</translation>
     </message>
@@ -11440,8 +11440,8 @@ Please submit this file to the vendor to complete offline activation. After down
         <translation type="vanished">At this point the playhead evaluates the status value: jump to the &quot;met&quot; target when the condition holds, otherwise the &quot;not met&quot; target. Status values are written by external control (OSC/HTTP/widgets).</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="136"/>
-        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="143"/>
+        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="139"/>
+        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="146"/>
         <source>状态地址</source>
         <translation>Status address</translation>
     </message>
@@ -11474,12 +11474,12 @@ Please submit this file to the vendor to complete offline activation. After down
         <translation type="vanished">Like switch…case…default: the status address holds one current value; conditions are evaluated top-down and the first satisfied one jumps to its target; if none holds, the default (no match) branch applies. Status values are written externally (OSC/HTTP/widgets).</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="169"/>
+        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="172"/>
         <source>添加条件</source>
         <translation>Add condition</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="182"/>
+        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="185"/>
         <source>未命中时跳转</source>
         <translation>If nothing matched, jump to</translation>
     </message>
@@ -11500,7 +11500,7 @@ Please submit this file to the vendor to complete offline activation. After down
         <translation type="vanished">Ends with</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="275"/>
+        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="273"/>
         <source>删除本条件</source>
         <translation>Remove this condition</translation>
     </message>
@@ -11521,37 +11521,42 @@ Please submit this file to the vendor to complete offline activation. After down
         <translation type="vanished">If met, jump to</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="125"/>
+        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="126"/>
         <source>类似 switch…case…default：状态地址取当前值（$input），自上而下首条成立的 JS 表达式即跳其目标；全部不成立走「未命中」。状态值由外部控制（OSC/HTTP/控件）写入。</source>
         <translation>Like switch…case…default: the status address holds one current value ($input); conditions are evaluated top-down as JS expressions and the first satisfied one jumps to its target; if none holds, the default (no match) branch applies. Status values are written externally (OSC/HTTP/widgets).</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="251"/>
+        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="250"/>
+        <source>条件 %1</source>
+        <translation>Condition %1</translation>
+    </message>
+    <message>
+        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="263"/>
         <source>JS 表达式（如 $input &gt; 5）</source>
         <translation>JS expression (e.g. $input &gt; 5)</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="252"/>
+        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="264"/>
         <source>JS 表达式：$input = 状态地址当前值，为真即命中（如 $input &gt; 5、$input == &apos;go&apos;、String($input).includes(&apos;x&apos;)）</source>
         <translation>JS expression: $input = the current value of the status address; the row hits when it evaluates true (e.g. $input &gt; 5, $input == &apos;go&apos;, String($input).includes(&apos;x&apos;))</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="326"/>
+        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="343"/>
         <source>当前值: （未设置观察地址）</source>
         <translation>Current value: (no address set)</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="329"/>
+        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="346"/>
         <source>当前值: %1</source>
         <translation>Current: %1</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="331"/>
+        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="348"/>
         <source>当前值: （尚未收到）</source>
         <translation>Current value: (not received yet)</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="342"/>
+        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="359"/>
         <source>不跳转（继续播放）</source>
         <translation>No jump (keep playing)</translation>
     </message>
