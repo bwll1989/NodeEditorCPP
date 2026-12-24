@@ -21,6 +21,7 @@
 #include "ConditionClipSection.hpp"
 
 #include <QComboBox>
+#include <QFrame>
 #include <QGroupBox>
 #include <QHBoxLayout>
 #include <QJsonArray>
@@ -119,7 +120,7 @@ ConditionClipSection::ConditionClipSection(const ClipSectionContext& ctx,
     auto* box = new QGroupBox(tr("条件跳转"), this);
     auto* lay = new QVBoxLayout(box);
     lay->setContentsMargins(6, 6, 6, 6);
-    lay->setSpacing(4);
+    lay->setSpacing(6);
 
     hint_ = new QLabel(
         tr("类似 switch…case…default：状态地址取当前值（$input），自上而下"
@@ -131,8 +132,10 @@ ConditionClipSection::ConditionClipSection(const ClipSectionContext& ctx,
     lay->addWidget(hint_);
 
     // ---- 状态地址（switch 判别子：单一共享观察地址，可手输）-------------------
+    // 地址行独占一行（宽度全给输入框）；当前值为独立灰字行——两者同行会
+    // 互相挤压（12-24 布局反馈：控件挤在一起）。
     auto* addr_row = new QHBoxLayout();
-    addr_row->setSpacing(4);
+    addr_row->setSpacing(6);
     addr_row->addWidget(new QLabel(tr("状态地址"), box));
     addr_combo_ = new QComboBox(box);
     addr_combo_->setObjectName("condAddress");
@@ -142,11 +145,11 @@ ConditionClipSection::ConditionClipSection(const ClipSectionContext& ctx,
     if (addr_combo_->lineEdit())
         addr_combo_->lineEdit()->setPlaceholderText(tr("状态地址"));
     addr_row->addWidget(addr_combo_, 1);
+    lay->addLayout(addr_row);
     live_value_ = new QLabel(box);
     live_value_->setObjectName("condLive");
     live_value_->setStyleSheet(QStringLiteral("color:#888; font-size: 11px;"));
-    addr_row->addWidget(live_value_);
-    lay->addLayout(addr_row);
+    lay->addWidget(live_value_);
     // 双通道写回：手输走 editTextChanged，下拉选中走 activated
     connect(addr_combo_, &QComboBox::editTextChanged, this, [this](const QString& t) {
         if (rebuilding_) return;
@@ -162,7 +165,7 @@ ConditionClipSection::ConditionClipSection(const ClipSectionContext& ctx,
     // ---- 条件行容器（每行 = JS 表达式 → 目标；全量重建）-----------------------
     rules_lay_ = new QVBoxLayout();
     rules_lay_->setContentsMargins(0, 0, 0, 0);
-    rules_lay_->setSpacing(4);
+    rules_lay_->setSpacing(6);
     lay->addLayout(rules_lay_);
 
     // ---- 添加条件（case 追加）--------------------------------------------------
@@ -178,7 +181,7 @@ ConditionClipSection::ConditionClipSection(const ClipSectionContext& ctx,
 
     // ---- default 兜底分支（全部条件不成立时生效）-------------------------------
     auto* default_row = new QHBoxLayout();
-    default_row->setSpacing(4);
+    default_row->setSpacing(6);
     default_row->addWidget(new QLabel(tr("未命中时跳转"), box));
     default_combo_ = new QComboBox(box);
     default_combo_->setObjectName("condDefault");
@@ -238,14 +241,22 @@ void ConditionClipSection::rebuildRuleWidgets() {
 
     for (int i = 0; i < rules_.size(); ++i) {
         RuleWidgets w;
-        w.row = new QWidget(this);
+        // 每条 case = 紧凑竖排两行（12-24 布局反馈：五控件横排挤压）——
+        // 行1 = JS 表达式独占整行（宽度全给表达式，不再截断）+ 删除钮；
+        // 行2 = → 目标下拉 + 时刻（缩进对齐表达式，层级清晰）。
+        w.row = new QFrame(this);
         w.row->setObjectName(QString("condRule%1").arg(i));
-        auto* h = new QHBoxLayout(w.row);
-        h->setContentsMargins(0, 0, 0, 0);
-        h->setSpacing(4);
+        auto* frame = static_cast<QFrame*>(w.row);
+        frame->setFrameShape(QFrame::StyledPanel);
+        auto* v = new QVBoxLayout(w.row);
+        v->setContentsMargins(6, 4, 6, 6);
+        v->setSpacing(4);
 
-        // JS 条件表达式（对齐 Condition 节点：单控件承载完整条件；
+        // 行1：JS 条件表达式（对齐 Condition 节点：单控件承载完整条件；
         // $input = 状态地址当前值）
+        auto* r1 = new QHBoxLayout();
+        r1->setContentsMargins(0, 0, 0, 0);
+        r1->setSpacing(4);
         w.expr = new QLineEdit(w.row);
         w.expr->setObjectName(QString("condRule%1Expr").arg(i));
         w.expr->setPlaceholderText(tr("JS 表达式（如 $input > 5）"));
@@ -253,28 +264,33 @@ void ConditionClipSection::rebuildRuleWidgets() {
                               "（如 $input > 5、$input == 'go'、"
                               "String($input).includes('x')）"));
         w.expr->setText(rules_[i].expr);
-        h->addWidget(w.expr, 1);
-
-        // 命中目标（活引用 marker 下拉 + 只读时刻）
-        auto* arrow = new QLabel(QStringLiteral("\u2192"), w.row); // →
-        arrow->setStyleSheet(QStringLiteral("color:#888;"));
-        h->addWidget(arrow);
-
-        w.target = new QComboBox(w.row);
-        w.target->setObjectName(QString("condRule%1Target").arg(i));
-        h->addWidget(w.target, 2);
-
-        w.time = new QLabel(w.row);
-        w.time->setObjectName(QString("condRule%1Time").arg(i));
-        w.time->setStyleSheet(QStringLiteral("color:#888;"));
-        h->addWidget(w.time);
+        r1->addWidget(w.expr, 1);
 
         w.del = new QToolButton(w.row);
         w.del->setObjectName(QString("condRule%1Del").arg(i));
         w.del->setText(QStringLiteral("\u00d7")); // ×（乘号字形，通用字体覆盖）
         w.del->setToolTip(tr("删除本条件"));
         w.del->setAutoRaise(true);
-        h->addWidget(w.del);
+        r1->addWidget(w.del);
+        v->addLayout(r1);
+
+        // 行2：命中目标（活引用 marker 下拉 + 只读时刻；缩进与表达式对齐）
+        auto* r2 = new QHBoxLayout();
+        r2->setContentsMargins(0, 0, 0, 0);
+        r2->setSpacing(4);
+        auto* arrow = new QLabel(QStringLiteral("\u2192"), w.row); // →
+        arrow->setStyleSheet(QStringLiteral("color:#888;"));
+        r2->addWidget(arrow);
+
+        w.target = new QComboBox(w.row);
+        w.target->setObjectName(QString("condRule%1Target").arg(i));
+        r2->addWidget(w.target, 1);
+
+        w.time = new QLabel(w.row);
+        w.time->setObjectName(QString("condRule%1Time").arg(i));
+        w.time->setStyleSheet(QStringLiteral("color:#888; font-size: 11px;"));
+        r2->addWidget(w.time);
+        v->addLayout(r2);
 
         // ---- 连接（灌值完成后，用户编辑才写回 rules_）------------------------
         connect(w.expr, &QLineEdit::textChanged, this, [this, i](const QString& t) {
