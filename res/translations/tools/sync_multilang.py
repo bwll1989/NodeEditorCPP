@@ -505,6 +505,37 @@ EXTRA = {
     ('fr', 'ms::LiveClipSection', '摄像头'): 'Caméra',
     ('ja', 'ms::LiveClipSection', '网络流'): 'ネットワークストリーム',
     ('fr', 'ms::LiveClipSection', '网络流'): 'Flux réseau',
+    # ---- Condition 条件跳转片段（2026-12-24）----
+    ('ja', 'Plugin', '条件'): 'コンディション',
+    ('fr', 'Plugin', '条件'): 'Condition',
+    ('ja', 'Plugin', '（条件片段无需媒体文件）'): '（コンディションクリップはメディアファイル不要）',
+    ('fr', 'Plugin', '（条件片段无需媒体文件）'): '(les clips condition n\u2019ont pas besoin de fichier média)',
+    ('ja', 'ms::ConditionClipSection', '条件跳转'): 'コンディションジャンプ',
+    ('fr', 'ms::ConditionClipSection', '条件跳转'): 'Saut conditionnel',
+    ('ja', 'ms::ConditionClipSection', '播放头到达本点按状态值判定：成立跳「达成目标」，不成立跳「未达成目标」。状态值由外部控制（OSC/HTTP/控件）写入。'):
+        '再生ヘッドがこの点に到達するとステータス値で判定します：成立なら「成立時ジャンプ先」へ、不成立なら「不成立時ジャンプ先」へ移動します。ステータス値は外部制御（OSC/HTTP/ウィジェット）から書き込まれます。',
+    ('fr', 'ms::ConditionClipSection', '播放头到达本点按状态值判定：成立跳「达成目标」，不成立跳「未达成目标」。状态值由外部控制（OSC/HTTP/控件）写入。'):
+        'À l\u2019arrivée de la tête de lecture, la valeur d\u2019état est évaluée : si la condition est vraie, sauter vers la cible « si remplie », sinon vers la cible « si non remplie ». La valeur d\u2019état est écrite par le contrôle externe (OSC/HTTP/widgets).',
+    ('ja', 'ms::ConditionClipSection', '状态地址'): 'ステータスアドレス',
+    ('fr', 'ms::ConditionClipSection', '状态地址'): 'Adresse d\u2019état',
+    ('ja', 'ms::ConditionClipSection', '条件'): 'コンディション',
+    ('fr', 'ms::ConditionClipSection', '条件'): 'Condition',
+    ('ja', 'ms::ConditionClipSection', '存在（地址已写入）'): '存在（アドレス書き込み済み）',
+    ('fr', 'ms::ConditionClipSection', '存在（地址已写入）'): 'Existe (adresse écrite)',
+    ('ja', 'ms::ConditionClipSection', '与状态值比较的目标数值'): 'ステータス値と比較する目標値',
+    ('fr', 'ms::ConditionClipSection', '与状态值比较的目标数值'): 'Valeur à comparer à la valeur d\u2019état',
+    ('ja', 'ms::ConditionClipSection', '达成时跳转'): '成立時ジャンプ先',
+    ('fr', 'ms::ConditionClipSection', '达成时跳转'): 'Si rempli, sauter vers',
+    ('ja', 'ms::ConditionClipSection', '未达成时跳'): '不成立時ジャンプ先',
+    ('fr', 'ms::ConditionClipSection', '未达成时跳'): 'Si non rempli, sauter vers',
+    ('ja', 'ms::ConditionClipSection', '当前值: （未设置观察地址）'): '現在値：（監視アドレス未設定）',
+    ('fr', 'ms::ConditionClipSection', '当前值: （未设置观察地址）'): 'Valeur actuelle : (aucune adresse observée)',
+    ('ja', 'ms::ConditionClipSection', '当前值: %1'): '現在値 : %1',
+    ('fr', 'ms::ConditionClipSection', '当前值: %1'): 'Valeur actuelle : %1',
+    ('ja', 'ms::ConditionClipSection', '当前值: （尚未收到）'): '現在値：（未受信）',
+    ('fr', 'ms::ConditionClipSection', '当前值: （尚未收到）'): 'Valeur actuelle : (pas encore reçue)',
+    ('ja', 'ms::ConditionClipSection', '不跳转（继续播放）'): 'ジャンプしない（再生継続）',
+    ('fr', 'ms::ConditionClipSection', '不跳转（继续播放）'): 'Pas de saut (continuer la lecture)',
 }
 
 def lookup(lang, ctx, src):

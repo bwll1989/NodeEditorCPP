@@ -1048,7 +1048,8 @@ bool SceneLoader::validateScene(const Scene& scene, std::string& err) {
                 c.type == "Curve"  || c.type == "Curve3D" ||
                 c.type == "Curve2D" || c.type == "Curve1D" ||
                 c.type == "Gate" || // Gate 拆分（2026-12-07）：原三模式片段
-                c.type == "Wait" || c.type == "Jump"; // 拆分后继（旧 Gate 串防残留）
+                c.type == "Wait" || c.type == "Jump" || // 拆分后继（旧 Gate 串防残留）
+                c.type == "Condition"; // 条件跳转（2026-12-24）：配置全在 clip_data
             if (no_media_clip) {
                 if (!c.asset_id.empty()) {
                     err = "R2: 无媒体片段 '" + c.id + "' (type=" + c.type +

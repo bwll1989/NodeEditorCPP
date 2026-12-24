@@ -53,6 +53,12 @@ public:
     QVector<StatusItem> queryByPrefix(const QString& prefix) const;
 
     /**
+     * 函数级注释：列出当前已存储状态的全部地址（排序稳定——供 UI 下拉
+     * 快捷选择，如 Condition 条件跳转片段的观察地址选择）
+     */
+    QStringList addresses() const;
+
+    /**
      * 函数级注释：弹出当前队列中的全部写入事件（host/port 为空/0）
      */
     QVector<StatusItem> drain();

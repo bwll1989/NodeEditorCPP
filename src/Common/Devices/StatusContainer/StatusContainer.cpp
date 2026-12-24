@@ -100,6 +100,18 @@ QVector<StatusItem> StatusContainer::queryByPrefix(const QString& prefix) const 
     return out;
 }
 
+QStringList StatusContainer::addresses() const {
+    // 函数级注释：列出当前已存储状态的全部地址（排序稳定——供 UI 下拉
+    // 快捷选择；只读快照，与 last() 同锁语义）
+    QReadLocker g(&_lock);
+    QStringList out;
+    out.reserve(_latest.size());
+    for (auto it = _latest.constBegin(); it != _latest.constEnd(); ++it)
+        out.push_back(it.key());
+    out.sort(Qt::CaseInsensitive);
+    return out;
+}
+
 QVector<StatusItem> StatusContainer::drain() {
     QVector<StatusItem> out;
     QWriteLocker g(&_lock);

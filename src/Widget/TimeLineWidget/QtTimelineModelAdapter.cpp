@@ -52,6 +52,7 @@
 #include "model/ClipSectionContext.hpp" // 片段专属区工厂载荷（Clip/Scene/回调）
 #include "ControlMessages.hpp"          // Control 触发引擎（ms::fireControlMessages）
 #include "Common/Devices/StatusContainer/GlobalEventBus.hpp" // Gate 门控命令（/timeline/master/gate）
+#include "Common/Devices/StatusContainer/StatusContainer.h" // Condition 条件求值（last/contains，2026-12-24）
 
 // 场景下发/素材同步编排（publishScene/syncMedia，2026-11-16 收编）
 #include "MsRuntimeBridge.hpp"
@@ -1598,6 +1599,15 @@ void QtTimelineModelAdapter::updateControlTriggers(std::int64_t now_us) {
                         fireJumpCommand(*c, now_us - st);
                 }
             }
+            // 【2026-12-24 Condition】条件跳转分派：同款上升沿 + 步长护栏
+            //（fail-open），求值在 fireConditionCommand（StatusContainer 现值）
+            else if (clip->type() == "Condition") {
+                const qint64 st = clip->start();
+                if (prev < st && now_us >= st) { // 上升沿（与 Trigger 同判定）
+                    if (Clip* c = locateWorkClip(clip->clipAnchor()))
+                        fireConditionCommand(*c, now_us - st);
+                }
+            }
             // 【2026-11-22 治本→2026-11-27 退役】clip->onPlayheadAdvanced(prev,
             // now_us) 已从 BaseClass 删除——Mapping/Artnet 逐帧播放逻辑在
             // PlaybackSendScheduler 独立线程（快照直读工作副本），本链只保
@@ -1666,6 +1676,93 @@ void QtTimelineModelAdapter::fireJumpCommand(const Clip& c, std::int64_t step_us
                     work_ ? &work_->timeline.markers : nullptr);
 }
 
+// ---------------------------------------------------------------------------
+// 【2026-12-24 Condition】条件跳转求值 + 发射。
+// 上升沿快照判定（演出语义：到达该点时状态是什么就怎么走）：
+//   * clip_data = {"statusAddress","op","value","metUs","metName",
+//                  "missUs","missName"}（见 ConditionClipSection 序列化域）；
+//   * 求值源 = StatusContainer::last(address)（全局状态容器——OSC/UDP、
+//     HTTP /api/command、WS、界面控件一切写入的汇聚点，线程安全读）；
+//   * 地址未写入 → 条件不成立（保守默认；exists 同口径 contains）；
+//   * 数值比较（QVariant→double；bool=1/0，数字串可转，列/非法→0.0）；
+//   * 分支 targetUs < 0（面板哨兵"不跳转"）= 直行不跳；
+//   * 活引用：分支 targetName 非空按名现查 marker 现值覆盖快照（Jump 同
+//     口径——marker 拖拽移位后跟随；匹配不到回退快照 Us）；
+//   * 发射 {mode:"jump", targetUs} —— 控制器 handleSeekTo 单源执行。
+// ---------------------------------------------------------------------------
+void QtTimelineModelAdapter::fireConditionCommand(const Clip& c,
+                                                  std::int64_t step_us) {
+    constexpr std::int64_t kFlowEdgeMaxStepUs = 250 * 1000; // 上升沿步长护栏
+    if (step_us > kFlowEdgeMaxStepUs) {
+        std::fprintf(stderr,
+                     "flow: condition (step %lld us > 250ms) does not trigger clip=%s\n",
+                     static_cast<long long>(step_us), c.id.c_str());
+        std::fflush(stderr);
+        return;
+    }
+    const QJsonDocument doc = QJsonDocument::fromJson(
+        QString::fromStdString(c.clip_data).toUtf8());
+    const QJsonObject o = doc.object();
+    const QString address =
+        o["statusAddress"].toString().trimmed();
+    const QString op =
+        o["op"].toString(QStringLiteral("=="));
+    const double threshold = o["value"].toDouble(0.0);
+
+    // ---- 条件求值（StatusContainer 现值快照）--------------------------------
+    bool met = false;
+    if (op == QLatin1String("exists")) {
+        met = !address.isEmpty() && StatusContainer::instance()->contains(address);
+    } else {
+        // 地址未写入 = 保守判不成立（演出 fail-safe：默认走 miss 分支，
+        // 与 Wait 失联定格、Jump 快照兜底同保守取向）
+        const StatusItem it = address.isEmpty()
+            ? StatusItem()
+            : StatusContainer::instance()->last(address);
+        // 数值化：QVariant 数字直取；字符串尝试转（不可转=0.0 保守）；
+        // bool → 1/0（canConvert<double> 覆盖）
+        double cur = 0.0;
+        if (it.value.canConvert<double>()) cur = it.value.toDouble();
+        else if (it.value.canConvert<QString>())
+            cur = it.value.toString().toDouble();
+        if      (op == QLatin1String("==")) met = (cur == threshold);
+        else if (op == QLatin1String("!=")) met = (cur != threshold);
+        else if (op == QLatin1String(">"))  met = (cur >  threshold);
+        else if (op == QLatin1String(">=")) met = (cur >= threshold);
+        else if (op == QLatin1String("<"))  met = (cur < threshold);
+        else if (op == QLatin1String("<=")) met = (cur <= threshold);
+        else met = false; // 未知运算符（旧存档/手改 JSON）保守不成立
+    }
+
+    // ---- 分支目标选择（哨兵 <0 = 不跳转直行）--------------------------------
+    qint64  target_us  = static_cast<qint64>(met ? o["metUs"].toDouble(-1.0)
+                                                 : o["missUs"].toDouble(-1.0));
+    const QString ref_name =
+        (met ? o["metName"].toString() : o["missName"].toString());
+    if (target_us < 0) {
+        std::fprintf(stderr, "flow: condition clip=%s branch not met -> no jump\n",
+                     c.id.c_str());
+        std::fflush(stderr);
+        return; // 哨兵：该分支不跳转（继续播放）
+    }
+    // 活引用：按名现查 marker 现值（Jump 同口径——marker 拖拽移位后跳转
+    // 跟随现值；匹配不到 = 回退快照 targetUs 兜底）
+    if (!ref_name.isEmpty() && work_) {
+        for (const auto& m : work_->timeline.markers) {
+            if (QString::fromStdString(m.name) == ref_name) {
+                target_us = static_cast<qint64>(m.time_us);
+                break; // 按名首匹配（与面板下拉恢复同口径）
+            }
+        }
+    }
+    QVariantMap cfg;
+    cfg["mode"]      = QLatin1String("jump");
+    cfg["targetUs"]  = target_us;
+    cfg["timeoutUs"] = static_cast<qint64>(0);
+    GlobalEventBus::instance()->publishCommand(
+        QStringLiteral("/timeline/master/gate"), cfg);
+}
+
 // ===========================================================================
 // 结构编辑：轨道/片段增删（模型 + 工作副本 双写）
 // ===========================================================================
@@ -1707,6 +1804,9 @@ inline bool isHostMediaType(const QString& type) {
                              // 配置存 Clip.clip_data——与 Control 同口径放行
            type == "Wait" || type == "Jump" || // Gate 拆分（2026-12-07）：
                              // Wait=原地等待 GO；Jump=跳转 marker（用户定案）
+           type == "Condition" || // 条件跳转（2026-12-24）：上升沿按
+                             // StatusContainer 状态求值二分跳转——无媒体/
+                             // 无画布，配置存 Clip.clip_data（Jump 同口径）
            type == "Trigger" || // Control 更名（2026-12-07 用户定案回归旧名；
                              // 旧串 "Control" 载入即归一，此处防御保留）
            type == "Minimal"; // SDK 示例类型（2026-11-27）：无媒体/无画布，

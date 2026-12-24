@@ -9081,6 +9081,7 @@ Shift+click = rebuild browser instance</translation>
     </message>
     <message>
         <location filename="../../src/Clips/Artnet/PluginDefinition.hpp" line="59" />
+        <location filename="../../src/Clips/Condition/PluginDefinition.hpp" line="34" />
         <location filename="../../src/Clips/Curve1D/PluginDefinition.hpp" line="48" />
         <location filename="../../src/Clips/Curve2D/PluginDefinition.hpp" line="50" />
         <location filename="../../src/Clips/Curve3D/PluginDefinition.hpp" line="51" />
@@ -9226,6 +9227,16 @@ Shift+click = rebuild browser instance</translation>
         <location filename="../../src/Clips/TestPattern/PluginDefinition.hpp" line="48" />
         <source>调试</source>
         <translation>Debug</translation>
+    </message>
+    <message>
+        <location filename="../../src/Clips/Condition/PluginDefinition.hpp" line="33" />
+        <source>条件</source>
+        <translation>Condition</translation>
+    </message>
+    <message>
+        <location filename="../../src/Clips/Condition/PluginDefinition.hpp" line="37" />
+        <source>（条件片段无需媒体文件）</source>
+        <translation>(Condition clips need no media file)</translation>
     </message>
 </context>
 <context>
@@ -11417,6 +11428,70 @@ Please submit this file to the vendor to complete offline activation. After down
     </message>
 </context>
 <context>
+    <name>ms::ConditionClipSection</name>
+    <message>
+        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="56" />
+        <source>条件跳转</source>
+        <translation>Condition Jump</translation>
+    </message>
+    <message>
+        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="62" />
+        <source>播放头到达本点按状态值判定：成立跳「达成目标」，不成立跳「未达成目标」。状态值由外部控制（OSC/HTTP/控件）写入。</source>
+        <translation>At this point the playhead evaluates the status value: jump to the "met" target when the condition holds, otherwise the "not met" target. Status values are written by external control (OSC/HTTP/widgets).</translation>
+    </message>
+    <message>
+        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="73" />
+        <source>状态地址</source>
+        <translation>Status address</translation>
+    </message>
+    <message>
+        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="94" />
+        <source>条件</source>
+        <translation>Condition</translation>
+    </message>
+    <message>
+        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="104" />
+        <source>存在（地址已写入）</source>
+        <translation>Exists (address written)</translation>
+    </message>
+    <message>
+        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="115" />
+        <source>与状态值比较的目标数值</source>
+        <translation>Value to compare against the status value</translation>
+    </message>
+    <message>
+        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="121" />
+        <source>达成时跳转</source>
+        <translation>If met, jump to</translation>
+    </message>
+    <message>
+        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="141" />
+        <source>未达成时跳</source>
+        <translation>If not met, jump to</translation>
+    </message>
+    <message>
+        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="189" />
+        <source>当前值: （未设置观察地址）</source>
+        <translation>Current value: (no address set)</translation>
+    </message>
+    <message>
+        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="192" />
+        <source>当前值: %1</source>
+        <translation>Current: %1</translation>
+    </message>
+    <message>
+        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="194" />
+        <source>当前值: （尚未收到）</source>
+        <translation>Current value: (not received yet)</translation>
+    </message>
+    <message>
+        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="207" />
+        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="233" />
+        <source>不跳转（继续播放）</source>
+        <translation>No jump (keep playing)</translation>
+    </message>
+</context>
+<context>
     <name>ms::ControlClipSection</name>
     <message>
         <source>指令</source>
@@ -11720,17 +11795,17 @@ on multi-NIC machines, if displays receive no stream, pick the NIC on the displa
 <context>
     <name>ms::QtTimelineModelAdapter</name>
     <message>
-        <location filename="../../src/Widget/TimeLineWidget/QtTimelineModelAdapter.cpp" line="564" />
+        <location filename="../../src/Widget/TimeLineWidget/QtTimelineModelAdapter.cpp" line="565" />
         <source>（实况源未选——在下方实况区选择）</source>
         <translation>(No live source selected — pick one in the live area below)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/TimeLineWidget/QtTimelineModelAdapter.cpp" line="573" />
+        <location filename="../../src/Widget/TimeLineWidget/QtTimelineModelAdapter.cpp" line="574" />
         <source>SMPTE 彩条（默认）</source>
         <translation>SMPTE Bars (default)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/TimeLineWidget/QtTimelineModelAdapter.cpp" line="657" />
+        <location filename="../../src/Widget/TimeLineWidget/QtTimelineModelAdapter.cpp" line="658" />
         <source>效果</source>
         <translation>Effects</translation>
     </message>
@@ -11742,213 +11817,213 @@ on multi-NIC machines, if displays receive no stream, pick the NIC on the displa
 <context>
     <name>ms::SceneCanvasWidget</name>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="570" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="572" />
         <source>显示端上线，场景已自动追平下发</source>
         <translation>Display came online; the scene has been synced and pushed automatically</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="907" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="909" />
         <source>下发场景：下发运行时未启动，忽略</source>
         <translation>Push scene: push runtime not running, ignored</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="910" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="912" />
         <source>场景已全量下发到显示端</source>
         <translation>Scene fully pushed to the display</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="917" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="919" />
         <source>同步媒体：下发运行时未启动（端口占用？）——素材无法分发</source>
         <translation>Sync media: push runtime not running (port in use?) — assets cannot be distributed</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="920" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="922" />
         <source>同步媒体：注册 %1 个素材 / 在线显示端 %2 个%3</source>
         <translation>Sync media: %1 assets registered / %2 displays online%3</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="924" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="926" />
         <source>——清单未送达（显示端上线后请再次同步）</source>
         <translation> — manifest not delivered (sync again after the display comes online)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="965" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="967" />
         <source>&lt;span style='color:#888'&gt;未绑定显示端&lt;/span&gt;</source>
         <translation>&lt;span style='color:#888'&gt;No display bound&lt;/span&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="968" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="970" />
         <source>&lt;b&gt;%1&lt;/b&gt; · &lt;span style='color:#666'&gt;运行时未启动&lt;/span&gt;</source>
         <translation>&lt;b&gt;%1&lt;/b&gt; · &lt;span style='color:#666'&gt;Runtime not started&lt;/span&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="975" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="977" />
         <source>&lt;b&gt;%1&lt;/b&gt; · &lt;span style='color:#2EAD5A'&gt;在线&lt;/span&gt; · %2</source>
         <translation>&lt;b&gt;%1&lt;/b&gt; · &lt;span style='color:#2EAD5A'&gt;Online&lt;/span&gt; · %2</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="977" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="979" />
         <source>&lt;b&gt;%1&lt;/b&gt; · &lt;span style='color:#999'&gt;离线&lt;/span&gt; · %2</source>
         <translation>&lt;b&gt;%1&lt;/b&gt; · &lt;span style='color:#999'&gt;Offline&lt;/span&gt; · %2</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="980" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="982" />
         <source>&lt;b&gt;%1&lt;/b&gt; · &lt;span style='color:#C77B3C'&gt;未登记&lt;/span&gt;（按绑定页 host:port 填写后 OK 登记）</source>
         <translation>&lt;b&gt;%1&lt;/b&gt; · &lt;span style='color:#C77B3C'&gt;Not registered&lt;/span&gt; (fill in host:port from the binding page, then click OK to register)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="1132" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="1134" />
         <source>屏幕 %1 已修改（绑定 %2@%3:%4）；场景已自动下发</source>
         <translation>Screen %1 modified (bound to %2@%3:%4); scene pushed automatically</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="1139" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="1141" />
         <source>屏幕 %1 已修改（绑定 %2@%3:%4；运行时未运行，启动后经画布银幕右键「下发场景」生效）</source>
         <translation>Screen %1 modified (bound to %2@%3:%4; runtime not running; after startup, use right-click "Push Scene" on the canvas screen to apply)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="2304" />
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="2563" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="2306" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="2565" />
         <source>无场景（加载 .scene 文件后显示预览）</source>
         <translation>No scene (load a .scene file to see the preview)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3248" />
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3577" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3250" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3579" />
         <source>%1 → %2</source>
         <translation>%1 → %2</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3250" />
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3579" />
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3871" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3252" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3581" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3873" />
         <source>(未绑定)</source>
         <translation>(Not bound)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3366" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3368" />
         <source>滚轮缩放 · 左键空白/中键平移 · 双击空白复位</source>
         <translation>Wheel to zoom · Left-drag on empty space / middle button to pan · Double-click empty space to reset</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3947" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3949" />
         <source>沿蓝 Z 轴拖动 Eye 高度（焦距 F）</source>
         <translation>Drag along the blue Z axis to change the Eye height (focal length F)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3948" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3950" />
         <source>沿红 X 轴拖动全局消隐点（VP）</source>
         <translation>Drag the global vanishing point (VP) along the red X axis</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3949" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3951" />
         <source>沿绿 Y 轴拖动全局消隐点（VP）</source>
         <translation>Drag the global vanishing point (VP) along the green Y axis</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3965" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="3967" />
         <source>已选中 VP（拖动自由移动；Shift 吸附 10px）</source>
         <translation>VP selected (drag to move freely; Shift snaps to 10 px)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4004" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4006" />
         <source>沿高度轴（蓝 Z）拖动 pos_z</source>
         <translation>Drag pos_z along the height axis (blue Z)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4005" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4007" />
         <source>沿红 X 轴拖动画布 X</source>
         <translation>Drag canvas X along the red X axis</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4006" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4008" />
         <source>沿绿 Y 轴拖动画布 Y</source>
         <translation>Drag canvas Y along the green Y axis</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4033" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4035" />
         <source>拖动旋转（Shift 吸附 15°）</source>
         <translation>Drag to rotate (Shift snaps to 15°)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4108" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4110" />
         <source>拖动角点位移（与属性面板「形变」联动）</source>
         <translation>Drag the corner offset (linked to "Warp" in the Properties panel)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4109" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4111" />
         <source>拖动边线调整大小（对边固定，与属性面板尺寸/位置联动）</source>
         <translation>Drag an edge to resize (opposite edge fixed; linked to size/position in the Properties panel)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4133" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4135" />
         <source>拖动角点调整大小（对角固定）</source>
         <translation>Drag a corner to resize (opposite corner fixed)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4168" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4170" />
         <source>拖动平移视图（左键空白/中键；双击空白复位）</source>
         <translation>Drag to pan the view (left button on empty space / middle button; double-click empty space to reset)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4183" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4185" />
         <source>已选中屏幕 %1（拖动改位置）</source>
         <translation>Screen %1 selected (drag to move)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4195" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4197" />
         <source>已选中片段 %1（拖动改画布位置）</source>
         <translation>Clip %1 selected (drag to change canvas position)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4602" />
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4716" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4604" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4718" />
         <source>视图已复位（缺省视角，画布居中）</source>
         <translation>View reset (default perspective, canvas centered)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4603" />
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4717" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4605" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4719" />
         <source>视图已复位（100%，适配窗口）</source>
         <translation>View reset (100%, fit to window)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4625" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4627" />
         <source>下发场景</source>
         <translation>Push Scene</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4626" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4628" />
         <source>同步媒体</source>
         <translation>Sync Media</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4628" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4630" />
         <source>屏幕属性…</source>
         <translation>Screen Properties...</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4642" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4644" />
         <source>断开显示端</source>
         <translation>Disconnect Display</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4642" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4644" />
         <source>连接显示端</source>
         <translation>Connect Display</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4652" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4654" />
         <source>取消黑屏</source>
         <translation>Cancel Blackout</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4652" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4654" />
         <source>黑屏</source>
         <translation>Blackout</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4655" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4657" />
         <source>删除屏幕</source>
         <translation>Delete Screen</translation>
     </message>
@@ -11957,77 +12032,77 @@ on multi-NIC machines, if displays receive no stream, pick the NIC on the displa
         <translation type="vanished">%1 %2</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4674" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4676" />
         <source>已切黑屏</source>
         <translation>Blackout enabled</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4674" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4676" />
         <source>已恢复显示</source>
         <translation>Display restored</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4692" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4694" />
         <source>添加屏幕</source>
         <translation>Add Screen</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4694" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4696" />
         <source>吸附对齐（边缘/中心）</source>
         <translation>Snap Alignment (Edge/Center)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4706" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4708" />
         <source>重置视图（缺省视角）</source>
         <translation>Reset View (Default Perspective)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4707" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4709" />
         <source>重置视图（100%）</source>
         <translation>Reset View (100%)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4712" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4714" />
         <source>吸附对齐已开启</source>
         <translation>Snap alignment on</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4712" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4714" />
         <source>吸附对齐已关闭</source>
         <translation>Snap alignment off</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4776" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4778" />
         <source>视图 %1%（滚轮缩放 · 左键空白/中键平移 · 双击空白复位）</source>
         <translation>View %1% (wheel to zoom · left-drag on empty space / middle button to pan · double-click empty space to reset)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4799" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4801" />
         <source>视图 %1%（滚轮缩放 · 左键空白/中键拖拽平移 · 双击空白/「适应窗口」复位）</source>
         <translation>View %1% (wheel to zoom · left-drag on empty space / middle-drag to pan · double-click empty space or "Fit to Window" to reset)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4870" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4872" />
         <source>%1：%2 %3%4（Shift 大步进 · Alt 切移动）</source>
         <translation>%1: %2 %3%4 (Shift for large steps · Alt to switch move)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4871" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4873" />
         <source>屏幕</source>
         <translation>Screen</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4871" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4873" />
         <source>片段</source>
         <translation>Clip</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4872" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4874" />
         <source>移动</source>
         <translation>Move</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4872" />
+        <location filename="../../src/Widget/PreviewCanvasWidget/SceneCanvasWidget.cpp" line="4874" />
         <source>大小</source>
         <translation>Size</translation>
     </message>

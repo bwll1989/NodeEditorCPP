@@ -54,7 +54,9 @@
 # 无媒体无画布，业务数据存 clip_data。Control 同日更名 Trigger（回归旧名）。
 # TestPattern（2026-12-22）：测试图调试片段——内置测试图程序化渲染无文件
 # （PatternMediaSource 消费），有画布呈现（与 Live 同口径）。
-set(MS_PLUGIN_TYPES Video Image Text Audio Live Trigger Artnet Mapping Curve3D Curve2D Curve1D Wait Jump TestPattern)
+# Condition（2026-12-24）：条件跳转片段——上升沿按 StatusContainer 状态
+# 求值，达成/未达成各跳各的 marker（Jump 同构 + 条件二分）。
+set(MS_PLUGIN_TYPES Video Image Text Audio Live Trigger Artnet Mapping Curve3D Curve2D Curve1D Wait Jump Condition TestPattern)
 
 # 【2026-12-07 存在性守卫】清单允许先登记规划中的类型（Curve2D/Curve1D
 # 目录未建期间 configure 不再阻塞全链构建）——目录建好后自动收编。

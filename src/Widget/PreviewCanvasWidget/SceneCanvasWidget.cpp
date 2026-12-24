@@ -129,7 +129,9 @@ inline bool trackInvisibleOnCanvas(AssetKind kind,
            clip_type == "Audio" || clip_type == "Control" ||
            clip_type == "Trigger" || // Control 更名（2026-12-07；旧串防御保留）
            clip_type == "Artnet" || clip_type == "Mapping" ||
-           clip_type == "Gate" || clip_type == "Wait" || clip_type == "Jump";
+           clip_type == "Gate" || clip_type == "Wait" || clip_type == "Jump" ||
+           clip_type == "Condition"; // 条件跳转（2026-12-24）：Jump 同口径
+                                     //（无画布呈现，执行在宿主适配器）
            // Gate→Wait/Jump 拆分（2026-12-07）：Gate 串防旧存档/旧插件残留
 }
 /// 片段矩形变形感知命中（2026-11-09 锚点/角点改造；原 hitTest 内联 lambda
