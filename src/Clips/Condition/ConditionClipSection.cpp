@@ -1,12 +1,14 @@
 // ============================================================================
-//  ConditionClipSection 实现 —— switch…case…default 条件跳转（用户定案 UI）
+//  ConditionClipSection 实现 —— switch…case…default 条件跳转（JS 表达式版）
 //
-//  交互约定（2026-12-24 多规则化→同日按用户定案去卡片化）：
+//  交互约定（2026-12-24 多规则化→去卡片化→同日按用户定案条件与值合并为
+//  单个 JS 表达式控件，语法对齐 Condition 节点）：
 //    * 结构 = 单一状态地址（switch 判别子，StatusContainer 现值）+ N 条
-//      条件行（case：运算符+比较值→各自目标）+ default 兜底行；自上而下
-//      首条成立者生效跳其目标；全部不成立走 default（未命中，原 miss 语义）；
-//      目标 <0 = 不跳转直行；
-//    * 条件支持文本：value 统一文本承载（==/!= 数值优先，文本忽略大小写）；
+//      条件行（case：JS 表达式→各自目标）+ default 兜底行；自上而下
+//      首条成立者生效跳其目标；全部不成立走 default（未命中，原 miss
+//      语义）；目标 <0 = 不跳转直行；
+//    * 表达式 = 任意 JS（QJSEngine 求值；`$input` = 状态地址现值）——
+//      Condition 节点同源语法（$input 全局属性注入）；
 //    * 写回 = 800ms 轮询 diff（可见时）；三态解析范式（空串=默认/解析
 //      失败=保现值+qWarning/成功才动快照）；
 //    * 目标下拉首项 = 不跳转（data=-1 哨兵），次项 = 回到起点（0），
@@ -41,6 +43,56 @@ namespace {
 /// 目标"不跳转（继续播放）"哨兵值（下拉 data 与 clip_data targetUs 同源）
 constexpr qlonglong kNoJumpSentinel = -1;
 
+/// v3 运算符域（op+value）→ v4 JS 表达式等义组装（读端迁移；与执行链
+/// QtTimelineModelAdapter 的同名迁移同语义——改这里必须同步那边）。
+/// 数值走 JS 宽松比较（自动转数，NaN 比较恒 false = 旧"不可数值化不
+/// 成立"）；文本路径 toLowerCase 双侧（旧语义文本忽略大小写）。
+QString conditionExprFromOpValue(const QString& op, const QString& value) {
+    // JS 单引号字符串字面量（反斜杠/引号/换行转义）
+    auto jsStr = [](const QString& s) {
+        QString out = s;
+        out.replace(QLatin1Char('\\'), QLatin1String("\\\\"));
+        out.replace(QLatin1Char('\''), QLatin1String("\\'"));
+        out.replace(QLatin1Char('\n'), QLatin1String("\\n"));
+        out.replace(QLatin1Char('\r'), QLatin1String("\\r"));
+        return QStringLiteral("'%1'").arg(out);
+    };
+    bool ok_num = false;
+    const double num = value.trimmed().toDouble(&ok_num);
+
+    if (op == QLatin1String("==") || op == QLatin1String("!=")) {
+        // 旧语义数值优先：比较值可数值化走数值比较；否则文本忽略大小写
+        if (ok_num)
+            return QStringLiteral("$input %1 %2")
+                .arg(op, QString::number(num, 'g', 15));
+        const QString met = QStringLiteral(
+            "String($input).toLowerCase() == %1").arg(jsStr(value.toLower()));
+        return op == QLatin1String("==") ? met
+                                         : QStringLiteral("!(%1)").arg(met);
+    }
+    if (op == QLatin1String(">") || op == QLatin1String(">=")
+        || op == QLatin1String("<") || op == QLatin1String("<=")) {
+        if (!ok_num) return QStringLiteral("false"); // 不可数值化=恒不成立
+        return QStringLiteral("$input %1 %2")
+            .arg(op, QString::number(num, 'g', 15));
+    }
+    if (op == QLatin1String("contains"))
+        return QStringLiteral("String($input).toLowerCase().includes(%1)")
+            .arg(jsStr(value.toLower()));
+    if (op == QLatin1String("notcontains"))
+        return QStringLiteral("!String($input).toLowerCase().includes(%1)")
+            .arg(jsStr(value.toLower()));
+    if (op == QLatin1String("startsWith"))
+        return QStringLiteral("String($input).toLowerCase().startsWith(%1)")
+            .arg(jsStr(value.toLower()));
+    if (op == QLatin1String("endsWith"))
+        return QStringLiteral("String($input).toLowerCase().endsWith(%1)")
+            .arg(jsStr(value.toLower()));
+    if (op == QLatin1String("exists"))
+        return QStringLiteral("$input !== undefined && $input !== null");
+    return QStringLiteral("false"); // 未知运算符（旧存档/手改 JSON）保守不成立
+}
+
 } // namespace
 
 Clip* ConditionClipSection::boundClip() {
@@ -70,9 +122,9 @@ ConditionClipSection::ConditionClipSection(const ClipSectionContext& ctx,
     lay->setSpacing(4);
 
     hint_ = new QLabel(
-        tr("类似 switch…case…default：状态地址取当前值，自上而下首条成立的"
-           "条件即跳其目标；全部不成立走「未命中」。状态值由外部控制"
-           "（OSC/HTTP/控件）写入。"), box);
+        tr("类似 switch…case…default：状态地址取当前值（$input），自上而下"
+           "首条成立的 JS 表达式即跳其目标；全部不成立走「未命中」。状态值"
+           "由外部控制（OSC/HTTP/控件）写入。"), box);
     hint_->setObjectName("condHint");
     hint_->setStyleSheet(QStringLiteral("color:#888;"));
     hint_->setWordWrap(true);
@@ -107,7 +159,7 @@ ConditionClipSection::ConditionClipSection(const ClipSectionContext& ctx,
         onEdited();
     });
 
-    // ---- 条件行容器（每行 = 运算符+比较值 → 目标；全量重建）-------------------
+    // ---- 条件行容器（每行 = JS 表达式 → 目标；全量重建）-----------------------
     rules_lay_ = new QVBoxLayout();
     rules_lay_->setContentsMargins(0, 0, 0, 0);
     rules_lay_->setSpacing(4);
@@ -171,23 +223,6 @@ ConditionClipSection::ConditionClipSection(const ClipSectionContext& ctx,
     });
 }
 
-void ConditionClipSection::fillOpCombo(QComboBox* combo) const {
-    if (!combo) return;
-    combo->clear();
-    // itemData 存协议字面（clip_data.rules[i].op），text 走翻译
-    combo->addItem(QStringLiteral("=="),  QStringLiteral("=="));
-    combo->addItem(QStringLiteral("!="),  QStringLiteral("!="));
-    combo->addItem(QStringLiteral(">"),   QStringLiteral(">"));
-    combo->addItem(QStringLiteral(">="),  QStringLiteral(">="));
-    combo->addItem(QStringLiteral("<"),   QStringLiteral("<"));
-    combo->addItem(QStringLiteral("<="),  QStringLiteral("<="));
-    combo->addItem(tr("包含"),     QStringLiteral("contains"));
-    combo->addItem(tr("不包含"),   QStringLiteral("notcontains"));
-    combo->addItem(tr("开头为"),   QStringLiteral("startsWith"));
-    combo->addItem(tr("结尾为"),   QStringLiteral("endsWith"));
-    combo->addItem(tr("存在（地址已写入）"), QStringLiteral("exists"));
-}
-
 void ConditionClipSection::rebuildRuleWidgets() {
     rebuilding_ = true; // 期间屏蔽编辑写回（行信号在灌值后才连接，双保险）
 
@@ -209,28 +244,18 @@ void ConditionClipSection::rebuildRuleWidgets() {
         h->setContentsMargins(0, 0, 0, 0);
         h->setSpacing(4);
 
-        // 运算符
-        w.op = new QComboBox(w.row);
-        w.op->setObjectName(QString("condRule%1Op").arg(i));
-        fillOpCombo(w.op);
-        for (int k = 0; k < w.op->count(); ++k) {
-            if (w.op->itemData(k).toString() == rules_[i].op) {
-                w.op->setCurrentIndex(k);
-                break;
-            }
-        }
-        h->addWidget(w.op);
+        // JS 条件表达式（对齐 Condition 节点：单控件承载完整条件；
+        // $input = 状态地址当前值）
+        w.expr = new QLineEdit(w.row);
+        w.expr->setObjectName(QString("condRule%1Expr").arg(i));
+        w.expr->setPlaceholderText(tr("JS 表达式（如 $input > 5）"));
+        w.expr->setToolTip(tr("JS 表达式：$input = 状态地址当前值，为真即命中"
+                              "（如 $input > 5、$input == 'go'、"
+                              "String($input).includes('x')）"));
+        w.expr->setText(rules_[i].expr);
+        h->addWidget(w.expr, 1);
 
-        // 比较值（文本框——数值与文本条件同一入口）
-        w.value = new QLineEdit(w.row);
-        w.value->setObjectName(QString("condRule%1Value").arg(i));
-        w.value->setPlaceholderText(tr("数值或文本"));
-        w.value->setToolTip(tr("比较目标：数值或文本（==/!= 数值优先，"
-                               "文本忽略大小写）"));
-        w.value->setText(rules_[i].value);
-        h->addWidget(w.value, 1);
-
-        // 成立目标（活引用 marker 下拉 + 只读时刻）
+        // 命中目标（活引用 marker 下拉 + 只读时刻）
         auto* arrow = new QLabel(QStringLiteral("\u2192"), w.row); // →
         arrow->setStyleSheet(QStringLiteral("color:#888;"));
         h->addWidget(arrow);
@@ -252,18 +277,9 @@ void ConditionClipSection::rebuildRuleWidgets() {
         h->addWidget(w.del);
 
         // ---- 连接（灌值完成后，用户编辑才写回 rules_）------------------------
-        if (w.op) {
-            connect(w.op, &QComboBox::activated, this,
-                    [this, i, op = w.op](int idx) {
-                if (i < 0 || i >= rules_.size() || rebuilding_ || !op) return;
-                rules_[i].op = op->itemData(idx).toString();
-                syncValueEnabled(i);
-                onEdited();
-            });
-        }
-        connect(w.value, &QLineEdit::textChanged, this, [this, i](const QString& t) {
+        connect(w.expr, &QLineEdit::textChanged, this, [this, i](const QString& t) {
             if (i < 0 || i >= rules_.size() || rebuilding_) return;
-            rules_[i].value = t;
+            rules_[i].expr = t;
             onEdited();
         });
         connect(w.target, &QComboBox::activated, this,
@@ -285,8 +301,7 @@ void ConditionClipSection::rebuildRuleWidgets() {
 
         rules_lay_->addWidget(w.row); // 行必须进规则布局（漏=悬浮裁剪）
 
-        rule_widgets_.append(w); // 先入表再校 exists 置灰（内部按表取控件）
-        syncValueEnabled(i);
+        rule_widgets_.append(w);
     }
 
     // 地址/当前值与目标下拉统一灌值（此刻 rules_ 已定、信号已接）
@@ -379,15 +394,6 @@ void ConditionClipSection::syncDefaultTimeText() {
     }
 }
 
-void ConditionClipSection::syncValueEnabled(int idx) {
-    if (idx < 0 || idx >= rule_widgets_.size()) return;
-    const RuleWidgets& w = rule_widgets_[idx];
-    if (w.value && w.op) {
-        w.value->setEnabled(w.op->currentData().toString()
-                            != QLatin1String("exists"));
-    }
-}
-
 void ConditionClipSection::showEvent(QShowEvent* e) {
     QWidget::showEvent(e);
     refreshAddressCombo(); // 打开即灌最新地址/标记表（期间外部可能增删过）
@@ -414,8 +420,7 @@ QString ConditionClipSection::serialize() const {
     QJsonArray arr;
     for (const RuleData& r : rules_) {
         QJsonObject ro;
-        ro["op"]         = r.op;
-        ro["value"]      = r.value.trimmed();
+        ro["expr"]       = r.expr.trimmed();
         ro["targetUs"]   = static_cast<double>(r.target_us);
         ro["targetName"] = r.target_name;
         arr.append(ro);
@@ -457,8 +462,14 @@ void ConditionClipSection::applyJson(const QString& q) {
             if (!rv.isObject()) continue;
             const QJsonObject ro = rv.toObject();
             RuleData r;
-            r.op          = ro["op"].toString(QStringLiteral("=="));
-            r.value       = ro["value"].toString();
+            // v4：expr 直读；v3（op+value 同域）：组装等义 JS 表达式
+            if (ro.contains("expr")) {
+                r.expr = ro["expr"].toString();
+            } else {
+                r.expr = conditionExprFromOpValue(
+                    ro["op"].toString(QStringLiteral("==")),
+                    ro["value"].toString());
+            }
             r.target_us   = static_cast<qint64>(ro["targetUs"].toDouble(-1.0));
             r.target_name = ro["targetName"].toString();
             parsed.append(r);
@@ -467,13 +478,15 @@ void ConditionClipSection::applyJson(const QString& q) {
                 address = ro["address"].toString();
         }
     } else if (o.contains("statusAddress")) {
-        // 旧单条件扁平域迁移（value 原为 double——转文本统一存取）
+        // 旧单条件扁平域迁移（value 原为 double——转文本再组装表达式）
         RuleData r;
-        r.op = o["op"].toString(QStringLiteral("=="));
         const QJsonValue vv = o["value"];
-        r.value      = vv.isString() ? vv.toString()
-                                     : QString::number(vv.toDouble(0.0), 'g', 15);
-        r.target_us  = static_cast<qint64>(o["metUs"].toDouble(-1.0));
+        const QString vv_text = vv.isString()
+            ? vv.toString()
+            : QString::number(vv.toDouble(0.0), 'g', 15);
+        r.expr        = conditionExprFromOpValue(
+            o["op"].toString(QStringLiteral("==")), vv_text);
+        r.target_us   = static_cast<qint64>(o["metUs"].toDouble(-1.0));
         r.target_name = o["metName"].toString();
         parsed.append(r);
         address = o["statusAddress"].toString();

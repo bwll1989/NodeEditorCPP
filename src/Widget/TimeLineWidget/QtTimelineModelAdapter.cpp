@@ -53,6 +53,7 @@
 #include "ControlMessages.hpp"          // Control 触发引擎（ms::fireControlMessages）
 #include "Common/Devices/StatusContainer/GlobalEventBus.hpp" // Gate 门控命令（/timeline/master/gate）
 #include "Common/Devices/StatusContainer/StatusContainer.h" // Condition 条件求值（last/contains，2026-12-24）
+#include <QJSEngine>     // Condition JS 表达式求值（2026-12-24 条件=JS 表达式）
 
 // 场景下发/素材同步编排（publishScene/syncMedia，2026-11-16 收编）
 #include "MsRuntimeBridge.hpp"
@@ -1677,85 +1678,100 @@ void QtTimelineModelAdapter::fireJumpCommand(const Clip& c, std::int64_t step_us
 }
 
 // ---------------------------------------------------------------------------
-// 【2026-12-24 Condition】条件跳转求值 + 发射；同日多规则化，再按用户定案
-// 去 per-rule 地址，改 **switch…case…default** 结构（单共享判别子）。
+// 【2026-12-24 Condition】条件跳转求值 + 发射；同日多规则化→去 per-rule
+// 地址（switch…case…default）→同日按用户定案条件与值合并为单个 **JS 表
+// 达式**（Condition 节点同源语法，QJSEngine 求值）。
 // 上升沿快照判定（演出语义：到达该点时状态是什么就怎么走）：
 //   * clip_data = {"address":"/x/y",
-//                  "rules":[{op,value,targetUs,targetName},…],
-//                  "defaultUs","defaultName"}（ConditionClipSection 序列化域）；
-//     旧单条件扁平域（statusAddress/op/value/metUs/missUs…）与中间态
-//     per-rule address 域读入即迁移（取首个地址为共享判别子；miss→default）；
+//                  "rules":[{"expr":"$input > 5","targetUs":us,
+//                            "targetName":"…"},…],
+//                  "defaultUs","defaultName"}（ConditionClipSection 序列化
+//     域）；旧单条件扁平域、中间态 per-rule address 域与 v3 op+value 域
+//     读入即迁移（首个地址为共享判别子；op+value 组装为等义表达式；
+//     miss→default）；
 //   * switch 判别子 = StatusContainer::last(address) 现值（OSC/UDP、
-//     HTTP /api/command、WS、界面控件一切写入的汇聚点）；
+//     HTTP /api/command、WS、界面控件一切写入的汇聚点），求值现场注入
+//     引擎全局属性 $input（Condition 节点同源）；
 //   * 求值 = 条件表自上而下逐条判，首条成立者生效跳其目标；全不成立走
-//     default（原 miss 语义）；地址未写入 → 该条不成立（保守 fail-safe；
-//     exists 同口径 contains）；
-//   * 比较：>/>=/</<= 仅数值（QVariant→double，任一侧不可数值化=不成立；
-//     bool=1/0，数字串可转）；==/!= 数值优先、任一侧非数值回退文本比较
-//     （忽略大小写）；contains/notcontains/startsWith/endsWith 文本忽略
-//     大小写；未知运算符保守不成立；
+//     default（原 miss 语义）；地址未写入 → 该条不成立（保守 fail-safe）；
+//     表达式错误/异常/非真值 → 保守不成立（对齐 Condition 节点 fail-safe）；
 //   * 分支 targetUs < 0（面板哨兵"不跳转"）= 直行不跳；
 //   * 活引用：命中分支 targetName 非空按名现查 marker 现值覆盖快照（Jump
 //     同口径——marker 拖拽移位后跟随；匹配不到回退快照 Us）；
 //   * 发射 {mode:"jump", targetUs} —— 控制器 handleSeekTo 单源执行。
+// 引擎策略：QJSEngine 非线程安全——per-call 栈上创建（上升沿低频事件，
+// 构造成本可忽略；免成员引擎的线程归属约束）。
 // ---------------------------------------------------------------------------
 namespace {
 
-// QVariant→double 严格数值化（不可转 = false，供数值/文本双轨判选）
-inline bool conditionToNumber(const QVariant& v, double* out) {
-    if (v.canConvert<double>()) { *out = v.toDouble(); return true; }
-    if (v.canConvert<QString>()) {
-        bool ok = false;
-        *out = v.toString().toDouble(&ok);
-        return ok;
-    }
-    return false;
-}
+// v3 运算符域（op+value）→ v4 JS 表达式等义组装（读端迁移；与面板
+// ConditionClipSection 的同名迁移同语义——改这里必须同步那边）。
+// 数值走 JS 宽松比较（自动转数，NaN 比较恒 false = 旧"不可数值化不
+// 成立"）；文本路径 toLowerCase 双侧（旧语义文本忽略大小写）。
+QString conditionExprFromOpValue(const QString& op, const QString& value) {
+    // JS 单引号字符串字面量（反斜杠/引号/换行转义）
+    auto jsStr = [](const QString& s) {
+        QString out = s;
+        out.replace(QLatin1Char('\\'), QLatin1String("\\\\"));
+        out.replace(QLatin1Char('\''), QLatin1String("\\'"));
+        out.replace(QLatin1Char('\n'), QLatin1String("\\n"));
+        out.replace(QLatin1Char('\r'), QLatin1String("\\r"));
+        return QStringLiteral("'%1'").arg(out);
+    };
+    bool ok_num = false;
+    const double num = value.trimmed().toDouble(&ok_num);
 
-// 单条规则求值（StatusContainer 现值快照；value 统一文本承载）
-bool evalConditionRule(const QString& op, const QString& value_text,
-                       const QString& address) {
-    if (op == QLatin1String("exists")) {
-        return !address.isEmpty()
-            && StatusContainer::instance()->contains(address);
+    if (op == QLatin1String("==") || op == QLatin1String("!=")) {
+        // 旧语义数值优先：比较值可数值化走数值比较；否则文本忽略大小写
+        if (ok_num)
+            return QStringLiteral("$input %1 %2")
+                .arg(op, QString::number(num, 'g', 15));
+        const QString met = QStringLiteral(
+            "String($input).toLowerCase() == %1").arg(jsStr(value.toLower()));
+        return op == QLatin1String("==") ? met
+                                         : QStringLiteral("!(%1)").arg(met);
     }
-    const StatusItem it = address.isEmpty()
-        ? StatusItem()
-        : StatusContainer::instance()->last(address);
-    const QString cur_text = it.value.toString();
-    const QString rhs      = value_text.trimmed();
     if (op == QLatin1String(">") || op == QLatin1String(">=")
         || op == QLatin1String("<") || op == QLatin1String("<=")) {
-        // 有序比较仅数值（任一侧不可数值化 = 保守不成立）
-        double cur = 0.0, num = 0.0;
-        bool ok_rhs = false;
-        rhs.toDouble(&ok_rhs);
-        if (!conditionToNumber(it.value, &cur) || !ok_rhs) return false;
-        if      (op == QLatin1String(">"))  return cur >  num;
-        else if (op == QLatin1String(">=")) return cur >= num;
-        else if (op == QLatin1String("<"))  return cur <  num;
-        return cur <= num;
-    }
-    if (op == QLatin1String("==") || op == QLatin1String("!=")) {
-        // 数值优先：两侧均可数值化走数值；否则文本比较（忽略大小写）
-        double cur = 0.0, rhs_num = 0.0;
-        bool ok_rhs = false;
-        const bool ok_cur = conditionToNumber(it.value, &cur);
-        rhs_num = rhs.toDouble(&ok_rhs);
-        const bool met = (ok_cur && ok_rhs)
-            ? (cur == rhs_num)
-            : (cur_text.compare(rhs, Qt::CaseInsensitive) == 0);
-        return op == QLatin1String("==") ? met : !met;
+        if (!ok_num) return QStringLiteral("false"); // 不可数值化=恒不成立
+        return QStringLiteral("$input %1 %2")
+            .arg(op, QString::number(num, 'g', 15));
     }
     if (op == QLatin1String("contains"))
-        return cur_text.contains(rhs, Qt::CaseInsensitive);
+        return QStringLiteral("String($input).toLowerCase().includes(%1)")
+            .arg(jsStr(value.toLower()));
     if (op == QLatin1String("notcontains"))
-        return !cur_text.contains(rhs, Qt::CaseInsensitive);
+        return QStringLiteral("!String($input).toLowerCase().includes(%1)")
+            .arg(jsStr(value.toLower()));
     if (op == QLatin1String("startsWith"))
-        return cur_text.startsWith(rhs, Qt::CaseInsensitive);
+        return QStringLiteral("String($input).toLowerCase().startsWith(%1)")
+            .arg(jsStr(value.toLower()));
     if (op == QLatin1String("endsWith"))
-        return cur_text.endsWith(rhs, Qt::CaseInsensitive);
-    return false; // 未知运算符（旧存档/手改 JSON）保守不成立
+        return QStringLiteral("String($input).toLowerCase().endsWith(%1)")
+            .arg(jsStr(value.toLower()));
+    if (op == QLatin1String("exists"))
+        return QStringLiteral("$input !== undefined && $input !== null");
+    return QStringLiteral("false"); // 未知运算符（旧存档/手改 JSON）保守不成立
+}
+
+// 单条条件求值（JS 表达式；$input = StatusContainer 现值——Condition 节点
+// 同源语法。地址未写入 → 保守不成立；表达式错误/异常 → 保守不成立）
+bool evalConditionExpr(QJSEngine& engine, const QString& expr,
+                       const QString& address) {
+    if (expr.trimmed().isEmpty()) return false; // 空表达式保守不成立
+    if (address.isEmpty() || !StatusContainer::instance()->contains(address))
+        return false; // 地址未写入（保守 fail-safe）
+    const StatusItem it = StatusContainer::instance()->last(address);
+    engine.globalObject().setProperty(QStringLiteral("$input"),
+                                      engine.toScriptValue(it.value));
+    const QJSValue result = engine.evaluate(expr);
+    if (result.isError()) {
+        std::fprintf(stderr, "flow: condition expr error: %s\n",
+                     expr.left(120).toUtf8().constData());
+        std::fflush(stderr);
+        return false;
+    }
+    return result.toBool();
 }
 
 } // namespace
@@ -1774,9 +1790,9 @@ void QtTimelineModelAdapter::fireConditionCommand(const Clip& c,
         QString::fromStdString(c.clip_data).toUtf8());
     const QJsonObject o = doc.object();
 
-    // ---- 条件表装配（新 rules 数组；旧单条件扁平域读入迁移）------------------
+    // ---- 条件表装配（v4 expr 域；旧域读入组装等义表达式）---------------------
     struct ConditionRule {
-        QString address, op, value, ref_name;
+        QString address, expr, ref_name;
         qint64  target_us = -1;
     };
     // switch 判别子 = 单一共享观察地址（现行 schema 顶层 address）。中间态
@@ -1792,21 +1808,29 @@ void QtTimelineModelAdapter::fireConditionCommand(const Clip& c,
             ConditionRule r;
             r.address    = ro[QStringLiteral("address")].toString().trimmed();
             if (r.address.isEmpty()) r.address = shared_address; // 现行域回退
-            r.op         = ro[QStringLiteral("op")].toString(QStringLiteral("=="));
-            r.value      = ro[QStringLiteral("value")].toString();
+            // v4：expr 直读；v3（op+value 同域）：组装等义 JS 表达式
+            if (ro.contains(QStringLiteral("expr"))) {
+                r.expr = ro[QStringLiteral("expr")].toString();
+            } else {
+                r.expr = conditionExprFromOpValue(
+                    ro[QStringLiteral("op")].toString(QStringLiteral("==")),
+                    ro[QStringLiteral("value")].toString());
+            }
             r.target_us  = static_cast<qint64>(ro["targetUs"].toDouble(-1.0));
             r.ref_name   = ro[QStringLiteral("targetName")].toString();
             rules.push_back(std::move(r));
         }
     } else if (o.contains(QStringLiteral("statusAddress"))) {
-        // 旧单条件扁平域迁移（value 原为 double——toString 取不到，转文本）
+        // 旧单条件扁平域迁移（value 原为 double——转文本再组装表达式）
         ConditionRule r;
         r.address   = o["statusAddress"].toString().trimmed();
         if (r.address.isEmpty()) r.address = shared_address;
-        r.op        = o["op"].toString(QStringLiteral("=="));
         const QJsonValue vv = o["value"];
-        r.value     = vv.isString() ? vv.toString()
-                                    : QString::number(vv.toDouble(0.0), 'g', 15);
+        const QString vv_text = vv.isString()
+            ? vv.toString()
+            : QString::number(vv.toDouble(0.0), 'g', 15);
+        r.expr      = conditionExprFromOpValue(
+            o["op"].toString(QStringLiteral("==")), vv_text);
         r.target_us = static_cast<qint64>(o["metUs"].toDouble(-1.0));
         r.ref_name  = o["metName"].toString();
         rules.push_back(std::move(r));
@@ -1821,10 +1845,13 @@ void QtTimelineModelAdapter::fireConditionCommand(const Clip& c,
         default_name = o["missName"].toString();
     }
 
-    // ---- 规则表自上而下逐条求值，首条成立者生效 ------------------------------
+    // ---- 条件表自上而下逐条求值，首条成立者生效 ------------------------------
+    // QJSEngine per-call 栈上创建（非线程安全——本链 GUI 线程单点调用；
+    // 上升沿低频，构造成本可忽略）
+    QJSEngine engine;
     int hit = -1;
     for (int i = 0; i < static_cast<int>(rules.size()); ++i) {
-        if (evalConditionRule(rules[i].op, rules[i].value, rules[i].address)) {
+        if (evalConditionExpr(engine, rules[i].expr, rules[i].address)) {
             hit = i;
             break;
         }

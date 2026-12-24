@@ -11431,7 +11431,7 @@ Please submit this file to the vendor to complete offline activation. After down
 <context>
     <name>ms::ConditionClipSection</name>
     <message>
-        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="67"/>
+        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="119"/>
         <source>条件跳转</source>
         <translation>Condition Jump</translation>
     </message>
@@ -11440,8 +11440,8 @@ Please submit this file to the vendor to complete offline activation. After down
         <translation type="vanished">At this point the playhead evaluates the status value: jump to the &quot;met&quot; target when the condition holds, otherwise the &quot;not met&quot; target. Status values are written by external control (OSC/HTTP/widgets).</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="84"/>
-        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="91"/>
+        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="136"/>
+        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="143"/>
         <source>状态地址</source>
         <translation>Status address</translation>
     </message>
@@ -11450,9 +11450,8 @@ Please submit this file to the vendor to complete offline activation. After down
         <translation type="vanished">Condition</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="188"/>
         <source>存在（地址已写入）</source>
-        <translation>Exists (address written)</translation>
+        <translation type="vanished">Exists (address written)</translation>
     </message>
     <message>
         <source>与状态值比较的目标数值</source>
@@ -11471,42 +11470,37 @@ Please submit this file to the vendor to complete offline activation. After down
         <translation type="vanished">At this point the playhead evaluates the rules top-down: the first rule that holds jumps to its target; if none holds, the &quot;no match&quot; branch applies. Status values are written by external control (OSC/HTTP/widgets).</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="73"/>
         <source>类似 switch…case…default：状态地址取当前值，自上而下首条成立的条件即跳其目标；全部不成立走「未命中」。状态值由外部控制（OSC/HTTP/控件）写入。</source>
-        <translation>Like switch…case…default: the status address holds one current value; conditions are evaluated top-down and the first satisfied one jumps to its target; if none holds, the default (no match) branch applies. Status values are written externally (OSC/HTTP/widgets).</translation>
+        <translation type="vanished">Like switch…case…default: the status address holds one current value; conditions are evaluated top-down and the first satisfied one jumps to its target; if none holds, the default (no match) branch applies. Status values are written externally (OSC/HTTP/widgets).</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="117"/>
+        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="169"/>
         <source>添加条件</source>
         <translation>Add condition</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="130"/>
+        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="182"/>
         <source>未命中时跳转</source>
         <translation>If nothing matched, jump to</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="184"/>
         <source>包含</source>
-        <translation>Contains</translation>
+        <translation type="vanished">Contains</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="185"/>
         <source>不包含</source>
-        <translation>Does not contain</translation>
+        <translation type="vanished">Does not contain</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="186"/>
         <source>开头为</source>
-        <translation>Starts with</translation>
+        <translation type="vanished">Starts with</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="187"/>
         <source>结尾为</source>
-        <translation>Ends with</translation>
+        <translation type="vanished">Ends with</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="250"/>
+        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="275"/>
         <source>删除本条件</source>
         <translation>Remove this condition</translation>
     </message>
@@ -11515,36 +11509,49 @@ Please submit this file to the vendor to complete offline activation. After down
         <translation type="vanished">Remove this rule</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="227"/>
         <source>数值或文本</source>
-        <translation>Number or text</translation>
+        <translation type="vanished">Number or text</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="228"/>
         <source>比较目标：数值或文本（==/!= 数值优先，文本忽略大小写）</source>
-        <translation>Value to compare: number or text (==/!= prefer numbers; text comparison is case-insensitive)</translation>
+        <translation type="vanished">Value to compare: number or text (==/!= prefer numbers; text comparison is case-insensitive)</translation>
     </message>
     <message>
         <source>成立时跳转</source>
         <translation type="vanished">If met, jump to</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="311"/>
+        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="125"/>
+        <source>类似 switch…case…default：状态地址取当前值（$input），自上而下首条成立的 JS 表达式即跳其目标；全部不成立走「未命中」。状态值由外部控制（OSC/HTTP/控件）写入。</source>
+        <translation>Like switch…case…default: the status address holds one current value ($input); conditions are evaluated top-down as JS expressions and the first satisfied one jumps to its target; if none holds, the default (no match) branch applies. Status values are written externally (OSC/HTTP/widgets).</translation>
+    </message>
+    <message>
+        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="251"/>
+        <source>JS 表达式（如 $input &gt; 5）</source>
+        <translation>JS expression (e.g. $input &gt; 5)</translation>
+    </message>
+    <message>
+        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="252"/>
+        <source>JS 表达式：$input = 状态地址当前值，为真即命中（如 $input &gt; 5、$input == &apos;go&apos;、String($input).includes(&apos;x&apos;)）</source>
+        <translation>JS expression: $input = the current value of the status address; the row hits when it evaluates true (e.g. $input &gt; 5, $input == &apos;go&apos;, String($input).includes(&apos;x&apos;))</translation>
+    </message>
+    <message>
+        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="326"/>
         <source>当前值: （未设置观察地址）</source>
         <translation>Current value: (no address set)</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="314"/>
+        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="329"/>
         <source>当前值: %1</source>
         <translation>Current: %1</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="316"/>
+        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="331"/>
         <source>当前值: （尚未收到）</source>
         <translation>Current value: (not received yet)</translation>
     </message>
     <message>
-        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="327"/>
+        <location filename="../../src/Clips/Condition/ConditionClipSection.cpp" line="342"/>
         <source>不跳转（继续播放）</source>
         <translation>No jump (keep playing)</translation>
     </message>
@@ -11853,17 +11860,17 @@ on multi-NIC machines, if displays receive no stream, pick the NIC on the displa
 <context>
     <name>ms::QtTimelineModelAdapter</name>
     <message>
-        <location filename="../../src/Widget/TimeLineWidget/QtTimelineModelAdapter.cpp" line="565"/>
+        <location filename="../../src/Widget/TimeLineWidget/QtTimelineModelAdapter.cpp" line="566"/>
         <source>（实况源未选——在下方实况区选择）</source>
         <translation>(No live source selected — pick one in the live area below)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/TimeLineWidget/QtTimelineModelAdapter.cpp" line="574"/>
+        <location filename="../../src/Widget/TimeLineWidget/QtTimelineModelAdapter.cpp" line="575"/>
         <source>SMPTE 彩条（默认）</source>
         <translation>SMPTE Bars (default)</translation>
     </message>
     <message>
-        <location filename="../../src/Widget/TimeLineWidget/QtTimelineModelAdapter.cpp" line="658"/>
+        <location filename="../../src/Widget/TimeLineWidget/QtTimelineModelAdapter.cpp" line="659"/>
         <source>效果</source>
         <translation>Effects</translation>
     </message>

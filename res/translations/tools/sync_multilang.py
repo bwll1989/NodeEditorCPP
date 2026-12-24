@@ -512,10 +512,16 @@ EXTRA = {
     ('fr', 'Plugin', '（条件片段无需媒体文件）'): '(les clips condition n\u2019ont pas besoin de fichier média)',
     ('ja', 'ms::ConditionClipSection', '条件跳转'): 'コンディションジャンプ',
     ('fr', 'ms::ConditionClipSection', '条件跳转'): 'Saut conditionnel',
-    ('ja', 'ms::ConditionClipSection', '类似 switch…case…default：状态地址取当前值，自上而下首条成立的条件即跳其目标；全部不成立走「未命中」。状态值由外部控制（OSC/HTTP/控件）写入。'):
-        'switch…case…default のように：ステータスアドレスは単一の現在値を取り、条件は上から順に評価され、最初に成立した条件のジャンプ先へ移動します。すべて不成立なら「未命中」（default）へ移動します。ステータス値は外部制御（OSC/HTTP/ウィジェット）から書き込まれます。',
-    ('fr', 'ms::ConditionClipSection', '类似 switch…case…default：状态地址取当前值，自上而下首条成立的条件即跳其目标；全部不成立走「未命中」。状态值由外部控制（OSC/HTTP/控件）写入。'):
-        'Comme switch…case…default : l\u2019adresse d\u2019état porte une seule valeur courante ; les conditions sont évaluées de haut en bas et la première satisfaite saute vers sa cible ; si aucune ne l\u2019est, la branche par défaut (sans correspondance) s\u2019applique. La valeur d\u2019état est écrite par le contrôle externe (OSC/HTTP/widgets).',
+    ('ja', 'ms::ConditionClipSection', '类似 switch…case…default：状态地址取当前值（$input），自上而下首条成立的 JS 表达式即跳其目标；全部不成立走「未命中」。状态值由外部控制（OSC/HTTP/控件）写入。'):
+        'switch…case…default のように：ステータスアドレスは単一の現在値（$input）を取り、条件はJS式として上から順に評価され、最初に成立した条件のジャンプ先へ移動します。すべて不成立なら「未命中」（default）へ移動します。ステータス値は外部制御（OSC/HTTP/ウィジェット）から書き込まれます。',
+    ('fr', 'ms::ConditionClipSection', '类似 switch…case…default：状态地址取当前值（$input），自上而下首条成立的 JS 表达式即跳其目标；全部不成立走「未命中」。状态值由外部控制（OSC/HTTP/控件）写入。'):
+        'Comme switch…case…default : l\u2019adresse d\u2019état porte une seule valeur courante ($input) ; les conditions, évaluées de haut en bas comme expressions JS, la première satisfaite saute vers sa cible ; si aucune ne l\u2019est, la branche par défaut (sans correspondance) s\u2019applique. La valeur d\u2019état est écrite par le contrôle externe (OSC/HTTP/widgets).',
+    ('ja', 'ms::ConditionClipSection', 'JS 表达式（如 $input > 5）'): 'JS式（例：$input > 5）',
+    ('fr', 'ms::ConditionClipSection', 'JS 表达式（如 $input > 5）'): 'Expression JS (ex. $input > 5)',
+    ('ja', 'ms::ConditionClipSection', 'JS 表达式：$input = 状态地址当前值，为真即命中（如 $input > 5、$input == \'go\'、String($input).includes(\'x\')）'):
+        'JS式：$input = ステータスアドレスの現在値。真と評価された行がヒットします（例：$input > 5、$input == \'go\'、String($input).includes(\'x\')）',
+    ('fr', 'ms::ConditionClipSection', 'JS 表达式：$input = 状态地址当前值，为真即命中（如 $input > 5、$input == \'go\'、String($input).includes(\'x\')）'):
+        'Expression JS : $input = valeur courante de l\u2019adresse d\u2019état ; la ligne est satisfaite si l\u2019évaluation est vraie (ex. $input > 5, $input == \'go\', String($input).includes(\'x\'))',
     ('ja', 'ms::ConditionClipSection', '状态地址'): 'ステータスアドレス',
     ('fr', 'ms::ConditionClipSection', '状态地址'): 'Adresse d\u2019état',
     ('ja', 'ms::ConditionClipSection', '存在（地址已写入）'): '存在（アドレス書き込み済み）',
@@ -534,12 +540,6 @@ EXTRA = {
     ('fr', 'ms::ConditionClipSection', '添加条件'): 'Ajouter une condition',
     ('ja', 'ms::ConditionClipSection', '删除本条件'): 'この条件を削除',
     ('fr', 'ms::ConditionClipSection', '删除本条件'): 'Supprimer cette condition',
-    ('ja', 'ms::ConditionClipSection', '数值或文本'): '数値またはテキスト',
-    ('fr', 'ms::ConditionClipSection', '数值或文本'): 'Nombre ou texte',
-    ('ja', 'ms::ConditionClipSection', '比较目标：数值或文本（==/!= 数值优先，文本忽略大小写）'):
-        '比較対象：数値またはテキスト（==/!= は数値を優先、テキストは大小を無視）',
-    ('fr', 'ms::ConditionClipSection', '比较目标：数值或文本（==/!= 数值优先，文本忽略大小写）'):
-        'Valeur à comparer : nombre ou texte (==/!= privilégient les nombres ; le texte ignore la casse)',
     ('ja', 'ms::ConditionClipSection', '当前值: （未设置观察地址）'): '現在値：（監視アドレス未設定）',
     ('fr', 'ms::ConditionClipSection', '当前值: （未设置观察地址）'): 'Valeur actuelle : (aucune adresse observée)',
     ('ja', 'ms::ConditionClipSection', '当前值: %1'): '現在値 : %1',

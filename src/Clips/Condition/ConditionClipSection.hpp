@@ -1,19 +1,19 @@
 // ============================================================================
 //  ConditionClipSection —— Condition 条件跳转片段专属编辑区
 //
-//  定位（2026-12-24 立项；同日多规则化，再按用户定案改 **switch…case…
-//  default** 结构：单状态地址 + 多条件行，自上而下首条成立者生效，
-//  全不成立走 default（未命中）分支；条件支持文本）。
-//  编辑域 = 片段域 ms::Clip.clip_data（JSON）：
+//  定位（2026-12-24 立项；同日多规则化→去卡片化→同日再按用户定案把
+//  「运算符+比较值」合并为单个 **JS 表达式**控件，语法对齐 Condition
+//  节点：$input = 状态地址现值，如 "$input > 5"、"$input == 'go'"）。
+//  结构 = 单状态地址（switch 判别子）+ 多表达式条件行 + default 兜底。
+//  编辑域 = 片段域 ms::Clip.clip_data（JSON，v4）：
 //    {"address":"/x/y",
-//     "rules":[{"op":"==","value":"5","targetUs":us,"targetName":"…"}, …],
+//     "rules":[{"expr":"$input > 5","targetUs":us,"targetName":"…"}, …],
 //     "defaultUs":us,"defaultName":"…"}
-//  —— 单地址 = switch 判别子（StatusContainer 现值）；每条 case =
-//     运算符+比较值→各自目标；targetUs/defaultUs < 0 = 不跳转（继续播放）；
-//     value 统一存文本（数值/文本条件同域；文本比较忽略大小写）。
-//  兼容：旧单条件扁平域（statusAddress/op/value/metUs/missUs/missName）
-//  与中间态多规则域（rules[i].address）读入即迁移（取首个地址为共享
-//  观察地址；miss→default）。读端迁移，写回即新域。
+//  —— 每条 case = JS 表达式→各自目标（表达式为真即命中）；
+//     targetUs/defaultUs < 0 = 不跳转（继续播放）。
+//  兼容（读端迁移，写回即新域）：旧单条件扁平域（statusAddress/op/value/
+//  metUs/missUs/missName）、中间态多规则域（rules[i].address——首个非空
+//  地址提升为共享）、v3 运算符域（op+value——组装为等义 JS 表达式）。
 //  写回 = 800ms 轮询 diff（Jump 同源策略）+ 三态解析范式。
 //  条件源 = StatusContainer（地址下拉现取 instance()->addresses()，可手输）。
 // ============================================================================
@@ -39,7 +39,7 @@ class QVBoxLayout;
 
 namespace ms {
 
-/// Condition 条件跳转片段专属编辑区：单地址 + 多条件行 + default 即时编辑。
+/// Condition 条件跳转片段专属编辑区：单地址 + 多 JS 表达式条件行 + default。
 class ConditionClipSection : public QWidget, public ClipSectionInterface {
     Q_OBJECT
     Q_INTERFACES(ClipSectionInterface)
@@ -55,32 +55,28 @@ protected:
     void hideEvent(QHideEvent* e) override;
 
 private:
-    /// 单条 case（clip_data.rules[i] 同构；value 统一存文本）
+    /// 单条 case（clip_data.rules[i] 同构；条件 = JS 表达式）
     struct RuleData {
-        QString op = QStringLiteral("==");   ///< 运算符（协议字面）
-        QString value;                       ///< 比较值（文本；数值亦存文本）
+        QString expr;                        ///< JS 表达式（$input=地址现值）
         qint64  target_us = -1;              ///< 跳转目标 μs（<0 = 不跳转直行）
         QString target_name;                 ///< marker 活引用名
     };
     /// 单条条件行的控件组（与 rules_ 等长同序；结构性增删 = 全量重建）
     struct RuleWidgets {
-        QWidget*     row   = nullptr;        ///< condRule<n>：单条件行容器
-        QComboBox*   op    = nullptr; ///< condRule<n>Op：比较运算符
-        QLineEdit*   value = nullptr; ///< condRule<n>Value：比较目标值（文本）
-        QComboBox*   target= nullptr; ///< condRule<n>Target：成立目标下拉
-        QLabel*      time  = nullptr; ///< condRule<n>Time：目标时刻（只读）
+        QWidget*    row    = nullptr;        ///< condRule<n>：单条件行容器
+        QLineEdit*  expr   = nullptr; ///< condRule<n>Expr：JS 条件表达式
+        QComboBox*  target = nullptr; ///< condRule<n>Target：成立目标下拉
+        QLabel*     time   = nullptr; ///< condRule<n>Time：目标时刻（只读）
         QToolButton* del   = nullptr; ///< condRule<n>Del：删除本条件
     };
 
     void rebuildRuleWidgets();               ///< rules_ → 条件行全量重建
-    void fillOpCombo(QComboBox* combo) const;        ///< 运算符下拉灌值（翻译）
     void fillMarkerCombo(QComboBox* combo,           ///< 目标下拉灌值（活引用）
                          const QString& current_name, qint64& us_inout) const;
     void refreshAddressCombo();              ///< 状态地址下拉重灌 + 当前值显示
     void refreshMarkerCombos();              ///< 全部目标下拉重灌（活引用跟随）
     void syncRuleTimeText(int idx);          ///< 第 idx 条目标时刻显示同步
     void syncDefaultTimeText();              ///< default 目标时刻显示同步
-    void syncValueEnabled(int idx);          ///< exists 时置灰该行比较值
     QString serialize() const;
     void applyJson(const QString& q);
     void onEdited();
