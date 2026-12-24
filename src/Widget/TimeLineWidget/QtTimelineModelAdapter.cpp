@@ -1677,15 +1677,19 @@ void QtTimelineModelAdapter::fireJumpCommand(const Clip& c, std::int64_t step_us
 }
 
 // ---------------------------------------------------------------------------
-// 【2026-12-24 Condition】条件跳转求值 + 发射；同日多规则化（lookUp 首条命中）。
+// 【2026-12-24 Condition】条件跳转求值 + 发射；同日多规则化，再按用户定案
+// 去 per-rule 地址，改 **switch…case…default** 结构（单共享判别子）。
 // 上升沿快照判定（演出语义：到达该点时状态是什么就怎么走）：
-//   * clip_data = {"rules":[{address,op,value,targetUs,targetName},…],
+//   * clip_data = {"address":"/x/y",
+//                  "rules":[{op,value,targetUs,targetName},…],
 //                  "defaultUs","defaultName"}（ConditionClipSection 序列化域）；
-//     旧单条件扁平域（statusAddress/op/value/metUs/missUs…）读入即迁移；
-//   * 求值 = 规则表自上而下逐条判，首条成立者生效跳其目标；全不成立走
-//     default（原 miss 语义）；求值源 = StatusContainer::last(address)
-//     （OSC/UDP、HTTP /api/command、WS、界面控件一切写入的汇聚点）；
-//   * 地址未写入 → 该条不成立（保守 fail-safe；exists 同口径 contains）；
+//     旧单条件扁平域（statusAddress/op/value/metUs/missUs…）与中间态
+//     per-rule address 域读入即迁移（取首个地址为共享判别子；miss→default）；
+//   * switch 判别子 = StatusContainer::last(address) 现值（OSC/UDP、
+//     HTTP /api/command、WS、界面控件一切写入的汇聚点）；
+//   * 求值 = 条件表自上而下逐条判，首条成立者生效跳其目标；全不成立走
+//     default（原 miss 语义）；地址未写入 → 该条不成立（保守 fail-safe；
+//     exists 同口径 contains）；
 //   * 比较：>/>=/</<= 仅数值（QVariant→double，任一侧不可数值化=不成立；
 //     bool=1/0，数字串可转）；==/!= 数值优先、任一侧非数值回退文本比较
 //     （忽略大小写）；contains/notcontains/startsWith/endsWith 文本忽略
@@ -1770,11 +1774,15 @@ void QtTimelineModelAdapter::fireConditionCommand(const Clip& c,
         QString::fromStdString(c.clip_data).toUtf8());
     const QJsonObject o = doc.object();
 
-    // ---- 规则表装配（新 rules 数组；旧单条件扁平域读入迁移）------------------
+    // ---- 条件表装配（新 rules 数组；旧单条件扁平域读入迁移）------------------
     struct ConditionRule {
         QString address, op, value, ref_name;
         qint64  target_us = -1;
     };
+    // switch 判别子 = 单一共享观察地址（现行 schema 顶层 address）。中间态
+    // per-rule address 域与旧扁平 statusAddress 域读入即迁移（首个非空提升）。
+    const QString shared_address =
+        o[QStringLiteral("address")].toString().trimmed();
     std::vector<ConditionRule> rules;
     const QJsonValue rules_v = o[QStringLiteral("rules")];
     if (rules_v.isArray()) {
@@ -1783,6 +1791,7 @@ void QtTimelineModelAdapter::fireConditionCommand(const Clip& c,
             const QJsonObject ro = rv.toObject();
             ConditionRule r;
             r.address    = ro[QStringLiteral("address")].toString().trimmed();
+            if (r.address.isEmpty()) r.address = shared_address; // 现行域回退
             r.op         = ro[QStringLiteral("op")].toString(QStringLiteral("=="));
             r.value      = ro[QStringLiteral("value")].toString();
             r.target_us  = static_cast<qint64>(ro["targetUs"].toDouble(-1.0));
@@ -1793,6 +1802,7 @@ void QtTimelineModelAdapter::fireConditionCommand(const Clip& c,
         // 旧单条件扁平域迁移（value 原为 double——toString 取不到，转文本）
         ConditionRule r;
         r.address   = o["statusAddress"].toString().trimmed();
+        if (r.address.isEmpty()) r.address = shared_address;
         r.op        = o["op"].toString(QStringLiteral("=="));
         const QJsonValue vv = o["value"];
         r.value     = vv.isString() ? vv.toString()

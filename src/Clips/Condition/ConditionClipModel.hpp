@@ -1,10 +1,11 @@
 // ============================================================================
 //  ConditionClipModel —— Condition 条件跳转片段模型（src/Clips/Condition/）
 //
-//  【2026-12-24 立项；同日多规则化】条件分支跳转片段：播放头到达（上升
-//  沿）**不停留**，按 StatusContainer 状态现值对规则表自上而下逐条求值
-//  （lookUp 首条命中范式）——首条成立的规则跳其目标，全不成立走默认分
-//  支（各自可选 marker / 回到起点 / 不跳转直行）。基于 Jump 扩展
+//  【2026-12-24 立项；同日多规则化，再按用户定案改 switch…case…default
+//  结构】条件分支跳转片段：播放头到达（上升沿）**不停留**，以单一状态
+//  地址为 switch 判别子（StatusContainer 现值），对条件表自上而下逐条
+//  求值——首条成立的条件跳其目标，全不成立走 default 分支（各自可选
+//  marker / 回到起点 / 不跳转直行）。基于 Jump 扩展
 //  （Gate 拆分家族第三员：Wait=暂停、Jump=直跳、Condition=条件二分跳）。
 //
 //  与 Jump 同构：无媒体文件、无画布呈现（asset_id 恒空，SceneLoader
@@ -13,12 +14,13 @@
 //  选分支 → 控制器 handleSeekTo（与手动拖播放头同一入口）。
 //
 //  配置存储 ms::Clip.clip_data（pb field 13）：
-//    {"rules":[{"address":"/x/y","op":"==","value":"5",
-//               "targetUs":us,"targetName":"…"}, …],
+//    {"address":"/x/y",
+//     "rules":[{"op":"==","value":"5","targetUs":us,"targetName":"…"}, …],
 //     "defaultUs":us,"defaultName":"…"}
-//  —— 规则表自上而下首条成立者生效；targetUs/defaultUs < 0 = 不跳转
-//  （继续播放）；value 统一存文本（数值/文本条件同域）。旧单条件扁平域
-//  读入即迁移（面板与执行链双端）。零 proto 变更零安卓同步。
+//  —— 单地址 = switch 判别子；条件表自上而下首条成立者生效；targetUs/
+//  defaultUs < 0 = 不跳转（继续播放）；value 统一存文本（数值/文本条件
+//  同域）。旧单条件扁平域与中间态 per-rule address 域读入即迁移（面板与
+//  执行链双端）。零 proto 变更零安卓同步。
 //
 //  【块面文字 2026-12-24 用户定案】备注名优先，空 = 片段类型字面 COND
 //  （与其他片段一致，不显示条件表达式——配置只在属性面板看）；模型不

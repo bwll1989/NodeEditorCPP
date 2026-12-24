@@ -488,11 +488,12 @@ private:
     ///（循环回绕/拖拽大步 seek 越过多个片段）不触发——fail-open 容错。
     void fireWaitCommand(const Clip& c, std::int64_t step_us);
     void fireJumpCommand(const Clip& c, std::int64_t step_us);
-    /// Condition 条件跳转（2026-12-24 立项；同日多规则化——lookUp 首条
-    /// 命中范式）：上升沿按 StatusContainer 现值对 clip_data.rules 自上
-    /// 而下逐条求值，首条成立跳其 targetUs（targetName 活引用现查）；
-    /// 全不成立走 defaultUs；目标 <0 = 不跳转直行。发射
-    /// /timeline/master/gate {mode:"jump", targetUs}——与 Jump 同一入口。
+    /// Condition 条件跳转（2026-12-24 立项；同日多规则化，再按用户定案改
+    /// switch…case…default 结构——单一共享地址为判别子）：上升沿按
+    /// StatusContainer 现值对 clip_data.rules 自上而下逐条求值，首条成立
+    /// 跳其 targetUs（targetName 活引用现查）；全不成立走 defaultUs；
+    /// 目标 <0 = 不跳转直行。发射 /timeline/master/gate {mode:"jump",
+    /// targetUs}——与 Jump 同一入口。
     void fireConditionCommand(const Clip& c, std::int64_t step_us);
     /// 上一拍播放头（μs；-1 = 未初始化——首拍只建立基线不触发）
     std::int64_t prev_playhead_us_ = -1;

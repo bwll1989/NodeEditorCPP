@@ -1,20 +1,24 @@
 // ============================================================================
-//  ConditionClipSection 实现 —— 多规则条件表（lookUp 同款「首条命中」语义）
+//  ConditionClipSection 实现 —— switch…case…default 条件跳转（用户定案 UI）
 //
-//  交互约定（2026-12-24 多规则化，与 JumpClipSection 同源写回策略）：
-//    * 规则表自上而下逐条求值，首条成立者生效跳其目标；全部不成立走
-//      「未命中」默认分支（原 miss 语义）；目标 <0 = 不跳转直行；
+//  交互约定（2026-12-24 多规则化→同日按用户定案去卡片化）：
+//    * 结构 = 单一状态地址（switch 判别子，StatusContainer 现值）+ N 条
+//      条件行（case：运算符+比较值→各自目标）+ default 兜底行；自上而下
+//      首条成立者生效跳其目标；全部不成立走 default（未命中，原 miss 语义）；
+//      目标 <0 = 不跳转直行；
+//    * 条件支持文本：value 统一文本承载（==/!= 数值优先，文本忽略大小写）；
 //    * 写回 = 800ms 轮询 diff（可见时）；三态解析范式（空串=默认/解析
 //      失败=保现值+qWarning/成功才动快照）；
 //    * 目标下拉首项 = 不跳转（data=-1 哨兵），次项 = 回到起点（0），
 //      其后 = 宿主标记（活引用：按名现查现值；引用失效回退哨兵）；
-//    * 规则增删 = 卡片全量重建（编辑信号在灌值后才连接，天然防回环）。
+//      哨兵/回到起点不落引用名（内建项不是 marker 引用）；
+//    * 条件行增删 = 全量重建（编辑信号在灌值后才连接，天然防回环）；
+//      行容器必须 rules_lay_->addWidget(...)（漏=悬浮裁剪，12-24 实证）。
 // ============================================================================
 
 #include "ConditionClipSection.hpp"
 
 #include <QComboBox>
-#include <QFrame>
 #include <QGroupBox>
 #include <QHBoxLayout>
 #include <QJsonArray>
@@ -66,21 +70,50 @@ ConditionClipSection::ConditionClipSection(const ClipSectionContext& ctx,
     lay->setSpacing(4);
 
     hint_ = new QLabel(
-        tr("播放头到达本点自上而下逐条判定：首条成立的规则即跳其目标；"
-           "全部不成立走「未命中」。状态值由外部控制（OSC/HTTP/控件）写入。"), box);
+        tr("类似 switch…case…default：状态地址取当前值，自上而下首条成立的"
+           "条件即跳其目标；全部不成立走「未命中」。状态值由外部控制"
+           "（OSC/HTTP/控件）写入。"), box);
     hint_->setObjectName("condHint");
     hint_->setStyleSheet(QStringLiteral("color:#888;"));
     hint_->setWordWrap(true);
     lay->addWidget(hint_);
 
-    // ---- 规则卡片容器（每卡 = 地址 + 运算符/比较值 + 成立目标）----------------
-    // 卡片由 rebuildRuleWidgets() 按 rules_ 全量重建（结构增删走重建）。
+    // ---- 状态地址（switch 判别子：单一共享观察地址，可手输）-------------------
+    auto* addr_row = new QHBoxLayout();
+    addr_row->setSpacing(4);
+    addr_row->addWidget(new QLabel(tr("状态地址"), box));
+    addr_combo_ = new QComboBox(box);
+    addr_combo_->setObjectName("condAddress");
+    addr_combo_->setEditable(true);
+    addr_combo_->setInsertPolicy(QComboBox::NoInsert);
+    addr_combo_->setMinimumContentsLength(16);
+    if (addr_combo_->lineEdit())
+        addr_combo_->lineEdit()->setPlaceholderText(tr("状态地址"));
+    addr_row->addWidget(addr_combo_, 1);
+    live_value_ = new QLabel(box);
+    live_value_->setObjectName("condLive");
+    live_value_->setStyleSheet(QStringLiteral("color:#888; font-size: 11px;"));
+    addr_row->addWidget(live_value_);
+    lay->addLayout(addr_row);
+    // 双通道写回：手输走 editTextChanged，下拉选中走 activated
+    connect(addr_combo_, &QComboBox::editTextChanged, this, [this](const QString& t) {
+        if (rebuilding_) return;
+        address_ = t;
+        onEdited();
+    });
+    connect(addr_combo_, &QComboBox::activated, this, [this](int) {
+        if (rebuilding_ || !addr_combo_) return;
+        address_ = addr_combo_->currentText();
+        onEdited();
+    });
+
+    // ---- 条件行容器（每行 = 运算符+比较值 → 目标；全量重建）-------------------
     rules_lay_ = new QVBoxLayout();
     rules_lay_->setContentsMargins(0, 0, 0, 0);
     rules_lay_->setSpacing(4);
     lay->addLayout(rules_lay_);
 
-    // ---- 添加规则 --------------------------------------------------------------
+    // ---- 添加条件（case 追加）--------------------------------------------------
     add_btn_ = new QPushButton(tr("添加条件"), box);
     add_btn_->setObjectName("condAddRule");
     connect(add_btn_, &QPushButton::clicked, this, [this] {
@@ -91,8 +124,9 @@ ConditionClipSection::ConditionClipSection(const ClipSectionContext& ctx,
     });
     lay->addWidget(add_btn_);
 
-    // ---- 未命中默认分支（全部规则不成立时生效）---------------------------------
+    // ---- default 兜底分支（全部条件不成立时生效）-------------------------------
     auto* default_row = new QHBoxLayout();
+    default_row->setSpacing(4);
     default_row->addWidget(new QLabel(tr("未命中时跳转"), box));
     default_combo_ = new QComboBox(box);
     default_combo_->setObjectName("condDefault");
@@ -115,7 +149,7 @@ ConditionClipSection::ConditionClipSection(const ClipSectionContext& ctx,
 
     root->addWidget(box);
 
-    // ---- 预填（片段域 clip_data → 表单；空 = 预置一条空规则）-------------------
+    // ---- 预填（片段域 clip_data → 表单；空 = 预置一条空条件）-------------------
     if (const Clip* c = boundClip()) {
         applyJson(QString::fromStdString(c->clip_data));
     } else {
@@ -123,7 +157,7 @@ ConditionClipSection::ConditionClipSection(const ClipSectionContext& ctx,
         rebuildRuleWidgets();
     }
     syncDefaultTimeText();
-    refreshAllAddresses();
+    refreshAddressCombo();
     refreshMarkerCombos();
 
     // ---- 轮询 diff 写回（仅可见时）--------------------------------------------
@@ -131,7 +165,7 @@ ConditionClipSection::ConditionClipSection(const ClipSectionContext& ctx,
     poll_->setInterval(800);
     // 每拍：重灌地址/标记下拉（外部随时增删）+ 当前值显示 + diff 写回
     connect(poll_, &QTimer::timeout, this, [this] {
-        refreshAllAddresses();
+        refreshAddressCombo();
         refreshMarkerCombos();
         onEdited();
     });
@@ -155,11 +189,11 @@ void ConditionClipSection::fillOpCombo(QComboBox* combo) const {
 }
 
 void ConditionClipSection::rebuildRuleWidgets() {
-    rebuilding_ = true; // 期间屏蔽编辑写回（卡片信号在灌值后才连接，双保险）
+    rebuilding_ = true; // 期间屏蔽编辑写回（行信号在灌值后才连接，双保险）
 
-    // 清旧卡（deleteLater 防本轮槽调用栈内悬挂）
+    // 清旧行（deleteLater 防本轮槽调用栈内悬挂）
     for (const RuleWidgets& w : rule_widgets_) {
-        if (w.card) w.card->deleteLater();
+        if (w.row) w.row->deleteLater();
     }
     rule_widgets_.clear();
     while (rules_lay_ && rules_lay_->count() > 0) {
@@ -169,35 +203,14 @@ void ConditionClipSection::rebuildRuleWidgets() {
 
     for (int i = 0; i < rules_.size(); ++i) {
         RuleWidgets w;
-        w.card = new QFrame(this);
-        w.card->setObjectName(QString("condRule%1").arg(i));
-        w.card->setFrameShape(QFrame::StyledPanel);
-        auto* v = new QVBoxLayout(w.card);
-        v->setContentsMargins(4, 4, 4, 4);
-        v->setSpacing(2);
+        w.row = new QWidget(this);
+        w.row->setObjectName(QString("condRule%1").arg(i));
+        auto* h = new QHBoxLayout(w.row);
+        h->setContentsMargins(0, 0, 0, 0);
+        h->setSpacing(4);
 
-        // 行1：观察地址（可编辑下拉）+ 删除本规则
-        w.addr = new QComboBox(w.card);
-        w.addr->setObjectName(QString("condRule%1Addr").arg(i));
-        w.addr->setEditable(true);
-        w.addr->setInsertPolicy(QComboBox::NoInsert);
-        w.addr->setMinimumContentsLength(16);
-        if (w.addr->lineEdit())
-            w.addr->lineEdit()->setPlaceholderText(tr("状态地址"));
-        w.addr->setCurrentText(rules_[i].address); // 灌值先于连接（防回环）
-        auto* row1 = new QHBoxLayout();
-        row1->setSpacing(4);
-        row1->addWidget(w.addr, 1);
-        w.del = new QToolButton(w.card);
-        w.del->setObjectName(QString("condRule%1Del").arg(i));
-        w.del->setText(QStringLiteral("\u00d7")); // ×（乘号字形，通用字体覆盖）
-        w.del->setToolTip(tr("删除本规则"));
-        w.del->setAutoRaise(true);
-        row1->addWidget(w.del);
-        v->addLayout(row1);
-
-        // 行2：运算符 + 比较值（文本框——数值与文本条件同一入口）
-        w.op = new QComboBox(w.card);
+        // 运算符
+        w.op = new QComboBox(w.row);
         w.op->setObjectName(QString("condRule%1Op").arg(i));
         fillOpCombo(w.op);
         for (int k = 0; k < w.op->count(); ++k) {
@@ -206,48 +219,39 @@ void ConditionClipSection::rebuildRuleWidgets() {
                 break;
             }
         }
-        w.value = new QLineEdit(w.card);
+        h->addWidget(w.op);
+
+        // 比较值（文本框——数值与文本条件同一入口）
+        w.value = new QLineEdit(w.row);
         w.value->setObjectName(QString("condRule%1Value").arg(i));
         w.value->setPlaceholderText(tr("数值或文本"));
         w.value->setToolTip(tr("比较目标：数值或文本（==/!= 数值优先，"
                                "文本忽略大小写）"));
         w.value->setText(rules_[i].value);
-        auto* row2 = new QHBoxLayout();
-        row2->setSpacing(4);
-        row2->addWidget(w.op);
-        row2->addWidget(w.value, 1);
-        v->addLayout(row2);
+        h->addWidget(w.value, 1);
 
-        // 行3：成立目标（活引用 marker 下拉 + 只读时刻）
-        w.target = new QComboBox(w.card);
+        // 成立目标（活引用 marker 下拉 + 只读时刻）
+        auto* arrow = new QLabel(QStringLiteral("\u2192"), w.row); // →
+        arrow->setStyleSheet(QStringLiteral("color:#888;"));
+        h->addWidget(arrow);
+
+        w.target = new QComboBox(w.row);
         w.target->setObjectName(QString("condRule%1Target").arg(i));
-        w.time = new QLabel(w.card);
+        h->addWidget(w.target, 2);
+
+        w.time = new QLabel(w.row);
         w.time->setObjectName(QString("condRule%1Time").arg(i));
         w.time->setStyleSheet(QStringLiteral("color:#888;"));
-        auto* row3 = new QHBoxLayout();
-        row3->setSpacing(4);
-        row3->addWidget(new QLabel(tr("成立时跳转"), w.card));
-        row3->addWidget(w.target, 1);
-        row3->addWidget(w.time);
-        v->addLayout(row3);
+        h->addWidget(w.time);
 
-        // 当前值只读显示（每拍轮询刷新——排练时直读外部状态）
-        w.live = new QLabel(w.card);
-        w.live->setObjectName(QString("condRule%1Live").arg(i));
-        w.live->setStyleSheet(QStringLiteral("color:#888; font-size: 11px;"));
-        v->addWidget(w.live);
+        w.del = new QToolButton(w.row);
+        w.del->setObjectName(QString("condRule%1Del").arg(i));
+        w.del->setText(QStringLiteral("\u00d7")); // ×（乘号字形，通用字体覆盖）
+        w.del->setToolTip(tr("删除本条件"));
+        w.del->setAutoRaise(true);
+        h->addWidget(w.del);
 
         // ---- 连接（灌值完成后，用户编辑才写回 rules_）------------------------
-        connect(w.addr, &QComboBox::editTextChanged, this, [this, i](const QString& t) {
-            if (i < 0 || i >= rules_.size() || rebuilding_) return;
-            rules_[i].address = t;
-            onEdited();
-        });
-        connect(w.addr, &QComboBox::activated, this, [this, i, addr = w.addr](int) {
-            if (i < 0 || i >= rules_.size() || rebuilding_ || !addr) return;
-            rules_[i].address = addr->currentText();
-            onEdited();
-        });
         if (w.op) {
             connect(w.op, &QComboBox::activated, this,
                     [this, i, op = w.op](int idx) {
@@ -279,7 +283,7 @@ void ConditionClipSection::rebuildRuleWidgets() {
             onEdited();
         });
 
-        rules_lay_->addWidget(w.card); // 卡片必须进规则布局（漏=悬浮裁剪）
+        rules_lay_->addWidget(w.row); // 行必须进规则布局（漏=悬浮裁剪）
 
         rule_widgets_.append(w); // 先入表再校 exists 置灰（内部按表取控件）
         syncValueEnabled(i);
@@ -287,37 +291,30 @@ void ConditionClipSection::rebuildRuleWidgets() {
 
     // 地址/当前值与目标下拉统一灌值（此刻 rules_ 已定、信号已接）
     rebuilding_ = false;
-    refreshAllAddresses();
+    refreshAddressCombo();
     refreshMarkerCombos();
 }
 
-void ConditionClipSection::refreshRuleAddress(int idx) {
-    if (idx < 0 || idx >= rule_widgets_.size()) return;
-    QComboBox* combo = rule_widgets_[idx].addr;
-    QLabel* live     = rule_widgets_[idx].live;
-    if (!combo || !live) return;
-    const QString current = rules_[idx].address;
+void ConditionClipSection::refreshAddressCombo() {
+    if (!addr_combo_ || !live_value_) return;
+    const QString current = address_;
     {
-        const QSignalBlocker b(combo);
-        combo->clear();
-        combo->addItem(QString()); // 首项 = 未设置（空地址 = 条件恒不成立）
+        const QSignalBlocker b(addr_combo_);
+        addr_combo_->clear();
+        addr_combo_->addItem(QString()); // 首项 = 未设置（空地址 = 条件全不成立）
         const QStringList addrs = StatusContainer::instance()->addresses();
-        for (const QString& a : addrs) combo->addItem(a);
-        if (!current.isEmpty()) combo->setCurrentText(current);
+        for (const QString& a : addrs) addr_combo_->addItem(a);
+        if (!current.isEmpty()) addr_combo_->setCurrentText(current);
     }
     // 当前值只读显示（排练时直读外部状态，验证条件配置）
     if (current.isEmpty()) {
-        live->setText(tr("当前值: （未设置观察地址）"));
+        live_value_->setText(tr("当前值: （未设置观察地址）"));
     } else if (StatusContainer::instance()->contains(current)) {
         const StatusItem it = StatusContainer::instance()->last(current);
-        live->setText(tr("当前值: %1").arg(it.value.toString()));
+        live_value_->setText(tr("当前值: %1").arg(it.value.toString()));
     } else {
-        live->setText(tr("当前值: （尚未收到）"));
+        live_value_->setText(tr("当前值: （尚未收到）"));
     }
-}
-
-void ConditionClipSection::refreshAllAddresses() {
-    for (int i = 0; i < rule_widgets_.size(); ++i) refreshRuleAddress(i);
 }
 
 void ConditionClipSection::fillMarkerCombo(QComboBox* combo,
@@ -393,7 +390,7 @@ void ConditionClipSection::syncValueEnabled(int idx) {
 
 void ConditionClipSection::showEvent(QShowEvent* e) {
     QWidget::showEvent(e);
-    refreshAllAddresses(); // 打开即灌最新地址/标记表（期间外部可能增删过）
+    refreshAddressCombo(); // 打开即灌最新地址/标记表（期间外部可能增删过）
     refreshMarkerCombos();
     if (poll_) poll_->start();
 }
@@ -413,26 +410,27 @@ void ConditionClipSection::refreshFromClip(const ms::Clip* clip) {
 
 QString ConditionClipSection::serialize() const {
     QJsonObject o;
+    o["address"] = address_.trimmed(); // switch 判别子（单一共享观察地址）
     QJsonArray arr;
     for (const RuleData& r : rules_) {
         QJsonObject ro;
-        ro["address"]    = r.address.trimmed();
         ro["op"]         = r.op;
         ro["value"]      = r.value.trimmed();
         ro["targetUs"]   = static_cast<double>(r.target_us);
         ro["targetName"] = r.target_name;
         arr.append(ro);
     }
-    o["rules"]      = arr;
+    o["rules"]       = arr;
     o["defaultUs"]   = static_cast<double>(default_us_);
     o["defaultName"] = default_name_;
     return QString::fromUtf8(QJsonDocument(o).toJson(QJsonDocument::Compact));
 }
 
 void ConditionClipSection::applyJson(const QString& q) {
-    if (q.isEmpty()) { // 空串 = 默认（预置一条空规则 + 未命中不跳转）
+    if (q.isEmpty()) { // 空串 = 默认（预置一条空条件 + default 不跳转）
         rules_.clear();
         rules_.append(RuleData{});
+        address_.clear();
         default_us_ = -1;
         default_name_.clear();
         last_json_.clear();
@@ -446,6 +444,12 @@ void ConditionClipSection::applyJson(const QString& q) {
         return;
     }
     const QJsonObject o = doc.object();
+
+    // 共享观察地址：顶层 address（现行）优先；中间态 rules[i].address
+    // 取首个非空提升；旧扁平 statusAddress 兜底。
+    QString address;
+    if (o.contains("address")) address = o["address"].toString();
+
     QVector<RuleData> parsed;
     const QJsonValue rules_v = o["rules"];
     if (rules_v.isArray()) {
@@ -453,38 +457,41 @@ void ConditionClipSection::applyJson(const QString& q) {
             if (!rv.isObject()) continue;
             const QJsonObject ro = rv.toObject();
             RuleData r;
-            r.address     = ro["address"].toString();
             r.op          = ro["op"].toString(QStringLiteral("=="));
             r.value       = ro["value"].toString();
             r.target_us   = static_cast<qint64>(ro["targetUs"].toDouble(-1.0));
             r.target_name = ro["targetName"].toString();
             parsed.append(r);
+            // 中间态多规则域（每规则带 address）：取首个非空提升为共享地址
+            if (address.isEmpty())
+                address = ro["address"].toString();
         }
     } else if (o.contains("statusAddress")) {
         // 旧单条件扁平域迁移（value 原为 double——转文本统一存取）
         RuleData r;
-        r.address    = o["statusAddress"].toString();
-        r.op         = o["op"].toString(QStringLiteral("=="));
+        r.op = o["op"].toString(QStringLiteral("=="));
         const QJsonValue vv = o["value"];
         r.value      = vv.isString() ? vv.toString()
                                      : QString::number(vv.toDouble(0.0), 'g', 15);
         r.target_us  = static_cast<qint64>(o["metUs"].toDouble(-1.0));
         r.target_name = o["metName"].toString();
         parsed.append(r);
-        // 旧未达成分支 → 未命中默认分支
-        default_us_  = static_cast<qint64>(o["missUs"].toDouble(-1.0));
+        address = o["statusAddress"].toString();
+        // 旧未达成分支 → default 兜底分支
+        default_us_   = static_cast<qint64>(o["missUs"].toDouble(-1.0));
         default_name_ = o["missName"].toString();
     } else {
-        default_us_  = -1;
+        default_us_ = -1;
         default_name_.clear();
     }
     if (o.contains("defaultUs")) {
-        default_us_ = static_cast<qint64>(o["defaultUs"].toDouble(-1.0));
+        default_us_   = static_cast<qint64>(o["defaultUs"].toDouble(-1.0));
         default_name_ = o["defaultName"].toString();
     }
-    rules_   = parsed;
+    address_   = address.trimmed();
+    rules_     = parsed;
     last_json_ = q; // 成功才更新快照（赋值必须在解析验证之后——三态铁律）
-    rebuildRuleWidgets(); // 重建卡片 + 下拉灌值 + 时刻显示
+    rebuildRuleWidgets(); // 重建条件行 + 下拉灌值 + 时刻显示
 }
 
 void ConditionClipSection::onEdited() {

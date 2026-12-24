@@ -512,18 +512,16 @@ EXTRA = {
     ('fr', 'Plugin', '（条件片段无需媒体文件）'): '(les clips condition n\u2019ont pas besoin de fichier média)',
     ('ja', 'ms::ConditionClipSection', '条件跳转'): 'コンディションジャンプ',
     ('fr', 'ms::ConditionClipSection', '条件跳转'): 'Saut conditionnel',
-    ('ja', 'ms::ConditionClipSection', '播放头到达本点自上而下逐条判定：首条成立的规则即跳其目标；全部不成立走「未命中」。状态值由外部控制（OSC/HTTP/控件）写入。'):
-        '再生ヘッドがこの点に到達するとルールを上から順に評価します：最初に成立したルールのジャンプ先へ移動し、すべて不成立なら「未命中」へ移動します。ステータス値は外部制御（OSC/HTTP/ウィジェット）から書き込まれます。',
-    ('fr', 'ms::ConditionClipSection', '播放头到达本点自上而下逐条判定：首条成立的规则即跳其目标；全部不成立走「未命中」。状态值由外部控制（OSC/HTTP/控件）写入。'):
-        'À l\u2019arrivée de la tête de lecture, les règles sont évaluées de haut en bas : la première règle satisfaite saute vers sa cible ; si aucune ne l\u2019est, la branche « sans correspondance » s\u2019applique. La valeur d\u2019état est écrite par le contrôle externe (OSC/HTTP/widgets).',
+    ('ja', 'ms::ConditionClipSection', '类似 switch…case…default：状态地址取当前值，自上而下首条成立的条件即跳其目标；全部不成立走「未命中」。状态值由外部控制（OSC/HTTP/控件）写入。'):
+        'switch…case…default のように：ステータスアドレスは単一の現在値を取り、条件は上から順に評価され、最初に成立した条件のジャンプ先へ移動します。すべて不成立なら「未命中」（default）へ移動します。ステータス値は外部制御（OSC/HTTP/ウィジェット）から書き込まれます。',
+    ('fr', 'ms::ConditionClipSection', '类似 switch…case…default：状态地址取当前值，自上而下首条成立的条件即跳其目标；全部不成立走「未命中」。状态值由外部控制（OSC/HTTP/控件）写入。'):
+        'Comme switch…case…default : l\u2019adresse d\u2019état porte une seule valeur courante ; les conditions sont évaluées de haut en bas et la première satisfaite saute vers sa cible ; si aucune ne l\u2019est, la branche par défaut (sans correspondance) s\u2019applique. La valeur d\u2019état est écrite par le contrôle externe (OSC/HTTP/widgets).',
     ('ja', 'ms::ConditionClipSection', '状态地址'): 'ステータスアドレス',
     ('fr', 'ms::ConditionClipSection', '状态地址'): 'Adresse d\u2019état',
     ('ja', 'ms::ConditionClipSection', '存在（地址已写入）'): '存在（アドレス書き込み済み）',
     ('fr', 'ms::ConditionClipSection', '存在（地址已写入）'): 'Existe (adresse écrite)',
-    ('ja', 'ms::ConditionClipSection', '成立时跳转'): '成立時ジャンプ先',
-    ('fr', 'ms::ConditionClipSection', '成立时跳转'): 'Si rempli, sauter vers',
     ('ja', 'ms::ConditionClipSection', '未命中时跳转'): '未命中時ジャンプ先',
-    ('fr', 'ms::ConditionClipSection', '未命中时跳转'): 'Si aucune règle remplie, sauter vers',
+    ('fr', 'ms::ConditionClipSection', '未命中时跳转'): 'Si aucune condition remplie, sauter vers',
     ('ja', 'ms::ConditionClipSection', '包含'): '含む',
     ('fr', 'ms::ConditionClipSection', '包含'): 'Contient',
     ('ja', 'ms::ConditionClipSection', '不包含'): '含まない',
@@ -534,8 +532,8 @@ EXTRA = {
     ('fr', 'ms::ConditionClipSection', '结尾为'): 'Se termine par',
     ('ja', 'ms::ConditionClipSection', '添加条件'): '条件を追加',
     ('fr', 'ms::ConditionClipSection', '添加条件'): 'Ajouter une condition',
-    ('ja', 'ms::ConditionClipSection', '删除本规则'): 'このルールを削除',
-    ('fr', 'ms::ConditionClipSection', '删除本规则'): 'Supprimer cette règle',
+    ('ja', 'ms::ConditionClipSection', '删除本条件'): 'この条件を削除',
+    ('fr', 'ms::ConditionClipSection', '删除本条件'): 'Supprimer cette condition',
     ('ja', 'ms::ConditionClipSection', '数值或文本'): '数値またはテキスト',
     ('fr', 'ms::ConditionClipSection', '数值或文本'): 'Nombre ou texte',
     ('ja', 'ms::ConditionClipSection', '比较目标：数值或文本（==/!= 数值优先，文本忽略大小写）'):
