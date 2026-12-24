@@ -1,4 +1,4 @@
-# Spatial Panner（空间音频渲染）
+# Spatial Panner
 
 > ⚠️ 本节点为 **Advance（进阶版）** 功能，需有效授权后才能加载使用。
 
