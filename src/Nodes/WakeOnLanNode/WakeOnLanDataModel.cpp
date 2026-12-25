@@ -3,11 +3,13 @@
 #include <QSignalBlocker>
 #include <QTimer>
 
+#include "Common/Devices/StatusContainer/GlobalEventBus.hpp"
+
 namespace Nodes
 {
     WakeOnLanDataModel::WakeOnLanDataModel()
     {
-        InPortCount = 3;
+        InPortCount = 2;
         OutPortCount = 2;
         Caption = PLUGIN_NAME;
         CaptionVisible = true;
@@ -17,8 +19,6 @@ namespace Nodes
 
         widget = new WakeOnLanInterface();
         m_mac = widget->macEdit->text().trimmed();
-        m_target = widget->targetEdit->text().trimmed();
-        m_port = widget->portSpinBox->value();
         m_repeat = widget->repeatSpinBox->value();
         m_intervalMs = widget->intervalSpinBox->value();
 
@@ -34,16 +34,19 @@ namespace Nodes
         connect(widget->macEdit, &QLineEdit::editingFinished, this, [this]() {
             setMac(widget->macEdit->text());
         });
-        connect(widget->targetEdit, &QLineEdit::editingFinished, this, [this]() {
-            setTarget(widget->targetEdit->text());
-        });
-        connect(widget->portSpinBox, QOverload<int>::of(&QSpinBox::valueChanged),
-                this, &WakeOnLanDataModel::setPort);
+        connect(widget->interfaceCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
+                this, [this](int) {
+                    setInterfaceName(widget->interfaceCombo->currentData().toString());
+                });
+        connect(widget->interfaceRefreshButton, &QPushButton::clicked,
+                this, &WakeOnLanDataModel::refreshInterfaces);
         connect(widget->repeatSpinBox, QOverload<int>::of(&QSpinBox::valueChanged),
                 this, &WakeOnLanDataModel::setRepeat);
         connect(widget->intervalSpinBox, QOverload<int>::of(&QSpinBox::valueChanged),
                 this, &WakeOnLanDataModel::setIntervalMs);
         connect(widget->sendButton, &QPushButton::clicked, this, &WakeOnLanDataModel::send);
+
+        refreshInterfaces();
 
         {
             NodeDelegateModel::ExternalBinding b;
@@ -53,15 +56,9 @@ namespace Nodes
         }
         {
             NodeDelegateModel::ExternalBinding b;
-            b.member = QStringLiteral("target");
-            b.control = widget->targetEdit;
-            AbstractDelegateModel::registerExternalBinding(QStringLiteral("/target"), this, b);
-        }
-        {
-            NodeDelegateModel::ExternalBinding b;
-            b.member = QStringLiteral("port");
-            b.control = widget->portSpinBox;
-            AbstractDelegateModel::registerExternalBinding(QStringLiteral("/port"), this, b);
+            b.member = QStringLiteral("interfaceName");
+            b.control = widget->interfaceCombo;
+            AbstractDelegateModel::registerExternalBinding(QStringLiteral("/interface"), this, b);
         }
         {
             NodeDelegateModel::ExternalBinding b;
@@ -91,6 +88,37 @@ namespace Nodes
         }
     }
 
+    void WakeOnLanDataModel::afterModelReady()
+    {
+        GlobalEventBus *bus = GlobalEventBus::instance();
+        bus->subscribe(makeFullOscAddress(QStringLiteral("/mac")), this, SLOT(onGlobalEvent(GlobalEvent)));
+        bus->subscribe(makeFullOscAddress(QStringLiteral("/interface")), this, SLOT(onGlobalEvent(GlobalEvent)));
+        bus->subscribe(makeFullOscAddress(QStringLiteral("/repeat")), this, SLOT(onGlobalEvent(GlobalEvent)));
+        bus->subscribe(makeFullOscAddress(QStringLiteral("/interval")), this, SLOT(onGlobalEvent(GlobalEvent)));
+        bus->subscribe(makeFullOscAddress(QStringLiteral("/send")), this, SLOT(onGlobalEvent(GlobalEvent)));
+    }
+
+    void WakeOnLanDataModel::onGlobalEvent(const GlobalEvent &ev)
+    {
+        if (ev.kind != GlobalEventKind::Command) {
+            return;
+        }
+        const QString addr = ev.address;
+        if (addr == makeFullOscAddress(QStringLiteral("/mac"))) {
+            setMac(ev.payload.toString());
+        } else if (addr == makeFullOscAddress(QStringLiteral("/interface"))) {
+            setInterfaceName(ev.payload.toString());
+        } else if (addr == makeFullOscAddress(QStringLiteral("/repeat"))) {
+            setRepeat(ev.payload.toInt());
+        } else if (addr == makeFullOscAddress(QStringLiteral("/interval"))) {
+            setIntervalMs(ev.payload.toInt());
+        } else if (addr == makeFullOscAddress(QStringLiteral("/send"))) {
+            if (ev.payload.toBool()) {
+                send();
+            }
+        }
+    }
+
     NodeDataType WakeOnLanDataModel::dataType(PortType, PortIndex) const
     {
         return VariableData().type();
@@ -102,7 +130,6 @@ namespace Nodes
             switch (portIndex) {
             case TriggerPort: return QStringLiteral("TRIGGER");
             case MacPort: return QStringLiteral("MAC");
-            case TargetPort: return QStringLiteral("TARGET");
             default: return {};
             }
         }
@@ -144,11 +171,6 @@ namespace Nodes
             m_macOverride = var ? dataToString(*var).trimmed() : QString();
             break;
         }
-        case TargetPort: {
-            auto var = std::dynamic_pointer_cast<VariableData>(data);
-            m_targetOverride = var ? dataToString(*var).trimmed() : QString();
-            break;
-        }
         default:
             break;
         }
@@ -164,8 +186,7 @@ namespace Nodes
     {
         QJsonObject values;
         values[QStringLiteral("mac")] = m_mac;
-        values[QStringLiteral("target")] = m_target;
-        values[QStringLiteral("port")] = m_port;
+        values[QStringLiteral("interface")] = m_interfaceName;
         values[QStringLiteral("repeat")] = m_repeat;
         values[QStringLiteral("intervalMs")] = m_intervalMs;
         QJsonObject modelJson = NodeDelegateModel::save();
@@ -183,11 +204,8 @@ namespace Nodes
         if (values.contains(QStringLiteral("mac"))) {
             setMac(values.value(QStringLiteral("mac")).toString(m_mac));
         }
-        if (values.contains(QStringLiteral("target"))) {
-            setTarget(values.value(QStringLiteral("target")).toString(m_target));
-        }
-        if (values.contains(QStringLiteral("port"))) {
-            setPort(values.value(QStringLiteral("port")).toInt(m_port));
+        if (values.contains(QStringLiteral("interface"))) {
+            setInterfaceName(values.value(QStringLiteral("interface")).toString(m_interfaceName));
         }
         if (values.contains(QStringLiteral("repeat"))) {
             setRepeat(values.value(QStringLiteral("repeat")).toInt(m_repeat));
@@ -202,6 +220,46 @@ namespace Nodes
         return widget;
     }
 
+    void WakeOnLanDataModel::refreshInterfaces()
+    {
+        const QString desired = m_interfaceName;
+        m_interfaces = WakeOnLan::listActiveIpv4Interfaces();
+
+        {
+            QSignalBlocker blocker(widget->interfaceCombo);
+            widget->interfaceCombo->clear();
+            for (const WakeOnLan::NetInterface &iface : m_interfaces) {
+                widget->interfaceCombo->addItem(iface.label, iface.name);
+            }
+            int idx = widget->interfaceCombo->findData(desired);
+            if (idx < 0 && widget->interfaceCombo->count() > 0) {
+                idx = 0;
+            }
+            widget->interfaceCombo->setCurrentIndex(idx);
+        }
+
+        const QString actual = widget->interfaceCombo->currentData().toString();
+        widget->interfaceCombo->setToolTip(widget->interfaceCombo->currentText());
+        if (m_interfaceName != actual) {
+            m_interfaceName = actual;
+            Q_EMIT interfaceChanged(m_interfaceName);
+        }
+    }
+
+    bool WakeOnLanDataModel::resolveSelectedInterface(QHostAddress &localIp, QHostAddress &broadcast,
+                                                      QString &label) const
+    {
+        for (const WakeOnLan::NetInterface &iface : m_interfaces) {
+            if (iface.name == m_interfaceName) {
+                localIp = iface.ip;
+                broadcast = iface.broadcast;
+                label = iface.label;
+                return true;
+            }
+        }
+        return false;
+    }
+
     void WakeOnLanDataModel::setMac(const QString &mac)
     {
         const QString trimmed = mac.trimmed();
@@ -214,37 +272,24 @@ namespace Nodes
             widget->macEdit->setText(m_mac);
         }
         Q_EMIT macChanged(m_mac);
-        AbstractDelegateModel::stateFeedBack(QStringLiteral("/mac"), m_mac);
     }
 
-    void WakeOnLanDataModel::setTarget(const QString &target)
+    void WakeOnLanDataModel::setInterfaceName(const QString &name)
     {
-        const QString trimmed = target.trimmed();
-        if (m_target == trimmed) {
+        if (name.isEmpty() || m_interfaceName == name) {
             return;
         }
-        m_target = trimmed;
+        const int idx = widget->interfaceCombo->findData(name);
+        if (idx < 0) {
+            return; // unknown interface: keep the current valid selection
+        }
+        m_interfaceName = name;
         {
-            QSignalBlocker blocker(widget->targetEdit);
-            widget->targetEdit->setText(m_target);
+            QSignalBlocker blocker(widget->interfaceCombo);
+            widget->interfaceCombo->setCurrentIndex(idx);
         }
-        Q_EMIT targetChanged(m_target);
-        AbstractDelegateModel::stateFeedBack(QStringLiteral("/target"), m_target);
-    }
-
-    void WakeOnLanDataModel::setPort(int port)
-    {
-        const int clamped = qBound(1, port, 65535);
-        if (m_port == clamped) {
-            return;
-        }
-        m_port = clamped;
-        {
-            QSignalBlocker blocker(widget->portSpinBox);
-            widget->portSpinBox->setValue(m_port);
-        }
-        Q_EMIT portChanged(m_port);
-        AbstractDelegateModel::stateFeedBack(QStringLiteral("/port"), m_port);
+        widget->interfaceCombo->setToolTip(widget->interfaceCombo->currentText());
+        Q_EMIT interfaceChanged(m_interfaceName);
     }
 
     void WakeOnLanDataModel::setRepeat(int repeat)
@@ -259,7 +304,7 @@ namespace Nodes
             widget->repeatSpinBox->setValue(m_repeat);
         }
         Q_EMIT repeatChanged(m_repeat);
-        AbstractDelegateModel::stateFeedBack(QStringLiteral("/repeat"), m_repeat);
+
     }
 
     void WakeOnLanDataModel::setIntervalMs(int intervalMs)
@@ -274,7 +319,7 @@ namespace Nodes
             widget->intervalSpinBox->setValue(m_intervalMs);
         }
         Q_EMIT intervalMsChanged(m_intervalMs);
-        AbstractDelegateModel::stateFeedBack(QStringLiteral("/interval"), m_intervalMs);
+
     }
 
     void WakeOnLanDataModel::send()
@@ -291,17 +336,28 @@ namespace Nodes
             return;
         }
 
-        const QString targetText = m_targetOverride.isEmpty() ? m_target : m_targetOverride;
-        QHostAddress address;
-        if (!WakeOnLan::parseIpv4Target(targetText, address)) {
-            reportFailure(QStringLiteral("Invalid IPv4 target address: %1")
-                              .arg(targetText.isEmpty() ? QStringLiteral("<empty>") : targetText));
+        QHostAddress localIp;
+        QHostAddress broadcast;
+        QString label;
+        if (!resolveSelectedInterface(localIp, broadcast, label)) {
+            reportFailure(QStringLiteral("No network interface selected (press refresh to rescan)"));
+            return;
+        }
+
+        // Bind the UDP socket to the selected NIC's IPv4 address so the kernel routes
+        // the subnet broadcast out of that specific interface.
+        m_socket->close();
+        if (!m_socket->bind(localIp, 0)) {
+            reportFailure(QStringLiteral("Failed to bind UDP socket to %1: %2")
+                              .arg(localIp.toString(), m_socket->errorString()));
             return;
         }
 
         m_packet = WakeOnLan::buildMagicPacket(mac);
-        m_targetAddress = address;
-        m_targetText = targetText;
+        m_localAddress = localIp;
+        m_broadcastAddress = broadcast;
+        m_broadcastText = broadcast.toString();
+        m_interfaceText = label;
         m_macText = WakeOnLan::formatMacAddress(mac);
         m_totalCount = m_repeat;
         sendOnePacket();
@@ -310,22 +366,22 @@ namespace Nodes
     void WakeOnLanDataModel::sendOnePacket()
     {
         const qint64 written = m_socket->writeDatagram(
-            m_packet, m_targetAddress, static_cast<quint16>(m_port));
+            m_packet, m_broadcastAddress, WakeOnLan::kUdpPort);
         if (written != m_packet.size()) {
-            reportFailure(QStringLiteral("UDP send failed to %1:%2: %3")
-                              .arg(m_targetText)
-                              .arg(m_port)
-                              .arg(m_socket->errorString()));
+            reportFailure(QStringLiteral("UDP broadcast failed to %1:%2 via %3: %4")
+                              .arg(m_broadcastText)
+                              .arg(WakeOnLan::kUdpPort)
+                              .arg(m_interfaceText, m_socket->errorString()));
             return;
         }
 
         ++m_sentCount;
-        const QString message = QStringLiteral("Sent magic packet %1/%2 to %3:%4 for %5")
+        const QString message = QStringLiteral("Sent magic packet %1/%2 to %3:%4 via %5 for %6")
                                     .arg(m_sentCount)
                                     .arg(m_totalCount)
-                                    .arg(m_targetText)
-                                    .arg(m_port)
-                                    .arg(m_macText);
+                                    .arg(m_broadcastText)
+                                    .arg(WakeOnLan::kUdpPort)
+                                    .arg(m_interfaceText, m_macText);
         setSent(true, message);
         qInfo() << "WakeOnLanNode:" << message;
 
@@ -353,7 +409,6 @@ namespace Nodes
         }
         m_status = message;
         m_statusOutput = std::make_shared<VariableData>(QVariant(message));
-        widget->updateStatus(ok, message);
         Q_EMIT statusChanged(m_status);
         Q_EMIT dataUpdated(StatusPort);
     }

@@ -1,25 +1,22 @@
 /**
  * @file WakeOnLanPacket.hpp
- * @brief Wake-on-LAN magic packet builder and address parsers (header-only)
+ * @brief Wake-on-LAN magic packet builder and MAC address parser (header-only)
  *
  * Magic packet layout (102 bytes):
  *   6 x 0xFF followed by 16 repetitions of the target 6-byte MAC address.
- * Usually sent as a UDP datagram to port 9 (discard) or 7 (echo) using
- * limited broadcast (255.255.255.255) or a subnet-directed broadcast address.
+ * Sent as a UDP datagram to the fixed discard port 9.
  */
 #pragma once
 
 #include <QByteArray>
-#include <QHostAddress>
 #include <QString>
 #include <array>
-#include <cstdint>
 
 namespace Nodes::WakeOnLan
 {
     constexpr int kMacByteCount = 6;
     constexpr int kMagicPacketSize = 6 + 16 * kMacByteCount; // 102
-    constexpr quint16 kDefaultPort = 9;
+    constexpr quint16 kUdpPort = 9;                          // standard WoL port (discard)
 
     using MacAddress = std::array<quint8, kMacByteCount>;
 
@@ -91,20 +88,5 @@ namespace Nodes::WakeOnLan
             }
         }
         return packet;
-    }
-
-    /** @brief Parse an IPv4 literal (hostnames are intentionally not resolved) */
-    inline bool parseIpv4Target(const QString &text, QHostAddress &out)
-    {
-        const QString trimmed = text.trimmed();
-        if (trimmed.isEmpty()) {
-            return false;
-        }
-        QHostAddress address;
-        if (!address.setAddress(trimmed) || address.protocol() != QHostAddress::IPv4Protocol) {
-            return false;
-        }
-        out = address;
-        return true;
     }
 } // namespace Nodes::WakeOnLan

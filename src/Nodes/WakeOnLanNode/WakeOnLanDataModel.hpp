@@ -1,6 +1,6 @@
 /**
  * @file WakeOnLanDataModel.hpp
- * @brief Wake-on-LAN node: sends UDP magic packets to wake computers on the LAN
+ * @brief Wake-on-LAN node: broadcasts UDP magic packets via a selected NIC to wake LAN computers
  */
 #pragma once
 
@@ -12,10 +12,13 @@
 #include <QObject>
 #include <QString>
 #include <QUdpSocket>
+#include <QVector>
 
 #include "Common/BaseClass/AbstractDelegateModel.h"
+#include "Common/Devices/StatusContainer/GlobalEventBus.hpp"
 #include "Common/DataTypes/NodeDataList.hpp"
 #include "WakeOnLanInterface.hpp"
+#include "WakeOnLanNet.hpp"
 #include "WakeOnLanPacket.hpp"
 #include "PluginDefinition.hpp"
 
@@ -35,8 +38,7 @@ namespace Nodes
 
         enum InputPort : PortIndex {
             TriggerPort = 0, ///< any non-false data triggers a magic packet burst
-            MacPort = 1,     ///< optional MAC address override (string)
-            TargetPort = 2   ///< optional IPv4 broadcast address override (string)
+            MacPort = 1      ///< optional MAC address override (string)
         };
         enum OutputPort : PortIndex {
             SentPort = 0,   ///< bool: last send attempt succeeded
@@ -44,8 +46,7 @@ namespace Nodes
         };
 
         Q_PROPERTY(QString mac READ mac WRITE setMac NOTIFY macChanged)
-        Q_PROPERTY(QString target READ target WRITE setTarget NOTIFY targetChanged)
-        Q_PROPERTY(int port READ port WRITE setPort NOTIFY portChanged)
+        Q_PROPERTY(QString interfaceName READ interfaceName WRITE setInterfaceName NOTIFY interfaceChanged)
         Q_PROPERTY(int repeat READ repeat WRITE setRepeat NOTIFY repeatChanged)
         Q_PROPERTY(int intervalMs READ intervalMs WRITE setIntervalMs NOTIFY intervalMsChanged)
         Q_PROPERTY(bool sent READ sent NOTIFY sentChanged)
@@ -65,38 +66,42 @@ namespace Nodes
         QWidget *embeddedWidget() override;
 
         QString mac() const { return m_mac; }
-        QString target() const { return m_target; }
-        int port() const { return m_port; }
+        QString interfaceName() const { return m_interfaceName; }
         int repeat() const { return m_repeat; }
         int intervalMs() const { return m_intervalMs; }
         bool sent() const { return m_sent; }
         QString status() const { return m_status; }
 
         void setMac(const QString &mac);
-        void setTarget(const QString &target);
-        void setPort(int port);
+        void setInterfaceName(const QString &name);
         void setRepeat(int repeat);
         void setIntervalMs(int intervalMs);
 
     public Q_SLOTS:
         void send();
+        void refreshInterfaces();
 
     Q_SIGNALS:
         void macChanged(const QString &mac);
-        void targetChanged(const QString &target);
-        void portChanged(int port);
+        void interfaceChanged(const QString &name);
         void repeatChanged(int repeat);
         void intervalMsChanged(int intervalMs);
         void sentChanged(bool sent);
         void statusChanged(const QString &status);
 
+    protected:
+        void afterModelReady() override;
+
     private Q_SLOTS:
         void onRepeatTimeout();
+        void onGlobalEvent(const GlobalEvent &ev);
 
     private:
         void setSent(bool ok, const QString &message);
         void sendOnePacket();
         void reportFailure(const QString &message);
+        bool resolveSelectedInterface(QHostAddress &localIp, QHostAddress &broadcast,
+                                      QString &label) const;
         static bool isBoolFalse(const VariableData &data);
         static QString dataToString(const VariableData &data);
 
@@ -104,22 +109,23 @@ namespace Nodes
         QUdpSocket *m_socket = nullptr;
         QTimer *m_repeatTimer = nullptr;
 
+        QVector<WakeOnLan::NetInterface> m_interfaces;
         QByteArray m_packet;
-        QHostAddress m_targetAddress;
+        QHostAddress m_localAddress;
+        QHostAddress m_broadcastAddress;
         int m_sentCount = 0;
         int m_totalCount = 0;
-        QString m_targetText;
+        QString m_broadcastText;
+        QString m_interfaceText;
         QString m_macText;
 
         QString m_macOverride;
-        QString m_targetOverride;
 
         std::shared_ptr<VariableData> m_sentOutput;
         std::shared_ptr<VariableData> m_statusOutput;
 
         QString m_mac;
-        QString m_target = QStringLiteral("255.255.255.255");
-        int m_port = WakeOnLan::kDefaultPort;
+        QString m_interfaceName;
         int m_repeat = 3;
         int m_intervalMs = 100;
         bool m_sent = false;

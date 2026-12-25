@@ -11,6 +11,7 @@ add_library(${Module_Name} SHARED
         WakeOnLanDataModel.hpp
         WakeOnLanDataModel.cpp
         WakeOnLanInterface.hpp
+        WakeOnLanNet.hpp
         WakeOnLanPacket.hpp
         PluginDefinition.hpp
         PluginDefinition.cpp

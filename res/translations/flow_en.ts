@@ -8161,37 +8161,37 @@ Unchecked: stop current hold and process the new signal</translation>
 <context>
     <name>Nodes::WakeOnLanInterface</name>
     <message>
-        <location filename="../../src/Nodes/WakeOnLanNode/WakeOnLanInterface.hpp" line="37"/>
+        <location filename="../../src/Nodes/WakeOnLanNode/WakeOnLanInterface.hpp" line="38"/>
         <source>Target computer NIC MAC address (hex)</source>
         <translation>Target computer NIC MAC address (hex)</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/WakeOnLanNode/WakeOnLanInterface.hpp" line="43"/>
-        <source>UDP broadcast address, e.g. 255.255.255.255 or 192.168.1.255</source>
-        <translation>UDP broadcast address, e.g. 255.255.255.255 or 192.168.1.255</translation>
+        <location filename="../../src/Nodes/WakeOnLanNode/WakeOnLanInterface.hpp" line="45"/>
+        <source>Network interface used to send the subnet broadcast</source>
+        <translation>Network interface used to send the subnet broadcast</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/WakeOnLanNode/WakeOnLanInterface.hpp" line="51"/>
-        <source>UDP destination port (usually 9 or 7)</source>
-        <translation>UDP destination port (usually 9 or 7)</translation>
+        <location filename="../../src/Nodes/WakeOnLanNode/WakeOnLanInterface.hpp" line="52"/>
+        <source>Refresh network interface list</source>
+        <translation>Refresh network interface list</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/WakeOnLanNode/WakeOnLanInterface.hpp" line="58"/>
+        <location filename="../../src/Nodes/WakeOnLanNode/WakeOnLanInterface.hpp" line="59"/>
         <source>Number of magic packets per trigger</source>
         <translation>Number of magic packets per trigger</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/WakeOnLanNode/WakeOnLanInterface.hpp" line="66"/>
+        <location filename="../../src/Nodes/WakeOnLanNode/WakeOnLanInterface.hpp" line="67"/>
         <source>Delay between repeated packets</source>
         <translation>Delay between repeated packets</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/WakeOnLanNode/WakeOnLanInterface.hpp" line="72"/>
+        <location filename="../../src/Nodes/WakeOnLanNode/WakeOnLanInterface.hpp" line="73"/>
         <source>Send</source>
         <translation>Send</translation>
     </message>
     <message>
-        <location filename="../../src/Nodes/WakeOnLanNode/WakeOnLanInterface.hpp" line="73"/>
+        <location filename="../../src/Nodes/WakeOnLanNode/WakeOnLanInterface.hpp" line="74"/>
         <source>Send a Wake-on-LAN magic packet now</source>
         <translation>Send a Wake-on-LAN magic packet now</translation>
     </message>
