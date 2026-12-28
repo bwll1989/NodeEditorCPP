@@ -22,7 +22,7 @@ TUIO 1.1 触控/物件追踪流输入节点。监听 UDP 端口（默认 **3333*
 
 ## 语义
 
-- 每个 OSC bundle 输出一帧快照；节点内仍维护事件差分，仅在状态行显示 `+added ~updated -removed` 计数
+- 每个 OSC bundle 输出一帧快照；状态行仅显示实时计数 `N cursors, N objects`（事件差分已随 EVENTS 端口一并移除，2026-12-28）
 - **静止触点零事件**：官方 TuioClient 对与上一帧完全相同的 `set` 消息（x/y/速度/加速度逐位相等）静默丢弃（见 `TuioClient.cpp` 的 set 处理分支），但快照照常携带——静止触点会持续出现在 CURSORS/OBJECTS 里
 - **失联自愈**：追踪端断流 2 秒后自动清空全部触点（TUIO 协议无断连通知）；失联判定基于"是否仍在收到帧"而非"是否有事件"，静止触点不会被误清（2026-12-28 修复）
 - 支持任意 profile 集合（2Dcur/2Dobj/2Dblb/25D/3D 均并入对应快照，坐标字段按 profile 填充）

@@ -9,8 +9,8 @@
 // Out ports:
 //   0 CURSORS  QVariantList  live cursor snapshot  [{id, x, y, vx, vy, m}]
 //   1 OBJECTS  QVariantList  live fiducial objects [{id, classId, x, y, angle, ...}]
-//   (EVENTS/COUNT ports removed 2026-12-28 per user request; add/update/remove
-//   activity now lives only in the embedded status line.)
+//   (EVENTS/COUNT ports removed 2026-12-28 per user request; the status line
+//   shows live cursor/object counts only — no event tagging anywhere.)
 //
 // Snapshot items are pure state (no event tag); coordinates are raw TUIO
 // (normalized 0..1, origin bottom-left). The FlipY property maps y -> 1-y
@@ -255,16 +255,9 @@ namespace Nodes
             emit dataUpdated(0);
             emit dataUpdated(1);
 
-            const int countN = frame.value(QStringLiteral("count")).toInt();
-            const int addedN = frame.value(QStringLiteral("added")).toList().size();
-            const int updatedN = frame.value(QStringLiteral("updated")).toList().size();
-            const int removedN = frame.value(QStringLiteral("removed")).toList().size();
-            widget->setStatus(QStringLiteral("%1 cursors, %2 objects | +%3 ~%4 -%5")
-                                  .arg(countN)
-                                  .arg(m_objectList.size())
-                                  .arg(addedN)
-                                  .arg(updatedN)
-                                  .arg(removedN));
+            widget->setStatus(QStringLiteral("%1 cursors, %2 objects")
+                                  .arg(frame.value(QStringLiteral("count")).toInt())
+                                  .arg(m_objectList.size()));
         }
 
         static QVariantList mapFramePoints(const QVariantList &points, bool flip)
