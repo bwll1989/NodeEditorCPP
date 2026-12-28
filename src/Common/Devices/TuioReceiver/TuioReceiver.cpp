@@ -17,6 +17,18 @@ namespace {
     /** No bundle for this long -> every live point is treated as removed. */
     constexpr int kStaleTimeoutMs = 2000;
     constexpr int kStaleCheckIntervalMs = 500;
+
+    /**
+     * Snapshots (CURSORS/OBJECTS/BLOBS outputs) are pure live state and must
+     * NOT carry the transient "event" tag — otherwise they are byte-identical
+     * to the EVENTS stream items and downstream cannot tell state from delta.
+     * Event copies (with the tag) go to the pending lists only. (2026-12-28)
+     */
+    QVariantMap withoutEventTag(QVariantMap ev)
+    {
+        ev.remove(QStringLiteral("event"));
+        return ev;
+    }
 }
 
 TuioReceiver::TuioReceiver(quint16 port, QObject *parent)
@@ -149,7 +161,7 @@ void TuioReceiver::addTuioCursor(TUIO::TuioCursor *tcur)
     QVariantMap ev = cursorToVariant(tcur);
     ev.insert(QStringLiteral("event"), QStringLiteral("add"));
     QMutexLocker lock(&mStateMutex);
-    mCursorSnapshots.insert(tcur->getSessionID(), ev);
+    mCursorSnapshots.insert(tcur->getSessionID(), withoutEventTag(ev));
     mPendingAdded.append(ev);
     mLastProfile = QStringLiteral("2Dcur");
     mEverConnected = true;
@@ -161,7 +173,7 @@ void TuioReceiver::updateTuioCursor(TUIO::TuioCursor *tcur)
     QVariantMap ev = cursorToVariant(tcur);
     ev.insert(QStringLiteral("event"), QStringLiteral("update"));
     QMutexLocker lock(&mStateMutex);
-    mCursorSnapshots.insert(tcur->getSessionID(), ev);
+    mCursorSnapshots.insert(tcur->getSessionID(), withoutEventTag(ev));
     mPendingUpdated.append(ev);
     mLastProfile = QStringLiteral("2Dcur");
     mLastActivityMs.storeRelaxed(mClock.elapsed());
@@ -182,7 +194,7 @@ void TuioReceiver::addTuioObject(TUIO::TuioObject *tobj)
     QVariantMap ev = objectToVariant(tobj);
     ev.insert(QStringLiteral("event"), QStringLiteral("add"));
     QMutexLocker lock(&mStateMutex);
-    mObjectSnapshots.insert(tobj->getSessionID(), ev);
+    mObjectSnapshots.insert(tobj->getSessionID(), withoutEventTag(ev));
     mPendingAdded.append(ev);
     mLastProfile = QStringLiteral("2Dobj");
     mEverConnected = true;
@@ -194,7 +206,7 @@ void TuioReceiver::updateTuioObject(TUIO::TuioObject *tobj)
     QVariantMap ev = objectToVariant(tobj);
     ev.insert(QStringLiteral("event"), QStringLiteral("update"));
     QMutexLocker lock(&mStateMutex);
-    mObjectSnapshots.insert(tobj->getSessionID(), ev);
+    mObjectSnapshots.insert(tobj->getSessionID(), withoutEventTag(ev));
     mPendingUpdated.append(ev);
     mLastProfile = QStringLiteral("2Dobj");
     mLastActivityMs.storeRelaxed(mClock.elapsed());
@@ -215,7 +227,7 @@ void TuioReceiver::addTuioBlob(TUIO::TuioBlob *tblb)
     QVariantMap ev = blobToVariant(tblb);
     ev.insert(QStringLiteral("event"), QStringLiteral("add"));
     QMutexLocker lock(&mStateMutex);
-    mBlobSnapshots.insert(tblb->getSessionID(), ev);
+    mBlobSnapshots.insert(tblb->getSessionID(), withoutEventTag(ev));
     mPendingAdded.append(ev);
     mLastProfile = QStringLiteral("2Dblb");
     mEverConnected = true;
@@ -227,7 +239,7 @@ void TuioReceiver::updateTuioBlob(TUIO::TuioBlob *tblb)
     QVariantMap ev = blobToVariant(tblb);
     ev.insert(QStringLiteral("event"), QStringLiteral("update"));
     QMutexLocker lock(&mStateMutex);
-    mBlobSnapshots.insert(tblb->getSessionID(), ev);
+    mBlobSnapshots.insert(tblb->getSessionID(), withoutEventTag(ev));
     mPendingUpdated.append(ev);
     mLastProfile = QStringLiteral("2Dblb");
     mLastActivityMs.storeRelaxed(mClock.elapsed());

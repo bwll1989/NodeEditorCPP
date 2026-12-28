@@ -69,12 +69,12 @@ signals:
      * One aggregated frame per OSC bundle. Layout:
      *   profile : QString        dominant profile of this frame (2Dcur/2Dobj/2Dblb)
      *   fseq    : long           receiver-side frame counter (monotonic)
-     *   added   : QVariantList   [{id, profile, x, y, ...}] born this frame
-     *   updated : QVariantList   [{id, profile, x, y, ...}] moved this frame
-     *   removed : QVariantList   [{id, profile, ...}] gone this frame
-     *   cursors : QVariantList   snapshot of all live cursors
-     *   objects : QVariantList   snapshot of all live fiducial objects
-     *   blobs   : QVariantList   snapshot of all live blobs
+     *   added   : QVariantList   [{event, id, profile, x, y, ...}] born this frame
+     *   updated : QVariantList   [{event, id, profile, x, y, ...}] moved this frame
+     *   removed : QVariantList   [{event, id, profile, ...}] gone this frame
+     *   cursors : QVariantList   snapshot of all live cursors (state only: NO event tag)
+     *   objects : QVariantList   snapshot of all live fiducials (state only: NO event tag)
+     *   blobs   : QVariantList   snapshot of all live blobs (state only: NO event tag)
      *   count   : int            number of live cursors
      *   clear   : bool           true only on the stale-watchdog flush frame
      */
