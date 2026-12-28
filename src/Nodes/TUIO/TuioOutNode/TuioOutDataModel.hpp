@@ -25,6 +25,7 @@
 #include "NodeDataList.hpp"
 #include <QtNodes/NodeDelegateModel>
 #include <QtCore/QObject>
+#include <QPointer>
 #include <QJsonObject>
 #include <QVariantMap>
 #include <QVariantList>
@@ -67,7 +68,18 @@ namespace Nodes
         {
             delete m_server;
             m_server = nullptr;
-            delete widget;
+            // 【double-delete 修复 2026-12-28（R6025 崩溃 dmp 实证）】展开节点后
+            // 内嵌控件所有权移交 QGraphicsProxyWidget（场景销毁时 proxy 已删），
+            // 模型这里再 delete 即 double delete。守护规则同 TuioInDataModel：
+            // QPointer 感知 proxy 已删（置空跳过）；parentWidget 非空 = proxy
+            // 拥有，跳过；无 parent 才归模型删。对齐 Curve1DDataModel 范式。
+            if (widget && widget->parentWidget() == nullptr) {
+                delete widget;
+            }
+            widget = nullptr;
+            // GlobalEventBus 持原始指针且无 destroyed 自动清理——不退订则
+            // 模型死后广播即 UAF。
+            GlobalEventBus::instance()->unsubscribe(this);
         }
 
         void afterModelReady() override
@@ -349,7 +361,9 @@ namespace Nodes
         }
 
     private:
-        TuioOutInterface *widget = nullptr;
+        // QPointer 守护：内嵌控件被展开后所有权移交 QGraphicsProxyWidget，
+        // proxy 先删时此处自动置空（见析构注释）。
+        QPointer<TuioOutInterface> widget;
         TUIO::TuioServer *m_server = nullptr;
         QMap<QString, TUIO::TuioCursor *> m_sessions;
         QString m_host = QStringLiteral("127.0.0.1");

@@ -19,6 +19,7 @@
 #include "NodeDataList.hpp"
 #include <QtNodes/NodeDelegateModel>
 #include <QtCore/QObject>
+#include <QPointer>
 #include <QJsonObject>
 #include <QVariantMap>
 #include <QVariantList>
@@ -61,7 +62,21 @@ namespace Nodes
                 delete m_receiver;
                 m_receiver = nullptr;
             }
-            delete widget;
+            // 【double-delete 修复 2026-12-28（R6025 崩溃 dmp 实证）】展开节点后
+            // setNodeData(WidgetEmbeddable) 会翻转本值，embedQWidget() 经
+            // QGraphicsProxyWidget::setWidget 把内嵌控件 reparent 给 proxy——
+            // Qt 接管所有权，场景销毁时 proxy 析构已删一次；模型这里再 delete
+            // 即 double delete（已释放内存上的虚调用 → 纯虚函数调用 abort）。
+            // 守护规则：QPointer 自动感知 proxy 已删（置空跳过）；仍存活但已被
+            // reparent（parentWidget 非空）= proxy 拥有，跳过；无 parent 才归模型删。
+            // 对齐 Curve1DDataModel 的 m_nodePanel 范式（内嵌面板节点图拥有）。
+            if (widget && widget->parentWidget() == nullptr) {
+                delete widget;
+            }
+            widget = nullptr;
+            // GlobalEventBus 持原始指针且无 destroyed 自动清理（见
+            // GlobalEventBus.hpp subscribe）——不退订则模型死后广播即 UAF。
+            GlobalEventBus::instance()->unsubscribe(this);
         }
 
         void afterModelReady() override
@@ -308,7 +323,9 @@ namespace Nodes
 
     private:
         TuioReceiver *m_receiver = nullptr;
-        TuioInInterface *widget = nullptr;
+        // QPointer 守护：内嵌控件被展开后所有权移交 QGraphicsProxyWidget，
+        // proxy 先删时此处自动置空（见析构注释）。
+        QPointer<TuioInInterface> widget;
         int m_port = 3333;
         bool m_flipY = false;
 
