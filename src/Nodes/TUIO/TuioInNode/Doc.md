@@ -10,10 +10,11 @@ TUIO 1.1 触控/物件追踪流输入节点。监听 UDP 端口（默认 **3333*
 |------|------|------|
 | 0 | CURSORS | `QVariantList`：当前存活触点快照 `[{id, profile, x, y, vx, vy, m}]` |
 | 1 | OBJECTS | `QVariantList`：fiducial 物件 `[{id, classId, x, y, angle, va, m, r}]` |
-| 2 | EVENTS | `QVariantList`：本帧事件，顺序为 added → updated → removed，每项 `event` 字段为 `add`/`update`/`remove` |
-| 3 | COUNT | `int`：当前触点数 |
+| 2 | COUNT | `int`：当前触点数 |
 
 坐标为 TUIO 原始归一化值（0..1，原点左下、y 向上）。
+
+快照项是**纯状态**（无 `event` 字段），每帧全量刷新；下游需要"触点放下/抬起瞬间"时自行对比前后帧（或接 TuioOut 转发）。端口契约与 TuioOut 的输入 `[{id, x, y}, ...]` 天然对齐。
 
 ## 属性
 
@@ -22,10 +23,10 @@ TUIO 1.1 触控/物件追踪流输入节点。监听 UDP 端口（默认 **3333*
 
 ## 语义
 
-- 每个OSC bundle 输出一帧：`added`（本帧新触点）/ `updated` / `removed` + 全量快照
-- **EVENTS 只携带"变化"**：add（新触点）/ update（位置或速度确实变了）/ remove（抬起）。静止不动的触点**不产生任何事件**——官方 TuioClient 对与上一帧完全相同的 `set cur` 消息（x/y/速度/加速度逐位相等）静默丢弃，不派发 update 回调（见 `TuioClient.cpp` 的 set 处理分支）。静止触点仍会出现在 CURSORS 快照里，所以"CURSORS 有数据但 EVENTS 空"是静止触点的预期行为
-- **失联自愈**：追踪端断流 2 秒后自动清空全部触点并发出 `clear=true` 帧（TUIO 协议无断连通知）
-- 支持任意 profile 集合（2Dcur/2Dobj/2Dblb/25D/3D 均转发为对应事件，坐标字段按 profile 填充）
+- 每个 OSC bundle 输出一帧快照；节点内仍维护事件差分，仅在状态行显示 `+added ~updated -removed` 计数
+- **静止触点零事件**：官方 TuioClient 对与上一帧完全相同的 `set` 消息（x/y/速度/加速度逐位相等）静默丢弃（见 `TuioClient.cpp` 的 set 处理分支），但快照照常携带——静止触点会持续出现在 CURSORS/OBJECTS 里
+- **失联自愈**：追踪端断流 2 秒后自动清空全部触点（TUIO 协议无断连通知）；失联判定基于"是否仍在收到帧"而非"是否有事件"，静止触点不会被误清（2026-12-28 修复）
+- 支持任意 profile 集合（2Dcur/2Dobj/2Dblb/25D/3D 均并入对应快照，坐标字段按 profile 填充）
 
 ## 测试
 

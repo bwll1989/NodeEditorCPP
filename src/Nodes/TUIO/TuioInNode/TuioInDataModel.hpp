@@ -9,12 +9,11 @@
 // Out ports:
 //   0 CURSORS  QVariantList  live cursor snapshot  [{id, x, y, vx, vy, m}]
 //   1 OBJECTS  QVariantList  live fiducial objects [{id, classId, x, y, angle, ...}]
-//   2 EVENTS   QVariantList  frame events: added + updated + removed items
-//   3 COUNT    int           live cursor count
+//   2 COUNT    int           live cursor count
 //
-// Event item shape: {event: add|update|remove, id, profile, x, y, vx, vy, m}.
-// Coordinates are raw TUIO (normalized 0..1, origin bottom-left); the FlipY
-// property maps y -> 1-y (and mirrors vy/angle) for top-left consumers.
+// Snapshot items are pure state (no event tag); coordinates are raw TUIO
+// (normalized 0..1, origin bottom-left). The FlipY property maps y -> 1-y
+// (and mirrors vy/angle) for top-left consumers.
 
 #include "NodeDataList.hpp"
 #include <QtNodes/NodeDelegateModel>
@@ -47,7 +46,7 @@ namespace Nodes
         TuioInDataModel()
         {
             InPortCount = 0;
-            OutPortCount = 4;
+            OutPortCount = 3;
             CaptionVisible = true;
             Caption = "TUIO Source";
             WidgetEmbeddable = false;
@@ -172,8 +171,7 @@ namespace Nodes
             switch (portIndex) {
             case 0: return "CURSORS";
             case 1: return "OBJECTS";
-            case 2: return "EVENTS";
-            case 3: return "COUNT";
+            case 2: return "COUNT";
             default: return "";
             }
         }
@@ -186,8 +184,6 @@ namespace Nodes
             case 1:
                 return std::make_shared<VariableData>(m_objectList);
             case 2:
-                return std::make_shared<VariableData>(m_eventList);
-            case 3:
                 return std::make_shared<VariableData>(m_count);
             default:
                 break;
@@ -259,17 +255,11 @@ namespace Nodes
             m_objectList = mapFramePoints(frame.value(QStringLiteral("objects")).toList(), flip);
             m_blobList = mapFramePoints(frame.value(QStringLiteral("blobs")).toList(), flip);
 
-            m_eventList.clear();
-            appendEvents(m_eventList, frame.value(QStringLiteral("added")).toList(), flip);
-            appendEvents(m_eventList, frame.value(QStringLiteral("updated")).toList(), flip);
-            appendEvents(m_eventList, frame.value(QStringLiteral("removed")).toList(), flip);
-
             m_count = frame.value(QStringLiteral("count")).toInt();
 
             emit dataUpdated(0);
             emit dataUpdated(1);
             emit dataUpdated(2);
-            emit dataUpdated(3);
 
             const int addedN = frame.value(QStringLiteral("added")).toList().size();
             const int updatedN = frame.value(QStringLiteral("updated")).toList().size();
@@ -280,14 +270,6 @@ namespace Nodes
                                   .arg(addedN)
                                   .arg(updatedN)
                                   .arg(removedN));
-        }
-
-        static void appendEvents(QVariantList &sink, const QVariantList &events, bool flip)
-        {
-            sink.reserve(sink.size() + events.size());
-            for (const QVariant &v : events) {
-                sink.append(applyFlip(v.toMap(), flip));
-            }
         }
 
         static QVariantList mapFramePoints(const QVariantList &points, bool flip)
@@ -334,7 +316,6 @@ namespace Nodes
         QVariantList m_cursorList;
         QVariantList m_objectList;
         QVariantList m_blobList;
-        QVariantList m_eventList;
         int m_count = 0;
         QVariantMap m_lastFrame;
     };
