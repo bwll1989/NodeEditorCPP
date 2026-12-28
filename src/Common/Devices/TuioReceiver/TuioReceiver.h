@@ -72,10 +72,14 @@ signals:
      *   added   : QVariantList   [{event, id, profile, x, y, ...}] born this frame
      *   updated : QVariantList   [{event, id, profile, x, y, ...}] moved this frame
      *   removed : QVariantList   [{event, id, profile, ...}] gone this frame
-     *   cursors : QVariantList   snapshot of all live cursors (state only: NO event tag)
-     *   objects : QVariantList   snapshot of all live fiducials (state only: NO event tag)
-     *   blobs   : QVariantList   snapshot of all live blobs (state only: NO event tag)
-     *   count   : int            number of live cursors
+     *   cursors : QVariantList   live snapshot; items changed this frame carry
+     *                            event="add"/"update", items removed this frame
+     *                            ride along at the tail with event="remove"
+     *                            (gone by the next frame), motionless items
+     *                            carry no event field (2026-12-28 contract)
+     *   objects : QVariantList   live fiducial snapshot (same event-tag rules)
+     *   blobs   : QVariantList   live blob snapshot (same event-tag rules)
+     *   count   : int            number of live cursors (excluding remove riders)
      *   clear   : bool           true only on the stale-watchdog flush frame
      */
     void frameReceived(const QVariantMap &frame);

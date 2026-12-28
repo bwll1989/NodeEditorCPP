@@ -316,6 +316,13 @@ namespace Nodes
             desired.reserve(points.size());
             for (int i = 0; i < points.size(); ++i) {
                 const QVariantMap item = points.at(i).toMap();
+                // TuioIn snapshot items removed this frame ride along with
+                // event="remove" for exactly one frame — they are NOT live
+                // cursors; treating them as desired would resurrect a ghost
+                // point for one frame and then remove it again.
+                if (item.value(QStringLiteral("event")).toString() == QLatin1String("remove")) {
+                    continue;
+                }
                 if (!item.contains(QStringLiteral("x")) || !item.contains(QStringLiteral("y"))) {
                     continue;
                 }

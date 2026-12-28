@@ -274,15 +274,57 @@ void TuioReceiver::refresh(TUIO::TuioTime ftime)
         // after kStaleTimeoutMs — its mLastActivityMs would otherwise freeze
         // at the add/update moment forever. (2026-12-28 object-disappears bug)
         mLastActivityMs.storeRelaxed(mClock.elapsed());
-        for (auto it = mCursorSnapshots.constBegin(); it != mCursorSnapshots.constEnd(); ++it) {
-            cursors.append(it.value());
-        }
-        for (auto it = mObjectSnapshots.constBegin(); it != mObjectSnapshots.constEnd(); ++it) {
-            objects.append(it.value());
-        }
-        for (auto it = mBlobSnapshots.constBegin(); it != mBlobSnapshots.constEnd(); ++it) {
-            blobs.append(it.value());
-        }
+
+        /**
+         * 【per-item 事件标记 2026-12-28】EVENTS 独立端口取消后，add/update/
+         * remove 语义改为内嵌在快照项的 event 字段：
+         *   - 本帧新增/变化的项带 event="add"/"update"，静止项不带 event；
+         *   - 本帧移除的项以 event="remove" 附在快照尾部，仅随本帧出现一次。
+         * 时序依据：TuioClient 在同一 bundle 内先派发 add/update/remove 回调
+         * （写入 pending 列表），fseq 末尾才调 refresh——先清后填不会抹掉本
+         * 帧刚打上的标记。pending 列表混装三种 profile，回填按 item 的
+         * profile 字段过滤，避免多源同 session id 时错标。
+         */
+        auto retag = [](QMap<int, QVariantMap> &snapshots,
+                        const QString &profile,
+                        const QVariantList &pendingAdded,
+                        const QVariantList &pendingUpdated,
+                        const QVariantList &pendingRemoved,
+                        QVariantList &out) {
+            for (auto it = snapshots.begin(); it != snapshots.end(); ++it) {
+                it.value().remove(QStringLiteral("event"));
+            }
+            auto tagChanged = [&](const QVariantList &events, const char *kind) {
+                for (const QVariant &v : events) {
+                    const QVariantMap m = v.toMap();
+                    if (m.value(QStringLiteral("profile")).toString() != profile) {
+                        continue;
+                    }
+                    const auto it = snapshots.find(m.value(QStringLiteral("id")).toInt());
+                    if (it != snapshots.end()) {
+                        it.value().insert(QStringLiteral("event"), QLatin1String(kind));
+                    }
+                }
+            };
+            tagChanged(pendingAdded, "add");
+            tagChanged(pendingUpdated, "update");
+            for (auto it = snapshots.constBegin(); it != snapshots.constEnd(); ++it) {
+                out.append(it.value());
+            }
+            for (const QVariant &v : pendingRemoved) {
+                const QVariantMap m = v.toMap();
+                if (m.value(QStringLiteral("profile")).toString() != profile) {
+                    continue;
+                }
+                QVariantMap ev = m;
+                ev.insert(QStringLiteral("event"), QStringLiteral("remove"));
+                out.append(ev);
+            }
+        };
+        retag(mCursorSnapshots, QStringLiteral("2Dcur"), mPendingAdded, mPendingUpdated, mPendingRemoved, cursors);
+        retag(mObjectSnapshots, QStringLiteral("2Dobj"), mPendingAdded, mPendingUpdated, mPendingRemoved, objects);
+        retag(mBlobSnapshots, QStringLiteral("2Dblb"), mPendingAdded, mPendingUpdated, mPendingRemoved, blobs);
+
         count = mCursorSnapshots.size();
         added = mPendingAdded;
         updated = mPendingUpdated;

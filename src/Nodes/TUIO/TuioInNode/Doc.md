@@ -8,12 +8,18 @@ TUIO 1.1 触控/物件追踪流输入节点。监听 UDP 端口（默认 **3333*
 
 | 端口 | 名称 | 载荷 |
 |------|------|------|
-| 0 | CURSORS | `QVariantList`：当前存活触点快照 `[{id, profile, x, y, vx, vy, m}]` |
-| 1 | OBJECTS | `QVariantList`：fiducial 物件 `[{id, classId, x, y, angle, va, m, r}]` |
+| 0 | CURSORS | `QVariantList`：当前存活触点快照 `[{id, profile, x, y, vx, vy, m, event?}]` |
+| 1 | OBJECTS | `QVariantList`：fiducial 物件 `[{id, classId, x, y, angle, va, m, r, event?}]` |
 
 坐标为 TUIO 原始归一化值（0..1，原点左下、y 向上）。
 
-快照项是**纯状态**（无 `event` 字段），每帧全量刷新；下游需要"触点放下/抬起瞬间"时自行对比前后帧（或接 TuioOut 转发）。端口契约与 TuioOut 的输入 `[{id, x, y}, ...]` 天然对齐。
+快照项携带**帧内事件标记 `event`**（EVENTS 独立端口已并入字段，2026-12-28）：
+
+- 本帧新增/变化的项：`event: "add"` / `"update"`
+- 静止项：无 `event` 字段
+- 本帧移除的项：`event: "remove"`，附在快照尾部、**仅随本帧出现一次**（下一帧消失）；下游按存活项处理时请跳过 `"remove"` 项（TuioOut 已内置该过滤）
+
+坐标翻转（Flip Y）同时镜像 vy/angle，标记字段不受影响。
 
 ## 属性
 
