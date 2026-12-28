@@ -255,6 +255,13 @@ void TuioReceiver::refresh(TUIO::TuioTime ftime)
         if (!mEverConnected) {
             return;   // nothing ever connected: suppress empty heartbeat frames
         }
+        // Receiving a valid fseq bundle means the source is alive, even when
+        // every set was swallowed by TuioClient's bit-exact static-point gate
+        // (zero update callbacks). Refreshing here is what keeps a MOTIONLESS
+        // cursor/object/blob from being falsely reaped by checkStaleness()
+        // after kStaleTimeoutMs — its mLastActivityMs would otherwise freeze
+        // at the add/update moment forever. (2026-12-28 object-disappears bug)
+        mLastActivityMs.storeRelaxed(mClock.elapsed());
         for (auto it = mCursorSnapshots.constBegin(); it != mCursorSnapshots.constEnd(); ++it) {
             cursors.append(it.value());
         }

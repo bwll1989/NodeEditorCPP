@@ -274,8 +274,9 @@ namespace Nodes
             const int addedN = frame.value(QStringLiteral("added")).toList().size();
             const int updatedN = frame.value(QStringLiteral("updated")).toList().size();
             const int removedN = frame.value(QStringLiteral("removed")).toList().size();
-            widget->setStatus(QStringLiteral("%1 cursors | +%2 ~%3 -%4")
+            widget->setStatus(QStringLiteral("%1 cursors, %2 objects | +%3 ~%4 -%5")
                                   .arg(m_count)
+                                  .arg(m_objectList.size())
                                   .arg(addedN)
                                   .arg(updatedN)
                                   .arg(removedN));
