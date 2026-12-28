@@ -9,7 +9,8 @@
 // Out ports:
 //   0 CURSORS  QVariantList  live cursor snapshot  [{id, x, y, vx, vy, m}]
 //   1 OBJECTS  QVariantList  live fiducial objects [{id, classId, x, y, angle, ...}]
-//   2 COUNT    int           live cursor count
+//   (EVENTS/COUNT ports removed 2026-12-28 per user request; add/update/remove
+//   activity now lives only in the embedded status line.)
 //
 // Snapshot items are pure state (no event tag); coordinates are raw TUIO
 // (normalized 0..1, origin bottom-left). The FlipY property maps y -> 1-y
@@ -46,7 +47,7 @@ namespace Nodes
         TuioInDataModel()
         {
             InPortCount = 0;
-            OutPortCount = 3;
+            OutPortCount = 2;
             CaptionVisible = true;
             Caption = "TUIO Source";
             WidgetEmbeddable = false;
@@ -171,7 +172,6 @@ namespace Nodes
             switch (portIndex) {
             case 0: return "CURSORS";
             case 1: return "OBJECTS";
-            case 2: return "COUNT";
             default: return "";
             }
         }
@@ -183,8 +183,6 @@ namespace Nodes
                 return std::make_shared<VariableData>(m_cursorList);
             case 1:
                 return std::make_shared<VariableData>(m_objectList);
-            case 2:
-                return std::make_shared<VariableData>(m_count);
             default:
                 break;
             }
@@ -253,19 +251,16 @@ namespace Nodes
             const bool flip = m_flipY;
             m_cursorList = mapFramePoints(frame.value(QStringLiteral("cursors")).toList(), flip);
             m_objectList = mapFramePoints(frame.value(QStringLiteral("objects")).toList(), flip);
-            m_blobList = mapFramePoints(frame.value(QStringLiteral("blobs")).toList(), flip);
-
-            m_count = frame.value(QStringLiteral("count")).toInt();
 
             emit dataUpdated(0);
             emit dataUpdated(1);
-            emit dataUpdated(2);
 
+            const int countN = frame.value(QStringLiteral("count")).toInt();
             const int addedN = frame.value(QStringLiteral("added")).toList().size();
             const int updatedN = frame.value(QStringLiteral("updated")).toList().size();
             const int removedN = frame.value(QStringLiteral("removed")).toList().size();
             widget->setStatus(QStringLiteral("%1 cursors, %2 objects | +%3 ~%4 -%5")
-                                  .arg(m_count)
+                                  .arg(countN)
                                   .arg(m_objectList.size())
                                   .arg(addedN)
                                   .arg(updatedN)
@@ -315,8 +310,6 @@ namespace Nodes
         // Output port caches (refreshed once per TUIO frame).
         QVariantList m_cursorList;
         QVariantList m_objectList;
-        QVariantList m_blobList;
-        int m_count = 0;
         QVariantMap m_lastFrame;
     };
 }

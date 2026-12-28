@@ -10,7 +10,6 @@ TUIO 1.1 触控/物件追踪流输入节点。监听 UDP 端口（默认 **3333*
 |------|------|------|
 | 0 | CURSORS | `QVariantList`：当前存活触点快照 `[{id, profile, x, y, vx, vy, m}]` |
 | 1 | OBJECTS | `QVariantList`：fiducial 物件 `[{id, classId, x, y, angle, va, m, r}]` |
-| 2 | COUNT | `int`：当前触点数 |
 
 坐标为 TUIO 原始归一化值（0..1，原点左下、y 向上）。
 
