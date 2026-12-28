@@ -72,12 +72,6 @@ set_target_properties(${Module_Name} PROPERTIES
     OUTPUT_NAME "Tuio11"
 )
 
-# Upstream protocol dump tool: prints every TuioListener callback to stdout.
-# Kept as a reference test client — same TuioClient state machine as the DLL.
-add_executable(TuioDump TuioDump.cpp)
-target_link_libraries(TuioDump PRIVATE ${Module_Name})
+# Upstream TuioDump example target removed 2026-12-28 per user request
+# (tool cleanup; TuioProbe in tools/ covers the same regression need).
 # Upstream sources include TUIO headers without the TUIO/ prefix.
-target_include_directories(TuioDump PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/TUIO)
-set_target_properties(TuioDump PROPERTIES
-    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
-)

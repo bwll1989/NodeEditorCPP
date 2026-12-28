@@ -241,7 +241,6 @@ add_subdirectory(3rdParty/TUIO11_CPP)
 add_subdirectory(tools/GestureRecorder)
 # TUIO 1.1 无头探针（设备层端到端验证：TuioReceiver + Tuio11.dll 收包打印）
 add_subdirectory(tools/TuioProbe)
-add_subdirectory(tools/TuioServe)
 # Artnet 录制工具（独立 exe，Qt Widgets + FFmpeg）
 add_subdirectory(tools/ArtnetRecorder)
 add_subdirectory(tools/SequenceToFap)
