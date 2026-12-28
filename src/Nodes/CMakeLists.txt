@@ -40,6 +40,7 @@ set(ALL_NODES
     MergeNode                                 #数据合并
     OscInNode                                 #OSC输入
     OscOutNode                                #OSC输出
+    TUIO                                      #TUIO 触点/物件追踪（In+Out 双插件）
     SyncNode                                  #跨主机 Variable 同步 Sync Out/In
     ArtnetInNode                              #Arnet输入
     MpvControllerNode                         #mpv控制
