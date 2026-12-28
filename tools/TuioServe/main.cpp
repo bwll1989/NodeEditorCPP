@@ -2,7 +2,8 @@
 // Created by WuBin on 2026/12/28.
 //
 // Headless TUIO server probe — exercises the exact TuioServer call sequence
-// used by TuioOutNode (initFrame -> add/update/removeTuioCursor -> commitFrame)
+// used by the removed TuioOutNode (initFrame -> add/update/removeTuioCursor -> commitFrame);
+// now serves as the canonical TUIO/UDP emitter for TuioIn regression tests
 // so the produced wire format can be verified with TuioDump/TuioProbe without
 // launching the GUI.
 //
@@ -55,7 +56,7 @@ int main(int argc, char **argv)
         std::this_thread::sleep_for(std::chrono::milliseconds(16));
     }
 
-    // Final frame: lift whatever is still down (mirrors TuioOutNode's
+    // Final frame: lift whatever is still down (mirrors the official TuioServer usage the removed TuioOutNode had
     // disconnect-as-empty-list behavior).
     server->initFrame(TUIO::TuioTime::getSessionTime());
     if (a) server->removeTuioCursor(a);
