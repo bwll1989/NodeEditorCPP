@@ -7,6 +7,7 @@
 #include "LFOInterface.hpp"
 
 #include <QtCore/QObject>
+#include <QtCore/QPointer>
 #include <QtCore/qglobal.h>
 #include <QTimer>
 #include <QSignalBlocker>
@@ -720,7 +721,9 @@ namespace Nodes
         }
 
     private:
-        LFOInterface* m_widget = nullptr;
+        /** 内嵌面板（GUI 类，节点图拥有）：展开后所有权归 QGraphicsProxyWidget，
+         *  QPointer 防 proxy 先删后析构 blockSignals 的 UAF 读（TuioIn 同款范式） */
+        QPointer<LFOInterface> m_widget;
         QTimer* m_timer = nullptr;
         double m_period = 1.0;
         double m_amplitude = 10.0;

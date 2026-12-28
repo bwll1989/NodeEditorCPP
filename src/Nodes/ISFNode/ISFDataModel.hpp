@@ -51,6 +51,7 @@
 #include <QtCore/QHash>
 #include <QtCore/QJsonObject>
 #include <QtCore/QObject>
+#include <QtCore/QPointer>
 #include <QtCore/QSet>
 #include <QtCore/QSignalBlocker>
 #include <QtNodes/NodeDelegateModel>
@@ -307,11 +308,16 @@ public:
         TimestampGenerator::getInstance()->disconnect(this);
 
         // UI 子控件 lambda + m_ui 自身信号
+        // 【double-delete/UAF 修复 2026-12-28（TuioIn R6025 同款）】展开节点后
+        // setNodeData(WidgetEmbeddable) 触发 embedQWidget()，QGraphicsProxyWidget::
+        // setWidget 把 m_ui 所有权交给 proxy——场景销毁时 proxy 析构已删一次，
+        // QPointer 自动置 null。原写法在 proxy 已删后仍解引用 m_ui（UAF，先于
+        // delete 发生），deleteLater 在事件循环存活时构成二次删除。
         if (m_ui) {
             m_ui->fileSelectComboBox->disconnect(this);
             m_ui->reloadButton->disconnect(this);
             m_ui->disconnect(this);
-            this->disconnect(m_ui);
+            this->disconnect(m_ui.data());
         }
         this->disconnect(SIGNAL(shaderFileChanged(QString)));
         this->disconnect(SIGNAL(reloadChanged()));
@@ -320,11 +326,11 @@ public:
         // 防止 requestProcess 回调访问已处于销毁中的 renderer / widget
         m_renderer.reset();
 
-        // —— 最后释放 UI 控件（无 parent，需手动 deleteLater）——
-        if (m_ui) {
-            m_ui->deleteLater();
-            m_ui = nullptr;
+        // —— 最后释放 UI 控件：仅未展开（无 parent，proxy 未接管）时由模型侧删除 ——
+        if (m_ui && m_ui->parentWidget() == nullptr) {
+            delete m_ui;
         }
+        m_ui = nullptr;
     }
 
     QString shaderFile() const { return m_shaderFile; }
@@ -859,7 +865,9 @@ private:
         m_paramsDirty = false;
     }
 
-    ISFInterface* m_ui = new ISFInterface();
+    /** 内嵌面板（GUI 类，节点图拥有）：展开后所有权归 QGraphicsProxyWidget，
+     *  QPointer 防 proxy 先删后的 UAF/二次删除（TuioIn 同款范式） */
+    QPointer<ISFInterface> m_ui = new ISFInterface();
     std::unique_ptr<ISFRenderer> m_renderer;
 
     QVector<ISFPortDesc> m_ports;

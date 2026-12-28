@@ -7,6 +7,7 @@
 #include <QDockWidget>
 #include <QVBoxLayout>
 #include <QCoreApplication>
+#include <QPointer>
 #include <QtCore/qglobal.h>
 // #include "DockManager.h"
 // #include "DockHub/DockHub.hpp"
@@ -43,11 +44,18 @@ namespace Nodes
             browserWidget->setMaxVisibleItems(1000);
             connect(viewButton,&QPushButton::clicked,this,&DataInfoDataModel::toggleEditorMode);
         }
-         ~DataInfoDataModel() override {
-            if (browserWidget) {
-                browserWidget->setParent(nullptr);
-                browserWidget->deleteLater();
+         // 【double-delete/UAF 修复 2026-12-28（TuioIn R6025 同款）】展开节点后
+        // setNodeData(WidgetEmbeddable) 触发 embedQWidget()，QGraphicsProxyWidget::
+        // setWidget 把 browserWidget 所有权交给 proxy——场景销毁时 proxy 析构已删
+        // 一次，QPointer 自动置 null。原写法 setParent(nullptr) 在 proxy 已删后是
+        // UAF；未删时把 widget 抢回又致 proxy 内部悬挂指针，deleteLater 则在事件
+        // 循环存活时构成二次删除。守卫含义：仅 widget 无 parent（未展开，或经
+        // toggleEditorMode 弹出为独立顶层窗口）时才由模型侧删除。
+        ~DataInfoDataModel() override {
+            if (browserWidget && browserWidget->parentWidget() == nullptr) {
+                delete browserWidget;
             }
+            browserWidget = nullptr;
         }
 
         std::shared_ptr<NodeData> outData(PortIndex const port) override
@@ -128,7 +136,9 @@ namespace Nodes
     private:
         QPushButton *viewButton;
         QVariantMap model;
-        DataBrowserWidget *browserWidget;
+        /** 内嵌面板（GUI 类，节点图拥有）：展开后所有权归 QGraphicsProxyWidget，
+         *  QPointer 防 proxy 先删后的 UAF/二次删除（TuioIn 同款范式） */
+        QPointer<DataBrowserWidget> browserWidget;
         std::shared_ptr<VariableData> inData;
     };
 }

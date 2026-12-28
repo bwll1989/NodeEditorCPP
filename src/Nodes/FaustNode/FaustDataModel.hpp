@@ -41,6 +41,7 @@
 #include <QtCore/QFileInfo>
 #include <QtCore/QJsonArray>
 #include <QtCore/QJsonObject>
+#include <QtCore/QPointer>
 #include <QtCore/QString>
 #include <QtCore/QVariant>
 #include <QtGui/QIcon>
@@ -594,11 +595,15 @@ private:
     // ---- 成员 ----
     FaustAudioWorker* m_worker = nullptr;
 
-    QWidget* m_root = nullptr;
-    SelectorComboBox* m_fileSelector = nullptr;
+    // 【UAF 加固 2026-12-28（TuioIn R6025 同款）】展开节点后内嵌 widget 归
+    // QGraphicsProxyWidget 所有；proxy 先于模型析构删除它们（子控件随 m_root
+    // 一起亡），disconnectAll() 若再用裸指针判空即为 UAF。QPointer 在对象
+    // 析构时自动置 null，判空恢复真实语义。
+    QPointer<QWidget> m_root;
+    QPointer<SelectorComboBox> m_fileSelector;
     QPushButton* m_reloadButton = nullptr;
     QLabel* m_statusLabel = nullptr;
-    FaustParamUI* m_paramUi = nullptr;
+    QPointer<FaustParamUI> m_paramUi;
 
     /** AudioDSP 模式：节点绑定固定 .dsp 文件，隐藏文件选择/刷新控件 */
     bool m_fixedFile = false;

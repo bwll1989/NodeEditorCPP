@@ -7,6 +7,7 @@
 #include "MetronomeInterface.hpp"
 
 #include <QtCore/QObject>
+#include <QtCore/QPointer>
 #include <QtCore/qglobal.h>
 #include <QTimer>
 #include <QSignalBlocker>
@@ -319,7 +320,9 @@ namespace Nodes
         }
 
     private:
-        MetronomeInterface* m_widget = nullptr;
+        /** 内嵌面板（GUI 类，节点图拥有）：展开后所有权归 QGraphicsProxyWidget，
+         *  QPointer 防 proxy 先删后析构 blockSignals 的 UAF 读（TuioIn 同款范式） */
+        QPointer<MetronomeInterface> m_widget;
         QTimer* m_timer = nullptr;
         int m_interval = 1000;
         QString m_signalValue = QStringLiteral("tick");
