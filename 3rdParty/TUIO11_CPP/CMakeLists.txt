@@ -19,7 +19,8 @@ add_library(${Module_Name} SHARED
     TUIO/TuioClient.cpp
     TUIO/TuioDispatcher.cpp
     TUIO/TuioManager.cpp
-    # server side (used by TuioOutNode): manager + UDP/TCP/WebSocket senders
+    # server side (kept for DLL completeness; TuioOutNode was removed 2026-12-28):
+    # manager + UDP/TCP/WebSocket senders
     TUIO/TuioServer.cpp
     TUIO/UdpSender.cpp
     TUIO/TcpSender.cpp
@@ -72,6 +73,7 @@ set_target_properties(${Module_Name} PROPERTIES
     OUTPUT_NAME "Tuio11"
 )
 
-# Upstream TuioDump example target removed 2026-12-28 per user request
-# (tool cleanup; TuioProbe in tools/ covers the same regression need).
+# Upstream TuioDump example target removed 2026-12-28 (tool cleanup along with
+# TuioOutNode and tools/TuioProbe; regression testing now relies on external
+# TUIO senders such as TouchDesigner / reacTIVision / TUIOSimulator).
 # Upstream sources include TUIO headers without the TUIO/ prefix.

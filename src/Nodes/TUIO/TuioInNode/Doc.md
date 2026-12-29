@@ -35,13 +35,7 @@ TUIO 1.1 触控/物件追踪流输入节点。监听 UDP 端口（默认 **3333*
 
 ## 测试
 
-默认端口 3333。可用 TouchDesigner TUIO Out、TUIOSimulator、reacTIVision，或仓库自带的 TUIO11_CPP 工具链（`TuioAudit`/`SimpleSimulator`）发送测试流。
-
-仓库自带回归工具：
-
-- `python tools/tuio_test_sender.py`：TUIO 1.1 测试发射器（2Dcur + 2Dobj，60fps，支持 --seconds/--cursors/--port）
-- `python tools/tuio_diag_modes.py --mode canon|mixed|shuffle`：协议顺序诊断（shuffle 模式是故意违反协议的对抗场景，用于验证 TuioClient 的 fseq 帧边界行为）
-- `build/bin/TuioProbe.exe <port> <seconds>`：无头探针，统计 frames/cursorPeak/objectPeak/clear/updatedTotal
+默认端口 3333。可用 TouchDesigner TUIO Out、TUIOSimulator、reacTIVision 等外部工具发送测试流（仓库内的 TUIO 发射器/探针工具已于 2026-12-28 随 TuioOut 一并移除）。
 
 **协议顺序注意**：每个 bundle 内必须保证 **fseq 是最后一条消息**（官方 TuioClient 在收到 fseq 时派发本帧所有 add/update 事件，fseq 先于 set 到达会导致光标事件永不派发）。reacTIVision/TouchDesigner/官方模拟器均遵守此顺序。
 

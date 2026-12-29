@@ -231,7 +231,7 @@ add_subdirectory(src/Common/Devices/MtcDevices)
 add_subdirectory(src/Common/Devices/StatusContainer)
 add_subdirectory(src/Common/AppConfig)
 # ---- TUIO 1.1 官方参考实现（LGPL-3.0，编为 Tuio11.dll 动态链接；
-#      供 TuioInNode/TuioOutNode 双插件使用，server 侧已启用、SDL demo 已剔除） ----
+#      供 TuioInNode 插件使用，server 侧已启用、SDL demo 已剔除） ----
 # 上游源码不入库（.gitignore /3rdParty），需手动克隆：
 #   git clone https://github.com/mkalten/TUIO11_CPP 3rdParty/TUIO11_CPP
 # （本仓只在 3rdParty/TUIO11_CPP/ 内维护 CMakeLists.txt 与 TUIOMsvcPrelude.h 两个自写文件，已入库）
@@ -239,8 +239,6 @@ add_subdirectory(3rdParty/TUIO11_CPP)
 # ---- tools：独立工具子项目（与主程序解耦，各自自洽） ----
 # 手势动作库录制工具（独立 exe，与 Flow 共用 bin 目录下的 MediaPipe 模型）
 add_subdirectory(tools/GestureRecorder)
-# TUIO 1.1 无头探针（设备层端到端验证：TuioReceiver + Tuio11.dll 收包打印）
-add_subdirectory(tools/TuioProbe)
 # Artnet 录制工具（独立 exe，Qt Widgets + FFmpeg）
 add_subdirectory(tools/ArtnetRecorder)
 add_subdirectory(tools/SequenceToFap)
