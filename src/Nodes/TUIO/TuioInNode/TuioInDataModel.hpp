@@ -129,7 +129,6 @@ namespace Nodes
                 widget->portSpinBox->setValue(value);
             }
             emit portChanged(value);
-            AbstractDelegateModel::stateFeedBack("/port", value);
         }
 
         bool getFlipY() const { return m_flipY; }
@@ -147,7 +146,6 @@ namespace Nodes
                 publishFrame(m_lastFrame);
             }
             emit flipYChanged(flip);
-            AbstractDelegateModel::stateFeedBack("/flipY", flip);
         }
 
         NodeDataType dataType(PortType portType, PortIndex portIndex) const override
