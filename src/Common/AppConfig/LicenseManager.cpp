@@ -35,6 +35,49 @@ QJsonValue payloadValue(const QJsonObject& obj, const char* name)
     return v;
 }
 
+/// 授权载荷 JSON → 状态行摘要：形如"试用授权 · 有效期至 2026-12-31 · 客户 XXX"。
+/// 载荷为空/非对象时返回空串（不验签名，仅供展示；是否有效以 isAuthorized 为准）
+QString summarizeLicensePayload(const QString& payloadJson)
+{
+    if (payloadJson.isEmpty()) {
+        return {};
+    }
+    const QJsonDocument doc = QJsonDocument::fromJson(payloadJson.toUtf8());
+    if (!doc.isObject()) {
+        return {};
+    }
+    const QJsonObject obj = doc.object();
+
+    QString summary;
+    const QString type = payloadValue(obj, "Type").toString().toLower();
+    if (type == QLatin1String("trial")) {
+        summary = QCoreApplication::translate("LicenseManager", "试用授权");
+    } else if (type == QLatin1String("subscription")) {
+        summary = QCoreApplication::translate("LicenseManager", "订阅授权");
+    } else if (type == QLatin1String("perpetual")) {
+        summary = QCoreApplication::translate("LicenseManager", "永久授权");
+    } else {
+        summary = QCoreApplication::translate("LicenseManager", "授权");
+    }
+
+    const QString expires = payloadValue(obj, "ExpiresAt").toString();
+    if (!expires.isEmpty()) {
+        QString datePart = expires;
+        const int t = datePart.indexOf(QLatin1Char('T'));
+        if (t > 0) {
+            datePart.truncate(t);
+        }
+        summary += QCoreApplication::translate("LicenseManager", " · 有效期至 %1").arg(datePart);
+    }
+
+    const QString customer = payloadValue(obj, "CustomerCode").toString();
+    if (!customer.isEmpty()) {
+        summary += QCoreApplication::translate("LicenseManager", " · 客户 %1").arg(customer);
+    }
+
+    return summary;
+}
+
 } // namespace
 
 QString LicenseManager::machineCode()
@@ -145,43 +188,22 @@ QString LicenseManager::tokenSummary(const QString& code)
     }
 
     const QString payloadJson = LicenseClientSdk::instance().licensePayload(tempPath);
-    if (payloadJson.isEmpty()) {
+    return summarizeLicensePayload(payloadJson);
+}
+
+QString LicenseManager::licenseFileSummary()
+{
+    // exe 旁 license.lic 的载荷摘要（与 tokenSummary 同一展示口径）。
+    // lc_read_license_payload 直接接受文件路径，无需临时文件。
+    auto& sdk = LicenseClientSdk::instance();
+    if (!sdk.available()) {
         return {};
     }
-    const QJsonDocument doc = QJsonDocument::fromJson(payloadJson.toUtf8());
-    if (!doc.isObject()) {
+    const QString path = licenseFilePath();
+    if (path.isEmpty() || !QFile::exists(path)) {
         return {};
     }
-    const QJsonObject obj = doc.object();
-
-    QString summary;
-    const QString type = payloadValue(obj, "Type").toString().toLower();
-    if (type == QLatin1String("trial")) {
-        summary = QCoreApplication::translate("LicenseManager", "试用授权");
-    } else if (type == QLatin1String("subscription")) {
-        summary = QCoreApplication::translate("LicenseManager", "订阅授权");
-    } else if (type == QLatin1String("perpetual")) {
-        summary = QCoreApplication::translate("LicenseManager", "永久授权");
-    } else {
-        summary = QCoreApplication::translate("LicenseManager", "授权");
-    }
-
-    const QString expires = payloadValue(obj, "ExpiresAt").toString();
-    if (!expires.isEmpty()) {
-        QString datePart = expires;
-        const int t = datePart.indexOf(QLatin1Char('T'));
-        if (t > 0) {
-            datePart.truncate(t);
-        }
-        summary += QCoreApplication::translate("LicenseManager", " · 有效期至 %1").arg(datePart);
-    }
-
-    const QString customer = payloadValue(obj, "CustomerCode").toString();
-    if (!customer.isEmpty()) {
-        summary += QCoreApplication::translate("LicenseManager", " · 客户 %1").arg(customer);
-    }
-
-    return summary;
+    return summarizeLicensePayload(sdk.licensePayload(path));
 }
 
 

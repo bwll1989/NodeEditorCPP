@@ -490,7 +490,9 @@ void SettingWidget::refreshLicenseStatus() {
         return;
     }
     if (authorized) {
-        m_licenseStatusLabel->setText(tr("已授权（license.lic）"));
+        // license.lic 来源：展示载荷摘要（授权类型/到期时间/客户），空则回退通用文案
+        const QString fileSummary = LicenseManager::licenseFileSummary();
+        m_licenseStatusLabel->setText(fileSummary.isEmpty() ? tr("已授权（license.lic）") : fileSummary);
         m_licenseStatusLabel->setStyleSheet(QStringLiteral("color: green;"));
         m_licenseStatusLabel->setToolTip(QString());
         return;
@@ -506,7 +508,7 @@ void SettingWidget::refreshLicenseStatus() {
     m_licenseStatusLabel->setToolTip(QString());
 }
 // 非阻塞轮询 SDK 扫码授权页结果：页面开着（3）时每 500ms 再查；结束后刷新状态。
-// 0=有效（弹窗确认授权已生效）/ 1=取消 / 4=无页面 不打断用户。
+// 0=有效 / 1=取消 / 4=无页面 均不打断用户——结果只通过授权页状态行与按钮互斥呈现。
 void SettingWidget::pollActivationPageResult()
 {
     const int rc = LicenseManager::takeActivationResult(0);
@@ -515,9 +517,6 @@ void SettingWidget::pollActivationPageResult()
         return;
     }
     refreshLicenseStatus();
-    if (rc == 0) {
-        QMessageBox::information(this, tr("立即激活"), tr("授权已生效。"));
-    }
 }
 void SettingWidget::saveSettings() {
     QJsonObject obj;

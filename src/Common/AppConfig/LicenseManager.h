@@ -42,6 +42,10 @@ public:
     /// 令牌无效、SDK 不可用或载荷解析失败时返回空串
     static QString tokenSummary(const QString& code);
 
+    /// exe 旁 license.lic 的载荷摘要（与 tokenSummary 同一格式，供设置页展示）；
+    /// 文件不存在、SDK 不可用或载荷解析失败时返回空串（不验签，有效性以 isAuthorized 为准）
+    static QString licenseFileSummary();
+
     /// exe 旁授权文件的约定路径（license.lic）
     static QString licenseFilePath();
 
