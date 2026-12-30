@@ -1,4 +1,4 @@
-# TestPattern —— 测试图调试片段（2026-12-22）
+# TestPattern 
 
 ## 定位
 

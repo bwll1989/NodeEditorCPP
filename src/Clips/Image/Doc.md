@@ -1,4 +1,4 @@
-# Image 片段
+# Image
 
 静态图片媒体片段（时间轴片段类型，type = `"Image"`）——2026-11-12 随 MediaServer 收编、2026-11-13 磁盘插件化（`image.plugin`）。
 

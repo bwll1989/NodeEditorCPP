@@ -1,4 +1,4 @@
-# Curve2D 片段
+# Curve2D
 
 Curve2D 二维曲线片段（时间轴片段类型，type = `"Curve2D"`）——【2026-12-07 曲线三维分化】新增，结构对齐 Curve3D 插件基准；界面对齐节点体系 `src/Nodes/CurvesNode/` 的 Curve2D 节点（Curve2DEditor XY 正交编辑器复制自 `CurvesNode/Core`）。
 

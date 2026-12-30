@@ -1,4 +1,4 @@
-# Condition 条件跳转片段（src/Clips/Condition/）
+# Condition
 
 - **定位**：只在时间轴中存在——无媒体文件、无画布呈现（`asset_id` 恒空）；播放头到达（上升沿，与 Jump 同款 250ms 步长护栏 fail-open）时以**单一状态地址**为 switch 判别子，对条件表**自上而下逐条求值**（类似 switch…case…default）——首条成立的条件跳其目标，全部不成立走 default「未命中」分支，各自可选 marker / 回到起点 / 不跳转（直行）。
 - **条件源**：`StatusContainer`（外部控制统一状态池——OSC/UDP、HTTP `POST /api/command`、WebSocket 8992、界面控件、曲线片段发送等一切写入均进容器）。状态地址下拉现取 `instance()->addresses()`，手输新地址直接可用。

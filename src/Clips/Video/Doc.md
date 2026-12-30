@@ -1,4 +1,4 @@
-# Video 片段
+# Video
 
 视频媒体片段（时间轴片段类型，type = `"Video"`）——合并前编辑器的视频轨道片段，2026-11-12 随 MediaServer 收编、2026-11-13 磁盘插件化（`video.plugin`）。
 

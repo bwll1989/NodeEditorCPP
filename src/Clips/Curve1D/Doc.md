@@ -1,4 +1,4 @@
-# Curve1D 片段
+# Curve1D
 
 Curve1D 一维曲线片段（时间轴片段类型，type = `"Curve1D"`）——【2026-12-07 曲线三维分化】新增，函数包络语义 y = f(progress)；界面对齐节点体系 `src/Nodes/CurvesNode/` 的 Curve1D 节点（Curve1DEditor/Curve1DCore 复制自 `CurvesNode/Core`）。
 

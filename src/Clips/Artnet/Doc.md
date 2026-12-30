@@ -1,4 +1,4 @@
-# Artnet 片段
+# Artnet
 
 Artnet 灯光片段（时间轴片段类型，type = `"Artnet"`）——节点体系 artnetclip 的语义移植（2026-11-15，磁盘插件化）。
 

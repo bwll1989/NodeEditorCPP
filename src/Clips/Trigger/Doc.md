@@ -1,4 +1,4 @@
-# Trigger 片段
+# Trigger
 
 Trigger 触发片段（时间轴片段类型，type = `"Trigger"`）——**原 Control 片段更名回归旧名**（2026-12-07 用户定案，与同日新增的 Wait/Jump 演出流控片段家族对齐命名；旧存档 `type == "Control"` 由 SceneLoader 载入即归一为 `"Trigger"`，零感迁移）。
 
