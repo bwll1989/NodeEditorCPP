@@ -1,0 +1,7 @@
+qrcode.js — QR Code Generator for JavaScript
+Copyright (c) 2009 Kazuhiko Arase
+https://github.com/kazuhikoarase/qrcode-generator
+
+Licensed under the MIT license.
+（npm 包 qrcode-generator@1.4.4 的 qrcode.js；MIT 声明见文件头注释。
+ display 网页「授权 → 打开激活页」二维码浮层用——激活链接需微信扫码打开。）

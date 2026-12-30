@@ -13,6 +13,7 @@
 
 #include "http_util.hpp"
 #include "json_util.hpp"
+#include "license_gate.hpp"
 #include "log_hub.hpp"
 #include "mpcdi_service.hpp"
 #include "path_utf8.hpp"
@@ -650,6 +651,9 @@ bool StandaloneApi::handle(RouteCtx& ctx) {
     // MPCDI 路由组（M4）：本机输出校准能力——门禁**前**（两模式均开放；
     // sync 受控下 display 仍有自己的输出校准，与编排面互不相干）。
     if (routeMpcdi(ctx)) return true;
+    // 授权路由组（2026-12-24）：门禁**前**（两模式均开放——MPCDI 校正
+    // 两模式均可用，其扫码激活闭环必须在网页完成，sync 受控下同样能激活）。
+    if (routeLicense(ctx)) return true;
     // 系统路由（M5）：进程重启——门禁**前**（两模式均开放；sync 切回
     // standalone 正是靠它，收进门禁内会形成"同步模式下无法切回"死锁）。
     if (routeSystem(ctx)) return true;
@@ -685,12 +689,30 @@ bool StandaloneApi::handle(RouteCtx& ctx) {
 //   POST /api/v1/mpcdi/enable                   —— 启用（body: package_id/
 //                                                  regions/layout/options）
 //   POST /api/v1/mpcdi/disable                  —— 停用（撤几何 + 落盘）
+//
+//   【授权门禁 2026-12-24】MPCDI 校正是 display 唯一授权点：三个写操作
+//   （upload/enable/disable）未授权一律 403 LICENSE_REQUIRED；GET 全部
+//   照常开放（网页激活引导需要展示既有包/会话现状）。运行中到期不中断
+//   当前会话（现场演出撤几何是事故）——授权语义见 license_gate.hpp。
 // ---------------------------------------------------------------------------
 bool StandaloneApi::routeMpcdi(RouteCtx& ctx) {
     if (!cfg_.mpcdi) return false;
     const std::string& method = ctx.method;
     const std::string& path = ctx.path;
     Poco::Net::HTTPServerResponse& resp = ctx.resp;
+
+    // ---- 写操作授权门禁（upload/enable/disable；GET 只读不拦）--------------
+    const bool mpcdi_write =
+        (method == "POST") &&
+        (path == "/api/v1/mpcdi/upload" || path == "/api/v1/mpcdi/enable" ||
+         path == "/api/v1/mpcdi/disable");
+    if (mpcdi_write && !media_api::license_gate::authorized()) {
+        send_json(resp, 403, err_json("LICENSE_REQUIRED",
+            "MPCDI 校正功能需要授权——请在下方「投影校正授权」区完成激活"
+            "（扫码 → 下载 license.lic → 导入），或联系运维放置授权文件"));
+        return true;
+    }
+
 
     if (path == "/api/v1/mpcdi" && method == "GET") {
         send_json(resp, 200, ok_json(cfg_.mpcdi->status_json()));
@@ -1345,6 +1367,97 @@ bool StandaloneApi::routeSystem(RouteCtx& ctx) {
     cfg_.restart_fn();
     send_json(ctx.resp, 200, ok_json("{\"restarting\":true}"));
     return true;
+}
+
+// ---------------------------------------------------------------------------
+// license —— 授权状态/导入/清除（2026-12-24；两模式均开放，门禁前）
+//
+//   GET  /api/v1/license
+//     → { authorized, available, managed, machine_code, product_code, edition,
+//         activation_url, license_path, lic_type, expires_at, customer_code }
+//       （available=false = 本机缺 licensingclient.dll——fail-closed 恒未授权，
+//         前端提示"部署缺授权组件"；payload 摘要字段仅在已授权时有值；
+//         managed=false = Android 无授权体系恒已授权，前端隐藏清除按钮）
+//   POST /api/v1/license/import   body = .lic 文本（raw）或 {"token":"..."}
+//     → 验签预检 → 临时文件 + rename 原子落盘 → 回验（license_gate 闭环，
+//         开发人员示例同款流程）；失败 400 携 SDK 拒绝原因
+//   POST /api/v1/license/clear    —— 删除数据区 license.lic（exe 旁运维
+//     放置的授权文件不受影响——那是部署形态，面板只管自己导入的授权）
+//
+//   MPCDI 写操作（upload/enable/disable）在未授权时已由 routeMpcdi 的
+//   403 门禁拦截；本组路由自身不受授权状态限制（否则授权页自己就打不开了）。
+// ---------------------------------------------------------------------------
+bool StandaloneApi::routeLicense(RouteCtx& ctx) {
+    const std::string& method = ctx.method;
+    const std::string& path = ctx.path;
+    Poco::Net::HTTPServerResponse& resp = ctx.resp;
+
+    if (path == "/api/v1/license" && method == "GET") {
+        const bool auth = media_api::license_gate::authorized();
+        // 载荷摘要（已授权才有意义）：camelCase 键抽取 type/expiresAt/
+        // customerCode（expiresAt 截到日期段，网页直接展示）
+        std::string lic_type, expires_at, customer;
+        if (auth) {
+            const std::string payload = media_api::license_gate::payloadJson();
+            if (!payload.empty()) {
+                extract_string_field(payload, "type", lic_type);
+                extract_string_field(payload, "expiresAt", expires_at);
+                extract_string_field(payload, "customerCode", customer);
+                const auto t = expires_at.find('T');
+                if (t != std::string::npos) expires_at.resize(t);
+            }
+        }
+        // managed = 本平台是否存在授权管理（Windows=有 .lic 可导入/清除；
+        // Android=无授权体系恒放行，网页隐藏清除按钮、不显示二维码）。
+#if defined(_WIN32)
+        constexpr bool kManaged = true;
+#else
+        constexpr bool kManaged = false;
+#endif
+        std::ostringstream data;
+        data << "{\"authorized\":" << (auth ? "true" : "false")
+             << ",\"available\":" << (media_api::license_gate::available() ? "true" : "false")
+             << ",\"managed\":" << (kManaged ? "true" : "false")
+             << ",\"machine_code\":\"" << json_escape(media_api::license_gate::machineCode()) << "\""
+             << ",\"product_code\":\"" << json_escape(media_api::license_gate::productCode()) << "\""
+             << ",\"edition\":\"" << json_escape(kDisplayVersion) << "\""
+             << ",\"activation_url\":\"" << json_escape(media_api::license_gate::activationUrl()) << "\""
+             << ",\"license_path\":\"" << json_escape(media_api::license_gate::licenseDataPath()) << "\""
+             << ",\"lic_type\":\"" << json_escape(lic_type) << "\""
+             << ",\"expires_at\":\"" << json_escape(expires_at) << "\""
+             << ",\"customer_code\":\"" << json_escape(customer) << "\""
+             << "}";
+        send_json(resp, 200, ok_json(data.str()));
+        return true;
+    }
+    if (path == "/api/v1/license/import" && method == "POST") {
+        const auto body = read_body(ctx.req);
+        // 两种载体：raw .lic 文本（网页 FileReader 直传，首选）或 JSON
+        // {"token":...}（脚本/调试便利）。JSON 分支仅在"整体像 JSON 且含
+        // token 字段"时启用——.lic 本体以 LP1. 开头的纯文本，不会被误判。
+        std::string token;
+        if (!extract_string_field(body, "token", token)) token = body;
+        // 载荷清洗（BOM/首尾空白）在 license_gate::importContent 内统一做。
+        std::string err;
+        if (!media_api::license_gate::importContent(token, err)) {
+            send_json(ctx.resp, 400, err_json("LICENSE_INVALID",
+                                              err.empty() ? "license rejected" : err));
+            return true;
+        }
+        send_json(ctx.resp, 200, ok_json("{\"authorized\":true}"));
+        return true;
+    }
+    if (path == "/api/v1/license/clear" && method == "POST") {
+        std::string err;
+        if (!media_api::license_gate::clearLicense(err)) {
+            send_json(ctx.resp, 400, err_json("LICENSE_CLEAR_FAILED",
+                                              err.empty() ? "clear failed" : err));
+            return true;
+        }
+        send_json(ctx.resp, 200, ok_json("{\"authorized\":false}"));
+        return true;
+    }
+    return false;
 }
 
 // ---------------------------------------------------------------------------

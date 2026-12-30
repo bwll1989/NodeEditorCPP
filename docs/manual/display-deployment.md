@@ -56,6 +56,28 @@ description: "多机播放架构、端口表与时钟同步（进阶）"
 3. 网络互通 + 端口放行（上表）；
 4. 显示端配对编辑端 → 验证时钟同步 → 试播。
 
+## 6. 授权组件部署（投影校正 MPCDI，2026-12-24）
+
+显示端只有「**输出校准（MPCDI 投影校正）**」需要授权，播放/编排/媒体库不受影响。
+
+**部署项（二选一）：**
+
+| 组件 | 位置 | 说明 |
+|------|------|------|
+| `licensingclient.dll` | MergePlayer.exe 同目录 | 授权组件（授权 SDK 发行包 `native/lib/win-x64/licensingclient.dll`）。缺失时程序正常启动，仅 MPCDI 配置写操作被锁（网页提示「部署缺授权组件」），日志有 `[license] WARN` |
+| `license.lic`（可选预授权） | exe 旁 | 运维放置的部署形态授权——放好即生效，无需网页操作 |
+
+网页自助激活路径（运维不介入时）：网页 **设置 → 授权（投影校正）** → 点「扫码激活」→ 弹出激活页
+二维码 → **微信扫码**打开激活页 → 签发下载 `license.lic` → 回网页导入即验签生效（落盘
+`<文档>\MergePlayer\license.lic`）。二维码离线本地生成（web/lib/qrcode.js，MIT），无外部依赖。
+
+!!! tip "产品编码"
+    显示端授权按 `mergeplayer` 产品编码签发（版本编码 = 程序版本，当前 `1.8.06`），与编辑端
+    授权（`mergelink`）互不通用；`.lic` 的 `productCode`/`editionCode` 必须与运行程序逐字一致。
+
+授权状态与导入/清除也可走 REST：`GET /api/v1/license`、`POST /api/v1/license/import`、
+`POST /api/v1/license/clear`（见《MergePlayer 独立模式 HTTP 接口文档》§5.2）。
+
 ---
 
 在网页内嵌帮助中，点底部 **⌂ 帮助首页** 可返回《MergePlayer 用户使用文档》。

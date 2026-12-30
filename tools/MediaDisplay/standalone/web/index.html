@@ -372,32 +372,44 @@
             {{ t("配对码") }}<input v-model.trim="st.display.pairing_code" :placeholder="t('空 = 不校验')"></label>
         </fieldset>
 
-        <!-- ============ 授权（加密激活；2026-11-15 UI 先行） ============
-             对齐编辑端 LicenseClient 激活闭环（激活码 → 生成加密请求 .ft →
-             平台离线激活 → 导入 .lic → 状态展示）。本期仅实现网页控件与
-             交互占位——加密/验签链路（licensingclient.dll SDK）暂未接入：
-             生成/导入只做前端占位反馈，不落盘、不影响运行。 -->
+        <!-- ============ 授权（投影校正激活；2026-12-24 后端真接入） ============
+             display 全功能免费，唯一授权点 = MPCDI 投影校正（上传/启用写操作
+             403 + 启动恢复不自动启用）。闭环全在网页（SDK 开发人员示例流程）：
+             本页展示机器码与二维码，微信扫码打开激活页 → 平台签发
+             下载 license.lic → 本页导入（后端验签 + 原子落盘 + 回验）→ 即刻
+             生效；也可联系运维把授权文件直接放置到 license_path。 -->
         <fieldset>
-          <legend>{{ t("授权（加密）") }}<span class="lic-tag">{{ t("待接入") }}</span></legend>
-          <label :title="t('当前授权状态（接入 SDK 后展示载荷摘要/无效原因）')">
-            {{ t("激活状态") }}<input readonly :value="licStatusText"></label>
-          <label :title="t('向运营索取的激活码（填写一次，生成激活请求时使用）')">
-            {{ t("激活码") }}<input v-model.trim="lic.activationCode" :placeholder="t('向运营索取的激活码')"></label>
-          <div class="lic-btns">
-            <button type="button" class="mini"
-                    :title="t('生成加密激活请求文件(.ft)（内含机器码，交运营上传平台离线激活）——加密链路暂未接入')"
-                    @click="generateLicenseRequest">{{ t("生成激活请求(.ft)") }}</button>
-            <label class="mini lic-import"
-                   :title="t('导入平台签发的授权文件（LP1. 令牌），导入即验签生效——校验链路暂未接入')">
-              {{ t("导入授权文件(.lic)…") }}<input type="file" accept=".lic" hidden @change="onLicenseFilePick"></label>
-            <button type="button" class="mini danger" :disabled="!lic.licFile && !lic.activationCode"
-                    :title="t('清除本页填写的激活码与已选授权文件（占位交互，不影响后端）')"
-                    @click="clearLicense">{{ t("清除激活") }}</button>
-          </div>
-          <div class="hint" style="grid-column: 1 / -1;">
-            {{ t("授权界面先行（与编辑端设置「授权」页同闭环）；加密/验签链路接入后开放实际功能") }}
-            <template v-if="lic.licFile">{{ t("——已选择：") + lic.licFile }}</template>
-          </div>
+          <legend>{{ t("授权（投影校正）") }}<span class="lic-tag" :class="{ ok: lic.authorized }">{{ lic.authorized ? t("已授权") : t("未授权") }}</span></legend>
+          <!-- 未授权：只显示二维码 + 导入（2026-12-30 owner 精简定案：机器码已编入
+               二维码 URL，激活状态徽章已表达未授权，其余行全免） -->
+          <template v-if="!lic.authorized">
+            <div class="lic-btns">
+              <div class="licqr-inline" v-if="licQrSvg"
+                   :title="t('请用微信扫码打开激活页')">
+                <div class="licqr-canvas" v-html="licQrSvg"></div>
+              </div>
+              <label class="mini lic-import" v-if="lic.available"
+                     :title="t('导入平台签发的授权文件（LP1. 令牌），导入即验签生效')">
+                {{ t("导入授权文件(.lic)…") }}<input type="file" accept=".lic" hidden @change="onLicenseFilePick"></label>
+            </div>
+            <div class="hint" style="grid-column: 1 / -1;" v-if="lic.available">
+              {{ t("微信扫码打开激活页：登录/注册 → 签发授权 → 下载 license.lic → 点「导入授权文件(.lic)…」导入即生效。") }}
+            </div>
+            <div class="hint" style="grid-column: 1 / -1;" v-if="!lic.available">
+              {{ t("本机缺少授权组件（licensingclient.dll），请联系部署方补齐部署包") }}
+            </div>
+          </template>
+          <!-- 已授权：一条 label 显示全部授权信息 + 清除授权（2026-12-30 owner 精简定案）；
+               Android（managed=false）无授权体系恒已授权——只显示状态行，无清除按钮 -->
+          <template v-else>
+            <div class="lic-btns">
+              <span class="lic-summary"
+                    :title="t('当前授权状态（类型与有效期，来自授权文件载荷）')">{{ licStatusText }}</span>
+              <button type="button" class="mini danger" v-if="lic.managed !== false"
+                      :title="t('清除本机授权（删除 license.lic；投影校正配置将立即不可用）')"
+                      @click="clearLicense">{{ t("清除授权") }}</button>
+            </div>
+          </template>
         </fieldset>
       </div>
 
@@ -439,6 +451,12 @@
         <div v-if="mpcdiConfigLocked" class="m-lock-note">
           {{ t("变形融合启用中，校准配置已锁定；请先停用变形融合再更改。") }}
           <button type="button" class="mini" @click="disableMpcdi">{{ t("立即停用") }}</button>
+        </div>
+
+        <!-- 【授权门禁提示 2026-12-24】MPCDI 是 display 唯一授权点：未授权时
+             上传/启用/停用一律 403（后端 LICENSE_REQUIRED），此处先行告知 -->
+        <div v-if="!lic.authorized" class="m-lock-note">
+          {{ t("投影校正需要授权：请在 设置 → 授权 中完成激活（微信扫二维码 → 下载 license.lic → 导入）。未授权时上传/启用校准包会被拒绝。") }}
         </div>
 
         <!-- 校准任务三步流（2026-11-12 二次精简：参与勾选步并入布局——
@@ -602,6 +620,7 @@
 <script src="lib/vue.global.prod.js"></script>
     <script src="i18n.js"></script>
     <script src="i18n-en.js"></script>
+    <script src="lib/qrcode.js"></script>
 <script src="lib/vis-timeline-graph2d.min.js"></script>
 <script src="app.js"></script>
 </body>

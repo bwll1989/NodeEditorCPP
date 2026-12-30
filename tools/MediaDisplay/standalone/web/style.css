@@ -14,6 +14,8 @@
    · 交互控件统一 26~28px 高、6px 圆角、0.15s 过渡；关键注释保留 hack 说明
    ========================================================================== */
 :root {
+  color-scheme: light;         /* 纸白主题锁定浅色：系统深色模式下原生控件
+                                  （滚动条/checkbox/autofill/日期）不随系统变暗 */
   /* ---- Flow 品牌色板（手册 03 色彩系统）---- */
   --green: #79AE31;            /* 流动绿 PRIMARY · 500 */
   --green-hover: #629327;      /* 600 —— hover 深一档 */
@@ -92,6 +94,7 @@ body {
 button {
   font: inherit; padding: 3px 10px; height: 26px;
   touch-action: manipulation;   /* 消除触屏双击缩放延迟 */
+  user-select: none;            /* 双击不选中按钮文字（操作组件非文本） */
   border: 1px solid var(--border-strong); border-radius: var(--radius);
   background: var(--panel); color: var(--text);
   cursor: pointer;
@@ -101,6 +104,8 @@ button {
 button:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 button:active { transform: translateY(0.5px); }
 button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* 键盘可达：链接（顶栏"帮助"）与输入控件同样有品牌聚焦环（Tab 导航可见） */
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: var(--radius); }
 button:disabled { opacity: .45; cursor: default; pointer-events: none; }
 button.danger { color: var(--danger); border-color: #F1C9BE; }
 button.danger:hover { background: var(--danger-soft); border-color: var(--danger); }
@@ -760,7 +765,8 @@ input.inline-rename {
   color: var(--text-dim); background: var(--bg);
 }
 
-/* 授权（加密）组（2026-11-15 UI 先行）：按钮行横贯两列；「待接入」小标签 */
+/* 授权（投影校正激活）组（2026-11-15 UI 先行，2026-12-24 后端真接入）：
+   按钮行横贯两列；状态小标签（未授权=琥珀，已授权=.ok 转绿） */
 .set-groups .lic-btns {
   grid-column: 1 / -1;
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
@@ -777,6 +783,28 @@ input.inline-rename {
   border-radius: 8px; background: var(--warning-soft); color: #8A6116;
   vertical-align: 1px;
 }
+.lic-tag.ok {
+  background: var(--accent-soft); color: var(--green-ink);
+}
+
+/* ---- 授权区内嵌激活二维码（未授权时常驻展示；2026-12-30）----------------
+   激活链接需微信打开——activation_url 转二维码，未授权时直接显示在授权
+   分组（owner 定案：免弹层）。SVG 由 qrcode.js 生成（自带白底 rect，黑码
+   白底，深浅主题都可扫）；授权后随 v-if 整体消失，仅剩「清除授权」。 */
+.licqr-canvas, .licqr-canvas svg {
+  width: 100%; height: 100%; display: block;
+}
+.licqr-inline {
+  width: 150px; height: 150px; flex: none;
+  background: #fff; border: 1px solid var(--border); border-radius: 8px;
+  padding: 8px;                       /* 白底内衬 + 安全区，微信扫描对比度稳 */
+  align-self: center;
+}
+/* 已授权单行摘要（与清除授权同行；类型·有效期·客户一条直出） */
+.lic-summary {
+  font-size: 12px; color: var(--text); align-self: center;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;
+}
 
 /* 顶栏版本号（2026-11-15 display 版本号）：低调小徽标 */
 .brand .ver-chip {
@@ -789,6 +817,8 @@ input.inline-rename {
   display: flex; align-items: center; gap: 10px; margin-top: 12px;
   padding-top: 12px; border-top: 1px solid var(--border);
 }
+/* 保存/重启按钮：按文字自适应宽度，严禁被压窄折行（2026-12-30 owner 反馈文字截断） */
+.set-foot button { flex: none; white-space: nowrap; padding-left: 14px; padding-right: 14px; }
 
 /* ---- 输出校准 MPCDI 独立页（顶栏"▣ 输出校准"；两模式均可用） ----------------
    状态条横贯 + 校准任务三步流（2026-11-12 二次精简：1 选校准源（含只读
@@ -981,6 +1011,17 @@ input.inline-rename {
 ::-webkit-scrollbar-thumb:hover { background-color: rgba(27, 33, 19, .42); }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-corner { background: transparent; }
+
+/* ---- 动效降级（系统「减弱动态效果」开启时）--------------------------------
+   演出台浏览器常开数小时：呼吸灯/过渡动画既费电，也对动效敏感用户不友好；
+   状态语义改由颜色本身承载（徽章/时间码底色不变，只去掉脉冲与位移动画）。 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
 
 /* ============================================================================
    移动端适配（≤900px，与 app.js MOBILE_MQ 严格一致）——侧边栏转滑出抽屉

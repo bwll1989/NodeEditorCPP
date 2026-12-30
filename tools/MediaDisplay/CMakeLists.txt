@@ -38,6 +38,8 @@ add_library(StandaloneBase STATIC
     standalone/media_library.cpp          # 媒体库扫描/上传三段式
     standalone/mpcdi_service.cpp          # MPCDI 校准包服务（M4 收编自 MMC）
     standalone/mpcdi_service_session.cpp  # MPCDI 会话持久化/启动恢复
+    standalone/license_gate.cpp           # 授权基座（2026-12-24：MPCDI 唯一授权
+                                          # 点；零 Qt 动态加载 licensingclient）
     standalone/path_utf8.cpp              # UTF-8 路径往返
 )
 set_target_properties(StandaloneBase PROPERTIES
@@ -160,6 +162,9 @@ add_custom_command(TARGET MergePlayer POST_BUILD
         "${DEPENDS_DIR}/ffmpeg-8.1.1-full_build-shared/bin/swscale-9.dll"
         # 音频输出（PortAudio MME）
         "${DEPENDS_DIR}/portaudio/build/MSVC/lib/portaudio.dll"
+        # licensingclient（授权 SDK C ABI，2026-12-24 MPCDI 授权门禁；根
+        # CMakeLists 已定义权威源路径——与编辑端同一 DLL，整目录分发自含）
+        "${LicenseSDK_RUNTIME_DLL}"
         # NDI DLL 不随 display 部署（2026-11-25 NDI 分发再退役：display
         # 无 NDI 调用路径（组播经 NetworkIngest/FFmpeg）+ MediaCore
         # /DELAYLOAD 延迟加载=永不加载）

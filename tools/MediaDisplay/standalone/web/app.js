@@ -243,39 +243,95 @@ const app = createApp({
     // ⚙ 按钮手动打开（原 watcher 在 status.mode==sync 时强制展开，页面
     // 一打开就盖住控制台；调试钩子 #settings=1 与自测用例不受影响）。
 
-    // ---- 授权（加密激活；2026-11-15 UI 先行）----------------------------------
-    // 对齐编辑端「授权」设置页的激活闭环（激活码 → 生成加密请求 .ft →
-    // 平台离线激活 → 导入 .lic）。本期仅网页控件占位：不调后端、不落盘、
-    // 不做加密/验签——licensingclient.dll SDK 接入后在此挂真实现。
-    const lic = reactive({ activationCode: "", licFile: "" });
-    /** 激活状态文案（占位口径：接入 SDK 后替换为载荷摘要/无效原因） */
-    const licStatusText = computed(() => {
-      if (lic.licFile) return tf("已选择 %1（校验暂未接入）", lic.licFile);
-      if (lic.activationCode) return t("已填写激活码（生成请求暂未接入）");
-      return t("未授权（加密功能暂未接入）");
+    // ---- 授权（投影校正激活；2026-12-24 后端真接入）---------------------------
+    // display 全功能免费，唯一授权点 = MPCDI 投影校正（upload/enable/disable
+    // 写操作 403 + 启动恢复不自动启用）。闭环全在网页（SDK 开发人员示例流程）：
+    //   本页展示机器码 + 激活链接 → 手机扫码（或本机打开激活页）→ 平台签发
+    //   下载 license.lic → 本页导入（POST raw 文本 → 后端验签预检 + 临时文件
+    //   rename 原子落盘 + 整文件回验）→ 即刻生效，无需重启。
+    const lic = reactive({
+      available: true, authorized: false,
+      managed: true,  // false = Android 无授权体系（隐藏清除按钮，恒已授权）
+      machine_code: "", product_code: "", edition: "",
+      activation_url: "", license_path: "",
+      lic_type: "", expires_at: "", customer_code: "",
     });
-    /** 生成加密激活请求(.ft)：占位——SDK 接入后走后端生成并下载 */
-    function generateLicenseRequest() {
-      if (!lic.activationCode) {
-        settingsHint.value = t("请先填写激活码");
-        return;
+    const LIC_TYPE_TEXT = {
+      trial: "试用授权", subscription: "订阅授权", perpetual: "永久授权",
+    };
+    /** 状态行文案：已授权=「试用授权 · 有效期至 2027-01-08 · 客户 gwsy」 */
+    const licStatusText = computed(() => {
+      if (!lic.available)
+        return t("授权组件不可用（licensingclient.dll 缺失，投影校正配置已锁定）");
+      if (lic.authorized) {
+        let s = t(LIC_TYPE_TEXT[lic.lic_type] || "已授权");
+        if (lic.expires_at) s += t(" · 有效期至 ") + lic.expires_at;
+        if (lic.customer_code) s += t(" · 客户 ") + lic.customer_code;
+        return s;
       }
-      settingsHint.value =
-        t("激活请求生成暂未接入（加密链路待 SDK 集成）；激活码已暂存本页");
+      return t("未授权");
+    });
+    /** 拉取授权状态（设置页/MPCDI 浮层打开、导入/清除后调用；失败静默保上次） */
+    async function refreshLicense() {
+      try { Object.assign(lic, await api("/api/v1/license")); }
+      catch (e) { /* 网络抖动保上次状态（状态行不闪变） */ }
     }
-    /** 选择授权文件(.lic)：占位——仅记录文件名，SDK 接入后上传验签生效 */
-    function onLicenseFilePick(e) {
+    /** 剪贴板写入（display 面板常经 http://<ip>:8995 访问——非安全上下文，
+     *  navigator.clipboard 不可用，回落 execCommand 兜底） */
+    async function copyTextToClipboard(text) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.cssText = "position:fixed;opacity:0;";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+        }
+        settingsHint.value = t("已复制到剪贴板");
+      } catch {
+        settingsHint.value = tf("复制失败，请手动复制：%1", text);
+      }
+    }
+    /** 激活页二维码（2026-12-30 owner 需求：激活链接需微信打开——URL 转
+     *  二维码，未授权时直接内嵌在授权分组展示，微信扫码即达。SVG 白底内衬
+     *  由 CSS .licqr-canvas 提供，深浅主题下都可扫）。typeNumber 0=自动档
+     *  （URL ~90 字符 → v5 段），纠错 M 扫描稳健；库缺失时置空（隐藏码区，
+     *  仅剩导入按钮）。 */
+    const licQrSvg = computed(() => {
+      if (!lic.activation_url || typeof qrcode !== "function") return "";
+      try {
+        const qr = qrcode(0, "M");
+        qr.addData(lic.activation_url, "Byte");
+        qr.make();
+        return qr.createSvgTag({ cellSize: 5, margin: 2, scalable: true });
+      } catch { return ""; }
+    });
+    /** 导入 .lic：FileReader 读文本 → POST raw 内容（后端 token 验签 →
+     *  临时文件 rename 原子落盘 → 整文件回验）；失败原因（SDK 文案）直出。 */
+    async function onLicenseFilePick(e) {
       const f = e.target.files && e.target.files[0];
       e.target.value = "";                       // 允许重复选同一文件再触发
       if (!f) return;
-      lic.licFile = f.name;
-      settingsHint.value = tf("已选择授权文件 %1（校验暂未接入，不会生效）", f.name);
+      try {
+        const text = await f.text();
+        await api("/api/v1/license/import", { method: "POST", body: text });
+        await refreshLicense();
+        settingsHint.value = t("授权导入成功——投影校正（MPCDI）已解锁");
+      } catch (err) {
+        settingsHint.value = tf("授权导入失败：%1", humanErr(err.message));
+      }
     }
-    /** 清除激活（占位）：清空本页激活码与已选文件 */
-    function clearLicense() {
-      lic.activationCode = "";
-      lic.licFile = "";
-      settingsHint.value = t("已清除本页激活信息");
+    /** 清除授权（已授权时可见）：删除数据区 license.lic */
+    async function clearLicense() {
+      try {
+        await api("/api/v1/license/clear", { method: "POST" });
+        await refreshLicense();
+        settingsHint.value = t("已清除授权——投影校正（MPCDI）配置已锁定");
+      } catch (e) { settingsHint.value = tf("清除失败：%1", humanErr(e.message)); }
     }
 
     async function loadSettings() {
@@ -1540,7 +1596,10 @@ const app = createApp({
       refreshMpcdiStatus();                     // 启动预拉校准状态→顶栏启用态标识
       setInterval(pollStatus, 250);             // 轮询只做纠偏；平滑走 rAF 插值
       setInterval(refreshTimelines, 3000);
-      setInterval(pollLogs, 1000);              // 运行日志增量轮询（恒定；关闭浮层时只累计角标）
+      // 运行日志增量轮询：浮层打开 = 1s 实时；关闭 = 3s 慢拍（角标够新鲜，
+      // 演出台常开场景请求量降 2/3）。tick 计数跳拍，打开当秒立即恢复节奏。
+      let logTick = 0;
+      setInterval(() => { if (ui.logs || (++logTick % 3 === 0)) pollLogs(); }, 1000);
       pollStatus();
       pollLogs();
       requestAnimationFrame(cursorTick);        // 播放头本地插值循环（60fps 平滑）
@@ -1566,6 +1625,13 @@ const app = createApp({
           toast(t("已取消拖拽"));               // [W12] 不占保存状态流
         } else if (e.key === "Escape" && mobilePanel.value) {
           closeMobilePanel();                   // Esc 亦可收移动抽屉
+        } else if (e.key === "Escape" &&
+                   (ui.settings || ui.logs || ui.mpcdi)) {
+          // Esc 关最上层浮层（对话框惯例；浮层内非输入焦点时生效——
+          // 输入焦点让位规则已在上面 return，日志过滤框中 Esc 不误关）
+          if (ui.settings) ui.settings = false;
+          else if (ui.logs) closeLogs();
+          else ui.mpcdi = false;
         }
       });
       // 调试钩子：#settings=1 / #mpcdi=1 / #mpcdi=custom 启动即展开对应浮层
@@ -2424,6 +2490,10 @@ const app = createApp({
     watch(() => ui.settings, (open) => {
       if (open) refreshMpcdi();
     });
+    // 授权状态刷新（2026-12-24）：设置页（导入/清除后即时反馈）与 MPCDI
+    // 浮层（未授权警示行）打开时各刷一次；导入/清除处理内也会主动刷。
+    watch(() => ui.settings, (open) => { if (open) refreshLicense(); });
+    watch(() => ui.mpcdi, (open) => { if (open) refreshLicense(); });
 
     // ---- 模板绑定导出 ---------------------------------------------------------
     return {
@@ -2438,8 +2508,9 @@ const app = createApp({
       st, settingsHint, restarting, modeIsStandalone, modeIsSync, screens,
       lanIfaces, loadSettings, saveSettings, restartDisplay,
       volumePct, applyVolume, // 输出音量（2026-12-04 网页设置项）
-      // 授权（加密激活；UI 占位）
-      lic, licStatusText, generateLicenseRequest, onLicenseFilePick, clearLicense,
+      // 授权（投影校正激活；2026-12-24 后端真接入）
+      lic, licStatusText, refreshLicense, onLicenseFilePick, clearLicense,
+      licQrSvg,
       // MPCDI 输出校准（M4）
       mpcdi, refreshMpcdi, refreshMpcdiStatus, mpcdiWarpOn, onMpcdiPackageChange,
       uploadMpcdi, enableMpcdi, disableMpcdi,

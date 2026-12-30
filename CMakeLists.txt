@@ -34,6 +34,10 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 enable_language(C)
 set(DEPENDS_DIR "${CMAKE_SOURCE_DIR}/3rdParty")
 set(CMAKE_PREFIX_PATH ${DEPENDS_DIR})
+# 授权 SDK 运行库权威源（2026-12-24 上移到全局：原定义在文件尾段，晚于
+# add_subdirectory(tools/MediaDisplay)——display 的 POST_BUILD 部署清单
+# 引用时变量尚为空，licensingclient.dll 静默缺位）
+set(LicenseSDK_RUNTIME_DLL "${DEPENDS_DIR}/license-sdk-ff134bf9f66a/native/lib/win-x64/licensingclient.dll")
 
 # hwinfo v2（2026-12-15）：预编译静态库安装于 3rdParty/hwinfo/install，
 # 供 SysInfoViewer 独立工具的 HwinfoSystemSampler 桥接层（C++23 TU）使用
@@ -478,10 +482,10 @@ else()
     endif()
 endif()
 
-set(LicenseSDK_RUNTIME_DLL "${DEPENDS_DIR}/license-sdk-ff134bf9f66a/native/lib/win-x64/licensingclient.dll")
 # 【2026-12-14 License SDK 迁移 ff134bf9f66a】内置授权页版 SDK；licensingclient.dll 随构建
 # 拷到 GUI/Headless exe 同目录（LicenseClientSdk 按"应用程序目录 → 搜索路径"加载，
-# 此前该变量悬空、DLL 依赖部署脚本手工摆放）
+# 此前该变量悬空、DLL 依赖部署脚本手工摆放）。变量定义已上移到文件头
+# （DEPENDS_DIR 旁）——display 部署清单在 add_subdirectory 内也要用。
 if(WIN32 AND EXISTS "${LicenseSDK_RUNTIME_DLL}")
     foreach(_license_target ${ProjectName} ${HeadlessProjectName})
         if(TARGET ${_license_target})

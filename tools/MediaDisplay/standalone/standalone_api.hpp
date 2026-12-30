@@ -211,6 +211,12 @@ private:
     bool routeSettings(RouteCtx& ctx);   ///< 设置读/写（两模式均可用）
     bool routeMpcdi(RouteCtx& ctx);      ///< MPCDI 校准包（M4；两模式均可用）
     bool routeSystem(RouteCtx& ctx);     ///< 进程重启（M5；两模式均可用）
+    /// 授权状态/导入/清除（2026-12-24；两模式均开放——MPCDI 校正两模式
+    /// 均可用，其激活闭环必须在网页完成）：
+    ///   GET  /api/v1/license        —— 状态（authorized/机器码/激活URL/载荷摘要）
+    ///   POST /api/v1/license/import —— 导入 .lic 内容（raw 文本或 {"token":..}）
+    ///   POST /api/v1/license/clear  —— 清除授权（删数据区 license.lic）
+    bool routeLicense(RouteCtx& ctx);
     /// 运行日志增量拉取（2026-11-24；两模式均可用——日志是全模式排障面：
     /// GET /api/v1/logs?since=<seq>，stdout/stderr 重定向链见 log_hub.hpp）
     bool routeLogs(RouteCtx& ctx);

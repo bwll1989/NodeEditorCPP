@@ -39,6 +39,8 @@
 
 #ifdef _WIN32
 #include <process.h> // _getpid（player_id 缺省生成）
+#include <crtdbg.h>  // BISECT 临时：_set_invalid_parameter_handler（2026-12-30）
+#include <csignal>   // BISECT 临时：SIGABRT minidump 抓取（2026-12-30）
 #else
 #include <unistd.h>  // getpid（POSIX 对应）
 #endif
@@ -54,6 +56,7 @@
 #include "standalone/SceneAssembler.hpp"
 #include "standalone/TimelineRegistry.hpp"
 #include "standalone/standalone_api.hpp"  // M2 控制面 REST API（时间轴文档）
+#include "standalone/license_gate.hpp"    // 授权基座（2026-12-24 MPCDI 唯一授权点）
 #include "standalone/mpcdi_service.hpp"   // M4 MPCDI 校准包（上传/enable/会话）
 #include "standalone/http_server.hpp"     // M2 HTTP 骨架（收编 MMC）
 #include "standalone/discovery.hpp"       // UDP 8993 设备发现应答（MergePlayer 可被 Viewer 扫到）
@@ -731,6 +734,76 @@ void registerDemoTimeline(ms::standalone::TimelineRegistry& registry,
 }
 
 // ---------------------------------------------------------------------------
+// BISECT 临时（2026-12-30）：invalid_parameter 处理器——在出错线程上
+// CaptureStackBackTrace 全栈（模块+偏移），定位 set_app_info 相关延迟崩溃。
+// 处理器返回后 CRT 该调用按错误码继续（不再 abort）。
+// ---------------------------------------------------------------------------
+extern "C" void __cdecl bisect_invparam_handler(const wchar_t*, const wchar_t*,
+                                                const wchar_t*, unsigned int,
+                                                uintptr_t) {
+    void* stack[40] = {};
+    const USHORT n = ::CaptureStackBackTrace(0, 40, stack, nullptr);
+    // 直写文件（零管道依赖——stderr 已重定向进 log_hub 管道，fired 时
+    // 读者状态不可信；独立 FILE 直落 crash/bisect_hits.log）
+    FILE* f = std::fopen("crash\\bisect_hits.log", "a");
+    if (f) {
+        std::fprintf(f, "[BISECT] invalid_parameter fired, stack depth=%u:\n",
+                     (unsigned)n);
+        for (USHORT i = 0; i < n; ++i) {
+            HMODULE hm = nullptr;
+            ::GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS |
+                                     GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                                 reinterpret_cast<LPCWSTR>(stack[i]), &hm);
+            char mod[MAX_PATH] = {};
+            if (hm && ::GetModuleFileNameA(hm, mod, MAX_PATH)) {
+                const uintptr_t base = reinterpret_cast<uintptr_t>(hm);
+                std::fprintf(f, "[BISECT]   #%02u %s!%llx\n", (unsigned)i, mod,
+                             (unsigned long long)(reinterpret_cast<uintptr_t>(stack[i]) -
+                                                  base));
+            } else {
+                std::fprintf(f, "[BISECT]   #%02u %p\n", (unsigned)i, stack[i]);
+            }
+        }
+        std::fclose(f);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// BISECT 临时（2026-12-30）：SIGABRT 时抓全量 minidump（全线程栈）——
+// crash-*.txt 的 CaptureStackBackTrace 回溯在 ucrtbase 内断裂（#8/#9 之间
+// 是陈旧帧），无法定位真实崩溃线程调用方。MiniDumpWriteDump 落全线程快照
+// 后转发 MediaCore 原有 sigabrtHandler（保留 crash txt 行为）。动态加载
+// dbghelp，不改链接；定位完成后整块移除。
+// ---------------------------------------------------------------------------
+static void (*g_prev_sigabrt)(int) = nullptr;
+
+static void bisect_write_abort_minidump() {
+    HMODULE dbg = ::LoadLibraryW(L"dbghelp.dll");
+    if (!dbg) return;
+    // BOOL WINAPI MiniDumpWriteDump(HANDLE, DWORD, HANDLE, MINIDUMP_TYPE,
+    //     PMINIDUMP_EXCEPTION_INFORMATION, PMINIDUMP_USER_STREAM_INFORMATION,
+    //     PMINIDUMP_CALLBACK_INFORMATION) —— 手工 typedef 避免引入 <dbghelp.h>
+    using FnMiniDump = BOOL(WINAPI*)(HANDLE, DWORD, HANDLE, DWORD, void*, void*,
+                                     void*);
+    const auto mini =
+        reinterpret_cast<FnMiniDump>(::GetProcAddress(dbg, "MiniDumpWriteDump"));
+    if (!mini) return;
+    HANDLE f = ::CreateFileW(L"crash\\abort.dmp", GENERIC_WRITE, 0, nullptr,
+                             CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (f == INVALID_HANDLE_VALUE) return;
+    // MiniDumpNormal(0) | MiniDumpWithThreadInfo(0x1000)：全线程栈 + 线程时间
+    const DWORD dump_type = 0x1000;
+    mini(::GetCurrentProcess(), ::GetCurrentProcessId(), f, dump_type, nullptr,
+         nullptr, nullptr);
+    ::CloseHandle(f);
+}
+
+static void bisect_sigabrt_handler(int sig) {
+    bisect_write_abort_minidump();
+    if (g_prev_sigabrt) g_prev_sigabrt(sig);   // 转发 MediaCore crash txt 链
+}
+
+// ---------------------------------------------------------------------------
 // 主循环：监听等待 → Editor 接入 → 收场景 → tick 驱动（锚点/纠偏/上报）
 // ---------------------------------------------------------------------------
 int runDisplay(const Args& args, const ms::config::IniConfig& ini,
@@ -739,9 +812,35 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
     // 控制台 QuickEdit 禁用已在 main 流程完成（先于本函数——线程启动前
     // 生效，见 main 内 2026-11-16 注释）。
 
+    // ---- 崩溃哨兵（2026-12-30，BISECT 转常驻）---------------------------
+    // 背景：licensingclient lc_set_app_info 调用后 15~110s 曾确定性 CRT
+    // invalid_parameter abort（4 次 crash-20261230-1*.txt，崩溃线程为启动
+    // 期常驻线程，CaptureStackBackTrace 回溯在 ucrtbase 内断裂）。二分实证
+    // 触发点=set_app_info；但后续 5 轮 180s 观察窗（含 HTTP 冒烟）均未复
+    // 现，触发条件疑与环境概率有关。
+    // 哨兵策略（根因未明期间的防崩网）：
+    //   ① 返回型 invalid_parameter 处理器接管 MediaCore 的 abort 型——
+    //      fired 时直写 crash\bisect_hits.log（模块!RVA 全栈）并按错误码
+    //      继续运行（stdio 调用失败返回，进程不死）；
+    //   ② SIGABRT 覆盖注册——先 MiniDumpWriteDump 落全线程 dmp
+    //      （crash\abort.dmp）再转发原链（crash txt 保留）；
+    //   ③ 两者叠加：复发时 bisect_hits.log + abort.dmp + crash txt 三证
+    //      齐落，届时据 dmp 定位根因后整块移除。
+    _set_invalid_parameter_handler(bisect_invparam_handler);
+    g_prev_sigabrt = ::signal(SIGABRT, bisect_sigabrt_handler);
+    // ---- 崩溃哨兵结束 ----------------------------------------------------
+
     // ---- 版本横幅（2026-11-15 对齐 Flow 版本号口径；status API/网页/窗标题同源）----
     std::printf("[display] MergePlayer v%s\n", DISPLAY_VERSION);
     std::fflush(stdout);
+
+    // ---- 授权基座初始化（2026-12-24；先于一切授权校验使用点）--------------
+    // MPCDI 校正是 display 唯一授权点。启动即加载 licensingclient.dll 并
+    // 注入产品/版本编码（SDK 2026-12-16 铁律：任何 token/.lic 校验前必须
+    // lc_set_app_info，且与 .lic 的 productCode/editionCode 逐字一致）。
+    // DLL 缺失不阻断启动（fail-closed：恒未授权，仅锁 MPCDI 配置写操作，
+    // 播放/编排/媒体库全链不受影响）。
+    media_api::license_gate::init();
 
     // ---- 组播收流接口显式指定（2026-11-26 用户需求：手动指定网卡）--------
     // 须在 player 装配（任何 live 会话启动）之前注入——LanProbe 进程级
@@ -1366,11 +1465,16 @@ int runDisplay(const Args& args, const ms::config::IniConfig& ini,
 
     // MPCDI 会话恢复（M4，两模式均做——session enabled=true 时重走 enable
     // 构建路径；包缺失/渲染线程未跑等失败仅告警，不影响播放链；"未启用"
-    // 是正常待机态，静默）
+    // 是正常待机态，静默；"未授权"（license_gate 门禁）显著留档——授权后
+    // 网页重新 enable 即可恢复）
     if (mpcdi_service) {
         std::string mpcdi_err;
         if (mpcdi_service->restore_on_startup(mpcdi_err)) {
             std::printf("[mpcdi] blend warping restored from session\n");
+        } else if (mpcdi_err == "mpcdi requires license") {
+            std::fprintf(stderr,
+                         "[mpcdi] session restore skipped: MPCDI requires authorization"
+                         " -- activate via the web panel, then enable again\n");
         } else if (mpcdi_err != "mpcdi not enabled in session") {
             std::fprintf(stderr, "[mpcdi] session restore not performed: %s\n",
                          mpcdi_err.c_str());

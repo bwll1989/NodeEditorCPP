@@ -53,6 +53,7 @@ sync 模式下访问时间轴/播放/媒体库接口一律返回：
 
 > MPCDI 与 system/restart 刻意放在门禁**之前**：sync 受控下 display 仍有本机输出校准能力，
 > 且「同步切回独立」正是靠 restart 接口，收进门禁会形成死锁。
+> 授权端点（`/api/v1/license*`）与日志同在门禁之前——授权页自己不能再被授权状态挡住。
 
 ### 1.3 时间单位
 
@@ -250,6 +251,50 @@ curl -X PUT http://127.0.0.1:8995/api/v1/settings \
 
 成功 → data = 启用后的 status（`enabled:true`）。失败 → `400 MPCDI_ENABLE_FAILED`（包不存在/渲染线程未就绪等）。
 
+### 5.1 授权门禁（2026-12-24）
+
+MPCDI **写操作**（`upload` / `enable` / `disable`）需要授权，未授权一律：
+
+```
+403 { "error": { "code": "LICENSE_REQUIRED",
+      "message": "投影校正需要授权：请在 设置 → 授权 中完成激活（扫码 → 下载 license.lic → 导入），或联系运维放置授权文件" } }
+```
+
+> 仅「输出校准（MPCDI 投影校正）」需要授权；播放/编排/媒体库全链不受影响。
+> 授权文件两处候选（校验优先序）：① `<文档>\MergePlayer\license.lic`（网页导入落盘目标）
+> ② exe 旁 `license.lic`（运维放置的部署形态）。授权状态每次校验实时重读授权文件。
+> GET 类端点不受门禁限制（`/mpcdi` 状态查询恒可用）。
+
+### 5.2 授权端点（两模式均开放，不受模式门禁与授权状态限制）
+
+**GET /api/v1/license** → data：
+
+| 字段 | 说明 |
+|---|---|
+| `authorized` | 当前是否已授权（实时校验授权文件） |
+| `available` | 授权组件是否可用（`false` = 本机缺 licensingclient.dll，fail-closed 恒未授权，网页提示「部署缺授权组件」） |
+| `machine_code` | 本机机器码（16 位 Crockford Base32，如 `4JAV-CSM2-5G0P-Q8T9`） |
+| `product_code` / `edition` | 产品编码 `mergeplayer` / 版本编码（= 程序版本 `1.8.06`，签发 .lic 时须逐字一致） |
+| `activation_url` | 激活页自拼 URL（`https://technology.fangte.com/?m=<机器码>&n=<产品>&v=<版本>`；未授权时网页授权区直接内嵌此 URL 的二维码，激活链接需微信扫码打开） |
+| `license_path` | 数据区授权文件路径（网页导入落盘目标） |
+| `lic_type` / `expires_at` / `customer_code` | 授权类型 / 到期日（截到日期）/ 客户编码——来自授权文件载荷摘要，**仅已授权时有值** |
+
+```json
+{ "ok": true, "data": { "authorized": false, "available": true,
+  "machine_code": "4JAV-CSM2-5G0P-Q8T9", "product_code": "mergeplayer", "edition": "1.8.06",
+  "activation_url": "https://technology.fangte.com/?m=…&n=mergeplayer&v=1.8.06",
+  "license_path": "C:\\Users\\…\\Documents\\MergePlayer\\license.lic",
+  "lic_type": "", "expires_at": "", "customer_code": "" }, "error": null }
+```
+
+**POST /api/v1/license/import** —— 导入授权。body = `.lic` 文件文本（raw 直传，网页 FileReader 用这路）
+或 `{"token":"LP1.…"}`（脚本便利路）。流程：验签预检（机器码绑定 + 产品/版本逐字比对 + 有效期）→
+临时文件 + rename 原子落盘到数据区 → 落盘后整文件回验。成功 `{ "authorized": true }`；
+失败 `400 LICENSE_INVALID`（message = SDK 拒绝原因，如「机器码不匹配」「产品不匹配」「授权已过期」）。
+
+**POST /api/v1/license/clear** —— 删除数据区 `license.lic`（网页「清除授权」按钮；exe 旁运维放置的
+授权文件不受影响）。成功 `{ "authorized": false }`；无授权文件可删 → `400 LICENSE_CLEAR_FAILED`。
+
 ---
 
 ## 6. 时间轴（仅独立模式）
@@ -443,6 +488,9 @@ DELETE 响应：`{ "deleted": true, "id", "count" }`；不存在 → 404。
 | 400 | `ID_INVALID` | 时间轴 id 含路径穿越或非法字符 |
 | 400 | `NAME_INVALID` | 时间轴名称为空 |
 | 400 | `PATH_DENIED` | 上传文件名路径穿越 / 静态路径含 `..` |
+| 400 | `LICENSE_INVALID` | 授权导入被拒（验签/机器码/产品/版本/有效期，message=SDK 原因） |
+| 400 | `LICENSE_CLEAR_FAILED` | 清除授权失败（数据区无授权文件 / 删除失败） |
+| 403 | `LICENSE_REQUIRED` | MPCDI 写操作（upload/enable/disable）在未授权时被拒 |
 | 400 | `MPCDI_ENABLE_FAILED` | 包不存在 / 渲染线程未就绪 / 构建失败 |
 | 404 | `NOT_FOUND` | 时间轴 / 素材 / MPCDI 包不存在 |
 | 404 | `NOT_FOUND`（api 级） | 未知 API 路径 |

@@ -10,6 +10,7 @@
 #include "mpcdi_service.hpp"
 
 #include "json_util.hpp"
+#include "license_gate.hpp"
 #include "path_utf8.hpp"
 
 #include <filesystem>
@@ -152,6 +153,14 @@ bool MpcdiService::restore_on_startup(std::string& err) {
     }
     if (package_id.empty() || region.empty()) {
         err = "session missing package/region";
+        return false;
+    }
+    // 【授权门禁 2026-12-24】MPCDI 是 display 唯一授权点：未授权不自动
+    // 恢复已启用的校正会话（与 REST 写操作 403 构成双闸——运行中到期
+    // 不中断当前会话，但重启后不再静默恢复未授权的校正输出）。授权后
+    // 网页重新 enable 即可恢复。
+    if (!media_api::license_gate::authorized()) {
+        err = "mpcdi requires license";
         return false;
     }
     // 重走构建路径：包文件仍在 cache/packages/current 下。
